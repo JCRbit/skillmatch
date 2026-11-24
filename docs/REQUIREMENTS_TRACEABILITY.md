@@ -40,6 +40,28 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Alcance de la verificación:** estos resultados acreditan la carga del catálogo, su normalización y la resolución de alias. No acreditan todavía la integración de las skills en los perfiles de candidatos, ofertas o procesos de matching.
 
+## Trazabilidad de implementación — S-03: Perfiles de rol versionados
+
+**Issue:** [S-03 — Perfiles de rol versionados](https://github.com/JCRbit/skillmatch/issues/32)
+**Dependencia:** S-01 — Taxonomía v1 (#24).
+**Alcance:** Backend Developer Junior, Frontend Developer Junior y QA Automation Junior.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Tres perfiles de referencia con competencias esenciales, deseables, grupos de tecnologías habituales y competencias de referencia pendientes de incorporar a la taxonomía. |
+| Documentación | `docs/DATA_MODEL.md` y esta matriz de trazabilidad. |
+| Datos | `backend/src/skillmatch/modules/role_profiles/data/role_profiles_v1.json`. |
+| Implementación | `profiles.py`: carga, validación y representación inmutable de perfiles. `__init__.py`: API pública del módulo. |
+| Versionado | `schema_version`, `profile_version` y `taxonomy_version`. |
+| Integración con S-01 | Validación de los identificadores canónicos contra `load_taxonomy()` mediante la API pública del módulo de skills. |
+| Pruebas | `backend/tests/unit/test_role_profiles.py`. |
+| Evidencia local | 16 pruebas específicas aprobadas; 262 pruebas del backend aprobadas. Ruff check, Ruff format check y mypy correctos. |
+| Criterio de aceptación pendiente | Contrastar los tres perfiles con las ofertas de demostración y revisar la adecuación de las competencias y agrupaciones. |
+| Revisión humana | Pendiente de revisión cruzada de Vanessa. |
+| Estado | `PARTIAL`: implementación y pruebas específicas verificadas localmente; aceptación completa y revisión humana pendientes. |
+
+> **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. No se acredita todavía la validación de los perfiles frente a ofertas de demostración.
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)

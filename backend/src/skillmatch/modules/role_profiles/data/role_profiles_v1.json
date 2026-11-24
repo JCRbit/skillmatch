@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "profile_version": 1,
+  "taxonomy_version": 1,
+  "profiles": [
+    {
+      "role_id": "backend",
+      "name": "Backend Developer Junior",
+      "description": "Perfil orientado al desarrollo de lógica, servicios, APIs y acceso a datos.",
+      "demo_purpose": "Comparar proyectos relacionados con lógica de negocio, servicios y gestión de datos.",
+      "essential_skills": [
+        "sql",
+        "postgresql",
+        "git"
+      ],
+      "typical_skill_groups": [
+        {
+          "group_id": "backend_languages",
+          "description": "Lenguajes y entornos habituales de desarrollo backend.",
+          "skills": ["python", "nodejs"]
+        },
+        {
+          "group_id": "backend_frameworks",
+          "description": "Frameworks y herramientas habituales para desarrollar servicios backend.",
+          "skills": ["fastapi", "django", "flask", "expressjs", "nestjs"]
+        }
+      ],
+      "desirable_skills": [
+        "openapi",
+        "sqlalchemy",
+        "pydantic",
+        "docker",
+        "pytest"
+      ],
+      "reference_competencies": [
+        {
+          "competency_id": "security_fundamentals",
+          "name": "Fundamentos de seguridad",
+          "description": "Conocimiento de principios básicos de seguridad en aplicaciones y APIs.",
+          "status": "not_in_taxonomy"
+        }
+      ]
+    },
+    {
+      "role_id": "frontend",
+      "name": "Frontend Developer Junior",
+      "description": "Perfil orientado a la construcción de interfaces web y experiencias de usuario.",
+      "demo_purpose": "Comparar proyectos relacionados con interfaces, interacción y experiencia de usuario.",
+      "essential_skills": [
+        "html",
+        "css",
+        "git"
+      ],
+      "typical_skill_groups": [
+        {
+          "group_id": "frontend_languages",
+          "description": "Lenguajes habituales para desarrollar interfaces web.",
+          "skills": ["javascript", "typescript"]
+        },
+        {
+          "group_id": "frontend_frameworks",
+          "description": "Frameworks habituales para construir interfaces web.",
+          "skills": ["react", "angular", "vuejs"]
+        }
+      ],
+      "desirable_skills": [
+        "nextjs",
+        "tailwind_css",
+        "bootstrap",
+        "jest",
+        "vitest",
+        "playwright"
+      ],
+      "reference_competencies": [
+        {
+          "competency_id": "api_consumption",
+          "name": "Consumo de APIs",
+          "description": "Integración de interfaces con servicios y APIs externas.",
+          "status": "not_in_taxonomy"
+        },
+        {
+          "competency_id": "basic_accessibility",
+          "name": "Accesibilidad web básica",
+          "description": "Aplicación de principios básicos de accesibilidad en interfaces web.",
+          "status": "not_in_taxonomy"
+        }
+      ]
+    },
+    {
+      "role_id": "qa_automation",
+      "name": "QA Automation Junior",
+      "description": "Perfil orientado al diseño, ejecución y automatización de pruebas de software.",
+      "demo_purpose": "Mostrar que los perfiles técnicos también abarcan calidad, validación y automatización.",
+      "essential_skills": [
+        "test_design",
+        "api_testing",
+        "git"
+      ],
+      "typical_skill_groups": [
+        {
+          "group_id": "qa_automation_tools",
+          "description": "Herramientas habituales para automatizar pruebas de software.",
+          "skills": ["playwright", "cypress", "selenium"]
+        }
+      ],
+      "desirable_skills": [
+        "pytest",
+        "postman",
+        "github_actions",
+        "cicd"
+      ],
+      "reference_competencies": [
+        {
+          "competency_id": "log_analysis",
+          "name": "Lectura e interpretación de logs",
+          "description": "Capacidad para consultar e interpretar registros durante el análisis de incidencias y pruebas.",
+          "status": "not_in_taxonomy"
+        }
+      ]
+    }
+  ]
+}
