@@ -258,3 +258,44 @@ def test_evidence_correct_duplicate_canonical_returns_conflict(
         headers=ana,
     )
     assert_problem(response, status=409, code="evidence_canonical_id_conflict")
+
+
+def test_pending_evidence_removed_when_no_longer_detected(
+    account_client: TestClient, ana: Headers
+) -> None:
+    project = _create_project(account_client, ana)
+    project_id = project["id"]
+    evidences_url = f"{PROJECTS}/{project_id}/evidences"
+
+    evidences = account_client.get(evidences_url, headers=ana).json()
+    python_ev = next(e for e in evidences if e["canonical_id"] == "python")
+    fastapi_ev = next(e for e in evidences if e["canonical_id"] == "fastapi")
+    assert python_ev["status"] == "proposed"
+    assert fastapi_ev["status"] == "proposed"
+
+    # Confirm FastAPI so it is preserved even if no longer detected.
+    confirmed = account_client.patch(
+        f"{evidences_url}/{fastapi_ev['id']}",
+        json={"action": "confirm"},
+        headers=ana,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+
+    # Remove Python/FastAPI from text and stack; keep PostgreSQL.
+    updated = account_client.patch(
+        f"{PROJECTS}/{project_id}",
+        json={
+            "description": "Construí una API usando PostgreSQL y Docker.",
+            "stack": ["PostgreSQL", "Docker"],
+        },
+        headers=ana,
+    )
+    assert updated.status_code == 200, updated.text
+
+    evidences_after = account_client.get(evidences_url, headers=ana).json()
+    by_id = {e["canonical_id"]: e for e in evidences_after}
+
+    assert "python" not in by_id  # stale proposed evidence removed
+    assert "fastapi" in by_id  # reviewed evidence preserved
+    assert by_id["fastapi"]["status"] == "confirmed"
+    assert "postgresql" in by_id
