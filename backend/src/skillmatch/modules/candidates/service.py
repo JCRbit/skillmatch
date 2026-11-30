@@ -6,6 +6,7 @@ that user's rows. Authorisation by role and ownership checks are applied at the 
 with the dependencies of :mod:`skillmatch.api.deps`; the scoping here is a second barrier.
 """
 
+import re
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any, Final
@@ -17,32 +18,40 @@ from skillmatch.core.errors import NotFoundError
 from skillmatch.modules.candidates.errors import (
     CandidateProfileAlreadyExistsError,
     CandidateProfileNotFoundError,
+    EvidenceCanonicalIdConflictError,
+    EvidenceCanonicalSkillNotFoundError,
     SkillAlreadyDeclaredError,
     SkillLimitReachedError,
 )
 from skillmatch.modules.candidates.models import (
     CandidateConsent,
     CandidateProfile,
+    CandidateProject,
+    CandidateProjectEvidence,
+    CandidateProjectEvidenceAudit,
     CandidateSkill,
     ConsentPurpose,
+    EvidenceStatus,
 )
 from skillmatch.modules.candidates.projection import project_profile
 from skillmatch.modules.candidates.repository import CandidateRepository
 from skillmatch.modules.candidates.schemas import (
     CandidateProfileCreate,
     CandidateProfileUpdate,
+    CandidateProjectCreate,
+    CandidateProjectUpdate,
     ConsentUpdate,
+    EvidenceReviewRequest,
     PreferencesUpdate,
     SkillCreate,
     SkillUpdate,
     VisibilityUpdate,
 )
+from skillmatch.modules.skills import build_alias_index, load_taxonomy, normalize_alias
 
 MAX_SKILLS_PER_CANDIDATE: Final = 50
-"""Upper bound of declared skills per candidate; keeps a profile (and its payloads) bounded."""
-
 DEFAULT_POLICY_VERSION: Final = "2026-11"
-"""Version of the privacy text recorded when a client does not send its own."""
+"""Upper bound of declared skills per candidate; keeps a profile (and its payloads) bounded."""
 
 _PROFILE_NOT_FOUND: Final = "Recurso no encontrado."
 """Same wording as a missing resource: a profile that is not shared is indistinguishable
@@ -51,6 +60,8 @@ from one that does not exist."""
 _SKILL_NOT_FOUND: Final = "Recurso no encontrado."
 """Same wording as ``verify_resource_ownership`` so a missing skill and someone else's skill
 are indistinguishable to the caller."""
+
+_PROJECT_NOT_FOUND: Final = "Recurso no encontrado."
 
 _SKILL_NAME_UNIQUE_CONSTRAINT: Final = "uq_candidate_skills_candidate_id_name_key"
 
@@ -108,6 +119,34 @@ def _is_profile_user_unique_violation(exc: IntegrityError) -> bool:
     return (
         sqlite_errorname == "SQLITE_CONSTRAINT_UNIQUE"
         and str(original) == "UNIQUE constraint failed: candidate_profiles.user_id"
+    )
+
+
+_EVIDENCE_CANONICAL_UNIQUE_CONSTRAINT: Final = "uq_candidate_project_evidences_project_canonical"
+
+
+def _is_evidence_canonical_unique_violation(exc: IntegrityError) -> bool:
+    """Return whether the integrity error violates project evidence canonical uniqueness."""
+    original = exc.orig
+
+    constraint_name = getattr(original, "constraint_name", None)
+    if isinstance(constraint_name, str):
+        return constraint_name == _EVIDENCE_CANONICAL_UNIQUE_CONSTRAINT
+
+    diagnostic = getattr(original, "diag", None)
+    constraint_name = getattr(diagnostic, "constraint_name", None)
+    if isinstance(constraint_name, str):
+        return constraint_name == _EVIDENCE_CANONICAL_UNIQUE_CONSTRAINT
+
+    sqlite_errorname = getattr(original, "sqlite_errorname", None)
+    if not isinstance(sqlite_errorname, str):
+        return False
+
+    return (
+        sqlite_errorname == "SQLITE_CONSTRAINT_UNIQUE"
+        and str(original)
+        == "UNIQUE constraint failed: candidate_project_evidences.project_id, "
+        "candidate_project_evidences.canonical_id"
     )
 
 
@@ -311,6 +350,262 @@ class CandidateService:
             if _is_skill_name_unique_violation(exc):
                 raise SkillAlreadyDeclaredError from exc
             raise
+
+    # ------------------------------------------------------------------ projects (S-06)
+    async def list_projects(self, user_id: int) -> Sequence[CandidateProject]:
+        """Return the caller's projects."""
+        profile = await self.get_profile(user_id)
+        return await self._repository.list_projects(profile.id)
+
+    async def create_project(
+        self, user_id: int, data: CandidateProjectCreate
+    ) -> tuple[CandidateProject, list[CandidateProjectEvidence]]:
+        """Create a manual project and persist evidence proposals."""
+        profile = await self.get_profile(user_id)
+        project = CandidateProject(
+            candidate_id=profile.id,
+            name=data.name,
+            description=data.description,
+            role=data.role,
+            stack=list(data.stack),
+            source_type=data.source_type.value,
+            source_url=data.source_url,
+            project_date=data.project_date,
+        )
+        self._repository.add(project)
+        await self._session.flush()
+        await self._sync_evidences(project)
+        await self._session.commit()
+        await self._session.refresh(project)
+        evidences = await self._repository.list_evidences(project.id)
+        return project, list(evidences)
+
+    async def get_project_owner_id(self, project_id: int) -> int:
+        """Return owner user_id for ownership checks."""
+        owner_id = await self._repository.get_project_owner_id(project_id)
+        if owner_id is None:
+            raise NotFoundError(_PROJECT_NOT_FOUND)
+        return owner_id
+
+    async def get_project(
+        self, project_id: int, user_id: int
+    ) -> tuple[CandidateProject, list[CandidateProjectEvidence]]:
+        """Return an owned project and its evidences."""
+        project = await self._require_owned_project(project_id, user_id)
+        evidences = await self._repository.list_evidences(project.id)
+        return project, list(evidences)
+
+    async def update_project(
+        self, project_id: int, user_id: int, data: CandidateProjectUpdate
+    ) -> tuple[CandidateProject, list[CandidateProjectEvidence]]:
+        """Update an owned project and sync new evidence proposals."""
+        project = await self._require_owned_project(project_id, user_id)
+        for field, value in data.model_dump(exclude_unset=True).items():
+            if field == "source_type" and value is not None:
+                setattr(project, field, value.value)
+            else:
+                setattr(project, field, value)
+        await self._session.flush()
+        await self._sync_evidences(project)
+        await self._session.commit()
+        await self._session.refresh(project)
+        evidences = await self._repository.list_evidences(project.id)
+        return project, list(evidences)
+
+    async def delete_project(self, project_id: int, user_id: int) -> None:
+        """Delete an owned project."""
+        project = await self._require_owned_project(project_id, user_id)
+        await self._repository.delete_project(project)
+        await self._session.commit()
+
+    async def _require_owned_project(self, project_id: int, user_id: int) -> CandidateProject:
+        project = await self._repository.get_owned_project(project_id, user_id)
+        if project is None:
+            raise NotFoundError(_PROJECT_NOT_FOUND)
+        return project
+
+    # ------------------------------------------------------------------ evidences (S-07)
+    async def list_evidences(self, project_id: int, user_id: int) -> list[CandidateProjectEvidence]:
+        """Return evidences for an owned project."""
+        await self._require_owned_project(project_id, user_id)
+        return list(await self._repository.list_evidences(project_id))
+
+    async def get_evidence_owner_id(self, evidence_id: int) -> int:
+        """Return owner user_id for an evidence."""
+        owner_id = await self._repository.get_evidence_owner_id(evidence_id)
+        if owner_id is None:
+            raise NotFoundError(_PROJECT_NOT_FOUND)
+        return owner_id
+
+    async def review_evidence(
+        self,
+        project_id: int,
+        evidence_id: int,
+        user_id: int,
+        data: EvidenceReviewRequest,
+    ) -> CandidateProjectEvidence:
+        """Apply a review action to an evidence and record an audit trail."""
+        await self._require_owned_project(project_id, user_id)
+        evidence = await self._repository.get_owned_evidence(evidence_id, user_id)
+        if evidence is None or evidence.project_id != project_id:
+            raise NotFoundError(_PROJECT_NOT_FOUND)
+
+        before = self._evidence_snapshot(evidence)
+        from_status = EvidenceStatus(evidence.status)
+
+        if data.action == "confirm":
+            evidence.status = EvidenceStatus.CONFIRMED.value
+        elif data.action == "withdraw":
+            evidence.status = EvidenceStatus.WITHDRAWN.value
+        elif data.action == "correct":
+            if data.canonical_id is not None:
+                taxonomy = load_taxonomy()
+                skill = next((s for s in taxonomy if s.canonical_id == data.canonical_id), None)
+                if skill is None:
+                    raise EvidenceCanonicalSkillNotFoundError(
+                        f"Unknown canonical skill: {data.canonical_id!r}"
+                    )
+                evidence.canonical_id = skill.canonical_id
+                evidence.skill_label = skill.skill
+            elif data.skill_label is not None:
+                evidence.skill_label = data.skill_label
+            if data.matched_term is not None:
+                evidence.matched_term = data.matched_term
+            evidence.status = EvidenceStatus.CORRECTED.value
+        if data.note is not None:
+            evidence.note = data.note
+
+        to_status = EvidenceStatus(evidence.status)
+        after = self._evidence_snapshot(evidence)
+        self._repository.add_audit(
+            CandidateProjectEvidenceAudit(
+                evidence_id=evidence.id,
+                project_id=project_id,
+                actor_user_id=user_id,
+                action=data.action,
+                from_status=from_status.value,
+                to_status=to_status.value,
+                before=before,
+                after=after,
+            )
+        )
+        try:
+            await self._session.commit()
+        except IntegrityError as exc:
+            await self._session.rollback()
+            if _is_evidence_canonical_unique_violation(exc):
+                raise EvidenceCanonicalIdConflictError(
+                    "Evidence already exists for this canonical skill in the project"
+                ) from exc
+            raise
+        await self._session.refresh(evidence)
+        return evidence
+
+    async def list_evidence_audits(
+        self, project_id: int, evidence_id: int, user_id: int
+    ) -> list[CandidateProjectEvidenceAudit]:
+        """Return audit trail for an owned evidence."""
+        await self._require_owned_project(project_id, user_id)
+        evidence = await self._repository.get_owned_evidence(evidence_id, user_id)
+        if evidence is None or evidence.project_id != project_id:
+            raise NotFoundError(_PROJECT_NOT_FOUND)
+        return list(await self._repository.list_evidence_audits(evidence_id))
+
+    @staticmethod
+    def _evidence_snapshot(evidence: CandidateProjectEvidence) -> dict[str, str | None]:
+        return {
+            "canonical_id": evidence.canonical_id,
+            "skill_label": evidence.skill_label,
+            "matched_term": evidence.matched_term,
+            "source": evidence.source,
+            "status": evidence.status,
+            "note": evidence.note,
+        }
+
+    async def _sync_evidences(self, project: CandidateProject) -> None:
+        """Persist newly detected proposals without overwriting reviewed signals."""
+        proposals = self.propose_evidence(project)
+        existing = {e.canonical_id: e for e in await self._repository.list_evidences(project.id)}
+        for proposal in proposals:
+            canonical_id = proposal["canonical_id"]
+            if canonical_id in existing:
+                evidence = existing[canonical_id]
+                if evidence.status == EvidenceStatus.PROPOSED.value:
+                    evidence.skill_label = proposal["skill"]
+                    evidence.matched_term = proposal["matched_term"]
+                    evidence.source = proposal["source"]
+                continue
+            self._repository.add(
+                CandidateProjectEvidence(
+                    project_id=project.id,
+                    candidate_id=project.candidate_id,
+                    canonical_id=canonical_id,
+                    skill_label=proposal["skill"],
+                    matched_term=proposal["matched_term"],
+                    source=proposal["source"],
+                    status=EvidenceStatus.PROPOSED.value,
+                )
+            )
+
+    def propose_evidence(self, project: CandidateProject) -> list[dict[str, str]]:
+        """Propose canonical skills from project text using taxonomy aliases.
+
+        Manual, deterministic text matching only. No code execution.
+        """
+        taxonomy = load_taxonomy()
+        skills_by_id = {s.canonical_id: s for s in taxonomy}
+        alias_index = build_alias_index(taxonomy)
+
+        proposals: dict[str, dict[str, str]] = {}
+
+        # 1) Stack items: exact normalized alias resolution
+        for item in project.stack:
+            canonical_id = alias_index.get(normalize_alias(item))
+            if canonical_id and canonical_id not in proposals:
+                skill = skills_by_id[canonical_id]
+                proposals[canonical_id] = {
+                    "canonical_id": canonical_id,
+                    "skill": skill.skill,
+                    "matched_term": item,
+                    "source": "stack",
+                }
+
+        # 2) Free text fields: conservative word-boundary matching
+        text_sources = [
+            ("name", project.name),
+            ("role", project.role),
+            ("description", project.description),
+        ]
+        safe_aliases: list[tuple[str, str, str]] = []
+        seen: set[tuple[str, str]] = set()
+        for skill in taxonomy:
+            for alias in (skill.skill, *skill.aliases):
+                norm = normalize_alias(alias)
+                if not norm or len(norm) < 3:
+                    continue
+                key = (norm, skill.canonical_id)
+                if key in seen:
+                    continue
+                seen.add(key)
+                safe_aliases.append((norm, skill.canonical_id, alias))
+        safe_aliases.sort(key=lambda x: len(x[0]), reverse=True)
+
+        for source_name, text in text_sources:
+            norm_text = f" {normalize_alias(text)} "
+            for norm_alias, canonical_id, original_alias in safe_aliases:
+                if canonical_id in proposals:
+                    continue
+                pattern = r"(?<![a-z0-9])" + re.escape(norm_alias) + r"(?![a-z0-9])"
+                if re.search(pattern, norm_text):
+                    skill = skills_by_id[canonical_id]
+                    proposals[canonical_id] = {
+                        "canonical_id": canonical_id,
+                        "skill": skill.skill,
+                        "matched_term": original_alias,
+                        "source": source_name,
+                    }
+
+        return list(proposals.values())
 
     # ------------------------------------------------------------------ consent
     async def list_consents(self, user_id: int) -> Sequence[CandidateConsent]:
