@@ -9,7 +9,7 @@ Asegurar que la demo del flujo principal puede ejecutarse 3 veces seguidas en en
 
 ### Datos
 - [ ] Seed idempotente (`seed` CLI) ejecutado 3 veces: misma salida, sin duplicados.
-- [ ] Dataset sintético versión fijada (`v1`/`v2`) y checksum verificado.
+- [ ] Dataset sintético versión fijada (`v1`/`v2`) y checksum/manifest verificado.
 - [ ] Datos demo aislados (no mezclar con datos de pruebas manuales).
 - [ ] Reset limpio documentado: drop/recreate DB + migrate + seed.
 
@@ -19,16 +19,28 @@ Asegurar que la demo del flujo principal puede ejecutarse 3 veces seguidas en en
 - [ ] Vacante sin empresa / empresa sin usuario → 404/403 controlado.
 - [ ] Evidencia vacía / alias / falso amigo presentes en dataset v2.
 - [ ] Candidato sin proyectos / proyecto sin skills.
+- [ ] Consents/visibilidad: revocar discovery desactiva discoverable.
 
-### Flujo demo (repetible)
-1. [ ] `docker compose up -d` (o entorno limpio)
-2. [ ] Migraciones aplicadas
-3. [ ] Seed cargado
-4. [ ] Login empresa/candidato
+### Flujo demo (repetible, 3 corridas)
+1. [ ] `docker compose down -v && docker compose up -d --build`
+2. [ ] `docker compose exec api alembic upgrade head`
+3. [ ] `docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1` (o v2 cuando aplique)
+4. [ ] Login empresa/candidato (API o UI)
 5. [ ] Crear/editar vacante
 6. [ ] Crear proyecto y proponer evidencias
 7. [ ] Revisar evidencia (confirmar/corregir/retirar)
 8. [ ] Verificar respuestas y logs sin datos sensibles
+9. [ ] Repetir desde paso 1 o con reset DB y registrar resultado
+
+### Comandos rápidos de smoke (local)
+```bash
+docker compose up -d --build
+docker compose exec api alembic upgrade head
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1 --dry-run
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1
+curl -s http://127.0.0.1:8000/health
+curl -s http://127.0.0.1:8000/ready
+```
 
 ### Evidencia
 - [ ] Registrar 3 ejecuciones consecutivas con fecha, commit SHA, resultado.
