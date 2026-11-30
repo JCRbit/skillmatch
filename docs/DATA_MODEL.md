@@ -25,6 +25,8 @@ No es un esquema SQL definitivo; el esquema físico debe seguir a la auditoría 
 - `applications`: candidate_id, job_id, status, date, confirmed_by_user, source_url, notes; manual/confirmed record, not automatic external submission.
 - `consents`: user_id, purpose, version, granted_at, withdrawn_at, source; avoid generic all-purpose consent.
 - `audit_events`: actor, action, entity type/id, timestamp, correlation_id, outcome, policy/model version if applicable; no CV contents, secrets or unnecessary payload snapshots.
+  - **Implementado en B-08** (migración `d4e5f6a7b8c9`): `event_id`, `occurred_at`, `action`, `outcome`, `actor_ref`/`resource_ref` (HMAC-SHA256, sin claves foráneas), `actor_role`, `resource_type`, `request_id` (solo UUID), `schema_version`, `details` (esquema estricto por acción, solo enums/booleanos/enteros acotados). Solo inserción (listeners del ORM + triggers de PostgreSQL). Ver [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md).
+- `deletion_jobs` / `deletion_job_targets` (**B-08**, migración `e5f6a7b8c9d0`): outbox de borrados. `kind`, `scope`, `state` (`pending`/`processing`/`completed`/`dead`), `attempts`, `next_attempt_at`, `locked_until` (lease), `last_failure` (código), `candidate_id` (entero sin clave foránea) y una fila de confirmación por destino.
 - `background_jobs`: job type, idempotency key, status, retries, started/completed/error category, not sensitive payload dump.
 - `model_registry` / `evaluation_runs`: model and prompt hashes, dataset version, metric, subgroup analysis, run config, artifacts location.
 
