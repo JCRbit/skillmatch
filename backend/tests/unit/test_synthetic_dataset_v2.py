@@ -75,11 +75,19 @@ def test_synthetic_dataset_v2_has_company_docs() -> None:
     base = _repo_root() / "data" / "synthetic" / "v2" / "company_docs"
     docs = list(base.glob("*.json"))
     assert len(docs) == 3
+    companies = {c["company_id"]: c for c in _load("companies.json")}
     for doc_path in docs:
         doc = json.loads(doc_path.read_text(encoding="utf-8"))
         assert doc["company_id"]
         assert doc["content"]
         assert doc["source"] == "synthetic"
+        company = companies.get(doc["company_id"])
+        assert company is not None, f"Unknown company_id in {doc_path.name}"
+        company_name = company["name"]
+        assert company_name in doc["title"], f"Company name missing from title in {doc_path.name}"
+        assert company_name in doc["content"], (
+            f"Company name missing from content in {doc_path.name}"
+        )
 
 
 def test_synthetic_dataset_v2_date_coherence() -> None:

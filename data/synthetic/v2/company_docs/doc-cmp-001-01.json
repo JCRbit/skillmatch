@@ -1,8 +1,8 @@
 {
   "doc_id": "doc-cmp-001-01",
   "company_id": "cmp-001",
-  "title": "Sobre Acme Labs",
-  "content": "Acme Labs es una empresa sint?tica enfocada en productos de datos. Cultura: aprendizaje, feedback y trabajo en equipo. Stack com?n: Python, SQL, Docker.",
+  "title": "Sobre NovaTech Labs",
+  "content": "NovaTech Labs es una empresa sintética de producto SaaS B2B enfocada en herramientas de productividad para equipos técnicos. Cultura: aprendizaje, feedback y trabajo en equipo. Stack común: Python, SQL, Docker.",
   "source": "synthetic",
   "created_at": "2026-11-15T10:00:00Z"
 }
