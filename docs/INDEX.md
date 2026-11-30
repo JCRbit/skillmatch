@@ -24,6 +24,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [DEPLOYMENT.md](DEPLOYMENT.md) — 3 niveles: local reproducible (`docker-compose`); CI/GitHub Actions (build + tests + scan); despliegue funcional (tag inmutable, rollback, health checks, registro de versión, sin datos reales ni secretos).
 - [TECH_STACK.md](TECH_STACK.md) — Stack técnica propuesta y dependencias.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
+- [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
 
 Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proceso no van aquí: están en [DECISION_LOG.md](DECISION_LOG.md).
@@ -32,6 +33,8 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0003-source-of-truth-vectors.md](decisions/ADR-0003-source-of-truth-vectors.md) — Fuente de verdad de vectores (reconstrucción desde datos minimizados).
 - [decisions/ADR-0004-jobs-async.md](decisions/ADR-0004-jobs-async.md) — Procesamiento asíncrono en segundo plano.
 - [decisions/ADR-0005-matching-explicabilidad.md](decisions/ADR-0005-matching-explicabilidad.md) — Explicabilidad y límites del score de matching.
+- [decisions/ADR-0007-auditoria-transaccional.md](decisions/ADR-0007-auditoria-transaccional.md) — Auditoría: eventos seudonimizados en la misma transacción, detalles sin texto libre.
+- [decisions/ADR-0008-borrado-outbox-indices-derivados.md](decisions/ADR-0008-borrado-outbox-indices-derivados.md) — Borrado y retirada: invalidación inmediata, outbox transaccional y destinos verificables.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
 
 ## 4. Evaluación y gobernanza de IA

@@ -99,3 +99,10 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Métrica oficial | Documento SkillMatch | Estado | Metodología | Evidencia necesaria | Estado medido (hipótesis vs. verificado) |
 |---|---|---|---|---|---|
 | Reducción 60% tiempo cribado inicial | docs/PROJECT_CHARTER.md (sección Éxito); docs/REQUIREMENTS.md (nota interpretación) | COVERED (como objetivo medible, NO como resultado garantizado) | Fórmula definida: `((tiempo referencia - tiempo SkillMatch) / tiempo referencia) × 100`; tiempo de referencia medido con datos sintéticos; comparación con baseline; limitaciones registradas | Estudio de referencia con datos sintéticos; medición con SkillMatch; registro porcentual; limitaciones documentadas | NO VERIFICADO (hipótesis pendiente de medición con datos sintéticos) |
+
+## B-08 — Auditoría y borrado que alcanza datos derivados (FR-018, FR-019)
+
+| Requisito | Estado | Código | Pruebas | Límite |
+|---|---|---|---|---|
+| FR-018 auditoría de acciones sensibles | COVERED (para las acciones listadas en la matriz de [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md)) | `modules/audit/`, `api/admin.py`, migración `d4e5f6a7b8c9` | `tests/api/test_audit_trail.py`, `tests/unit/test_audit_*.py` | `403` por rol sin auditar; sin retención; inmutabilidad frente a superusuario depende de permisos |
+| FR-019 borrado y retirada que alcanza derivados | PARTIAL | `modules/lifecycle/`, `modules/candidates/{repository,service,lifecycle}.py`, `cli/lifecycle.py`, migración `e5f6a7b8c9d0` | `tests/api/test_lifecycle_erasure.py`, `tests/unit/test_lifecycle_*.py`, `tests/api/test_candidate_residue_adapter.py` | Cubre las tablas de la aplicación; **no existe índice externo** ni política de copias de seguridad, por lo que no se garantiza el borrado en ellos |
