@@ -1,4 +1,4 @@
-﻿# Índice maestro de documentación — SkillMatch
+# Índice maestro de documentación — SkillMatch
 
 Estado: fase 0.1 consolidada; sin código de producto implementado | Última revisión: 13/11/2026 | Último commit: `6d03022`
 
