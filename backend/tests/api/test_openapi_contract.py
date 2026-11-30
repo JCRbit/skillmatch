@@ -89,7 +89,7 @@ CANDIDATE_OPERATIONS = [
     (
         "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}",
         "patch",
-        {"200", "401", "403", "404", "422"},
+        {"200", "401", "403", "404", "409", "422"},
     ),
     (
         "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}/audit",

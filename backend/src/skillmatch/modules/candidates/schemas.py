@@ -408,10 +408,12 @@ class EvidenceReviewRequest(_Request):
     @model_validator(mode="after")
     def _validate_action(self) -> Self:
         if self.action == "correct":
-            if not any(
+            has_correction_value = any(
                 value is not None
                 for value in (self.canonical_id, self.skill_label, self.matched_term, self.note)
-            ):
+            )
+            note_was_provided = "note" in self.model_fields_set
+            if not has_correction_value and not note_was_provided:
                 msg = "correct action requires at least one correction field"
                 raise ValueError(msg)
         else:

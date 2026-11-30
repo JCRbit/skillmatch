@@ -472,7 +472,7 @@ class CandidateService:
             if data.matched_term is not None:
                 evidence.matched_term = data.matched_term
             evidence.status = EvidenceStatus.CORRECTED.value
-        if data.note is not None:
+        if "note" in data.model_fields_set:
             evidence.note = data.note
 
         to_status = EvidenceStatus(evidence.status)
