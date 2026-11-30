@@ -1,19 +1,25 @@
-﻿# R-08 (borrador) — Ensayo 2 defensa completa
+﻿# R-08 (borrador) — Ensayo 2 de la defensa completa
 
-> **Estado:** BORRADOR. **Issue:** #96 · **Hito:** MG · **Revisor:** Stakeholders
-
-## Objetivo
-Ensayo completo con demo + exposición cronometrada + preguntas del tribunal.
+> **Estado:** BORRADOR. **Issue:** #96 · **Hito:** M4  
+> **Aceptación:** demo + exposición cronometrada + preguntas del tribunal.
 
 ## Checklist
-- [ ] Confirmar disponibilidad de equipo y stakeholders (festivos).
-- [ ] Entorno demo limpio (URL desplegada o local estable) verificado.
-- [ ] Guion cronometrado: intro, problema, demo, arquitectura, privacidad, evaluación, cierre.
-- [ ] Roles de intervención asignados (quién presenta cada bloque).
-- [ ] Demo repetida al menos 1 vez antes del ensayo.
-- [ ] Preguntas difíciles preparadas (ver R-09).
-- [ ] Lista de ajustes capturada durante ensayo.
-- [ ] Ajustes cerrados el mismo día o convertidos en issues con owner.
 
-## Evidencia
-- Fecha/hora, asistentes, duración, incidencias, acciones.
+- [ ] Guion actualizado (R-05) y reparto de intervenciones confirmado.
+- [ ] Demo en entorno limpio (o URL estable) con seed reproducible.
+- [ ] Cronómetro por bloque: contexto, demo, arquitectura, IA/privacidad, cierre.
+- [ ] Preguntas del tribunal simuladas (técnicas, producto, privacidad/GDPR, límites IA).
+- [ ] Registro de incidencias y acciones correctivas.
+- [ ] Evidencia: fecha, commit SHA, participantes, duración, resultado.
+
+## Registro
+
+| Fecha | Commit SHA | Entorno | Duración | Resultado | Incidencias | Acciones |
+|---|---|---|---:|---|---|---|
+| TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+## Riesgos a vigilar
+
+- Exceder tiempo.
+- Dependencia de servicio externo/LLM.
+- Datos no deterministas en demo.

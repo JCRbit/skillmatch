@@ -1,21 +1,33 @@
-﻿# R-09 (borrador) — Ensayo 3: preguntas difíciles y plan B
+﻿# R-09 (borrador) — Ensayo 3: preguntas difíciles, cambio de intervinientes y plan B
 
-> **Estado:** BORRADOR. **Issue:** #101 · **Hito:** MG
+> **Estado:** BORRADOR. **Issue:** #101 · **Hito:** MG  
+> **Aceptación:** equipo puede responder preguntas difíciles, cambiar intervinientes y ejecutar demo en modo sin LLM / plan B.
 
-## Preguntas difíciles (preparar respuestas)
-- ¿Por qué no usan el score como decisión automática?
-- ¿Cómo evitan fuga de datos entre tenants?
-- ¿Qué pasa si el LLM/RAG falla o no hay conexión?
-- ¿Cómo validan que el matching no discrimina?
-- ¿Qué es real vs. mock/provisional?
-- ¿Cómo garantizan reproducibilidad de métricas?
+## 1) Preguntas difíciles (banco mínimo)
 
-## Plan B de demo
-- [ ] Grabación/video de respaldo con mismo commit.
-- [ ] Dataset seed local listo.
-- [ ] Modo sin LLM: mostrar matching por reglas/evidencias y explicación determinista.
-- [ ] Runbook de recuperación rápida (restart servicios, reset DB, seed).
+- [ ] ¿Por qué el score no es una probabilidad de contratación?
+- [ ] ¿Cómo evitáis fuga de PII antes del match mutuo?
+- [ ] ¿Qué pasa si el RAG no encuentra evidencia?
+- [ ] ¿Qué hacéis ante prompt injection en CV/ofertas?
+- [ ] ¿Qué parte es determinista y qué parte es asistida por IA?
+- [ ] ¿Qué limitaciones tiene el dataset sintético/gold set?
 
-## Cambio de intervinientes
-- [ ] Cada bloque tiene backup presenter.
-- [ ] Guion compartido en repo/docs.
+## 2) Cambio de intervinientes
+
+- [ ] Cada bloque tiene backup asignado.
+- [ ] Guion y comandos compartidos en repo/docs.
+- [ ] Ensayo con al menos un cambio de presentador.
+
+## 3) Plan B (sin LLM / sin servicio externo)
+
+- [ ] Demo local con Docker + seed sintético.
+- [ ] Desactivar/omitir funciones LLM y mostrar fallback determinista.
+- [ ] Capturas/video de respaldo por si falla red/despliegue.
+- [ ] Checklist de rollback a imagen/tag anterior.
+
+## Registro
+
+| Fecha | Commit SHA | Escenario | Resultado | Incidencias | Acción |
+|---|---|---|---|---|---|
+| TBD | TBD | Cambio interviniente | TBD | TBD | TBD |
+| TBD | TBD | Sin LLM / plan B | TBD | TBD | TBD |
