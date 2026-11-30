@@ -98,3 +98,33 @@ def test_synthetic_dataset_v2_date_coherence() -> None:
         assert start <= end, project["project_id"]
         assert abs((reference - start).days) <= 365
         assert abs((reference - end).days) <= 365
+
+
+def test_synthetic_dataset_v2_vacancy_schema_consistency() -> None:
+    vacancies = _load("vacancies.json")
+    expected_keys = [
+        "vacancy_id",
+        "company_id",
+        "title",
+        "description",
+        "seniority",
+        "location",
+        "modality",
+        "contract_type",
+        "salary_min",
+        "salary_max",
+        "salary_currency",
+        "essential_skills",
+        "desirable_skills",
+        "languages",
+        "status",
+        "published_at",
+        "expires_at",
+        "source",
+    ]
+    for vacancy in vacancies:
+        assert list(vacancy.keys()) == expected_keys, (
+            f"{vacancy['vacancy_id']} has inconsistent keys: {list(vacancy.keys())}"
+        )
+        assert vacancy["salary_currency"] == "EUR"
+        assert isinstance(vacancy["languages"], list)
