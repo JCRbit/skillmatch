@@ -20,12 +20,11 @@ export function CandidateOpportunitiesBoard({
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setError(null)
 
     fetcher(accessToken)
       .then((items) => {
         if (!active) return
+        setError(null)
         setVacancies(items.filter((item) => item.status === 'open' || item.status === 'draft'))
       })
       .catch((err: unknown) => {
