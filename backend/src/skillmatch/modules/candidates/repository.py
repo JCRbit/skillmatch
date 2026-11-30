@@ -14,6 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from skillmatch.modules.candidates.models import (
     CandidateConsent,
     CandidateProfile,
+    CandidateProject,
+    CandidateProjectEvidence,
+    CandidateProjectEvidenceAudit,
     CandidateSkill,
 )
 
@@ -39,8 +42,17 @@ class CandidateRepository:
         )
         return result.scalar_one_or_none()
 
-    def add(self, entity: CandidateProfile | CandidateSkill) -> None:
-        """Stage a new profile or skill for insertion."""
+    def add(
+        self,
+        entity: (
+            CandidateProfile
+            | CandidateSkill
+            | CandidateProject
+            | CandidateProjectEvidence
+            | CandidateProjectEvidenceAudit
+        ),
+    ) -> None:
+        """Stage a new entity for insertion."""
         self._session.add(entity)
 
     async def delete_profile(self, profile: CandidateProfile) -> None:
@@ -114,6 +126,103 @@ class CandidateRepository:
         """Stage the deletion of one skill."""
         await self._session.delete(skill)
 
+    # --------------------------------------------------------------------- projects (S-06)
+    async def list_projects(self, profile_id: int) -> Sequence[CandidateProject]:
+        """Return projects of a profile ordered by newest project date, then id."""
+        result = await self._session.execute(
+            select(CandidateProject)
+            .where(CandidateProject.candidate_id == profile_id)
+            .order_by(CandidateProject.project_date.desc(), CandidateProject.id.desc())
+        )
+        return result.scalars().all()
+
+    async def get_project_owner_id(self, project_id: int) -> int | None:
+        """Return the user_id that owns a project."""
+        result = await self._session.execute(
+            select(CandidateProfile.user_id)
+            .join(CandidateProject, CandidateProject.candidate_id == CandidateProfile.id)
+            .where(CandidateProject.id == project_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_owned_project(self, project_id: int, user_id: int) -> CandidateProject | None:
+        """Return a project only if it belongs to this user's profile."""
+        result = await self._session.execute(
+            select(CandidateProject)
+            .join(CandidateProfile, CandidateProject.candidate_id == CandidateProfile.id)
+            .where(CandidateProject.id == project_id, CandidateProfile.user_id == user_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def delete_project(self, project: CandidateProject) -> None:
+        """Stage deletion of a project."""
+        await self._session.delete(project)
+
+    # --------------------------------------------------------------------- evidences (S-07)
+    async def list_evidences(self, project_id: int) -> Sequence[CandidateProjectEvidence]:
+        """Return evidences for a project."""
+        result = await self._session.execute(
+            select(CandidateProjectEvidence)
+            .where(CandidateProjectEvidence.project_id == project_id)
+            .order_by(CandidateProjectEvidence.id.asc())
+        )
+        return result.scalars().all()
+
+    async def get_evidence_owner_id(self, evidence_id: int) -> int | None:
+        """Return user_id owner of an evidence."""
+        result = await self._session.execute(
+            select(CandidateProfile.user_id)
+            .join(CandidateProject, CandidateProject.candidate_id == CandidateProfile.id)
+            .join(
+                CandidateProjectEvidence,
+                CandidateProjectEvidence.project_id == CandidateProject.id,
+            )
+            .where(CandidateProjectEvidence.id == evidence_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_owned_evidence(
+        self, evidence_id: int, user_id: int
+    ) -> CandidateProjectEvidence | None:
+        """Return an evidence only if owned by user."""
+        result = await self._session.execute(
+            select(CandidateProjectEvidence)
+            .join(CandidateProject, CandidateProjectEvidence.project_id == CandidateProject.id)
+            .join(CandidateProfile, CandidateProject.candidate_id == CandidateProfile.id)
+            .where(
+                CandidateProjectEvidence.id == evidence_id,
+                CandidateProfile.user_id == user_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def get_evidence_by_project_canonical(
+        self, project_id: int, canonical_id: str
+    ) -> CandidateProjectEvidence | None:
+        """Return evidence by project and canonical skill id."""
+        result = await self._session.execute(
+            select(CandidateProjectEvidence).where(
+                CandidateProjectEvidence.project_id == project_id,
+                CandidateProjectEvidence.canonical_id == canonical_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
+    def add_audit(self, audit: CandidateProjectEvidenceAudit) -> None:
+        """Stage an evidence audit record."""
+        self._session.add(audit)
+
+    async def list_evidence_audits(
+        self, evidence_id: int
+    ) -> Sequence[CandidateProjectEvidenceAudit]:
+        """Return audit trail for an evidence."""
+        result = await self._session.execute(
+            select(CandidateProjectEvidenceAudit)
+            .where(CandidateProjectEvidenceAudit.evidence_id == evidence_id)
+            .order_by(CandidateProjectEvidenceAudit.id.asc())
+        )
+        return result.scalars().all()
+
     async def list_consents(self, profile_id: int) -> Sequence[CandidateConsent]:
         """Return the stored consent rows of a profile, ordered by purpose."""
         result = await self._session.execute(
@@ -136,3 +245,14 @@ class CandidateRepository:
     def add_consent(self, consent: CandidateConsent) -> None:
         """Stage a new consent row for insertion."""
         self._session.add(consent)
+
+    async def get_profile_by_id(self, profile_id: int) -> CandidateProfile | None:
+        """Return a profile by its id, whoever owns it.
+
+        Used by the pseudonymised projection, which is the only read that is not scoped to the
+        owner: the caller must check that the profile is shared before building a response.
+        """
+        result = await self._session.execute(
+            select(CandidateProfile).where(CandidateProfile.id == profile_id)
+        )
+        return result.scalar_one_or_none()
