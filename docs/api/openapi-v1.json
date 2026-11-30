@@ -1511,6 +1511,16 @@
               }
             }
           },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The request body or parameters are invalid.",
             "content": {
