@@ -56,15 +56,68 @@ class CandidateRepository:
         self._session.add(entity)
 
     async def delete_profile(self, profile: CandidateProfile) -> None:
-        """Stage the deletion of a profile and of all its skills.
+        """Stage the deletion of a profile and of every row that depends on it.
 
-        Skills are removed explicitly instead of relying on ``ON DELETE CASCADE`` so the result
-        is the same on every database, including SQLite without foreign-key enforcement.
+        Dependents are removed explicitly instead of relying on ``ON DELETE CASCADE`` so the
+        result is the same on every database, including SQLite without foreign-key enforcement.
         """
-        await self._session.execute(
-            delete(CandidateSkill).where(CandidateSkill.candidate_id == profile.id)
-        )
+        await self.delete_candidate_dependents(profile.id)
         await self._session.delete(profile)
+
+    async def delete_candidate_dependents(self, candidate_id: int) -> None:
+        """Stage the deletion of everything that hangs from a candidate id, except the profile.
+
+        Children go before parents: evidence history, evidences, projects, consents, skills.
+        The statement set is idempotent, which lets the lifecycle destination reuse it to sweep
+        rows left behind by an interrupted or buggy deletion.
+        """
+        project_ids = select(CandidateProject.id).where(
+            CandidateProject.candidate_id == candidate_id
+        )
+        await self._session.execute(
+            delete(CandidateProjectEvidenceAudit).where(
+                CandidateProjectEvidenceAudit.project_id.in_(project_ids)
+            )
+        )
+        await self._session.execute(
+            delete(CandidateProjectEvidence).where(
+                CandidateProjectEvidence.candidate_id == candidate_id
+            )
+        )
+        await self._session.execute(
+            delete(CandidateProject).where(CandidateProject.candidate_id == candidate_id)
+        )
+        await self._session.execute(
+            delete(CandidateConsent).where(CandidateConsent.candidate_id == candidate_id)
+        )
+        await self._session.execute(
+            delete(CandidateSkill).where(CandidateSkill.candidate_id == candidate_id)
+        )
+
+    async def count_candidate_dependents(self, candidate_id: int) -> int:
+        """Count the rows that hang from a candidate id and should not outlive the profile.
+
+        Evidence history is reached through its project, so it is not counted once the projects
+        are gone; the deletion removes it before the projects.
+        """
+        counts = (
+            select(func.count())
+            .select_from(CandidateConsent)
+            .where(CandidateConsent.candidate_id == candidate_id),
+            select(func.count())
+            .select_from(CandidateSkill)
+            .where(CandidateSkill.candidate_id == candidate_id),
+            select(func.count())
+            .select_from(CandidateProject)
+            .where(CandidateProject.candidate_id == candidate_id),
+            select(func.count())
+            .select_from(CandidateProjectEvidence)
+            .where(CandidateProjectEvidence.candidate_id == candidate_id),
+        )
+        total = 0
+        for statement in counts:
+            total += (await self._session.execute(statement)).scalar_one()
+        return total
 
     async def list_skills(self, profile_id: int) -> Sequence[CandidateSkill]:
         """Return the skills of a profile ordered by name."""
@@ -155,7 +208,21 @@ class CandidateRepository:
         return result.scalar_one_or_none()
 
     async def delete_project(self, project: CandidateProject) -> None:
-        """Stage deletion of a project."""
+        """Stage deletion of a project together with its evidences and their history.
+
+        They are removed explicitly, not through ``ON DELETE CASCADE``, so no evidence survives
+        its project on a database that does not enforce foreign keys.
+        """
+        await self._session.execute(
+            delete(CandidateProjectEvidenceAudit).where(
+                CandidateProjectEvidenceAudit.project_id == project.id
+            )
+        )
+        await self._session.execute(
+            delete(CandidateProjectEvidence).where(
+                CandidateProjectEvidence.project_id == project.id
+            )
+        )
         await self._session.delete(project)
 
     # --------------------------------------------------------------------- evidences (S-07)
