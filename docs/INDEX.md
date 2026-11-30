@@ -57,6 +57,18 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) â€” Snapshot del backlog de producto de la v5.0 (`US-01`â€¦`US-18`, MoSCoW) y Definition of Ready; el tracker vivo estÃ¡ en GitHub Issues/Projects.
 - [NARRATIVE_V0.md](NARRATIVE_V0.md) â€” Narrativa v0 (problema, propuesta de valor y lÃ­mites honestos para sesiÃ³n transversal, `[R-03]`).
 - [SPRINT_PLANNING_B.md](SPRINT_PLANNING_B.md) — Acta de planificación del Sprint B / Hito M2 ([G-04], issue #42).
+- [PROJECT_CHARTER.md](PROJECT_CHARTER.md) — Identidad, roles, principios, criterios de éxito, MVP, fuera de alcance, restricciones y supuestos.
+- [RACI.md](RACI.md) — Matriz RACI inicial (equipo técnico propuesto, aún por validar).
+- [TEAM_WORKING_AGREEMENT.md](TEAM_WORKING_AGREEMENT.md) — Roles (PO/SM), reparto inicial, cadencia sugerida y acuerdos de trabajo con agentes.
+- [ROADMAP_6_WEEKS.md](ROADMAP_6_WEEKS.md) — Cronograma 2 nov.–11 dic. 2026 con gating; salidas por semana.
+- [QUALITY_GATES.md](QUALITY_GATES.md) — Checks de pull request y objetivo de merge.
+- [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) — Criterios de terminación (`VERIFIED` solo con evidencia de test o demo reproducible).
+- [PRODUCT_NAME_DECISION.md](PRODUCT_NAME_DECISION.md) — Decisión pendiente del nombre público (`PENDING_PO_DECISION`); `SkillMatch` sigue siendo codename provisional.
+- **Propuesta Integral Bilateral MVP v5.0** — documento rector de alcance y ejecución (externo al repositorio, disponible en el canal del equipo). Origen de las decisiones `D-01`…`D-12`, del backlog `US-01`…`US-18`, del equipo/RACI, de la metodología y de la demo.
+- [DECISION_LOG.md](DECISION_LOG.md) — Decisiones de producto y proceso (`D-01`…`D-12`) con estado, responsable, evidencia y fecha de revisión.
+- [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) — Snapshot del backlog de producto de la v5.0 (`US-01`…`US-18`, MoSCoW) y Definition of Ready; el tracker vivo está en GitHub Issues/Projects.
+- [NARRATIVE_V0.md](NARRATIVE_V0.md) — Narrativa v0 (problema, propuesta de valor y límites honestos para sesión transversal, `[R-03]`).
+- [SPRINT_REVIEW_B.md](SPRINT_REVIEW_B.md) — Preparación y acta de Sprint Review B / Hito M2 (`[V-02]`).
 
 
 ## 6. OperaciÃ³n y desarrollo
