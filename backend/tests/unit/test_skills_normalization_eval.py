@@ -54,3 +54,28 @@ def test_normalization_unknown_terms_do_not_map_to_wrong_canonical() -> None:
     for row in unknown_rows:
         got = resolve_alias(row["input_term"], alias_index)
         assert got is None, f"Unknown term {row['input_term']!r} must resolve to None, got {got!r}"
+
+
+def test_false_friend_terms_map_to_expected_canonical() -> None:
+    """False-friend lookalikes must resolve to their own canonical ID.
+
+    These assertions are independent from the overall accuracy threshold so
+    critical distinctions (e.g. Java vs JavaScript) cannot slip under 95%.
+    """
+    alias_index = build_alias_index(load_taxonomy())
+    rows = _load_eval_rows()
+    false_friend_rows = [r for r in rows if r.get("case_type") == "false_friend"]
+    assert false_friend_rows, "Eval list must include explicitly tagged false_friend cases"
+
+    failures: list[str] = []
+    for row in false_friend_rows:
+        input_term = row["input_term"]
+        expected = row["expected_canonical_id"]
+        got = resolve_alias(input_term, alias_index) or ""
+        if got != expected:
+            failures.append(
+                f"input={input_term!r} expected={expected!r} got={got!r} "
+                f"case_type={row.get('case_type', '')}"
+            )
+
+    assert not failures, "False-friend mappings failed:\n" + "\n".join(failures)

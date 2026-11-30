@@ -14,7 +14,7 @@ Columns:
 ## Contract
 - **Hit**: `resolve_alias(input_term)` returns the expected canonical ID.
 - **Unknown/unresolved**: expected is empty and resolver must return `None`. It must **not** guess an incorrect canonical skill.
-- **False friends**: lookalike skills must resolve to their own canonical ID (e.g., Java != JavaScript).
+- **False friends**: lookalike skills must resolve to their own canonical ID (e.g., Java != JavaScript). These rows are explicitly tagged as `case_type=false_friend` in the CSV and asserted individually in tests, independently of the overall accuracy threshold.
 
 ## Scope
 Included: conservative normalization already implemented (`casefold` + whitespace collapse) and exact alias resolution against the S-01 taxonomy.
@@ -29,4 +29,4 @@ cd backend
 uv run pytest tests/unit/test_skills_normalization_eval.py -q
 ```
 
-The test fails if accuracy is below 95% or if any unknown term maps to a canonical skill.
+The tests fail if accuracy is below 95%, if any unknown term maps to a canonical skill, or if any explicitly tagged `false_friend` case resolves incorrectly.

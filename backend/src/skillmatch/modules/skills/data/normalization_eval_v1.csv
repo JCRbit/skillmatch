@@ -312,3 +312,10 @@ Java Script,,unknown
 SkillInventada,,unknown
 programming rocket,,unknown
 unknown_skill_xyz,,unknown
+Java,java,false_friend
+java,java,false_friend
+JavaScript,javascript,false_friend
+javascript,javascript,false_friend
+JS,javascript,false_friend
+C#,csharp,false_friend
+C++,cpp,false_friend
