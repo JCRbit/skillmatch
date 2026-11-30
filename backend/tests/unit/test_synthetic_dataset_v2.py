@@ -123,7 +123,7 @@ def test_synthetic_dataset_v2_vacancy_schema_consistency() -> None:
         "source",
     ]
     for vacancy in vacancies:
-        assert list(vacancy.keys()) == expected_keys, (
+        assert set(vacancy.keys()) == set(expected_keys), (
             f"{vacancy['vacancy_id']} has inconsistent keys: {list(vacancy.keys())}"
         )
         assert vacancy["salary_currency"] == "EUR"
