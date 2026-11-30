@@ -61,6 +61,7 @@ from skillmatch.modules.identity.models import User, UserRole
 router = APIRouter(prefix="/candidates", tags=["candidates"])
 
 TalentDep = Annotated[User, Depends(require_roles(UserRole.TALENTO))]
+CompanyUserDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
 """The authenticated candidate. Any other role is answered with ``403 permission_denied``."""
 
 CompanyDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
@@ -78,7 +79,6 @@ def _safe_evidence_audit_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
     public_fields = ("canonical_id", "skill_label", "matched_term", "source", "status")
     safe_snapshot = {field: snapshot[field] for field in public_fields if field in snapshot}
 
-    # Support both older raw snapshots and snapshots already using note_present.
     note_present = snapshot.get("note_present")
     if isinstance(note_present, bool):
         safe_snapshot["note_present"] = note_present
@@ -463,7 +463,7 @@ async def set_consent(
     response_model_exclude_none=True,
 )
 async def read_projection(
-    candidate_id: CandidateIdPath, service: CandidateServiceDep
+    candidate_id: CandidateIdPath, viewer: CompanyUserDep, service: CandidateServiceDep
 ) -> dict[str, Any]:
     """Return the pseudonymised profile a company may see (US-15, FR-012).
 
@@ -471,4 +471,4 @@ async def read_projection(
     are present: there is no identity, contact or link field, and a profile that is not shared
     answers ``404``, exactly like one that does not exist.
     """
-    return await service.get_projection(candidate_id)
+    return await service.get_projection(candidate_id, viewer_user_id=viewer.id)

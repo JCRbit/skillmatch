@@ -23,6 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
+skillmatch-lifecycle = "skillmatch.cli.lifecycle:main"
 skillmatch-seed = "skillmatch.cli.seed:main"
 
 [dependency-groups]
