@@ -3,6 +3,11 @@
 > **Estado:** BORRADOR. **Issue:** #101 · **Hito:** MG  
 > **Aceptación:** equipo puede responder preguntas difíciles, cambiar intervinientes y ejecutar demo en modo sin LLM / plan B.
 
+## Estado conocido (2026-11-30)
+- Main en `4f01b99`; PRs abiertos #148/#147/#146/#145/#142/#140/#139/#144.
+- Smoke local parcial OK; Q-04 pendiente de 3 corridas E2E/UI completas.
+- Plan B local (Docker + seed v1) ya verificado parcialmente.
+
 ## 1) Preguntas difíciles (banco mínimo)
 
 - [ ] ¿Por qué el score no es una probabilidad de contratación?
