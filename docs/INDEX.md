@@ -26,6 +26,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
+- [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01): documento publicado, ejemplos/mocks y política de freeze; qué es un cambio incompatible (parámetros, cuerpos, tipos, enums, `$ref`) y cómo se abre la v2.
 
 Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proceso no van aquí: están en [DECISION_LOG.md](DECISION_LOG.md).
 
