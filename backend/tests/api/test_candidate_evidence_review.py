@@ -146,9 +146,23 @@ def test_evidence_confirm_correct_withdraw_leaves_audit_trail(
     assert audit.status_code == 200, audit.text
     actions = [item["action"] for item in audit.json()]
     assert actions == ["confirm", "correct", "withdraw"]
-    assert audit.json()[0]["from_status"] == "proposed"
-    assert audit.json()[0]["to_status"] == "confirmed"
-    assert audit.json()[-1]["to_status"] == "withdrawn"
+    entries = audit.json()
+    assert entries[0]["from_status"] == "proposed"
+    assert entries[0]["to_status"] == "confirmed"
+    assert entries[-1]["to_status"] == "withdrawn"
+
+    # The API exposes only whether a note existed, never its contents.
+    assert entries[1]["before"]["note_present"] is False
+    assert entries[1]["after"]["note_present"] is True
+    assert entries[-1]["before"]["note_present"] is True
+    assert entries[-1]["after"]["note_present"] is True
+
+    for entry in entries:
+        for snapshot_name in ("before", "after"):
+            assert "note" not in entry[snapshot_name]
+
+    assert "Uso principal en APIs" not in audit.text
+    assert "No quiero mostrarla" not in audit.text
 
 
 def test_evidence_review_is_owner_scoped(
@@ -258,6 +272,60 @@ def test_evidence_correct_duplicate_canonical_returns_conflict(
         headers=ana,
     )
     assert_problem(response, status=409, code="evidence_canonical_id_conflict")
+
+
+def test_evidence_note_can_be_cleared_and_omitted_note_is_preserved(
+    account_client: TestClient, ana: Headers
+) -> None:
+    project = _create_project(account_client, ana)
+    project_id = project["id"]
+    evidences = account_client.get(f"{PROJECTS}/{project_id}/evidences", headers=ana).json()
+    python_ev = next(e for e in evidences if e["canonical_id"] == "python")
+    evidence_url = f"{PROJECTS}/{project_id}/evidences/{python_ev['id']}"
+
+    # Set a note.
+    created = account_client.patch(
+        evidence_url,
+        json={"action": "correct", "note": "nota privada de prueba"},
+        headers=ana,
+    )
+    assert created.status_code == 200, created.text
+    assert created.json()["note"] == "nota privada de prueba"
+
+    # Omitting note must preserve its current value.
+    preserved = account_client.patch(
+        evidence_url,
+        json={"action": "confirm"},
+        headers=ana,
+    )
+    assert preserved.status_code == 200, preserved.text
+    assert preserved.json()["note"] == "nota privada de prueba"
+
+    # Explicit null must clear it, even when no other correction field changes.
+    cleared = account_client.patch(
+        evidence_url,
+        json={"action": "correct", "note": None},
+        headers=ana,
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["note"] is None
+
+    audit = account_client.get(f"{evidence_url}/audit", headers=ana)
+    assert audit.status_code == 200, audit.text
+
+    entries = audit.json()
+    assert len(entries) == 3
+    assert entries[0]["after"]["note_present"] is True
+    assert entries[1]["before"]["note_present"] is True
+    assert entries[1]["after"]["note_present"] is True
+    assert entries[2]["before"]["note_present"] is True
+    assert entries[2]["after"]["note_present"] is False
+
+    for entry in entries:
+        for snapshot_name in ("before", "after"):
+            assert "note" not in entry[snapshot_name]
+
+    assert "nota privada de prueba" not in audit.text
 
 
 def test_pending_evidence_removed_when_no_longer_detected(

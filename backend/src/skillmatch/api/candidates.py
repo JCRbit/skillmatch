@@ -72,6 +72,22 @@ SkillIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of a
 ProjectIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of a project.")]
 EvidenceIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of an evidence.")]
 
+
+def _safe_evidence_audit_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Expose only non-sensitive evidence metadata in an audit snapshot."""
+    public_fields = ("canonical_id", "skill_label", "matched_term", "source", "status")
+    safe_snapshot = {field: snapshot[field] for field in public_fields if field in snapshot}
+
+    # Support both older raw snapshots and snapshots already using note_present.
+    note_present = snapshot.get("note_present")
+    if isinstance(note_present, bool):
+        safe_snapshot["note_present"] = note_present
+    elif "note" in snapshot:
+        safe_snapshot["note_present"] = snapshot["note"] is not None
+
+    return safe_snapshot
+
+
 CandidateIdPath = Annotated[
     int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of a candidate profile.")
 ]
@@ -355,7 +371,7 @@ async def list_evidences(
 @router.patch(
     "/me/projects/{project_id}/evidences/{evidence_id}",
     summary="Review an evidence signal",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 409, 422),
 )
 async def review_evidence(
     project_id: ProjectIdPath,
@@ -391,8 +407,8 @@ async def list_evidence_audit(
             action=a.action,
             from_status=a.from_status,  # type: ignore[arg-type]
             to_status=a.to_status,  # type: ignore[arg-type]
-            before=a.before,
-            after=a.after,
+            before=_safe_evidence_audit_snapshot(a.before),
+            after=_safe_evidence_audit_snapshot(a.after),
             created_at=a.created_at,
         )
         for a in audits
