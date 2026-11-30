@@ -239,7 +239,12 @@ class CandidateProjectEvidence(Base):
 
 
 class CandidateProjectEvidenceAudit(Base):
-    """Append-only audit trail for evidence review actions."""
+    """Append-only audit trail for evidence review actions.
+
+    Current behavior: audit rows are deleted by FK cascades when the related
+    evidence, project, or actor user is deleted. Long-term retention/archival
+    policy is a follow-up product/compliance decision.
+    """
 
     __tablename__ = "candidate_project_evidence_audits"
 
