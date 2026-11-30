@@ -19,46 +19,46 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
   const [seniority, setSeniority] = useState<SeniorityLevel>('junior')
 
   const [essentialInput, setEssentialInput] = useState('')
-  const [essentialRequirements, setEssentialRequirements] = useState<string[]>([])
+  const [essentialSkills, setEssentialSkills] = useState<string[]>([])
 
   const [desirableInput, setDesirableInput] = useState('')
-  const [desirableRequirements, setDesirableRequirements] = useState<string[]>([])
+  const [desirableSkills, setDesirableSkills] = useState<string[]>([])
 
   const [location, setLocation] = useState('Madrid')
-  const [mode, setMode] = useState<WorkMode>('hybrid')
-  const [contractType, setContractType] = useState<ContractType>('indefinido')
+  const [workMode, setWorkMode] = useState<WorkMode>('hybrid')
+  const [contractType, setContractType] = useState<ContractType>('full_time')
   const [salaryMin, setSalaryMin] = useState('')
   const [salaryMax, setSalaryMax] = useState('')
-  const [currency, setCurrency] = useState('EUR')
-  const [status, setStatus] = useState<VacancyStatus>('published')
+  const [salaryCurrency, setSalaryCurrency] = useState('EUR')
+  const [status, setStatus] = useState<VacancyStatus>('open')
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  function addEssentialRequirement() {
+  function addEssentialSkill() {
     const trimmed = essentialInput.trim()
     if (!trimmed) return
-    if (!essentialRequirements.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
-      setEssentialRequirements((prev) => [...prev, trimmed])
+    if (!essentialSkills.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      setEssentialSkills((prev) => [...prev, trimmed])
     }
     setEssentialInput('')
   }
 
-  function removeEssentialRequirement(target: string) {
-    setEssentialRequirements((prev) => prev.filter((item) => item !== target))
+  function removeEssentialSkill(target: string) {
+    setEssentialSkills((prev) => prev.filter((item) => item !== target))
   }
 
-  function addDesirableRequirement() {
+  function addDesirableSkill() {
     const trimmed = desirableInput.trim()
     if (!trimmed) return
-    if (!desirableRequirements.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
-      setDesirableRequirements((prev) => [...prev, trimmed])
+    if (!desirableSkills.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      setDesirableSkills((prev) => [...prev, trimmed])
     }
     setDesirableInput('')
   }
 
-  function removeDesirableRequirement(target: string) {
-    setDesirableRequirements((prev) => prev.filter((item) => item !== target))
+  function removeDesirableSkill(target: string) {
+    setDesirableSkills((prev) => prev.filter((item) => item !== target))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -78,7 +78,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       setErrorMessage('La descripcion del puesto debe detallar responsabilidades (minimo 15 caracteres).')
       return
     }
-    if (essentialRequirements.length === 0) {
+    if (essentialSkills.length === 0) {
       setErrorMessage('Anade al menos un requisito esencial para poder evaluar el encaje con evidencia.')
       return
     }
@@ -86,12 +86,19 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
     const parsedMin = salaryMin.trim() === '' ? null : Number(salaryMin)
     const parsedMax = salaryMax.trim() === '' ? null : Number(salaryMax)
 
-    if ((parsedMin !== null && Number.isNaN(parsedMin)) || (parsedMax !== null && Number.isNaN(parsedMax))) {
-      setErrorMessage('El rango salarial debe contener importes numericos validos.')
+    if (
+      (parsedMin !== null && (!Number.isFinite(parsedMin) || !Number.isInteger(parsedMin))) ||
+      (parsedMax !== null && (!Number.isFinite(parsedMax) || !Number.isInteger(parsedMax)))
+    ) {
+      setErrorMessage('El rango salarial debe contener importes enteros validos.')
       return
     }
     if (parsedMin !== null && parsedMin < 0) {
       setErrorMessage('El salario minimo no puede ser negativo.')
+      return
+    }
+    if (parsedMax !== null && parsedMax < 0) {
+      setErrorMessage('El salario maximo no puede ser negativo.')
       return
     }
     if (parsedMin !== null && parsedMax !== null && parsedMin > parsedMax) {
@@ -99,20 +106,20 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       return
     }
 
+    const hasSalary = parsedMin !== null || parsedMax !== null
+
     const payload: VacancyCreatePayload = {
       title: cleanTitle,
       description: cleanDescription,
       seniority,
-      essential_requirements: essentialRequirements,
-      desirable_requirements: desirableRequirements,
-      objective_conditions: {
-        location: cleanLocation || 'Remoto / Espana',
-        mode,
-        contract_type: contractType,
-        salary_min: parsedMin,
-        salary_max: parsedMax,
-        currency,
-      },
+      location: cleanLocation || null,
+      work_mode: workMode,
+      contract_type: contractType,
+      salary_min: parsedMin,
+      salary_max: parsedMax,
+      salary_currency: hasSalary ? salaryCurrency : null,
+      essential_skills: essentialSkills,
+      desirable_skills: desirableSkills,
       status,
     }
 
@@ -121,8 +128,8 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       setSuccessMessage('Vacante guardada correctamente.')
       setTitle('')
       setDescription('')
-      setEssentialRequirements([])
-      setDesirableRequirements([])
+      setEssentialSkills([])
+      setDesirableSkills([])
       setSalaryMin('')
       setSalaryMax('')
     } catch (error) {
@@ -191,24 +198,24 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault()
-                addEssentialRequirement()
+                addEssentialSkill()
               }
             }}
           />
-          <button type="button" className="btn-secondary" onClick={addEssentialRequirement}>
+          <button type="button" className="btn-secondary" onClick={addEssentialSkill}>
             Anadir esencial
           </button>
         </div>
 
-        {essentialRequirements.length > 0 ? (
+        {essentialSkills.length > 0 ? (
           <ul className="tag-list" aria-label="Lista de requisitos esenciales">
-            {essentialRequirements.map((req) => (
+            {essentialSkills.map((req) => (
               <li key={req} className="tag-chip tag-essential">
                 <span>{req}</span>
                 <button
                   type="button"
                   aria-label={`Eliminar requisito esencial ${req}`}
-                  onClick={() => removeEssentialRequirement(req)}
+                  onClick={() => removeEssentialSkill(req)}
                 >
                   x
                 </button>
@@ -236,24 +243,24 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault()
-                addDesirableRequirement()
+                addDesirableSkill()
               }
             }}
           />
-          <button type="button" className="btn-secondary" onClick={addDesirableRequirement}>
+          <button type="button" className="btn-secondary" onClick={addDesirableSkill}>
             Anadir deseable
           </button>
         </div>
 
-        {desirableRequirements.length > 0 ? (
+        {desirableSkills.length > 0 ? (
           <ul className="tag-list" aria-label="Lista de requisitos deseables">
-            {desirableRequirements.map((req) => (
+            {desirableSkills.map((req) => (
               <li key={req} className="tag-chip tag-desirable">
                 <span>{req}</span>
                 <button
                   type="button"
                   aria-label={`Eliminar requisito deseable ${req}`}
-                  onClick={() => removeDesirableRequirement(req)}
+                  onClick={() => removeDesirableSkill(req)}
                 >
                   x
                 </button>
@@ -271,7 +278,11 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         <div className="form-grid">
           <label className="form-field">
             <span>Modalidad de trabajo</span>
-            <select name="mode" value={mode} onChange={(event) => setMode(event.target.value as WorkMode)}>
+            <select
+              name="work_mode"
+              value={workMode}
+              onChange={(event) => setWorkMode(event.target.value as WorkMode)}
+            >
               <option value="remote">Remoto</option>
               <option value="hybrid">Hibrido</option>
               <option value="onsite">Presencial</option>
@@ -296,9 +307,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               value={contractType}
               onChange={(event) => setContractType(event.target.value as ContractType)}
             >
-              <option value="indefinido">Indefinido</option>
-              <option value="practicas">Practicas / Formacion</option>
-              <option value="determinado">Temporal</option>
+              <option value="full_time">Tiempo completo</option>
+              <option value="part_time">Tiempo parcial</option>
+              <option value="internship">Practicas / Formacion</option>
               <option value="freelance">Freelance / Mercantil</option>
             </select>
           </label>
@@ -310,8 +321,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               value={status}
               onChange={(event) => setStatus(event.target.value as VacancyStatus)}
             >
-              <option value="published">Publicada</option>
+              <option value="open">Abierta / Publicada</option>
               <option value="draft">Borrador</option>
+              <option value="closed">Cerrada</option>
             </select>
           </label>
         </div>
@@ -345,7 +357,11 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
 
           <label className="form-field">
             <span>Divisa</span>
-            <select name="currency" value={currency} onChange={(event) => setCurrency(event.target.value)}>
+            <select
+              name="salary_currency"
+              value={salaryCurrency}
+              onChange={(event) => setSalaryCurrency(event.target.value)}
+            >
               <option value="EUR">EUR</option>
               <option value="USD">USD</option>
               <option value="GBP">GBP</option>
