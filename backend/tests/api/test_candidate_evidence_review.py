@@ -328,7 +328,6 @@ def test_evidence_note_can_be_cleared_and_omitted_note_is_preserved(
     assert "nota privada de prueba" not in audit.text
 
 
-
 def test_pending_evidence_removed_when_no_longer_detected(
     account_client: TestClient, ana: Headers
 ) -> None:
