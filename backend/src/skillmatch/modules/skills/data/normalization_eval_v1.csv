@@ -1,0 +1,321 @@
+input_term,expected_canonical_id,case_type
+Programación con Python,python,skill_name
+Python,python,alias
+python,python,canonical_id
+Programación con Java,java,skill_name
+Java,java,alias
+java,java,canonical_id
+Programación con JavaScript,javascript,skill_name
+JavaScript,javascript,alias
+JS,javascript,alias
+javascript,javascript,canonical_id
+Programación con TypeScript,typescript,skill_name
+TypeScript,typescript,alias
+TS,typescript,alias
+typescript,typescript,canonical_id
+Programación con C#,csharp,skill_name
+C#,csharp,alias
+C Sharp,csharp,alias
+Desarrollo con PHP,php,skill_name
+PHP,php,alias
+php,php,canonical_id
+Programación con Go,go,skill_name
+Go,go,alias
+Golang,go,alias
+go,go,canonical_id
+Programación con Kotlin,kotlin,skill_name
+Kotlin,kotlin,alias
+kotlin,kotlin,canonical_id
+Programación con Ruby,ruby,skill_name
+Ruby,ruby,alias
+ruby,ruby,canonical_id
+Programación con C,c,skill_name
+C,c,alias
+Lenguaje C,c,alias
+c,c,canonical_id
+Programación con C++,cpp,skill_name
+C++,cpp,alias
+CPP,cpp,alias
+C Plus Plus,cpp,alias
+cpp,cpp,canonical_id
+Programación con Rust,rust,skill_name
+Rust,rust,alias
+rust,rust,canonical_id
+Estructuración de contenido web con HTML,html,skill_name
+HTML,html,alias
+html,html,canonical_id
+Diseño y presentación de interfaces web con CSS,css,skill_name
+CSS,css,alias
+css,css,canonical_id
+Consulta y manipulación de datos con SQL,sql,skill_name
+SQL,sql,alias
+sql,sql,canonical_id
+Desarrollo de APIs con FastAPI,fastapi,skill_name
+FastAPI,fastapi,alias
+fastapi,fastapi,canonical_id
+Desarrollo de aplicaciones web con Django,django,skill_name
+Django,django,alias
+django,django,canonical_id
+Desarrollo de aplicaciones y servicios web con Flask,flask,skill_name
+Flask,flask,alias
+flask,flask,canonical_id
+Desarrollo de aplicaciones con Spring Boot,spring_boot,skill_name
+Spring Boot,spring_boot,alias
+SpringBoot,spring_boot,alias
+Desarrollo de aplicaciones web con ASP.NET Core,aspnet_core,skill_name
+ASP.NET Core MVC,aspnet_core,alias
+ASP.NET Core Web API,aspnet_core,alias
+Desarrollo de aplicaciones backend con NestJS,nestjs,skill_name
+Desarrollo de APIs y servicios web con Express.js,expressjs,skill_name
+Express.js,expressjs,alias
+Express,expressjs,alias
+Desarrollo de interfaces de usuario con React,react,skill_name
+React,react,alias
+React.js,react,alias
+ReactJS,react,alias
+react,react,canonical_id
+Desarrollo de aplicaciones frontend con Angular,angular,skill_name
+Angular,angular,alias
+Angular Framework,angular,alias
+angular,angular,canonical_id
+Desarrollo de interfaces web con Vue.js,vuejs,skill_name
+Vue.js,vuejs,alias
+Vue,vuejs,alias
+VueJS,vuejs,alias
+vuejs,vuejs,canonical_id
+Desarrollo de aplicaciones web con Next.js,nextjs,skill_name
+Next.js,nextjs,alias
+Next,nextjs,alias
+Desarrollo de aplicaciones con .NET,dotnet,skill_name
+.NET,dotnet,alias
+.NET Platform,dotnet,alias
+DotNet,dotnet,alias
+dotnet,dotnet,canonical_id
+Diseño de interfaces con Tailwind CSS,tailwind_css,skill_name
+Tailwind CSS,tailwind_css,alias
+Tailwind,tailwind_css,alias
+Diseño de interfaces adaptables con Bootstrap,bootstrap,skill_name
+Bootstrap,bootstrap,alias
+Bootstrap CSS,bootstrap,alias
+bootstrap,bootstrap,canonical_id
+Acceso y gestión de datos con SQLAlchemy,sqlalchemy,skill_name
+SQLAlchemy,sqlalchemy,alias
+sqlalchemy,sqlalchemy,canonical_id
+Validación y estructuración de datos con Pydantic,pydantic,skill_name
+Pydantic,pydantic,alias
+pydantic,pydantic,canonical_id
+Desarrollo de aplicaciones y servicios con Node.js,nodejs,skill_name
+Node.js,nodejs,alias
+Node,nodejs,alias
+Node JS,nodejs,alias
+Administración y gestión de datos con PostgreSQL,postgresql,skill_name
+PostgreSQL,postgresql,alias
+Postgres,postgresql,alias
+Postgre,postgresql,alias
+postgresql,postgresql,canonical_id
+Administración y gestión de datos con MySQL,mysql,skill_name
+MySQL,mysql,alias
+mysql,mysql,canonical_id
+Gestión de bases de datos locales con SQLite,sqlite,skill_name
+SQLite,sqlite,alias
+SQLite3,sqlite,alias
+sqlite,sqlite,canonical_id
+Administración de bases de datos con Microsoft SQL Server,sql_server,skill_name
+Microsoft SQL Server,sql_server,alias
+SQL Server,sql_server,alias
+MSSQL,sql_server,alias
+Administración y gestión de datos con Oracle Database,oracle_database,skill_name
+Oracle Database,oracle_database,alias
+Oracle DB,oracle_database,alias
+Oracle RDBMS,oracle_database,alias
+Administración y gestión de datos con MariaDB,mariadb,skill_name
+MariaDB,mariadb,alias
+mariadb,mariadb,canonical_id
+Gestión de bases de datos documentales con MongoDB,mongodb,skill_name
+MongoDB,mongodb,alias
+Mongo,mongodb,alias
+mongodb,mongodb,canonical_id
+Gestión de datos NoSQL con Amazon DynamoDB,dynamodb,skill_name
+Amazon DynamoDB,dynamodb,alias
+DynamoDB,dynamodb,alias
+AWS DynamoDB,dynamodb,alias
+dynamodb,dynamodb,canonical_id
+Gestión de almacenamiento en memoria con Redis,redis,skill_name
+Redis,redis,alias
+redis,redis,canonical_id
+Indexación y búsqueda de información con Elasticsearch,elasticsearch,skill_name
+Elasticsearch,elasticsearch,alias
+Elastic Search,elasticsearch,alias
+elasticsearch,elasticsearch,canonical_id
+Control de versiones con Git,git,skill_name
+Git,git,alias
+git,git,canonical_id
+Gestión y colaboración en proyectos con GitHub,github,skill_name
+GitHub,github,alias
+github,github,canonical_id
+Gestión y colaboración en proyectos con GitLab,gitlab,skill_name
+GitLab,gitlab,alias
+gitlab,gitlab,canonical_id
+Administración y uso de Linux,linux,skill_name
+Linux,linux,alias
+GNU/Linux,linux,alias
+linux,linux,canonical_id
+Automatización con Bash,bash,skill_name
+Bash,bash,alias
+Bourne Again Shell,bash,alias
+bash,bash,canonical_id
+Administración y automatización con PowerShell,powershell,skill_name
+PowerShell,powershell,alias
+pwsh,powershell,alias
+powershell,powershell,canonical_id
+Desarrollo de software con IntelliJ IDEA,intellij_idea,skill_name
+IntelliJ,intellij_idea,alias
+Diseño y pruebas de APIs con Postman,postman,skill_name
+Postman,postman,alias
+postman,postman,canonical_id
+Gestión y seguimiento de proyectos con Jira,jira,skill_name
+Jira,jira,alias
+jira,jira,canonical_id
+Diseño y documentación de APIs con OpenAPI,openapi,skill_name
+OpenAPI,openapi,alias
+OpenAPI Specification,openapi,alias
+OAS,openapi,alias
+openapi,openapi,canonical_id
+Automatización de pruebas con pytest,pytest,skill_name
+pytest,pytest,alias
+Automatización de pruebas con unittest,unittest,skill_name
+unittest,unittest,alias
+Automatización de pruebas con JUnit,junit,skill_name
+JUnit,junit,alias
+junit,junit,canonical_id
+Automatización de pruebas con Jest,jest,skill_name
+Jest,jest,alias
+jest,jest,canonical_id
+Automatización de pruebas con Vitest,vitest,skill_name
+Vitest,vitest,alias
+vitest,vitest,canonical_id
+Automatización de pruebas web con Cypress,cypress,skill_name
+Cypress,cypress,alias
+cypress,cypress,canonical_id
+Automatización de pruebas web con Playwright,playwright,skill_name
+Playwright,playwright,alias
+playwright,playwright,canonical_id
+Automatización de navegadores con Selenium,selenium,skill_name
+Selenium,selenium,alias
+selenium,selenium,canonical_id
+Diseño y ejecución de pruebas de APIs,api_testing,skill_name
+API Testing,api_testing,alias
+API Tests,api_testing,alias
+Diseño de casos y escenarios de prueba,test_design,skill_name
+Test Design,test_design,alias
+Diseño de pruebas,test_design,alias
+Desarrollo y despliegue de aplicaciones con Docker,docker,skill_name
+Docker,docker,alias
+docker,docker,canonical_id
+Orquestación de contenedores con Kubernetes,kubernetes,skill_name
+Kubernetes,kubernetes,alias
+K8s,kubernetes,alias
+kubernetes,kubernetes,canonical_id
+Desarrollo y administración de soluciones en AWS,aws,skill_name
+AWS,aws,alias
+Amazon Web Services,aws,alias
+aws,aws,canonical_id
+Desarrollo y administración de soluciones en Microsoft Azure,azure,skill_name
+Azure,azure,alias
+Microsoft Azure,azure,alias
+azure,azure,canonical_id
+Desarrollo y administración de soluciones en Google Cloud,gcp,skill_name
+GCP,gcp,alias
+Google Cloud Platform,gcp,alias
+Google Cloud,gcp,alias
+gcp,gcp,canonical_id
+Automatización de flujos de trabajo con GitHub Actions,github_actions,skill_name
+GitHub Actions,github_actions,alias
+Automatización de integración y despliegue con Jenkins,jenkins,skill_name
+Jenkins,jenkins,alias
+jenkins,jenkins,canonical_id
+Implementación de integración y entrega continuas (CI/CD),cicd,skill_name
+CI/CD,cicd,alias
+Continuous Integration,cicd,alias
+Continuous Delivery,cicd,alias
+Continuous Deployment,cicd,alias
+Aprovisionamiento de infraestructura con Terraform,terraform,skill_name
+Terraform,terraform,alias
+HashiCorp Terraform,terraform,alias
+terraform,terraform,canonical_id
+Configuración y administración de servidores con Nginx,nginx,skill_name
+Nginx,nginx,alias
+NGINX,nginx,alias
+nginx,nginx,canonical_id
+Aplicación de la metodología Scrum,scrum,skill_name
+Scrum,scrum,alias
+scrum,scrum,canonical_id
+Gestión del trabajo con Kanban,kanban,skill_name
+Kanban,kanban,alias
+kanban,kanban,canonical_id
+Aplicación de principios ágiles,agile_principles,skill_name
+Agile Principles,agile_principles,alias
+Principios ágiles,agile_principles,alias
+Revisión colaborativa de código,code_review,skill_name
+Code Review,code_review,alias
+Revisión de código,code_review,alias
+Programación colaborativa por parejas,pair_programming,skill_name
+Pair Programming,pair_programming,alias
+Programación en pareja,pair_programming,alias
+Elaboración de documentación técnica,technical_documentation,skill_name
+Technical Documentation,technical_documentation,alias
+Documentación técnica,technical_documentation,alias
+Colaboración y trabajo en equipo,teamwork,skill_name
+Teamwork,teamwork,alias
+Trabajo en equipo,teamwork,alias
+teamwork,teamwork,canonical_id
+Comunicación profesional y técnica,communication,skill_name
+Communication,communication,alias
+Comunicación,communication,alias
+communication,communication,canonical_id
+PYTHON,python,case_upper
+  Python  ,python,whitespace
+  PYTHON  ,python,case_whitespace
+JAVASCRIPT,javascript,case_upper
+  JavaScript  ,javascript,whitespace
+  JAVASCRIPT  ,javascript,case_whitespace
+TYPESCRIPT,typescript,case_upper
+  TypeScript  ,typescript,whitespace
+  TYPESCRIPT  ,typescript,case_whitespace
+REACT,react,case_upper
+  React  ,react,whitespace
+  REACT  ,react,case_whitespace
+POSTGRESQL,postgresql,case_upper
+  PostgreSQL  ,postgresql,whitespace
+  POSTGRESQL  ,postgresql,case_whitespace
+DOCKER,docker,case_upper
+  Docker  ,docker,whitespace
+  DOCKER  ,docker,case_whitespace
+KUBERNETES,kubernetes,case_upper
+  Kubernetes  ,kubernetes,whitespace
+  KUBERNETES  ,kubernetes,case_whitespace
+GIT,git,case_upper
+  Git  ,git,whitespace
+  GIT  ,git,case_whitespace
+  AWS  ,aws,whitespace
+c#,csharp,case_lower
+  C#  ,csharp,whitespace
+NODE.JS,nodejs,case_upper
+node.js,nodejs,case_lower
+  Node.js  ,nodejs,whitespace
+  NODE.JS  ,nodejs,case_whitespace
+  SQL  ,sql,whitespace
+Cobol,,unknown
+Fortran,,unknown
+ReactNative,,unknown
+Java Script,,unknown
+SkillInventada,,unknown
+programming rocket,,unknown
+unknown_skill_xyz,,unknown
+Java,java,false_friend
+java,java,false_friend
+JavaScript,javascript,false_friend
+javascript,javascript,false_friend
+JS,javascript,false_friend
+C#,csharp,false_friend
+C++,cpp,false_friend
