@@ -283,6 +283,259 @@
         }
       }
     },
+    "GET /api/v1/candidates/me/projects": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/projects",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "id": 1,
+            "name": "Sample name",
+            "description": "Sample description for the contract example.",
+            "role": "talento",
+            "stack": [
+              "sample"
+            ],
+            "source_type": "manual",
+            "source_url": "sample",
+            "project_date": "sample",
+            "created_at": "2026-01-15T09:30:00+00:00",
+            "updated_at": "2026-01-15T09:30:00+00:00"
+          }
+        ]
+      }
+    },
+    "POST /api/v1/candidates/me/projects": {
+      "method": "POST",
+      "path": "/api/v1/candidates/me/projects",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "name": "Sample name",
+          "description": "Sample description for the contract example.",
+          "role": "talento",
+          "stack": [
+            "sample"
+          ],
+          "source_type": "manual",
+          "source_url": "sample",
+          "project_date": "sample"
+        }
+      },
+      "response": {
+        "status": 201,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "name": "Sample name",
+          "description": "Sample description for the contract example.",
+          "role": "talento",
+          "stack": [
+            "sample"
+          ],
+          "source_type": "manual",
+          "source_url": "sample",
+          "project_date": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00",
+          "evidence_proposals": [
+            {
+              "canonical_id": "sample",
+              "skill": "sample",
+              "matched_term": "sample",
+              "source": "sample"
+            }
+          ],
+          "evidences": [
+            {
+              "id": 1,
+              "canonical_id": "sample",
+              "skill_label": "sample",
+              "matched_term": "sample",
+              "source": "sample",
+              "status": "proposed",
+              "note": "sample",
+              "created_at": "2026-01-15T09:30:00+00:00",
+              "updated_at": "2026-01-15T09:30:00+00:00"
+            }
+          ]
+        }
+      }
+    },
+    "DELETE /api/v1/candidates/me/projects/{project_id}": {
+      "method": "DELETE",
+      "path": "/api/v1/candidates/me/projects/{project_id}"
+    },
+    "GET /api/v1/candidates/me/projects/{project_id}": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/projects/{project_id}",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "name": "Sample name",
+          "description": "Sample description for the contract example.",
+          "role": "talento",
+          "stack": [
+            "sample"
+          ],
+          "source_type": "manual",
+          "source_url": "sample",
+          "project_date": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00",
+          "evidence_proposals": [
+            {
+              "canonical_id": "sample",
+              "skill": "sample",
+              "matched_term": "sample",
+              "source": "sample"
+            }
+          ],
+          "evidences": [
+            {
+              "id": 1,
+              "canonical_id": "sample",
+              "skill_label": "sample",
+              "matched_term": "sample",
+              "source": "sample",
+              "status": "proposed",
+              "note": "sample",
+              "created_at": "2026-01-15T09:30:00+00:00",
+              "updated_at": "2026-01-15T09:30:00+00:00"
+            }
+          ]
+        }
+      }
+    },
+    "PATCH /api/v1/candidates/me/projects/{project_id}": {
+      "method": "PATCH",
+      "path": "/api/v1/candidates/me/projects/{project_id}",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "name": "Sample name",
+          "description": "Sample description for the contract example.",
+          "role": "talento",
+          "stack": [
+            "sample"
+          ],
+          "source_type": "manual",
+          "source_url": "sample",
+          "project_date": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "name": "Sample name",
+          "description": "Sample description for the contract example.",
+          "role": "talento",
+          "stack": [
+            "sample"
+          ],
+          "source_type": "manual",
+          "source_url": "sample",
+          "project_date": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00",
+          "evidence_proposals": [
+            {
+              "canonical_id": "sample",
+              "skill": "sample",
+              "matched_term": "sample",
+              "source": "sample"
+            }
+          ],
+          "evidences": [
+            {
+              "id": 1,
+              "canonical_id": "sample",
+              "skill_label": "sample",
+              "matched_term": "sample",
+              "source": "sample",
+              "status": "proposed",
+              "note": "sample",
+              "created_at": "2026-01-15T09:30:00+00:00",
+              "updated_at": "2026-01-15T09:30:00+00:00"
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/candidates/me/projects/{project_id}/evidences": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/projects/{project_id}/evidences",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "id": 1,
+            "canonical_id": "sample",
+            "skill_label": "sample",
+            "matched_term": "sample",
+            "source": "sample",
+            "status": "proposed",
+            "note": "sample",
+            "created_at": "2026-01-15T09:30:00+00:00",
+            "updated_at": "2026-01-15T09:30:00+00:00"
+          }
+        ]
+      }
+    },
+    "PATCH /api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}": {
+      "method": "PATCH",
+      "path": "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "action": "confirm",
+          "canonical_id": "sample",
+          "skill_label": "sample",
+          "matched_term": "sample",
+          "note": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "canonical_id": "sample",
+          "skill_label": "sample",
+          "matched_term": "sample",
+          "source": "sample",
+          "status": "proposed",
+          "note": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00"
+        }
+      }
+    },
+    "GET /api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}/audit": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}/audit",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "action": "sample",
+            "from_status": "proposed",
+            "to_status": "proposed",
+            "before": {},
+            "after": {},
+            "created_at": "2026-01-15T09:30:00+00:00"
+          }
+        ]
+      }
+    },
     "GET /api/v1/candidates/me/skills": {
       "method": "GET",
       "path": "/api/v1/candidates/me/skills",
