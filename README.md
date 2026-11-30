@@ -1,41 +1,74 @@
-# SkillMatch (codename provisional / provisional codename)
+<p align="center">
+  <img src=".github/assets/banner-github.jpg" alt="SkillMatch banner" width="100%" />
+</p>
 
-Plataforma de matching profesional bidireccional para perfiles junior, basada en competencias demostrables, explicabilidad, privacidad y supervisión humana.  
-Bidirectional professional matching platform for junior profiles, based on demonstrable competencies, explainability, privacy, and human oversight.
+# SkillMatch
 
-> **Estado / Status**: MVP en desarrollo activo. El codename `SkillMatch` es provisional. / MVP in active development. The `SkillMatch` codename is provisional.
+[![CI](https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-frontend-61DAFB?logo=react&logoColor=111827)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-local%20dev-2496ED?logo=docker&logoColor=white)
+
+> **Codename provisional / Provisional codename:** `SkillMatch`.  
+> **Estado / Status:** MVP en desarrollo activo / MVP in active development.
+
+SkillMatch es una plataforma de matching profesional bidireccional para perfiles junior, basada en **competencias demostrables**, **explicabilidad**, **privacidad** y **supervisión humana**.
+
+SkillMatch is a bidirectional professional matching platform for junior profiles, based on **demonstrable competencies**, **explainability**, **privacy**, and **human oversight**.
+
+---
 
 ## Qué es / What it is
 
-**ES:** SkillMatch conecta talento junior y empresas a partir de evidencias de competencias (perfil, skills declaradas, proyectos, vacantes), con matching explicable, control de visibilidad/consentimiento y enfoque privacy-by-design.  
-**EN:** SkillMatch connects junior talent and companies through competency evidence (profile, declared skills, projects, vacancies), with explainable matching, visibility/consent controls, and a privacy-by-design approach.
+**ES**  
+SkillMatch conecta talento junior y empresas a partir de evidencias de competencias: perfil, skills declaradas, proyectos, evidencias revisadas, vacantes y consentimiento. El objetivo no es “decidir por la empresa”, sino mostrar un encaje explicable por requisito, con control de visibilidad y enfoque privacy-by-design.
 
-## Estado real / Current status
+**EN**  
+SkillMatch connects junior talent and companies through competency evidence: profiles, declared skills, projects, reviewed evidence, vacancies, and consent. The goal is not to “decide for the company”, but to provide explainable requirement-level matching with visibility control and a privacy-by-design approach.
 
-**ES (resumen `main`):**
-- **Backend** (FastAPI, Python 3.12, SQLAlchemy async, Alembic): app factory, config por entorno, health/readiness/version, auth/register/login, roles/autorización base, perfil de candidato y skills declaradas (B-03), taxonomía de skills S-01.
-- **Frontend** (React + TypeScript + Vite): shell, flujo auth y rutas protegidas base.
-- **Infra local**: `compose.yaml` con PostgreSQL, API y web.
-- **Calidad**: tests backend, lint/format/mypy, CI en GitHub Actions.
+## Estado actual / Current status
 
-**EN (`main` summary):**
-- **Backend** (FastAPI, Python 3.12, SQLAlchemy async, Alembic): app factory, env config, health/readiness/version, auth/register/login, base roles/authorization, candidate profile and declared skills (B-03), skills taxonomy S-01.
-- **Frontend** (React + TypeScript + Vite): shell, auth flow, and base protected routes.
-- **Local infra**: `compose.yaml` with PostgreSQL, API, and web.
-- **Quality**: backend tests, lint/format/mypy, GitHub Actions CI.
+### Implementado en `main` (resumen)
 
-**Pendiente / Pending (PRs, not merged):** S-04 synthetic dataset (#125), S-05 seed CLI (#127), and other backlog items.
+- **Backend** (FastAPI, Python 3.12, SQLAlchemy async, Alembic, PostgreSQL)
+  - App factory, configuración por entorno, health/readiness/version.
+  - Auth: registro/login, roles y autorización base.
+  - Candidatos: perfil, skills declaradas, preferencias, visibilidad.
+  - Consentimiento granular por finalidad (B-05).
+  - Proyectos manuales y propuestas de evidencias (S-06) + revisión de evidencias con audit trail (S-07).
+  - Empresas y vacantes CRUD (B-04).
+  - Proyección seudonimizada de candidatos (B-06).
+  - Observabilidad/logging y manejo de errores RFC 9457.
+  - Taxonomía de skills S-01 y normalización de alias.
+- **Datos / tooling**
+  - Dataset sintético v1 + seed CLI idempotente.
+  - Migraciones Alembic y validaciones en CI.
+- **Frontend** (React + TypeScript + Vite)
+  - Shell inicial, flujo auth base y rutas protegidas.
+- **Calidad / CI**
+  - Tests backend, ruff, mypy, GitHub Actions CI, checks de seguridad/docs/infra.
 
-## Quickstart (local)
+### En curso / Pending (PRs abiertos)
 
-### Requisitos / Requirements
+- **#132** S-08 dataset sintético v2 (en revisión).
+- **#136** follow-up fixes + drafts docs (mergeado recientemente; revisar estado del branch local si aplica).
+- **#128** este README v1.
+
+> Para el estado operativo real, revisa Issues/PRs y `docs/DECISION_LOG.md`.  
+> For the real operational status, check Issues/PRs and `docs/DECISION_LOG.md`.
+
+## Quickstart local
+
+### Requisitos
 
 - Docker + Docker Compose
 - Git
-- (Opcional / Optional, backend local dev) [uv](https://docs.astral.sh/uv/)
-- (Opcional / Optional, frontend local dev) Node.js 24+ / npm
+- (Opcional) [uv](https://docs.astral.sh/uv/) para backend local
+- (Opcional) Node.js 24+ / npm para frontend local
 
-### 1) Clonar y configurar / Clone and configure
+### 1. Clonar y configurar
 
 ```bash
 git clone https://github.com/JCRbit/skillmatch.git
@@ -43,20 +76,18 @@ cd skillmatch
 cp .env.example .env
 ```
 
-Edita `.env` / Edit `.env`:
+Edita `.env`:
+- `POSTGRES_PASSWORD`: contraseña local de desarrollo.
+- `SKILLMATCH_AUTH_SERVICE_SECRET`: secreto para firmar tokens.  
+  Generar: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 
-- `POSTGRES_PASSWORD`: contraseña local de desarrollo / local dev password.
-- `SKILLMATCH_AUTH_SERVICE_SECRET`: secreto para firmar tokens / token signing secret.  
-  Generar / Generate: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
-
-### 2) Levantar con Docker Compose / Start with Docker Compose
+### 2. Levantar con Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-Servicios / Services:
-
+Servicios locales:
 - API: http://127.0.0.1:8000
 - Docs API (non-prod): http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/health
@@ -64,9 +95,9 @@ Servicios / Services:
 - Version: http://127.0.0.1:8000/version
 - Frontend (Vite dev): http://127.0.0.1:5173
 
-> `compose.yaml` es solo para desarrollo local; puertos en `127.0.0.1`. / Local dev only; ports bound to `127.0.0.1`.
+> `compose.yaml` es solo para desarrollo local; puertos publicados en `127.0.0.1`.
 
-### 3) Tests (backend)
+### 3. Tests backend
 
 ```bash
 cd backend
@@ -77,58 +108,67 @@ uv run mypy
 uv run pytest -q
 ```
 
-### 4) Seed / datos sintéticos / synthetic data
+### 4. Seed de datos sintéticos
 
-- **S-04 dataset**: `data/synthetic/v1/` (cuando se mergee PR #125 / when PR #125 is merged, or on that branch).
-- **S-05 seed CLI**: `python -m skillmatch.cli.seed --dry-run` (cuando se mergee PR #127 / when PR #127 is merged, or on that branch).
+Desde `backend/` (con `DATABASE_URL` configurada):
 
-**ES:** Mientras no estén en `main`, usa la API/UI y fixtures de tests. No uses datos reales.  
-**EN:** Until merged into `main`, use the API/UI and test fixtures. Do not use real data.
+```bash
+uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1 --dry-run
+uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
+```
 
-## Estructura del repositorio / Repository structure
+Usa solo datos sintéticos. **No uses CVs reales, secretos ni datos personales.**
+
+## Estructura del repositorio
 
 ```text
 .
-├── .github/                 # CI, templates, workflows
-├── backend/                 # FastAPI + domain modules
-│   ├── alembic/             # Migrations
-│   ├── src/skillmatch/      # Source code
+├── .github/                 # CI, templates, assets
+├── backend/                 # FastAPI + módulos de dominio
+│   ├── alembic/             # Migraciones
+│   ├── src/skillmatch/      # Código fuente
 │   └── tests/               # unit/api/architecture
 ├── frontend/                # React + TypeScript + Vite
-├── docs/                    # Requirements, architecture, ADRs, audits, runbooks
-├── scripts/                 # Support scripts
-├── compose.yaml             # Local dev stack
-├── .env.example             # Environment template
-├── AGENTS.md                # Agent/contribution rules
-└── START_HERE.md            # Foundational context
+├── data/synthetic/          # Datasets sintéticos
+├── docs/                    # Requisitos, arquitectura, ADRs, runbooks
+├── scripts/                 # Scripts de soporte
+├── compose.yaml             # Stack local
+├── .env.example             # Plantilla de entorno
+├── AGENTS.md                # Reglas para agentes/contribución
+└── START_HERE.md            # Contexto fundacional
 ```
 
-## Desarrollo por componente / Component development
+## Documentación clave
 
-- Backend: [`backend/README.md`](backend/README.md)
-- Frontend: [`frontend/README.md`](frontend/README.md)
-- Local dev/compose: [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md)
-- Observability: [`docs/OBSERVABILITY_RUNBOOK.md`](docs/OBSERVABILITY_RUNBOOK.md)
+- [`docs/INDEX.md`](docs/INDEX.md) — índice maestro
+- [`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md) — misión y alcance
+- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) — requisitos trazables
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura
+- [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md) / [`docs/decisions/`](docs/decisions/) — decisiones
+- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — modelo de datos
+- [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md) — seguridad y privacidad
+- [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md) — desarrollo local
+- [`docs/OBSERVABILITY_RUNBOOK.md`](docs/OBSERVABILITY_RUNBOOK.md) — observabilidad
 
-## Documentación clave / Key docs
+## Assets / branding (GitHub + React)
 
-- [`docs/INDEX.md`](docs/INDEX.md) — índice maestro / master index
-- [`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md)
-- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md)
-- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md)
-- [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md)
+| Uso | Archivo recomendado | Proporción | Implementación recomendada |
+|---|---|---:|---|
+| GitHub README | `.github/assets/banner-github.jpg` | 21:9 | Usar en la cabecera del README con `<img ... width="100%" />`. |
+| Hero / Landing Page | `.github/assets/banner-hero.jpg` | 16:9 | Exportar también a WebP para optimizar carga y usar en `src/assets/` con `object-fit: cover` o `aspect-video`. |
+| Navbar / Header | `.github/assets/banner-navbar.jpg` | 4:1 | Ideal para `<header>` con altura fija (`h-10`/`h-12` en Tailwind) y fondo controlado. |
+| Logo | `.github/assets/skillmatch-logo.png` | — | Para favicon/social/avatar o componentes de marca. |
 
-## Reglas importantes / Important rules
+**Consejo React/Tailwind:** si colocas el logo sobre un fondo no blanco y quieres evitar recortar el fondo blanco manualmente, prueba `mix-blend-mode: multiply` (Tailwind: `mix-blend-multiply`) en la etiqueta `<img>`.
 
-- **ES:** No usar datos reales, CVs reales, secretos ni tokens en Git, issues, PRs o logs.
-- **EN:** Do not use real data, real CVs, secrets, or tokens in Git, issues, PRs, or logs.
-- **ES:** El legacy `TinderJob_Fork` se audita en modo read-only hasta aprobación explícita de PO (ver `AGENTS.md`).
-- **EN:** The `TinderJob_Fork` legacy is audited in read-only mode until explicit PO approval (see `AGENTS.md`).
-- **ES:** El matching/afinidad no es decisión automática de contratación; requiere explicabilidad y supervisión humana.
-- **EN:** Matching/affinity is not an automatic hiring decision; it requires explainability and human oversight.
+## Reglas importantes
 
-## Seguridad / Security
+- **Sin datos reales:** no subir CVs reales, secretos, tokens ni datos personales a Git, issues, PRs o logs.
+- **Legacy read-only:** `TinderJob_Fork` se audita en modo read-only hasta aprobación explícita de PO (ver `AGENTS.md`).
+- **IA con supervisión humana:** el matching/afinidad no es decisión automática de contratación; requiere explicabilidad y supervisión humana.
+- **Privacidad por diseño:** el contacto se revela solo tras interés mutuo verificado por servidor.
 
-- Reporte de vulnerabilidades / Vulnerability reporting: [`SECURITY.md`](SECURITY.md)
+## Seguridad
+
+- Reporte de vulnerabilidades: [`SECURITY.md`](SECURITY.md)
+- Política de privacidad/seguridad del proyecto: [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md)
