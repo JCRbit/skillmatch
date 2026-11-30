@@ -1,4 +1,4 @@
-﻿# Ãndice maestro de documentaciÃ³n â€” SkillMatch
+# Ãndice maestro de documentaciÃ³n â€” SkillMatch
 
 Estado: fase 0.1 consolidada; sin cÃ³digo de producto implementado | Ãšltima revisiÃ³n: 13/11/2026 | Ãšltimo commit: `6d03022`
 
