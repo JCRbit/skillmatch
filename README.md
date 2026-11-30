@@ -37,7 +37,7 @@ SkillMatch connects junior talent and companies through competency evidence: pro
   - Auth: registro/login, roles y autorización base.
   - Candidatos: perfil, skills declaradas, preferencias, visibilidad.
   - Consentimiento granular por finalidad (B-05).
-  - Proyectos manuales y propuestas de evidencias (S-06) + revisión de evidencias con audit trail (S-07).
+  - Proyectos manuales y propuestas de evidencias (`S-06`) + revisión de evidencias con audit trail y snapshots sanitizados (`S-07`, #137).
   - Empresas y vacantes CRUD (B-04).
   - Proyección seudonimizada de candidatos (B-06).
   - Observabilidad/logging y manejo de errores RFC 9457.
@@ -47,6 +47,7 @@ SkillMatch connects junior talent and companies through competency evidence: pro
   - Migraciones Alembic y validaciones en CI.
 - **Frontend** (React + TypeScript + Vite)
   - Shell inicial, flujo auth base y rutas protegidas.
+  - Panel de empresa (`/empresa`) con creación de vacantes y validación salarial estricta (`F-03`, #115).
 - **Calidad / CI**
   - Tests backend, ruff, mypy, GitHub Actions CI, checks de seguridad/docs/infra.
 
@@ -149,6 +150,12 @@ Usa solo datos sintéticos. **No uses CVs reales, secretos ni datos personales.*
 - [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md) — seguridad y privacidad
 - [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md) — desarrollo local
 - [`docs/OBSERVABILITY_RUNBOOK.md`](docs/OBSERVABILITY_RUNBOOK.md) — observabilidad
+- [`docs/NARRATIVE_V0.md`](docs/NARRATIVE_V0.md) — narrativa funcional y propuesta de valor
+- [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md) — gobernanza de IA, explicabilidad y supervisión humana
+- [`docs/ROADMAP_6_WEEKS.md`](docs/ROADMAP_6_WEEKS.md) — hoja de ruta de 6 semanas e hitos (M1–M4)
+- [`docs/RACI.md`](docs/RACI.md) — matriz de responsabilidades del equipo
+- [`docs/QUALITY_GATES.md`](docs/QUALITY_GATES.md) y [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md) — puertas de calidad y definición de terminado
+- [`docs/SPRINT_REVIEW_A.md`](docs/SPRINT_REVIEW_A.md) — acta de Sprint Review A (Hito M1)
 
 ## Assets / branding (GitHub + React)
 
