@@ -56,8 +56,6 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [DECISION_LOG.md](DECISION_LOG.md) — Decisiones de producto y proceso (`D-01`…`D-12`) con estado, responsable, evidencia y fecha de revisión.
 - [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) — Snapshot del backlog de producto de la v5.0 (`US-01`…`US-18`, MoSCoW) y Definition of Ready; el tracker vivo está en GitHub Issues/Projects.
 - [NARRATIVE_V0.md](NARRATIVE_V0.md) — Narrativa v0 (problema, propuesta de valor y límites honestos para sesión transversal, `[R-03]`).
-- [SPRINT_REVIEW_A.md](SPRINT_REVIEW_A.md) — Preparación y acta de Sprint Review A / Hito M1 (`[V-01]`, issue #41).
-- [SPRINT_PLANNING_B.md](SPRINT_PLANNING_B.md) — Acta de planificación del Sprint B / Hito M2 (`[G-04]`, issue #42).
 - [SPRINT_REVIEW_B.md](SPRINT_REVIEW_B.md) — Preparación y acta de Sprint Review B / Hito M2 (`[V-02]`).
 
 
