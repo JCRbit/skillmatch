@@ -33,6 +33,9 @@ Asegurar que la demo del flujo principal puede ejecutarse 3 veces seguidas en en
 9. [ ] Repetir desde paso 1 o con reset DB y registrar resultado
 
 ### Comandos rápidos de smoke (local)
+
+Script prep (borrador): `scripts/demo_smoke.sh`
+
 ```bash
 docker compose up -d --build
 docker compose exec api alembic upgrade head
