@@ -33,9 +33,12 @@ Qué se considera cambio compatible, y por tanto puede entrar con un PR normal:
 
 - un endpoint nuevo;
 - un código de respuesta nuevo;
+- una cabecera de respuesta nueva;
 - un campo **opcional** nuevo en una petición;
 - un campo nuevo en una respuesta, opcional u obligatorio;
 - un campo de respuesta que deja de ser obligatorio;
+- un parámetro que deja de ser obligatorio;
+- un cuerpo de petición que deja de ser obligatorio;
 - un valor nuevo en un enum de **entrada**;
 - un tipo que se ensancha (`integer` → `number`).
 
@@ -44,7 +47,9 @@ Qué es un **cambio incompatible** (`breaking`) y no puede entrar en la v1:
 - quitar o renombrar un endpoint, un método o un parámetro;
 - quitar un código de respuesta documentado;
 - quitar un campo de una respuesta;
-- hacer obligatorio un campo o un parámetro que antes era opcional, o añadir uno obligatorio;
+- hacer obligatorio un campo, un parámetro o un cuerpo de petición que antes era opcional, o
+  añadir un parámetro obligatorio;
+- quitar una cabecera de respuesta documentada, o estrechar el esquema de la que queda;
 - quitar un valor de un enum de **entrada**;
 - añadir un valor a un enum de **respuesta**: un cliente que hoy hace `switch` sobre los valores
   conocidos no sabe qué hacer con el nuevo;
@@ -66,8 +71,8 @@ Qué se compara, en concreto:
 |---|---|
 | Operación | operaciones y códigos de respuesta eliminados, requisito de seguridad eliminado |
 | Parámetros | parámetro eliminado, parámetro que pasa a obligatorio, parámetro nuevo obligatorio, cambio de tipo de su esquema |
-| Cuerpo de petición | medio eliminado, campos obligatorios nuevos o que pasan a obligatorios, campo obligatorio eliminado, tipos y enums |
-| Respuestas | medio o código eliminado, campo eliminado, campo que deja de ser obligatorio, tipos, enums, `$ref` |
+| Cuerpo de petición | medio eliminado, cuerpo opcional que pasa a obligatorio, campos obligatorios nuevos o que pasan a obligatorios, campo obligatorio eliminado, tipos y enums |
+| Respuestas | medio o código eliminado, cabecera eliminada o con esquema estrechado, campo eliminado, campo que deja de ser obligatorio, tipos, enums, `$ref` |
 | Esquemas con nombre | todo lo anterior, en las dos direcciones |
 | Tipos | tipo distinto, `integer` aceptado donde se prometió `number`, pérdida de `null`, tipo de los elementos de una lista |
 

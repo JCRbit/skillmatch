@@ -408,6 +408,82 @@ def test_a_removed_parameter_schema_that_narrows_is_breaking() -> None:
     assert any("path parameter 'vacancy_id': type changed" in problem for problem in problems)
 
 
+def test_a_parameter_that_stops_being_required_is_compatible() -> None:
+    """Relaxing a requirement never breaks a client that already sends it."""
+    base = _load(FROZEN_CONTRACT)
+    required = copy.deepcopy(base)
+    optional = copy.deepcopy(base)
+    optional["paths"]["/api/v1/jobs/{vacancy_id}"]["get"]["parameters"][0]["required"] = False
+
+    assert compatibility.compare(required, optional) == []
+
+
+def test_a_request_body_that_becomes_required_is_breaking() -> None:
+    """A client that sends no body at all would start being rejected."""
+    base = _load(FROZEN_CONTRACT)
+    optional = copy.deepcopy(base)
+    optional["paths"]["/api/v1/auth/login"]["post"]["requestBody"]["required"] = False
+    required = copy.deepcopy(optional)
+    required["paths"]["/api/v1/auth/login"]["post"]["requestBody"]["required"] = True
+
+    problems = compatibility.compare(optional, required)
+
+    assert any("request body became required" in problem for problem in problems)
+
+
+def test_a_request_body_that_stops_being_required_is_compatible() -> None:
+    """A client that already sends one keeps working."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/auth/login"]["post"]["requestBody"]["required"] = False
+
+    assert compatibility.compare(base, current) == []
+
+
+def _with_header(header: Document) -> Document:
+    """Return the published contract with one documented response header added."""
+    document = copy.deepcopy(_load(FROZEN_CONTRACT))
+    document["paths"]["/api/v1/auth/login"]["post"]["responses"]["200"]["headers"] = {
+        "X-Request-Id": header
+    }
+    return document
+
+
+def test_a_removed_response_header_is_breaking() -> None:
+    """A client reading the header would get nothing."""
+    base = _with_header({"schema": {"type": "string"}})
+    current = copy.deepcopy(base)
+    del current["paths"]["/api/v1/auth/login"]["post"]["responses"]["200"]["headers"]
+
+    problems = compatibility.compare(base, current)
+
+    assert any("removed header 'X-Request-Id'" in problem for problem in problems)
+
+
+def test_a_response_header_with_another_type_is_breaking() -> None:
+    """The header is still there, but a client parsing it would break."""
+    base = _with_header({"schema": {"type": "string"}})
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/auth/login"]["post"]["responses"]["200"]["headers"]["X-Request-Id"][
+        "schema"
+    ] = {"type": "integer"}
+
+    problems = compatibility.compare(base, current)
+
+    assert any("header 'X-Request-Id': type changed" in problem for problem in problems)
+
+
+def test_a_new_response_header_is_compatible() -> None:
+    """A client ignores a header it does not know."""
+    base = _with_header({"schema": {"type": "string"}})
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/auth/login"]["post"]["responses"]["200"]["headers"]["X-Trace"] = {
+        "schema": {"type": "string"}
+    }
+
+    assert compatibility.compare(base, current) == []
+
+
 def test_the_command_reports_a_breaking_change(tmp_path: Path) -> None:
     """The CI step fails, with a message a reviewer can act on, when the contract narrows."""
     base = _load(FROZEN_CONTRACT)

@@ -365,8 +365,8 @@ def _compare_parameters(where: str, base: Document, current: Document) -> list[s
 
         if not base_parameter.get("required") and current_parameter.get("required"):
             problems.append(f"{label} became required")
-        if base_parameter.get("required") and not current_parameter.get("required"):
-            problems.append(f"{label} is no longer required")
+        # A parameter that stops being required only relaxes the contract: a client that already
+        # sends it keeps working, and one that omitted it keeps working too.
 
         problems.extend(
             _compare_schema(
@@ -391,6 +391,42 @@ def _content_schemas(content: object) -> dict[str, Document]:
     }
 
 
+def _headers(response: object) -> dict[str, Document]:
+    """Map the name of each documented response header to its object."""
+    headers = response.get("headers") if isinstance(response, dict) else None
+    if not isinstance(headers, dict):
+        return {}
+    return {name: value for name, value in headers.items() if isinstance(value, dict)}
+
+
+def _compare_headers(where: str, base: object, current: object) -> list[str]:
+    """Compare the documented headers of one response.
+
+    A client that reads a header today must keep receiving it with the same meaning, so a removed
+    header, or one whose schema narrows, is breaking.
+    """
+    problems: list[str] = []
+    base_headers = _headers(base)
+    current_headers = _headers(current)
+
+    problems.extend(
+        f"{where}: removed header {name!r}"
+        for name in sorted(set(base_headers) - set(current_headers))
+    )
+
+    for name in sorted(set(base_headers) & set(current_headers)):
+        problems.extend(
+            _compare_schema(
+                f"{where}: header {name!r}",
+                base_headers[name].get("schema") or {},
+                current_headers[name].get("schema") or {},
+                RESPONSE,
+            )
+        )
+
+    return problems
+
+
 def _compare_operation(path: str, method: str, base: Document, current: Document) -> list[str]:
     """Compare one operation: its parameters, request body, responses and security."""
     problems: list[str] = []
@@ -398,8 +434,13 @@ def _compare_operation(path: str, method: str, base: Document, current: Document
 
     problems.extend(_compare_parameters(where, base, current))
 
-    base_body = _content_schemas((base.get("requestBody") or {}).get("content"))
-    current_body = _content_schemas((current.get("requestBody") or {}).get("content"))
+    base_request_body = base.get("requestBody") or {}
+    current_request_body = current.get("requestBody") or {}
+    if not base_request_body.get("required") and current_request_body.get("required"):
+        problems.append(f"{where}: request body became required")
+
+    base_body = _content_schemas(base_request_body.get("content"))
+    current_body = _content_schemas(current_request_body.get("content"))
     problems.extend(
         f"{where}: removed request body {media_type}"
         for media_type in sorted(set(base_body) - set(current_body))
@@ -422,6 +463,11 @@ def _compare_operation(path: str, method: str, base: Document, current: Document
     )
 
     for status in sorted(set(base_responses) & set(current_responses)):
+        problems.extend(
+            _compare_headers(
+                f"{where}: response {status}", base_responses[status], current_responses[status]
+            )
+        )
         base_content = _content_schemas((base_responses[status] or {}).get("content"))
         current_content = _content_schemas((current_responses[status] or {}).get("content"))
         problems.extend(
