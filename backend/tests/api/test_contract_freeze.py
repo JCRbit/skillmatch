@@ -163,7 +163,7 @@ def test_a_removed_response_status_is_breaking() -> None:
     assert any("removed response 503" in problem for problem in problems)
 
 
-def test_a_removed_field_is_breaking() -> None:
+def test_a_removed_response_field_is_breaking() -> None:
     """A client reading the field would break on the new payload."""
     base = _load(FROZEN_CONTRACT)
     current = copy.deepcopy(base)
@@ -171,41 +171,241 @@ def test_a_removed_field_is_breaking() -> None:
 
     problems = compatibility.compare(base, current)
 
-    assert any("removed field 'city'" in problem for problem in problems)
+    assert any("removed optional field 'city'" in problem for problem in problems)
 
 
-def test_a_removed_enum_value_is_breaking() -> None:
-    """A value the client accepts today must keep being accepted."""
+def test_a_response_enum_value_that_is_new_is_breaking() -> None:
+    """A client that switches on the values it knows would not handle a new one."""
     base = _load(FROZEN_CONTRACT)
     current = copy.deepcopy(base)
-    current["components"]["schemas"]["SkillLevel"]["enum"] = ["beginner", "advanced"]
-
-    problems = compatibility.compare(base, current)
-
-    assert any("removed enum value" in problem for problem in problems)
-
-
-def test_a_field_that_stops_being_required_is_compatible() -> None:
-    """Loosening a requirement never breaks a client."""
-    base = _load(FROZEN_CONTRACT)
-    current = copy.deepcopy(base)
-    current["components"]["schemas"]["CandidateProjection"]["required"] = []
-
-    assert compatibility.compare(base, current) == []
-
-
-def test_a_field_that_becomes_required_is_breaking() -> None:
-    """A client that omitted it would start receiving 422."""
-    base = _load(FROZEN_CONTRACT)
-    current = copy.deepcopy(base)
-    current["components"]["schemas"]["CandidateProjection"]["required"] = [
-        *current["components"]["schemas"]["CandidateProjection"].get("required", []),
-        "city",
+    current["components"]["schemas"]["SkillLevel"]["enum"] = [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert",
     ]
 
     problems = compatibility.compare(base, current)
 
+    assert any("is new to a response the client already handles" in problem for problem in problems)
+
+
+def test_a_request_enum_value_that_disappears_is_breaking() -> None:
+    """A value the client sends today must keep being accepted."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["SkillLevel"]["enum"] = ["beginner", "intermediate"]
+
+    problems = compatibility.compare(base, current)
+
+    assert any("is no longer accepted" in problem for problem in problems)
+
+
+def test_a_field_that_stops_being_required_is_breaking_for_a_response() -> None:
+    """A client reading a field would have to start handling its absence."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["CandidateProjection"]["required"] = []
+
+    problems = compatibility.compare(base, current)
+
+    assert any("is no longer guaranteed" in problem for problem in problems)
+
+
+def test_an_optional_request_field_that_becomes_required_is_breaking() -> None:
+    """A client that omitted it would start receiving 422."""
+    base = _load(FROZEN_CONTRACT)
+    optional = copy.deepcopy(base)
+    optional["components"]["schemas"]["LoginRequest"]["required"] = ["password"]
+    current = copy.deepcopy(optional)
+    current["components"]["schemas"]["LoginRequest"]["required"] = ["email", "password"]
+
+    problems = compatibility.compare(optional, current)
+
     assert any("became required" in problem for problem in problems)
+
+
+def test_a_new_required_request_field_is_breaking() -> None:
+    """A client that does not know the field cannot send it."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    login = current["components"]["schemas"]["LoginRequest"]
+    login["properties"]["totp"] = {"type": "string"}
+    login["required"] = [*login.get("required", []), "totp"]
+
+    problems = compatibility.compare(base, current)
+
+    assert any("added required request field 'totp'" in problem for problem in problems)
+
+
+def test_a_removed_request_field_that_was_required_is_breaking() -> None:
+    """The client still sends it, and the server would now reject the body."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    login = current["components"]["schemas"]["LoginRequest"]
+    del login["properties"]["email"]
+    login["required"] = [name for name in login["required"] if name != "email"]
+
+    problems = compatibility.compare(base, current)
+
+    assert any("removed required request field 'email'" in problem for problem in problems)
+
+
+def test_a_removed_optional_request_field_is_compatible() -> None:
+    """A body the client sends without it is still valid."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    del current["components"]["schemas"]["CandidateProjection"]["properties"]["city"]
+
+    problems = compatibility.compare(base, current)
+
+    assert not any("request" in problem and "city" in problem for problem in problems)
+
+
+def test_a_property_type_change_is_breaking() -> None:
+    """A client parsing the value would break on a different JSON type."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["CandidateProjection"]["properties"]["display_name"] = {
+        "type": "integer"
+    }
+
+    problems = compatibility.compare(base, current)
+
+    assert any("type changed from ['string'] to ['integer']" in problem for problem in problems)
+
+
+def test_an_array_item_type_change_is_breaking() -> None:
+    """The items of a list are part of the contract as much as the list itself."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["CandidateProfileRead"]["properties"]["languages"] = {
+        "type": "array",
+        "items": {"type": "integer"},
+    }
+
+    problems = compatibility.compare(base, current)
+
+    assert any("languages[]: type changed" in problem for problem in problems)
+
+
+def test_an_integer_is_accepted_where_a_number_was_promised() -> None:
+    """``integer`` is a narrower ``number``, so a client sending one is still served."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["VacancyRead"]["properties"]["salary_min"] = {
+        "anyOf": [{"type": "integer"}, {"type": "null"}]
+    }
+
+    problems = compatibility.compare(base, current)
+
+    assert not any("salary_min" in problem for problem in problems)
+
+
+def test_a_property_that_stops_being_nullable_is_breaking() -> None:
+    """A client prepared for ``null`` would get a validation error on the new payload."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["CandidateProjection"]["properties"]["city"] = {
+        "type": "string"
+    }
+
+    problems = compatibility.compare(base, current)
+
+    assert any("type changed from ['null', 'string']" in problem for problem in problems)
+
+
+def test_a_response_schema_that_points_somewhere_else_is_breaking() -> None:
+    """A ``$ref`` names a shape, and another shape is another contract."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/auth/me"]["get"]["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ] = {"$ref": "#/components/schemas/VacancyRead"}
+
+    problems = compatibility.compare(base, current)
+
+    assert any("schema changed from UserRead to VacancyRead" in problem for problem in problems)
+
+
+def test_a_removed_parameter_is_breaking() -> None:
+    """A client that sends it would start being rejected or ignored."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/jobs/{vacancy_id}"]["get"]["parameters"] = []
+
+    problems = compatibility.compare(base, current)
+
+    assert any("removed path parameter 'vacancy_id'" in problem for problem in problems)
+
+
+def test_a_parameter_that_becomes_required_is_breaking() -> None:
+    """A client that omitted it would start receiving 422."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    operation = current["paths"]["/api/v1/jobs"]["get"]
+    operation["parameters"] = [
+        *operation.get("parameters", []),
+        {"name": "page", "in": "query", "required": True, "schema": {"type": "integer"}},
+    ]
+    with_optional_page = copy.deepcopy(current)
+    with_optional_page["paths"]["/api/v1/jobs"]["get"]["parameters"][-1]["required"] = False
+
+    problems = compatibility.compare(with_optional_page, current)
+
+    assert any("query parameter 'page' became required" in problem for problem in problems)
+
+
+def test_a_new_required_parameter_is_breaking() -> None:
+    """A client that does not know the parameter cannot send it."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    operation = current["paths"]["/api/v1/jobs"]["get"]
+    operation["parameters"] = [
+        *operation.get("parameters", []),
+        {"name": "page", "in": "query", "required": True, "schema": {"type": "integer"}},
+    ]
+
+    problems = compatibility.compare(base, current)
+
+    assert any("added required query parameter 'page'" in problem for problem in problems)
+
+
+def test_a_new_optional_parameter_is_compatible() -> None:
+    """A client that never sends it is unaffected."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    operation = current["paths"]["/api/v1/jobs"]["get"]
+    operation["parameters"] = [
+        *operation.get("parameters", []),
+        {"name": "page", "in": "query", "required": False, "schema": {"type": "integer"}},
+    ]
+
+    assert compatibility.compare(base, current) == []
+
+
+def test_a_new_optional_response_field_is_compatible() -> None:
+    """A client ignores what it does not know."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["components"]["schemas"]["CandidateProjection"]["properties"]["headline"] = {
+        "type": "string"
+    }
+
+    assert compatibility.compare(base, current) == []
+
+
+def test_a_removed_parameter_schema_that_narrows_is_breaking() -> None:
+    """The parameter stays, but a value the client sends today stops being accepted."""
+    base = _load(FROZEN_CONTRACT)
+    current = copy.deepcopy(base)
+    current["paths"]["/api/v1/jobs/{vacancy_id}"]["get"]["parameters"][0]["schema"] = {
+        "type": "string"
+    }
+
+    problems = compatibility.compare(base, current)
+
+    assert any("path parameter 'vacancy_id': type changed" in problem for problem in problems)
 
 
 def test_the_command_reports_a_breaking_change(tmp_path: Path) -> None:

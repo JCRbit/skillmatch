@@ -31,9 +31,12 @@ uv run python scripts/generate_contract_examples.py --check
 ```
 
 The second command is the one that matters: it compares the document the code produces with the
-one published in `docs/api/openapi-v1.json` and fails on anything that narrows the API. What counts
-as a breaking change, and how a v2 is opened instead, is in
-[`api/README.md`](api/README.md).
+one published in `docs/api/openapi-v1.json` and fails on anything that narrows the API — operations,
+parameters, request bodies, response bodies, property types, array item types, nullability, enum
+values and schema references. What counts as a breaking change, and how a v2 is opened instead, is
+in [`api/README.md`](api/README.md). Its own regression tests are in
+`backend/tests/api/test_contract_freeze.py`, which mutates the published document and checks that
+each breaking change fails and each compatible one passes.
 
 ```bash
 # Backend (from backend/)

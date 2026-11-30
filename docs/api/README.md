@@ -33,19 +33,43 @@ Qué se considera cambio compatible, y por tanto puede entrar con un PR normal:
 
 - un endpoint nuevo;
 - un código de respuesta nuevo;
-- un campo **opcional** nuevo en una petición o en una respuesta;
-- un campo que deja de ser obligatorio;
-- un valor nuevo en un enum de salida (nunca en uno de entrada).
+- un campo **opcional** nuevo en una petición;
+- un campo nuevo en una respuesta, opcional u obligatorio;
+- un campo de respuesta que deja de ser obligatorio;
+- un valor nuevo en un enum de **entrada**;
+- un tipo que se ensancha (`integer` → `number`).
 
 Qué es un **cambio incompatible** (`breaking`) y no puede entrar en la v1:
 
-- quitar o renombrar un endpoint, un método o un campo;
+- quitar o renombrar un endpoint, un método o un parámetro;
 - quitar un código de respuesta documentado;
-- hacer obligatorio un campo que antes era opcional;
-- quitar un valor de un enum;
-- cambiar el tipo de un campo, o dejar de admitir `null` donde se admitía;
+- quitar un campo de una respuesta;
+- hacer obligatorio un campo o un parámetro que antes era opcional, o añadir uno obligatorio;
+- quitar un valor de un enum de **entrada**;
+- añadir un valor a un enum de **respuesta**: un cliente que hoy hace `switch` sobre los valores
+  conocidos no sabe qué hacer con el nuevo;
+- cambiar el tipo de un campo o de los elementos de una lista, o dejar de admitir `null` donde se
+  admitía;
 - cambiar el esquema al que apunta un campo;
 - quitar el requisito de autenticación de una operación.
+
+La comparación es **direccional**, y esa es la regla de fondo: se compara contra el documento que el
+cliente ya tiene delante. Una petición que hoy se acepta tiene que seguir aceptándose (así que
+estrechar una entrada rompe), y una respuesta que hoy se entiende tiene que seguir entendiéndose
+igual (así que quitar un campo o ampliar un enum rompe). Por eso el mismo esquema se comprueba dos
+veces, una como petición y otra como respuesta: casi todos los esquemas del contrato aparecen en
+los dos papeles.
+
+Qué se compara, en concreto:
+
+| Nivel | Se comprueba |
+|---|---|
+| Operación | operaciones y códigos de respuesta eliminados, requisito de seguridad eliminado |
+| Parámetros | parámetro eliminado, parámetro que pasa a obligatorio, parámetro nuevo obligatorio, cambio de tipo de su esquema |
+| Cuerpo de petición | medio eliminado, campos obligatorios nuevos o que pasan a obligatorios, campo obligatorio eliminado, tipos y enums |
+| Respuestas | medio o código eliminado, campo eliminado, campo que deja de ser obligatorio, tipos, enums, `$ref` |
+| Esquemas con nombre | todo lo anterior, en las dos direcciones |
+| Tipos | tipo distinto, `integer` aceptado donde se prometió `number`, pérdida de `null`, tipo de los elementos de una lista |
 
 Un cambio incompatible se publica como **v2**, con su propio prefijo `/api/v2`, su propio
 `openapi-v2.json` y su propio PR aprobado. La v1 se mantiene mientras haya un consumidor: retirarla
@@ -65,6 +89,11 @@ El primero detecta que alguien cambió un endpoint sin regenerar el documento. E
 el documento publicado con el que produce el código y falla si algo se ha estrechado; es el que
 convierte "hay que aprobarlo" en algo que no depende de que alguien se acuerde. El tercero evita
 que los mocks se queden atrás.
+
+El checker no se cree a sí mismo: `backend/tests/api/test_contract_freeze.py` le pasa documentos
+mutados a mano y comprueba que cada cambio incompatible de la lista de arriba falla y que cada
+cambio compatible pasa. Añadir un caso al checker sin su test deja el hueco abierto, y el test es
+la forma de cerrarlo.
 
 Cuando el check falla por un cambio incompatible, hay dos salidas legítimas: revertirlo, o abrir
 la v2 con la aprobación de la PO y de quien consume el contrato.
