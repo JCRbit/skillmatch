@@ -472,7 +472,7 @@ class CandidateService:
             if data.matched_term is not None:
                 evidence.matched_term = data.matched_term
             evidence.status = EvidenceStatus.CORRECTED.value
-        if data.note is not None:
+        if "note" in data.model_fields_set:
             evidence.note = data.note
 
         to_status = EvidenceStatus(evidence.status)
@@ -523,8 +523,14 @@ class CandidateService:
         }
 
     async def _sync_evidences(self, project: CandidateProject) -> None:
-        """Persist newly detected proposals without overwriting reviewed signals."""
+        """Persist newly detected proposals without overwriting reviewed signals.
+
+        Reconciles stale unreviewed proposals: if a PROPOSED evidence is no longer
+        detected from the current project text/stack, it is removed. Reviewed
+        evidences (confirmed/corrected/withdrawn) are preserved.
+        """
         proposals = self.propose_evidence(project)
+        detected_ids = {proposal["canonical_id"] for proposal in proposals}
         existing = {e.canonical_id: e for e in await self._repository.list_evidences(project.id)}
         for proposal in proposals:
             canonical_id = proposal["canonical_id"]
@@ -546,6 +552,12 @@ class CandidateService:
                     status=EvidenceStatus.PROPOSED.value,
                 )
             )
+        for evidence in existing.values():
+            if (
+                evidence.status == EvidenceStatus.PROPOSED.value
+                and evidence.canonical_id not in detected_ids
+            ):
+                await self._session.delete(evidence)
 
     def propose_evidence(self, project: CandidateProject) -> list[dict[str, str]]:
         """Propose canonical skills from project text using taxonomy aliases.
