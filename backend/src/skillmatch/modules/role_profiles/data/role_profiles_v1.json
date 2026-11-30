@@ -10,14 +10,13 @@
       "demo_purpose": "Comparar proyectos relacionados con lógica de negocio, servicios y gestión de datos.",
       "essential_skills": [
         "sql",
-        "postgresql",
         "git"
       ],
       "typical_skill_groups": [
         {
           "group_id": "backend_languages",
           "description": "Lenguajes y entornos habituales de desarrollo backend.",
-          "skills": ["python", "nodejs"]
+          "skills": ["python", "javascript", "nodejs"]
         },
         {
           "group_id": "backend_frameworks",
@@ -97,6 +96,11 @@
         "git"
       ],
       "typical_skill_groups": [
+        {
+          "group_id": "qa_automation_languages",
+          "description": "Lenguajes habituales para desarrollar pruebas automatizadas.",
+          "skills": ["python"]
+        },
         {
           "group_id": "qa_automation_tools",
           "description": "Herramientas habituales para automatizar pruebas de software.",

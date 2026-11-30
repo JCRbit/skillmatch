@@ -283,3 +283,71 @@ def test_unknown_reference_competency_fields_are_rejected() -> None:
 
     with pytest.raises(RoleProfilesError, match="Unknown fields"):
         profiles_module._parse_reference_competencies(profile)
+
+
+def test_invalid_profile_version_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document = {
+        "schema_version": 1,
+        "profile_version": 0,
+        "taxonomy_version": 1,
+        "profiles": [],
+    }
+
+    mock_profiles_resource(monkeypatch, json.dumps(document))
+
+    with pytest.raises(RoleProfilesError, match="positive integer"):
+        load_role_profiles()
+
+
+def test_duplicate_typical_skill_group_ids_are_rejected() -> None:
+    profile = {
+        "typical_skill_groups": [
+            {
+                "group_id": "languages",
+                "description": "Languages",
+                "skills": ["python"],
+            },
+            {
+                "group_id": "languages",
+                "description": "Other languages",
+                "skills": ["javascript"],
+            },
+        ]
+    }
+
+    with pytest.raises(RoleProfilesError, match="Duplicate typical skill group"):
+        profiles_module._parse_typical_skill_groups(profile)
+
+
+def test_invalid_reference_competency_status_is_rejected() -> None:
+    profile = {
+        "reference_competencies": [
+            {
+                "competency_id": "security",
+                "name": "Security fundamentals",
+                "description": "Basic security knowledge",
+                "status": "unknown",
+            }
+        ]
+    }
+
+    with pytest.raises(RoleProfilesError, match="Invalid status"):
+        profiles_module._parse_reference_competencies(profile)
+
+
+def test_empty_profiles_list_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document = {
+        "schema_version": 1,
+        "profile_version": 1,
+        "taxonomy_version": 1,
+        "profiles": [],
+    }
+
+    mock_profiles_resource(monkeypatch, json.dumps(document))
+
+    with pytest.raises(RoleProfilesError, match="non-empty list"):
+        load_role_profiles()

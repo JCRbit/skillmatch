@@ -55,12 +55,12 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Versionado | `schema_version`, `profile_version` y `taxonomy_version`. |
 | Integración con S-01 | Validación de los identificadores canónicos contra `load_taxonomy()` mediante la API pública del módulo de skills. |
 | Pruebas | `backend/tests/unit/test_role_profiles.py`. |
-| Evidencia local | 16 pruebas específicas aprobadas; 262 pruebas del backend aprobadas. Ruff check, Ruff format check y mypy correctos. |
-| Criterio de aceptación pendiente | Contrastar los tres perfiles con las ofertas de demostración y revisar la adecuación de las competencias y agrupaciones. |
+| Evidencia local | 20 pruebas específicas aprobadas. Contraste realizado con las 8 vacantes sintéticas v1. Backend: SQL y Git como esenciales; PostgreSQL como deseable; JavaScript incorporado al grupo de lenguajes típicos. Frontend validado sin cambios. QA Automation incorpora Python como lenguaje típico. |
+| Criterio de aceptación | Contraste con vacantes sintéticas v1 realizado para Backend, Frontend y QA Automation; competencias y agrupaciones revisadas y ajustadas cuando procede. |
 | Revisión humana | Pendiente de revisión cruzada de Vanessa. |
-| Estado | `PARTIAL`: implementación y pruebas específicas verificadas localmente; aceptación completa y revisión humana pendientes. |
+| Estado | `PARTIAL`: implementación, pruebas específicas y contraste con vacantes v1 completados; revisión humana pendiente. |
 
-> **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. No se acredita todavía la validación de los perfiles frente a ofertas de demostración.
+> **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. Contraste con vacantes sintéticas v1 realizado para revisar la adecuación de los perfiles. Este contraste no constituye una validación de mercado ni sustituye la revisión humana.
 
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
