@@ -5,6 +5,11 @@
 ## Objetivo
 Asegurar que la demo del flujo principal puede ejecutarse 3 veces seguidas en entorno limpio sin fallos, con datos sintéticos estables y casos de borde controlados.
 
+## Estado actual (2026-11-30)
+- Smoke técnico parcial ejecutado en local: stack Docker up, migraciones OK, seed v1 idempotente (3 pasadas dry-run/apply), `/health` `/ready` `/version` OK.
+- API flow parcial verificado: empresa/vacante + perfil/skill/visibilidad/consent/proyecto/evidencia confirm+withdraw.
+- Pendiente para cierre #92: flujo demo completo E2E/UI repetido 3 veces consecutivas en entorno limpio, con evidencia registrada.
+
 ## Checklist de estabilización
 
 ### Datos
