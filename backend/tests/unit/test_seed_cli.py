@@ -160,8 +160,11 @@ def test_load_dataset_rejects_malformed_structure(tmp_path: Path) -> None:
     src = _dataset_dir()
     for f in src.glob("*.json"):
         dataset.joinpath(f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
-    # malformed: candidates is not a list of candidate dicts
-    (dataset / "candidates.json").write_text(json.dumps({"bad": True}), encoding="utf-8")
+    # malformed: keep expected count, but make one candidate structurally invalid
+    # to exercise unexpected-error normalization.
+    candidates = json.loads((dataset / "candidates.json").read_text(encoding="utf-8"))
+    candidates[0] = {}
+    (dataset / "candidates.json").write_text(json.dumps(candidates), encoding="utf-8")
 
     with pytest.raises(SeedValidationError):
         load_dataset(dataset)
