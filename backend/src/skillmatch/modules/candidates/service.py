@@ -9,12 +9,32 @@ with the dependencies of :mod:`skillmatch.api.deps`; the scoping here is a secon
 import re
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any, Final
+from typing import Any, Final, NoReturn
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.core.errors import NotFoundError
+from skillmatch.modules.audit import (
+    AuditActor,
+    AuditActorRole,
+    AuditOutcome,
+    AuditRecorder,
+    ConsentGranted,
+    ConsentPurposeRef,
+    ConsentWithdrawn,
+    EvidenceReviewActionRef,
+    EvidenceReviewed,
+    EvidenceStatusRef,
+    ProfileCreated,
+    ProfileDeleted,
+    ProjectDeleted,
+    ProjectionDenialReason,
+    ProjectionDenied,
+    ProjectionViewed,
+    VisibilityChanged,
+    policy_version_ref,
+)
 from skillmatch.modules.candidates.errors import (
     CandidateProfileAlreadyExistsError,
     CandidateProfileNotFoundError,
@@ -47,6 +67,7 @@ from skillmatch.modules.candidates.schemas import (
     SkillUpdate,
     VisibilityUpdate,
 )
+from skillmatch.modules.lifecycle import JobKind, LifecycleOutbox, PurgeScope
 from skillmatch.modules.skills import build_alias_index, load_taxonomy, normalize_alias
 
 MAX_SKILLS_PER_CANDIDATE: Final = 50
@@ -150,6 +171,11 @@ def _is_evidence_canonical_unique_violation(exc: IntegrityError) -> bool:
     )
 
 
+def _talent(user_id: int) -> AuditActor:
+    """The audit actor of a candidate acting on their own data."""
+    return AuditActor(user_id=user_id, role=AuditActorRole.TALENTO)
+
+
 class CandidateService:
     """Creates, reads, updates and deletes the candidate's own data."""
 
@@ -157,6 +183,8 @@ class CandidateService:
         """Wire the service to the database session of the current request."""
         self._session = session
         self._repository = CandidateRepository(session)
+        self._audit = AuditRecorder(session)
+        self._outbox = LifecycleOutbox(session)
 
     # ------------------------------------------------------------------ profile
     async def create_profile(self, user_id: int, data: CandidateProfileCreate) -> CandidateProfile:
@@ -182,6 +210,8 @@ class CandidateService:
         )
         self._repository.add(profile)
         try:
+            await self._session.flush()
+            self._audit.record(ProfileCreated(), actor=_talent(user_id), resource_id=profile.id)
             await self._session.commit()
         except IntegrityError as exc:
             await self._session.rollback()
@@ -218,13 +248,20 @@ class CandidateService:
         return profile
 
     async def delete_profile(self, user_id: int) -> None:
-        """Delete the caller's profile and its skills. The account itself is kept.
+        """Delete the caller's profile and everything that depends on it (FR-019).
+
+        In one transaction: the profile, its skills, consents, projects, evidences and evidence
+        history are deleted, a deletion job is queued so every derived copy is purged
+        afterwards, and the deletion is audited. The account itself is kept.
 
         Raises:
             CandidateProfileNotFoundError: The caller has no profile yet.
         """
         profile = await self.get_profile(user_id)
+        candidate_id = profile.id
         await self._repository.delete_profile(profile)
+        self._outbox.enqueue(JobKind.PROFILE_ERASURE, candidate_id, PurgeScope.ALL)
+        self._audit.record(ProfileDeleted(), actor=_talent(user_id), resource_id=candidate_id)
         await self._session.commit()
 
     # ------------------------------------------------- preferences and visibility
@@ -250,8 +287,18 @@ class CandidateService:
             CandidateProfileNotFoundError: The caller has no profile yet.
         """
         profile = await self.get_profile(user_id)
+        changed = (profile.discoverable, profile.show_location) != (
+            data.discoverable,
+            data.show_location,
+        )
         profile.discoverable = data.discoverable
         profile.show_location = data.show_location
+        if changed:
+            self._audit.record(
+                VisibilityChanged(discoverable=data.discoverable, show_location=data.show_location),
+                actor=_talent(user_id),
+                resource_id=profile.id,
+            )
         await self._session.commit()
         await self._session.refresh(profile)
         return profile
@@ -416,6 +463,7 @@ class CandidateService:
         """Delete an owned project."""
         project = await self._require_owned_project(project_id, user_id)
         await self._repository.delete_project(project)
+        self._audit.record(ProjectDeleted(), actor=_talent(user_id), resource_id=project_id)
         await self._session.commit()
 
     async def _require_owned_project(self, project_id: int, user_id: int) -> CandidateProject:
@@ -489,6 +537,15 @@ class CandidateService:
                 after=after,
             )
         )
+        self._audit.record(
+            EvidenceReviewed(
+                review_action=EvidenceReviewActionRef(data.action),
+                from_status=EvidenceStatusRef(from_status.value),
+                to_status=EvidenceStatusRef(to_status.value),
+            ),
+            actor=_talent(user_id),
+            resource_id=evidence.id,
+        )
         try:
             await self._session.commit()
         except IntegrityError as exc:
@@ -523,12 +580,7 @@ class CandidateService:
         }
 
     async def _sync_evidences(self, project: CandidateProject) -> None:
-        """Persist newly detected proposals without overwriting reviewed signals.
-
-        Reconciles stale unreviewed proposals: if a PROPOSED evidence is no longer
-        detected from the current project text/stack, it is removed. Reviewed
-        evidences (confirmed/corrected/withdrawn) are preserved.
-        """
+        """Persist newly detected proposals without overwriting reviewed signals."""
         proposals = self.propose_evidence(project)
         detected_ids = {proposal["canonical_id"] for proposal in proposals}
         existing = {e.canonical_id: e for e in await self._repository.list_evidences(project.id)}
@@ -552,6 +604,7 @@ class CandidateService:
                     status=EvidenceStatus.PROPOSED.value,
                 )
             )
+
         for evidence in existing.values():
             if (
                 evidence.status == EvidenceStatus.PROPOSED.value
@@ -661,22 +714,67 @@ class CandidateService:
                 consent.granted_at = now
             else:
                 consent.revoked_at = now
+            self._record_consent_change(
+                user_id=user_id,
+                candidate_id=profile.id,
+                purpose=purpose,
+                granted=data.granted,
+                policy_version=policy_version,
+            )
         if purpose is ConsentPurpose.DISCOVERY:
             profile.discoverable = data.granted
         await self._session.commit()
         await self._session.refresh(consent)
         return consent
 
+    def _record_consent_change(
+        self,
+        *,
+        user_id: int,
+        candidate_id: int,
+        purpose: ConsentPurpose,
+        granted: bool,
+        policy_version: str,
+    ) -> None:
+        """Audit a real change of consent and, on withdrawal, queue the purge of derived data.
+
+        Withdrawal is effective at once because the projection checks the consent on every read;
+        the queued job is what makes every *derived copy* (an index, a cache) stop holding the
+        data, and is confirmed only when each destination verifies it.
+        """
+        actor = _talent(user_id)
+        purpose_ref = ConsentPurposeRef(purpose.value)
+        version_ref = policy_version_ref(policy_version)
+        if granted:
+            self._audit.record(
+                ConsentGranted(purpose=purpose_ref, policy_version=version_ref),
+                actor=actor,
+                resource_id=candidate_id,
+            )
+            return
+        self._audit.record(
+            ConsentWithdrawn(purpose=purpose_ref, policy_version=version_ref),
+            actor=actor,
+            resource_id=candidate_id,
+        )
+        self._outbox.enqueue(JobKind.CONSENT_WITHDRAWAL, candidate_id, PurgeScope(purpose.value))
+
     # -------------------------------------------------------------- projection
-    async def get_projection(self, candidate_id: int) -> dict[str, Any]:
+    async def get_projection(
+        self, candidate_id: int, *, viewer_user_id: int | None = None
+    ) -> dict[str, Any]:
         """Return the pseudonymised projection of one profile for a company (B-06).
 
         The profile is reachable only when the candidate granted ``DISCOVERY`` *and* kept the
         ``discoverable`` flag on; otherwise it is answered with ``NotFoundError``, the same
         response as a profile that does not exist, so a company cannot enumerate candidates.
 
+        Every request is audited: a read as ``success`` and a refusal as ``denied``. The audit
+        event holds only opaque references, so it does not widen what is exposed.
+
         Args:
             candidate_id: Id of the profile the company wants to see.
+            viewer_user_id: The authenticated company user, for the audit trail.
 
         Returns:
             The allowlisted projection of :func:`project_profile`.
@@ -684,20 +782,35 @@ class CandidateService:
         Raises:
             NotFoundError: The profile does not exist or is not shared.
         """
+        viewer = AuditActor(user_id=viewer_user_id, role=AuditActorRole.EMPRESA)
         profile = await self._repository.get_profile_by_id(candidate_id)
         if profile is None or not profile.discoverable:
-            raise NotFoundError(_PROFILE_NOT_FOUND)
+            await self._deny_projection(candidate_id, viewer)
         granted = {
             consent.purpose
             for consent in await self._repository.list_consents(profile.id)
             if consent.granted
         }
         if ConsentPurpose.DISCOVERY.value not in granted:
-            raise NotFoundError(_PROFILE_NOT_FOUND)
+            await self._deny_projection(candidate_id, viewer)
         skills = await self._repository.list_skills(profile.id)
-        return project_profile(
+        projection = project_profile(
             profile,
             skills,
             location_consented=ConsentPurpose.LOCATION.value in granted,
             skills_consented=ConsentPurpose.SKILLS.value in granted,
         )
+        self._audit.record(ProjectionViewed(), actor=viewer, resource_id=profile.id)
+        await self._session.commit()
+        return projection
+
+    async def _deny_projection(self, candidate_id: int, viewer: AuditActor) -> NoReturn:
+        """Audit a refused projection and answer it exactly like a profile that does not exist."""
+        self._audit.record(
+            ProjectionDenied(reason=ProjectionDenialReason.NOT_SHARED),
+            actor=viewer,
+            resource_id=candidate_id,
+            outcome=AuditOutcome.DENIED,
+        )
+        await self._session.commit()
+        raise NotFoundError(_PROFILE_NOT_FOUND)
