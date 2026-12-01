@@ -730,6 +730,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/candidates/me/matches/{match_id}/release-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release contact for one mutual match
+         * @description Release contact only after the matched candidate explicitly opts in.
+         */
+        post: operations["release_candidate_match_contact_api_v1_candidates_me_matches__match_id__release_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -1399,8 +1419,8 @@ export interface components {
          * InterestResponse
          * @description What the API returns after expressing or withdrawing interest.
          *
-         *     ``match`` is ``null`` while only one side has expressed interest, which is the whole point of
-         *     the flow: one interest never creates a match and never releases anything.
+         *     ``match`` is ``null`` while only one side has expressed interest. A mutual match still does not
+         *     release contact until the candidate explicitly authorizes it.
          */
         InterestResponse: {
             interest: components["schemas"]["InterestRead"];
@@ -1458,10 +1478,10 @@ export interface components {
         };
         /**
          * MatchRead
-         * @description A mutual match and, when it is released, the other party's contact.
+         * @description A mutual match and, after candidate permission, the other party's contact.
          *
-         *     ``contact`` is ``null`` while the match is closed: withdrawing an interest closes the match
-         *     and takes the contact away at the same time, in the same transaction.
+         *     ``contact`` is ``null`` until the candidate releases it for this active match. Withdrawing an
+         *     interest closes the match and takes the contact away at the same time, in the same transaction.
          */
         MatchRead: {
             /** Id */
@@ -4635,6 +4655,74 @@ export interface operations {
         };
     };
     read_candidate_match_api_v1_candidates_me_matches__match_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a match. */
+                match_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    release_candidate_match_contact_api_v1_candidates_me_matches__match_id__release_contact_post: {
         parameters: {
             query?: never;
             header?: never;
