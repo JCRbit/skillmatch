@@ -25,7 +25,8 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [TECH_STACK.md](TECH_STACK.md) — Stack técnica propuesta y dependencias.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
-- [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01): documento publicado, ejemplos/mocks y política de freeze; qué es un cambio incompatible (parámetros, cuerpos, tipos, enums, `$ref`) y cómo se abre la v2.
+
+- [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01).
 
 Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proceso no van aquí: están en [DECISION_LOG.md](DECISION_LOG.md).
 
@@ -34,6 +35,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0004-jobs-async.md](decisions/ADR-0004-jobs-async.md) — Procesamiento asíncrono en segundo plano.
 - [decisions/ADR-0005-matching-explicabilidad.md](decisions/ADR-0005-matching-explicabilidad.md) — Explicabilidad y límites del score de matching.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
+- [decisions/ADR-0008-demo-deployment.md](decisions/ADR-0008-demo-deployment.md) — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA y rollback (propuesto).
 
 ## 4. Evaluación y gobernanza de IA
 

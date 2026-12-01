@@ -14,35 +14,23 @@ required check **`CI · gate`** is green; that check succeeds only if every job 
 | `Code · lint y tests` | Backend: ruff, format, mypy (strict), pytest + coverage ≥ 85 %. Frontend: lint, type check, unit tests, build | see below |
 | `Audit · dependency vulnerabilities` | Known CVEs in locked **runtime** dependencies (`pip-audit`, `npm audit --audit-level=high`) | see below |
 | `Database · migrations on a temporary database` | `alembic upgrade head`, `downgrade base`, `upgrade head` and `alembic check` on a throwaway PostgreSQL | see below |
-| `Infra · compose config and image build` | `docker compose config` is valid; the API development image builds; the API **production** image builds and passes `scripts/smoke_test_image.sh` | `docker compose config -q && docker compose build api`, then the production commands below |
+| `Infra · compose config and API/web image build` | `docker compose config` is valid; the API development image builds; the API **production** image builds and passes `scripts/smoke_test_image.sh`; the **web** image builds and passes `scripts/smoke_test_web_image.sh`; the demo stack (`deploy/compose.demo.yaml`, with and without the TLS overlay) is valid and rejects Compose configuration when the required authentication secret is missing; the deployment scripts pass `shellcheck` and `scripts/test_deploy.sh` | `docker compose config -q && docker compose build api`, then the production commands below |
 | `Contract · compatibilidad` | `backend/openapi.json` is not stale; the published contract (`docs/api/openapi-v1.json`) loses nothing a consumer relies on; the mocks in `docs/api/examples/` follow it (`C-01`) | see below |
 | `CI · gate` | Aggregates all of the above; the only check that needs to be required | — |
 
-Jobs whose code does not exist yet (frontend, Alembic, compose) print a `notice` annotation and skip
-their steps, so a skipped step is always visible in the run summary instead of passing silently.
-
+The `gate` job runs after all constituent jobs and requires every result to be `success`. A failed or skipped job therefore blocks the aggregate check instead of allowing the pull request to pass silently.
 ### Local equivalents
-
-```bash
-# Contract, from backend/ (C-01)
-uv run python scripts/export_openapi.py --check
-uv run python scripts/check_contract_compatibility.py
-uv run python scripts/generate_contract_examples.py --check
-```
-
-The second command is the one that matters: it compares the document the code produces with the
-one published in `docs/api/openapi-v1.json` and fails on anything that narrows the API — operations,
-parameters, request bodies, response bodies, property types, array item types, nullability, enum
-values and schema references. What counts as a breaking change, and how a v2 is opened instead, is
-in [`api/README.md`](api/README.md). Its own regression tests are in
-`backend/tests/api/test_contract_freeze.py`, which mutates the published document and checks that
-each breaking change fails and each compatible one passes.
 
 ```bash
 # Backend (from backend/)
 uv sync --locked
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest --cov --cov-report=term-missing
+
+# Contract C-01 (from backend/)
+uv run python scripts/export_openapi.py --check
+uv run python scripts/check_contract_compatibility.py
+uv run python scripts/generate_contract_examples.py --check
 
 # Dependency audit (from backend/)
 uv export --locked --no-dev --no-emit-project --format requirements-txt -o /tmp/requirements.txt
@@ -55,6 +43,12 @@ npm audit --omit=dev --audit-level=high
 # Production image (from the repository root; needs Docker and curl)
 docker build backend --target production --build-arg GIT_SHA="$(git rev-parse HEAD)" --tag skillmatch-api:local
 bash scripts/smoke_test_image.sh skillmatch-api:local "$(git rev-parse HEAD)"
+
+# Web image and deployment scripts (task P-07)
+docker build frontend --build-arg GIT_SHA="$(git rev-parse HEAD)" --tag skillmatch-web:local
+bash scripts/smoke_test_web_image.sh skillmatch-web:local "$(git rev-parse HEAD)"
+shellcheck --severity=warning deploy/deploy.sh scripts/smoke_test_deployment.sh scripts/smoke_test_web_image.sh scripts/test_deploy.sh
+bash scripts/test_deploy.sh                                   # needs bash, python3, flock, gzip; no Docker
 
 # Migrations (from backend/, with the stack running: docker compose up -d db)
 export SKILLMATCH_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/DB
@@ -78,7 +72,7 @@ pushes, only on demand (`workflow_dispatch`). See [`DEPLOYMENT.md`](DEPLOYMENT.m
 | Job | What it does |
 |---|---|
 | `Verify · main y CI en verde` | Fails unless the run is on `main` and `CI · gate` finished with `success` for the exact commit being published |
-| `Publish · build, smoke test y push` | Waits for approval of the `docker-hub` environment, builds the `production` target, smoke-tests that image, refuses to overwrite an existing tag and pushes `<namespace>/<repository>:<full commit SHA>` |
+| `Publish · build, smoke test y push` | Waits for approval of the `docker-hub` environment, builds the API (`production` target) and web images, smoke-tests both, refuses to overwrite an existing tag and pushes `<namespace>/<repository>:<full commit SHA>` for each (same SHA for both) |
 
 Rules that keep releases traceable: the tag is always the full commit SHA (no `latest`), the image carries the
 `org.opencontainers.image.revision` label, and the Docker Hub credentials exist only as secrets of the
@@ -88,14 +82,14 @@ If you rename the `CI · gate` job, update the check name used by `verify`.
 
 ## Required checks and branch protection
 
-Require only `CI · gate` (plus any check you already require, such as `Code · lint y tests`).
+Require only `CI · gate`. This aggregate check already blocks merging when any constituent job fails.
 Job names are the check names, so renaming a job requires updating the protection rule.
 
 Classic branch protection (needs admin rights). Replace `OWNER/REPO`:
 
 ```powershell
 @'
-{ "strict": true, "contexts": ["CI · gate", "Code · lint y tests"] }
+{ "strict": true, "contexts": ["CI · gate"] }
 '@ | Set-Content -Encoding utf8 required-checks.json
 
 gh api --method PATCH repos/OWNER/REPO/branches/main/protection/required_status_checks --input required-checks.json
@@ -136,7 +130,7 @@ security updates separately and immediately.
 
 ## Known limitations
 
-- Actions are pinned to major tags (`@v4`, `@v5`, `@v2`), not to commit SHAs. Pinning to SHAs is
+- Actions are pinned to major tags (`@v7` and `@v3`), not to commit SHAs. Pinning to SHAs is
   the stricter option; Dependabot can keep SHA pins up to date.
 - `uvx pip-audit` installs the latest `pip-audit` on every run. Pin it (`uvx pip-audit==X.Y.Z`) if
   the tool itself must be reproducible.

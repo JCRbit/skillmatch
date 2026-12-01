@@ -112,7 +112,7 @@ npm run build       # type check (tsc -b) and production build
   `web_node_modules` volume, not in your working copy. To recreate them without touching the
   database: `docker compose rm -sf web`, then `docker volume rm skillmatch_web_node_modules`, then
   `docker compose up -d web`.
-- **Reproducible builds**: set `UV_VERSION` in `.env` to the output of `uv --version`.
+- **Reproducible builds**: `UV_VERSION` defaults to `0.13.9`, matching the development toolchain; override it in `.env` only when intentionally changing the uv release.
 
 Use only synthetic data in these containers. The development credentials in `.env.example` must never
 be reused outside a local machine.
