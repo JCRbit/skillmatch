@@ -36,6 +36,7 @@ class Settings(BaseSettings):
         database_url: Database connection string.
         auth_service_secret: Secret used to sign and verify access tokens.
         auth_token_ttl_seconds: Lifetime of an issued access token, in seconds.
+        audit_pseudonym_key: Secret key that pseudonymises identifiers in audit events.
         log_level: Minimum level for the JSON application logs.
         git_sha: Commit the running image was built from.
     """
@@ -72,6 +73,16 @@ class Settings(BaseSettings):
         description="Secret that signs and verifies access tokens.",
     )
     auth_token_ttl_seconds: int = Field(default=900, ge=1)
+
+    # --- Audit trail (task B-08) --------------------------------------------------------
+    # Key of the HMAC that turns user and resource identifiers into the opaque references stored
+    # in audit events. Staging and production refuse to audit without a key of at least 32
+    # characters (checked when the first event is recorded); local runs and tests fall back to a
+    # public development key. Rotating the key breaks the link between old and new references.
+    audit_pseudonym_key: SecretStr = Field(
+        default=SecretStr(""),
+        description="Secret key of the audit pseudonymisation HMAC.",
+    )
 
     # --- Observability (task P-05) ------------------------------------------------------
     # Logs are emitted as JSON at this level. Kept as a plain string so an invalid value never
