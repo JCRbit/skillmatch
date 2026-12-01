@@ -88,6 +88,22 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 > lock de fila es la garantía en producción y la prueba de la API simula la violación del
 > `UNIQUE` porque SQLite no ejecuta esas dos peticiones en paralelo.
 
+## Trazabilidad de implementación — F-09: match mutuo y autorización de contacto
+
+**Issue:** [F-09 — Match mutuo y liberación de contacto](https://github.com/JCRbit/skillmatch/issues/62)
+**Requisitos:** US-17, US-18 · FR-011, FR-013
+**Dependencias:** B-07 (#49) y C-01 (#45), ambas implementadas en `main`.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Mostrar matches a candidato y empresa; crear el match solo con doble interés; mantener el contacto oculto hasta una autorización explícita del candidato, individual por match. |
+| API | `POST /api/v1/candidates/me/matches/{match_id}/release-contact`; solo el candidato propietario puede autorizar, y solo si el match está activo. La ruta es aditiva al contrato v1 congelado. |
+| Privacidad | Un match recién creado o reabierto conserva `contact_released=false`. La empresa ve el estado mutuo sin identidad/contacto mientras espera la decisión; una retirada cierra el match y revoca el contacto de inmediato. |
+| Auditoría | La liberación se registra como `contact.released` dentro de la misma transacción; no se registra email, nombre ni texto libre. |
+| Migración | `c7d8e9f0a1b2` vuelve a ocultar el contacto en matches activos previos para requerir autorización bajo la regla F-09. |
+| Pruebas | `backend/tests/api/test_interactions_api.py` cubre match sin liberación, autorización explícita/idempotente, lectura por la empresa y prohibición para terceros. `frontend/src/pages/TalentDashboardPage.test.tsx` cubre acción y ocultación en la UI. |
+| Estado | `VERIFIED` por pruebas de backend/frontend, lint, typecheck, build y compatibilidad OpenAPI; pendiente la revisión humana de Vanessa y el PR de integración. |
+
 ## Trazabilidad de implementación — B-09: rate limiting, validación de entradas y batería IDOR/cross-tenant
 
 **Issue:** [B-09 — Rate limiting y batería IDOR](https://github.com/JCRbit/skillmatch/issues/67)
