@@ -17,6 +17,7 @@ _DESCRIPTIONS: Final = {
     404: "No such resource, or not visible to the caller.",
     409: "The request conflicts with the current state of the resource.",
     422: "The request body or parameters are invalid.",
+    429: "Too many requests in the current window. The response carries `Retry-After`.",
     503: "The service cannot fulfil the request right now.",
 }
 

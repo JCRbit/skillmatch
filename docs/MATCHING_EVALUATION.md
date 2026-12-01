@@ -31,3 +31,15 @@ Prueba determinista con versiones de software/modelo, tamaño de corpus, dimensi
 ## Conjunto de evaluación
 
 Usar ofertas y perfiles sintéticos al principio; incluir casos claros, difíciles, multilingües, falsos amigos, descripciones vacías, CV con datos faltantes, perfiles equivalentes con nombres diferentes, y pruebas de atributos/proxies indebidos. Versionar guía de anotación, etiquetas y conjunto de test.
+
+
+## Estado actual implementado (MVP baseline, local/PR)
+
+- **M-01 (fit card por requisito, Refs #47)**: motor determinista en ackend/src/skillmatch/modules/matching/ que genera estados por requisito (covered/partial/pending/not_covered), fuente, fecha observada y 
+ule_version. Las condiciones objetivas (seniority, modalidad, contrato, ubicaci?n, salario) se reportan separadas de skills. **Regla**: ausencia de evidencia = pending; sin rechazo autom?tico.
+- **M-03 (se?al sem?ntica auxiliar, Refs #68)**: semantic_signal.py normaliza similitud coseno y la explica; usa adaptador de embeddings. **AC**: un requisito esencial no cubierto bloquea la compensaci?n sem?ntica (effective_score=0.0).
+- **E-02 (gold set + harness, Refs #78)**: data/evaluation/gold_set_v0.json (>=60 casos sint?ticos, seed/versionados), gu?a de anotaci?n, harness con Recall@5/NDCG@10/MRR comparando 
+ules vs 
+ules+semantic, reporte reproducible en data/evaluation/e02-evaluation-report.json.
+
+**L?mites**: baseline sint?tico/determinista; no es probabilidad calibrada ni evidencia de producci?n. Requiere revisi?n humana, integraci?n API/UI y validaci?n con datos/criterios aprobados antes de cerrar issues.

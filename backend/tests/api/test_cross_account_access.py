@@ -51,6 +51,7 @@ def settings() -> Settings:
     return Settings(
         environment="test",  # type: ignore[arg-type]
         auth_service_secret=TEST_SECRET,  # type: ignore[arg-type]
+        rate_limit_write_per_window=0,  # this file checks authorization, not throttling
     )
 
 

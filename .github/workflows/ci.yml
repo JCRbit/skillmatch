@@ -212,6 +212,12 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Frontend - verify generated API types
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        working-directory: frontend
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/api/schema.d.ts
       - name: Frontend · lint
         if: ${{ hashFiles('frontend/package.json') != '' }}
         working-directory: frontend

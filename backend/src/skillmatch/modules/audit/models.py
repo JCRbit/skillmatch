@@ -65,6 +65,13 @@ class AuditAction(StrEnum):
     DELETION_COMPLETED = "deletion.completed"
     DELETION_FAILED = "deletion.failed"
     DELETION_RETRIED = "deletion.retried"
+    # Appended at the end, like the migration does: the vocabulary is a closed list and its order
+    # is part of the frozen contract, so new values never go in the middle.
+    INTEREST_EXPRESSED = "interest.expressed"
+    INTEREST_WITHDRAWN = "interest.withdrawn"
+    MATCH_CREATED = "match.created"
+    MATCH_CLOSED = "match.closed"
+    CONTACT_RELEASED = "contact.released"
 
 
 class AuditOutcome(StrEnum):
@@ -86,6 +93,8 @@ class AuditResourceType(StrEnum):
     VACANCY = "vacancy"
     AUDIT_LOG = "audit_log"
     DELETION_JOB = "deletion_job"
+    INTEREST = "interest"
+    MATCH = "match"
 
 
 class AuditActorRole(StrEnum):
