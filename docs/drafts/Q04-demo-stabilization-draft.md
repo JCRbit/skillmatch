@@ -39,7 +39,7 @@ Asegurar que la demo del flujo principal puede ejecutarse 3 veces seguidas en en
 
 ### Comandos rápidos de smoke (local)
 
-Script prep (borrador): `scripts/demo_smoke.sh`
+Script prep (borrador): `scripts/demo_smoke.sh` (soporta `COMPOSE`, `BASE_URL`, imprime `RUN_ID` UTC)
 
 ```bash
 docker compose up -d --build
