@@ -13,6 +13,9 @@ import {
   type CandidateProfile,
   type CandidateSkill,
 } from '../api/candidates'
+import { ProfileForm } from '../components/ProfileForm'
+import { SkillsSection } from '../components/SkillsSection'
+import { VisibilitySection } from '../components/VisibilitySection'
 import { useAuth } from '../context/useAuth'
 
 export function TalentDashboardPage() {
@@ -348,229 +351,53 @@ export function TalentDashboardPage() {
         para construir tu perfil profesional en SkillMatch.
       </p>
 
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="field">
-          Nombre público
-          <input
-            type="text"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            maxLength={80}
-            minLength={1}
-            required
-            autoComplete="nickname"
-          />
-        </label>
-
-        <label className="field">
-          Descripción
-          <textarea
-            value={summary}
-            onChange={(event) => setSummary(event.target.value)}
-            maxLength={2000}
-            rows={5}
-            placeholder="Cuéntanos brevemente tu perfil profesional"
-          />
-        </label>
-
-        <label className="field">
-          Ciudad
-          <input
-            type="text"
-            value={city}
-            onChange={(event) => setCity(event.target.value)}
-            maxLength={100}
-            placeholder="Ej. Madrid"
-          />
-        </label>
-
-        <label className="field">
-          Idiomas
-          <input
-            type="text"
-            value={languages}
-            onChange={(event) => setLanguages(event.target.value)}
-            placeholder="es, en"
-          />
-          <span className="muted">
-            Introduce códigos ISO 639 separados por comas (por ejemplo, es, en).
-          </span>
-        </label>
-
-        {error && <p className="form-error" role="alert">{error}</p>}
-        {success && <p role="status">{success}</p>}
-
-        <button
-          className="btn btn--primary"
-          type="submit"
-          disabled={isSaving}
-        >
-          {isSaving
-            ? 'Guardando...'
-            : profile
-              ? 'Guardar cambios'
-              : 'Crear perfil'}
-        </button>
-      </form>
+      <ProfileForm
+        profile={profile}
+        displayName={displayName}
+        summary={summary}
+        city={city}
+        languages={languages}
+        error={error}
+        success={success}
+        isSaving={isSaving}
+        onDisplayNameChange={setDisplayName}
+        onSummaryChange={setSummary}
+        onCityChange={setCity}
+        onLanguagesChange={setLanguages}
+        onSubmit={handleSubmit}
+      />
 
       {profile && (
-        <section aria-labelledby="visibility-heading">
-          <h2 id="visibility-heading">Control de visibilidad</h2>
-
-          <p className="muted">
-            Decide qué información de tu perfil puede mostrarse a las empresas.
-          </p>
-
-          <form className="auth-form" onSubmit={handleVisibilitySubmit}>
-            <label className="field">
-              <input
-                type="checkbox"
-                checked={discoverable}
-                onChange={(event) => setDiscoverable(event.target.checked)}
-                disabled={isSavingVisibility}
-              />
-              Permitir que las empresas descubran mi perfil
-            </label>
-
-            <label className="field">
-              <input
-                type="checkbox"
-                checked={showLocation}
-                onChange={(event) => setShowLocation(event.target.checked)}
-                disabled={isSavingVisibility}
-              />
-              Mostrar mi ubicación
-            </label>
-
-            {visibilityError && (
-              <p className="form-error" role="alert">{visibilityError}</p>
-            )}
-
-            {visibilitySuccess && (
-              <p role="status">{visibilitySuccess}</p>
-            )}
-
-            <button
-              className="btn btn--primary"
-              type="submit"
-              disabled={isSavingVisibility}
-            >
-              {isSavingVisibility ? 'Guardando...' : 'Guardar visibilidad'}
-            </button>
-          </form>
-        </section>
+        <VisibilitySection
+          discoverable={discoverable}
+          showLocation={showLocation}
+          isSaving={isSavingVisibility}
+          error={visibilityError}
+          success={visibilitySuccess}
+          onDiscoverableChange={setDiscoverable}
+          onShowLocationChange={setShowLocation}
+          onSubmit={handleVisibilitySubmit}
+        />
       )}
 
       {profile && (
-        <section aria-labelledby="skills-heading">
-          <h2 id="skills-heading">Mis skills</h2>
-
-          <p className="muted">
-            Añade las tecnologías y competencias que declaras conocer.
-            El nivel es una autodeclaración, no una evaluación automática.
-          </p>
-
-          {isLoadingSkills && <p role="status">Cargando skills...</p>}
-
-          {!isLoadingSkills && skills.length === 0 && (
-            <p>Aún no has añadido ninguna skill.</p>
-          )}
-
-          {skills.length > 0 && (
-            <ul>
-              {skills.map((skill) => (
-                <li key={skill.id}>
-                  <strong>{skill.name}</strong>
-                  {' — '}
-                  {skill.level === 'beginner'
-                    ? 'Principiante'
-                    : skill.level === 'intermediate'
-                      ? 'Intermedio'
-                      : 'Avanzado'}
-
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => handleEditSkill(skill)}
-                    disabled={isSavingSkill || deletingSkillId !== null}
-                  >
-                    Editar
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => void handleDeleteSkill(skill.id)}
-                    disabled={isSavingSkill || deletingSkillId !== null}
-                  >
-                    {deletingSkillId === skill.id
-                      ? 'Eliminando...'
-                      : 'Eliminar'}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <h3>{editingSkillId !== null ? 'Editar skill' : 'Añadir skill'}</h3>
-
-          <form className="auth-form" onSubmit={handleSkillSubmit}>
-            <label className="field">
-              Nombre de la skill
-              <input
-                type="text"
-                value={skillName}
-                onChange={(event) => setSkillName(event.target.value)}
-                maxLength={100}
-                required
-                placeholder="Ej. Python"
-              />
-            </label>
-
-            <label className="field">
-              Nivel declarado
-              <select
-                value={skillLevel}
-                onChange={(event) =>
-                  setSkillLevel(event.target.value as CandidateSkill['level'])
-                }
-              >
-                <option value="beginner">Principiante</option>
-                <option value="intermediate">Intermedio</option>
-                <option value="advanced">Avanzado</option>
-              </select>
-            </label>
-
-            {skillError && (
-              <p className="form-error" role="alert">{skillError}</p>
-            )}
-
-            {skillSuccess && <p role="status">{skillSuccess}</p>}
-
-            <button
-              className="btn btn--primary"
-              type="submit"
-              disabled={isSavingSkill || deletingSkillId !== null}
-            >
-              {isSavingSkill
-                ? 'Guardando...'
-                : editingSkillId !== null
-                  ? 'Guardar skill'
-                  : 'Añadir skill'}
-            </button>
-
-            {editingSkillId !== null && (
-              <button
-                className="btn"
-                type="button"
-                onClick={handleCancelSkillEdit}
-                disabled={isSavingSkill}
-              >
-                Cancelar edición
-              </button>
-            )}
-          </form>
-        </section>
+        <SkillsSection
+          skills={skills}
+          isLoadingSkills={isLoadingSkills}
+          skillName={skillName}
+          skillLevel={skillLevel}
+          editingSkillId={editingSkillId}
+          isSavingSkill={isSavingSkill}
+          deletingSkillId={deletingSkillId}
+          skillError={skillError}
+          skillSuccess={skillSuccess}
+          onSkillNameChange={setSkillName}
+          onSkillLevelChange={setSkillLevel}
+          onEditSkill={handleEditSkill}
+          onDeleteSkill={(skillId) => void handleDeleteSkill(skillId)}
+          onSubmit={handleSkillSubmit}
+          onCancelSkillEdit={handleCancelSkillEdit}
+        />
       )}
       <p>
         <Link to="/talento/proyectos" className="btn btn--primary">
