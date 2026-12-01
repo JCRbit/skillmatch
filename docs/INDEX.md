@@ -36,6 +36,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0005-matching-explicabilidad.md](decisions/ADR-0005-matching-explicabilidad.md) — Explicabilidad y límites del score de matching.
 - [decisions/ADR-0007-auditoria-transaccional.md](decisions/ADR-0007-auditoria-transaccional.md) — Auditoría: eventos seudonimizados en la misma transacción, detalles sin texto libre.
 - [decisions/ADR-0008-borrado-outbox-indices-derivados.md](decisions/ADR-0008-borrado-outbox-indices-derivados.md) — Borrado y retirada: invalidación inmediata, outbox transaccional y destinos verificables.
+- [decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md](decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md) — Interés mutuo: dos filas por par, match explícito y contacto liberado como hecho registrado.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
 
 ## 4. Evaluación y gobernanza de IA

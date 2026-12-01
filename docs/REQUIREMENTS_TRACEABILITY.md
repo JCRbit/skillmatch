@@ -60,9 +60,33 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Pendiente de DoD | Revisión humana cruzada de Isabela y cierre de la revisión de la issue. |
 
 > **Alcance de la verificación:** acredita que el contrato publicado no puede estrecharse sin que
-> la CI lo detecte y que los mocks siguen al documento. Las operaciones del flujo de interés y
-> match mutuo (`B-07`, #49) no están en `main` y por tanto no están congeladas: entran en la v1 con
-> su propio PR cuando esa tarea se mergee, siguiendo el procedimiento de `docs/api/README.md`.
+> la CI lo detecte y que los mocks siguen al documento. Las diez operaciones del flujo de interés y
+> match mutuo (`B-07`, #49) entran en la v1 con su PR por ser aditivas, siguiendo el procedimiento de
+> `docs/api/README.md`.
+
+## Trazabilidad de implementación — B-07: interés idempotente, match mutuo y liberación de contacto
+
+**Issue:** [B-07 — Interés y match mutuo](https://github.com/JCRbit/skillmatch/issues/49)
+**Requisitos:** US-09, US-16, US-17 · FR-011, FR-013
+**Dependencias:** B-03 (perfil), B-05 (consentimientos), B-06 (proyección seudonimizada), B-08 (auditoría).
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Una empresa declara interés en un candidato visible para una de sus vacantes abiertas y un candidato declara interés en una vacante abierta. Expresar el mismo interés dos veces no duplica nada ni mueve fechas. Cuando las dos partes están interesadas, el servidor crea un único match y libera el contacto; retirar un interés cierra el match y retira el contacto en la misma transacción. |
+| Módulo | `backend/src/skillmatch/modules/interactions/` (`models`, `schemas`, `repository`, `service`, `errors`). Depende de `candidates`, `companies`, `jobs`, `identity` y `audit` solo por la raíz de cada paquete (regla del test de arquitectura). |
+| Modelo de datos | `interests` único por `(company_id, candidate_id, vacancy_id, actor)`; `mutual_matches` único por `(candidate_id, vacancy_id)`. Ver [DATA_MODEL.md](DATA_MODEL.md) y [ADR-0009](decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md). |
+| Migraciones | `f6a7b8c9d0e1` (tablas `interests` y `mutual_matches`) y `a7b8c9d0e1f2` (ampliación de los vocabularios cerrados de auditoría; head actual). |
+| API | Diez operaciones bajo `/api/v1/companies/me/interests`, `/api/v1/companies/me/matches`, `/api/v1/candidates/me/interests` y `/api/v1/candidates/me/matches`, documentadas en [api/README.md](api/README.md) y congeladas en [api/openapi-v1.json](api/openapi-v1.json). |
+| Auditoría | Acciones `interest.expressed`, `interest.withdrawn`, `match.created`, `match.closed`, `contact.released` y recursos `interest`, `match`. Los detalles solo llevan el id acotado del recurso de negocio: ni el id del candidato ni el email aparecen en la traza. |
+| Pruebas | `backend/tests/api/test_interactions_api.py` (20 pruebas) y `backend/tests/unit/test_interactions_migration.py`. Cubren idempotencia, que un solo interés no revela nada, match exactamente una vez, `404` indistinguible para terceros, cierre del match y retirada del contacto al retirar el interés, y que el cliente no puede fijar estado ni liberación. |
+| Criterios verificados | Un interés único no crea match ni libera contacto y no aparece al otro lado; dos intereses crean un único match; repetir cualquiera de las dos decisiones no crea una segunda fila ni mueve `created_at`; retirar cierra el match y deja de servir el contacto; un tercero recibe `404`; el cuerpo de petición con campos de estado responde `422`. |
+| Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (138 ficheros), `pytest` (861 pruebas), contrato congelado y ejemplos regenerados, y frontend (`lint`, `test`, `build`). |
+| Pendiente de DoD | Revisión de PR por la PO (Vanessa) e integración en `main`; la verificación de la carrera de inserción en PostgreSQL queda cubierta por el lock de fila, no por SQLite. |
+
+> **Alcance de la verificación:** acredita el flujo completo sobre una base SQLite con el esquema
+> migrado y la API real. No acredita el comportamiento bajo concurrencia real en PostgreSQL: el
+> lock de fila es la garantía en producción y la prueba de la API simula la violación del
+> `UNIQUE` porque SQLite no ejecuta esas dos peticiones en paralelo.
 
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
