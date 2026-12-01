@@ -107,6 +107,26 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (144 ficheros), `pytest` (896 pruebas) y contrato congelado regenerado. |
 | Pendiente de DoD | Revisión cruzada de Javi y PR. La validación de entradas ya estaba cubierta por los esquemas existentes (cotas de longitud y listas acotadas en candidatos, empresas, vacantes e interacciones); esta tarea no la duplica. |
 
+## Trazabilidad de implementación — A-03: flujo de entrevista inicial (FR-015, Brecha A)
+
+**Issue:** [A-03 — Flujo de entrevista inicial en LangGraph](https://github.com/JCRbit/skillmatch/issues/71)
+**Requisitos:** FR-015, NFR-008 (supervisión humana), NFR-009 (reproducibilidad)
+**Dependencias:** B-01 (modelo de datos), S-03 (perfiles de rol versionados, ya en `main`).
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Flujo mínimo de entrevista inicial: contexto autorizado → preguntas → respuestas → feedback → revisión humana → guardado, con un nodo de error. |
+| Módulo | `backend/src/skillmatch/modules/interview/` (`flow.py` con el grafo y el ejecutor, `questions.py` con las preguntas derivadas del perfil de rol, `feedback.py` con hechos y sugerencias separados). |
+| Grafo | `get_context → prepare_questions → collect_answers → generate_feedback → human_review → save_result`, más `error_handling` como única salida de un fallo. El orden vive en `INTERVIEW_GRAPH` y lo comparan los tests, no un comentario. |
+| Hechos frente a sugerencias | Tipos distintos (`FeedbackKind.FACT` / `SUGGESTION`) y listas distintas. Un hecho lleva `evidence` con las palabras del candidato; una sugerencia tiene `evidence` vacía por construcción. Ningún camino de código convierte una sugerencia en un hecho. |
+| Versión y fuentes | Cada resultado lleva la versión del documento de perfiles de rol, la versión de la taxonomía y la lista de fuentes del contexto. |
+| Sin decisión automática | El flujo no puntúa, no ordena y no recomienda contratar. `save_result` lanza `ReviewPendingError` sin revisión humana previa; un borrador rechazado no se guarda. |
+| Errores y manipulación | Un fallo se anota en `incidents` y el flujo termina en `error_handling` conservando lo recogido. Las respuestas que piden al asistente que decida se marcan como incidencia y **nunca** se citan como hecho. |
+| Ejecutor | Máquina de estados determinista propia. LangGraph se evaluará en una ADR cuando se incorpore generación con modelo; el motivo y el coste están escritos en [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md). |
+| Pruebas | `backend/tests/unit/test_interview_flow.py` (22 pruebas): orden del grafo, procedencia y determinismo de las preguntas, separación hechos/sugerencias, cita acortada con evidencia íntegra, umbral de sustancia, puerta de revisión humana, errores, manipulación e inmutabilidad. Sin red, sin base de datos y sin modelo. |
+| Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (159 ficheros), `pytest` (930 pruebas). |
+| Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)
@@ -115,6 +135,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 - Estado actual en docs/REQUIREMENTS.md: FR-015 (asistente preparación entrevista, P1); FR-016 (sugerencias perfil/carta, P1).
 - **Falta**: flujo específico de entrevista inicial con LangGraph que contemple: contexto autorizado, preparación de preguntas, recogida de respuestas, generación de feedback personalizado con fortalezas/mejoras/recomendaciones, distinción hechos/sugerencias, revisión humana, registro versión/fuentes/evaluación, casos de error/manipulación.
 - **Corrección necesaria**: actualizar `docs/REQUIREMENTS.md` para incluir `FR-021` (o extender `FR-015`) con criterios de flujo LangGraph; crear documento `docs/INTERVIEW_AGENT_FLOW.md`; actualizar `docs/ARCHITECTURE.md` para incluir nodo `interview_agent` en módulo `agent_assist` con restricciones claras (no decisión automática).
+- **Estado tras A-03**: `docs/INTERVIEW_AGENT_FLOW.md` creado; el flujo de seis nodos más `error_handling` implementado en `modules/interview/` con hechos/sugerencias separados, versión y fuentes registradas y guardado bloqueado sin revisión humana. Queda pendiente la generación con modelo y la persistencia (ver sección A-03).
 
 ### Brecha B — Modelo de ranking entrenado
 - Requisito oficial: "Motor de matching con embeddings semánticos y un modelo de ranking entrenado, que muestra el porcentaje de afinidad y los motivos del match."
