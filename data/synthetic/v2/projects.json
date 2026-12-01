@@ -211,7 +211,7 @@
     "project_id": "prj-017",
     "candidate_id": "can-016",
     "title": "Dashboard de ventas",
-    "description": "Proyecto sint?tico con Python y SQL para dashboard.",
+    "description": "Proyecto sintético con Python y SQL para dashboard.",
     "role": "Data Junior",
     "stack": [
       "Python",
@@ -229,7 +229,7 @@
     "project_id": "prj-018",
     "candidate_id": "can-017",
     "title": "Landing accesible",
-    "description": "Proyecto sint?tico frontend con React y accesibilidad.",
+    "description": "Proyecto sintético frontend con React y accesibilidad.",
     "role": "Frontend Junior",
     "stack": [
       "React",
@@ -248,7 +248,7 @@
     "project_id": "prj-019",
     "candidate_id": "can-018",
     "title": "API Node",
-    "description": "Proyecto sint?tico con Node.js y PostgreSQL.",
+    "description": "Proyecto sintético con Node.js y PostgreSQL.",
     "role": "Backend Junior",
     "stack": [
       "Node.js",
@@ -266,7 +266,7 @@
     "project_id": "prj-020",
     "candidate_id": "can-019",
     "title": "Script QA",
-    "description": "Proyecto sint?tico de automatizaci?n QA con Python.",
+    "description": "Proyecto sintético de automatización QA con Python.",
     "role": "QA Junior",
     "stack": [
       "Python",
@@ -283,7 +283,7 @@
     "project_id": "prj-021",
     "candidate_id": "can-020",
     "title": "App fullstack",
-    "description": "Proyecto sint?tico fullstack con FastAPI y React.",
+    "description": "Proyecto sintético fullstack con FastAPI y React.",
     "role": "Fullstack Junior",
     "stack": [
       "Python",
@@ -302,7 +302,7 @@
     "project_id": "prj-022",
     "candidate_id": "can-021",
     "title": "Pipeline CI",
-    "description": "Proyecto sint?tico con Docker y CI.",
+    "description": "Proyecto sintético con Docker y CI.",
     "role": "DevOps Junior",
     "stack": [
       "Docker",
@@ -319,7 +319,7 @@
     "project_id": "prj-023",
     "candidate_id": "can-022",
     "title": "ETL simple",
-    "description": "Proyecto sint?tico ETL con Python y SQL.",
+    "description": "Proyecto sintético ETL con Python y SQL.",
     "role": "Data Junior",
     "stack": [
       "Python",
@@ -336,7 +336,7 @@
     "project_id": "prj-024",
     "candidate_id": "can-023",
     "title": "UI components",
-    "description": "Proyecto sint?tico de componentes con TypeScript.",
+    "description": "Proyecto sintético de componentes con TypeScript.",
     "role": "Frontend Junior",
     "stack": [
       "TypeScript",
@@ -354,7 +354,7 @@
     "project_id": "prj-025",
     "candidate_id": "can-024",
     "title": "Microservicio Java",
-    "description": "Proyecto sint?tico con Java y Spring Boot.",
+    "description": "Proyecto sintético con Java y Spring Boot.",
     "role": "Backend Junior",
     "stack": [
       "Java",
@@ -372,7 +372,7 @@
     "project_id": "prj-026",
     "candidate_id": "can-025",
     "title": "Tests E2E",
-    "description": "Proyecto sint?tico con Python y pruebas.",
+    "description": "Proyecto sintético con Python y pruebas.",
     "role": "QA Junior",
     "stack": [
       "Python",
@@ -390,7 +390,7 @@
     "project_id": "prj-027",
     "candidate_id": "can-026",
     "title": "API REST",
-    "description": "Proyecto sint?tico con Django y PostgreSQL.",
+    "description": "Proyecto sintético con Django y PostgreSQL.",
     "role": "Backend Junior",
     "stack": [
       "Python",
@@ -408,7 +408,7 @@
     "project_id": "prj-028",
     "candidate_id": "can-027",
     "title": "Portal interno",
-    "description": "Proyecto sint?tico con Angular.",
+    "description": "Proyecto sintético con Angular.",
     "role": "Frontend Junior",
     "stack": [
       "TypeScript",
@@ -426,7 +426,7 @@
     "project_id": "prj-029",
     "candidate_id": "can-028",
     "title": "CLI tool",
-    "description": "Proyecto sint?tico con Go.",
+    "description": "Proyecto sintético con Go.",
     "role": "Backend Junior",
     "stack": [
       "Go",
@@ -443,7 +443,7 @@
     "project_id": "prj-030",
     "candidate_id": "can-029",
     "title": "Proyecto con alias",
-    "description": "Proyecto sint?tico que menciona JS, Postgres y Node.",
+    "description": "Proyecto sintético que menciona JS, Postgres y Node.",
     "role": "Fullstack Junior",
     "stack": [
       "JS",
@@ -461,7 +461,7 @@
     "project_id": "prj-031",
     "candidate_id": "can-030",
     "title": "Proyecto con falso amigo",
-    "description": "Proyecto sint?tico: trabaj? con Java (backend) y tambi?n con JavaScript en UI. Caso falso amigo Java/JavaScript.",
+    "description": "Proyecto sintético: trabajé con Java (backend) y también con JavaScript en UI. Caso falso amigo Java/JavaScript.",
     "role": "Backend Junior",
     "stack": [
       "Java",
@@ -478,8 +478,8 @@
   {
     "project_id": "prj-032",
     "candidate_id": "can-030",
-    "title": "Proyecto sin evidencia t?cnica clara",
-    "description": "Proyecto sint?tico de coordinaci?n y documentaci?n sin stack t?cnico concreto.",
+    "title": "Proyecto sin evidencia técnica clara",
+    "description": "Proyecto sintético de coordinación y documentación sin stack técnico concreto.",
     "role": "Project Contributor",
     "stack": [],
     "source_type": "manual",
