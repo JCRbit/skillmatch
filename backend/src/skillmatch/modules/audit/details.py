@@ -46,6 +46,12 @@ class ConsentPurposeRef(StrEnum):
     SKILLS = "skills"
 
 
+class ContactReleasePurposeRef(StrEnum):
+    """The specific authorization that allowed a contact release."""
+
+    MATCH_CONTACT = "match_contact"
+
+
 class PolicyVersionRef(StrEnum):
     """Consent policy versions known to the audit trail; anything else is stored as ``OTHER``."""
 
@@ -254,11 +260,11 @@ class MatchClosed(AuditDetails):
 
 
 class ContactReleased(AuditDetails):
-    """The contact of both parties became readable, under the consent that allows discovery."""
+    """The candidate authorized contact sharing for a specific mutual match."""
 
     action = AuditAction.CONTACT_RELEASED
     resource_type = AuditResourceType.MATCH
-    purpose: ConsentPurposeRef
+    purpose: ContactReleasePurposeRef
 
 
 # --------------------------------------------------------------------------- companies and jobs
