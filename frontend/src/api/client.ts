@@ -1,4 +1,4 @@
-﻿import type { components } from './schema'
+import type { components } from './schema'
 import type {
   LoginPayload,
   RegisterPayload,
@@ -9,7 +9,7 @@ import type {
 export type HealthResponse = components['schemas']['HealthResponse']
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-const API_V1_URL = `${API_BASE_URL}/api/v1`
+export const API_V1_URL = `${API_BASE_URL}/api/v1`
 
 interface FastApiErrorBody {
   detail?: string | Array<{ msg?: string }>

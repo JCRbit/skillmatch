@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "api:types": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts",
+    "taxonomy:sync": "node scripts/sync-taxonomy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

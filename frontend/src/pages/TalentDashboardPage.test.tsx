@@ -5,6 +5,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import {
   afterEach,
   beforeEach,
@@ -28,6 +29,13 @@ import {
 } from '../api/candidates'
 import { useAuth } from '../context/useAuth'
 import { TalentDashboardPage } from './TalentDashboardPage'
+
+const renderTalentDashboard = () =>
+  render(
+    <MemoryRouter>
+      <TalentDashboardPage />
+    </MemoryRouter>,
+  )
 
 vi.mock('../api/candidates', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/candidates')>()
@@ -110,7 +118,7 @@ describe('TalentDashboardPage (F-02)', () => {
       new CandidateApiError('No existe el perfil', 404),
     )
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     expect(
       await screen.findByRole('heading', { name: /crear perfil/i }),
@@ -122,7 +130,7 @@ describe('TalentDashboardPage (F-02)', () => {
   it('carga y muestra los datos del perfil existente', async () => {
     vi.mocked(getCandidateProfile).mockResolvedValue(profile)
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     expect(
       await screen.findByDisplayValue('Ana Developer'),
@@ -141,7 +149,7 @@ describe('TalentDashboardPage (F-02)', () => {
       new CandidateApiError('No autorizado', 401),
     )
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('No autorizado')
@@ -160,7 +168,7 @@ describe('TalentDashboardPage (F-02)', () => {
     )
     vi.mocked(createCandidateProfile).mockResolvedValue(profile)
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await user.type(
       await screen.findByLabelText(/nombre público/i),
@@ -214,7 +222,7 @@ describe('TalentDashboardPage (F-02)', () => {
       city: 'Barcelona',
     })
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     const nameInput = await screen.findByLabelText(/nombre público/i)
     const cityInput = screen.getByLabelText(/ciudad/i)
@@ -258,7 +266,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(getCandidateProfile).mockResolvedValue(profile)
     vi.mocked(listCandidateSkills).mockResolvedValue([skill])
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     expect(await screen.findByText('Python')).toBeInTheDocument()
     expect(screen.getByText('Intermedio')).toBeInTheDocument()
@@ -270,7 +278,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(getCandidateProfile).mockResolvedValue(profile)
     vi.mocked(createCandidateSkill).mockResolvedValue(skill)
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await screen.findByRole('heading', { name: /mis skills/i })
 
@@ -304,7 +312,7 @@ describe('TalentDashboardPage (F-02)', () => {
       level: 'advanced',
     })
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await screen.findByText('Python')
     await user.click(screen.getByRole('button', { name: 'Editar' }))
@@ -341,7 +349,7 @@ describe('TalentDashboardPage (F-02)', () => {
 
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await screen.findByText('Python')
     await user.click(screen.getByRole('button', { name: /eliminar/i }))
@@ -362,7 +370,7 @@ describe('TalentDashboardPage (F-02)', () => {
       new CandidateApiError('Skill no válida', 422),
     )
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     await screen.findByRole('heading', { name: /mis skills/i })
 
@@ -381,7 +389,7 @@ describe('TalentDashboardPage (F-02)', () => {
       show_location: true,
     })
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -419,7 +427,7 @@ describe('TalentDashboardPage (F-02)', () => {
       show_location: false,
     })
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -454,7 +462,7 @@ describe('TalentDashboardPage (F-02)', () => {
       new CandidateApiError('No se pudo actualizar la visibilidad', 500),
     )
 
-    render(<TalentDashboardPage />)
+    renderTalentDashboard()
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -473,5 +481,15 @@ describe('TalentDashboardPage (F-02)', () => {
       { discoverable: true, show_location: false },
       accessToken,
     )
+  })
+
+  it('enlaza con la página de proyectos y evidencias', async () => {
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+
+    renderTalentDashboard()
+
+    expect(
+      await screen.findByRole('link', { name: /mis proyectos y evidencias/i }),
+    ).toHaveAttribute('href', '/talento/proyectos')
   })
 })

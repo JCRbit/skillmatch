@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   CandidateApiError,
   createCandidateProfile,
@@ -571,6 +572,11 @@ export function TalentDashboardPage() {
           </form>
         </section>
       )}
+      <p>
+        <Link to="/talento/proyectos" className="btn btn--primary">
+          Mis proyectos y evidencias
+        </Link>
+      </p>
     </section>
   )
 }
