@@ -52,3 +52,22 @@ No es un esquema SQL definitivo; el esquema físico debe seguir a la auditoría 
 - Each skill may include an optional ESCO reference: label, URI, concept type, and concept status. ESCO serves as an external reference and does not replace the local catalog.
 - The absence of a verified ESCO match does not prevent a skill from being part of the local catalog.
 - Do not infer expertise from the language used or from the mere presence of a technology.
+
+## Role Profiles — Versioned Role Profiles
+
+- Role profiles are reference archetypes for comparing professional competencies; they do not represent job offers nor define a vacancy's requirements on their own.
+- Each profile has a `role_id`, name, description, and demonstration purpose.
+- Competencies are organized into three groups:
+  - `essential_skills`: essential competencies of the archetype.
+  - `desirable_skills`: desirable, non-mandatory competencies.
+  - `typical_skill_groups`: informational groups of common technologies associated with the role.
+- Typical skill groups do not establish equivalences, mandatory minimums, or substitution rules between technologies. Accepted alternatives and effective requirements are defined per offer.
+- `reference_competencies` captures relevant competencies that do not yet have a canonical identifier in the local taxonomy. They are explicitly identified by their status.
+- Each technical competency included in the skill lists must use an existing `canonical_id` from the taxonomy.
+- The profiles document declares `schema_version`, `profile_version`, and `taxonomy_version` to identify the structure, the version of the profiles, and the version of the taxonomy against which they are validated.
+- Current profiles are Backend Developer Junior, Frontend Developer Junior, and QA Automation Junior.
+- These profiles are initial archetypes for demonstration and are not intended to exhaustively represent the labor market.
+
+Profiles are stored in `backend/src/skillmatch/modules/role_profiles/data/role_profiles_v1.json`. Their loading and validation are implemented in `backend/src/skillmatch/modules/role_profiles/profiles.py`.
+
+> **Functional boundary:** a role profile does not replace the specific requirements of a job offer nor should it be used as an automatic candidate filter.
