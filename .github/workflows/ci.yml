@@ -1,18 +1,19 @@
 # Continuous integration for SkillMatch.
 #
 # Jobs
-#   docs         broken internal Markdown links
-#   security     fast heuristic secret patterns (kept for continuity)
+#   docs         checks that relative Markdown links resolve
+#   security     fast heuristic secret-pattern scan
 #   gitleaks     full secret scan over the Git history
-#   code         backend (ruff, format, mypy, pytest + coverage) and frontend (lint, test, build)
-#   audit        known vulnerabilities in locked runtime dependencies (pip-audit, npm audit)
-#   migrations   Alembic upgrade/downgrade/drift check against a throwaway PostgreSQL
-#   infra        `docker compose config`, a build of the API development image, and a build plus
-#                smoke test of the API production image (the one published by publish-image.yml)
-#   gate         single required check: succeeds only if every job above succeeded
+#   code         backend and frontend lint, type checks, tests and builds
+#   audit        known vulnerabilities in locked runtime dependencies
+#   migrations   Alembic upgrade, downgrade and schema-drift checks
+#   infra        Compose validation, API and web image builds and smoke tests,
+#                ShellCheck and deployment-script regression tests
+#   contract     OpenAPI freshness and backward-compatibility checks
+#   gate         single required check: succeeds only if every job succeeds
 #
-# Jobs that depend on code that does not exist yet (frontend, Alembic, compose) report a notice
-# and skip their steps instead of silently passing. Required status checks and local equivalents
+# Optional component steps are guarded by file-presence checks and report a notice
+# when their source files are absent. Required status checks and local equivalents
 # are documented in docs/CI.md.
 
 name: CI
@@ -341,7 +342,7 @@ jobs:
         run: uv run alembic check
 
   infra:
-    name: Infra · compose config and image build
+    name: Infra · compose config and API/web image build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -378,6 +379,58 @@ jobs:
       - name: Smoke-test the API production image
         if: ${{ hashFiles('backend/Dockerfile') != '' }}
         run: bash scripts/smoke_test_image.sh skillmatch-api:ci "${GITHUB_SHA}"
+
+      # Demo deployment (task P-07): build and test the web image and validate the demo stack.
+      - name: Build the web production image
+        if: ${{ hashFiles('frontend/Dockerfile') != '' }}
+        env:
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          docker build frontend \
+            --build-arg "GIT_SHA=${GITHUB_SHA}" \
+            --build-arg "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --build-arg "SOURCE_URL=${SOURCE_URL}" \
+            --tag skillmatch-web:ci
+
+      - name: Smoke-test the web production image
+        if: ${{ hashFiles('frontend/Dockerfile') != '' }}
+        run: bash scripts/smoke_test_web_image.sh skillmatch-web:ci "${GITHUB_SHA}"
+
+      # Generated values exist only for this step; no real credentials are used.
+      - name: Validate the demo compose files
+        if: ${{ hashFiles('deploy/compose.demo.yaml') != '' }}
+        run: |
+          set -euo pipefail
+          filler="$(printf '%40s' '' | tr ' ' 'x')"
+          cat > "${RUNNER_TEMP}/demo.env" <<ENV
+          SKILLMATCH_API_IMAGE=example/skillmatch-api
+          SKILLMATCH_WEB_IMAGE=example/skillmatch-web
+          SKILLMATCH_TAG=${GITHUB_SHA}
+          POSTGRES_DB=skillmatch
+          POSTGRES_USER=skillmatch
+          POSTGRES_PASSWORD=${filler}
+          SKILLMATCH_AUTH_SERVICE_SECRET=${filler}
+          ENV
+          docker compose -f deploy/compose.demo.yaml --env-file "${RUNNER_TEMP}/demo.env" config --quiet
+          SKILLMATCH_DOMAIN=demo.example.org docker compose \
+            -f deploy/compose.demo.yaml -f deploy/compose.demo.tls.yaml \
+            --env-file "${RUNNER_TEMP}/demo.env" config --quiet
+          grep -v '^SKILLMATCH_AUTH_SERVICE_SECRET=' "${RUNNER_TEMP}/demo.env" > "${RUNNER_TEMP}/demo-missing.env"
+          if docker compose -f deploy/compose.demo.yaml --env-file "${RUNNER_TEMP}/demo-missing.env" config --quiet 2>/dev/null; then
+            echo "::error::The demo compose file accepts a missing SKILLMATCH_AUTH_SERVICE_SECRET."
+            exit 1
+          fi
+
+      - name: Lint the deployment scripts
+        if: ${{ hashFiles('deploy/deploy.sh') != '' }}
+        run: |
+          shellcheck --severity=warning deploy/deploy.sh scripts/smoke_test_deployment.sh \
+            scripts/smoke_test_web_image.sh scripts/test_deploy.sh
+
+      - name: Test the deployment scripts
+        if: ${{ hashFiles('deploy/deploy.sh') != '' }}
+        run: bash scripts/test_deploy.sh
 
   contract:
     name: Contract · compatibilidad
