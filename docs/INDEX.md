@@ -1,6 +1,6 @@
 # Índice maestro de documentación — SkillMatch
 
-Estado: fase 0.1 consolidada; sin código de producto implementado | Última revisión: 13/11/2026 | Último commit: `6d03022`
+Estado: implementación de producto en curso | Última revisión: 01/12/2026 | Rama de integración: `feat/P-07-demo-deployment`
 
 Este archivo es la única puerta de entrada a la documentación del repositorio. Los enlaces son relativos a `docs/` (donde vive este archivo). Si un documento no aparece aquí, o no existe, o no es parte del alcance vigente.
 
@@ -24,9 +24,10 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [DEPLOYMENT.md](DEPLOYMENT.md) — 3 niveles: local reproducible (`docker-compose`); CI/GitHub Actions (build + tests + scan); despliegue funcional (tag inmutable, rollback, health checks, registro de versión, sin datos reales ni secretos).
 - [TECH_STACK.md](TECH_STACK.md) — Stack técnica propuesta y dependencias.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
+- [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
 
-- [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01).
+- [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01): documento publicado, ejemplos/mocks y política de freeze; qué es un cambio incompatible (parámetros, cuerpos, tipos, enums, `$ref`) y cómo se abre la v2.
 
 Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proceso no van aquí: están en [DECISION_LOG.md](DECISION_LOG.md).
 
@@ -34,8 +35,10 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0003-source-of-truth-vectors.md](decisions/ADR-0003-source-of-truth-vectors.md) — Fuente de verdad de vectores (reconstrucción desde datos minimizados).
 - [decisions/ADR-0004-jobs-async.md](decisions/ADR-0004-jobs-async.md) — Procesamiento asíncrono en segundo plano.
 - [decisions/ADR-0005-matching-explicabilidad.md](decisions/ADR-0005-matching-explicabilidad.md) — Explicabilidad y límites del score de matching.
+- [decisions/ADR-0007-auditoria-transaccional.md](decisions/ADR-0007-auditoria-transaccional.md) — Auditoría: eventos seudonimizados en la misma transacción, detalles sin texto libre.
+- [decisions/ADR-0008-borrado-outbox-indices-derivados.md](decisions/ADR-0008-borrado-outbox-indices-derivados.md) — Borrado y retirada: invalidación inmediata, outbox transaccional y destinos verificables.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
-- [decisions/ADR-0008-demo-deployment.md](decisions/ADR-0008-demo-deployment.md) — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA y rollback (propuesto).
+- [decisions/ADR-0009-demo-deployment.md](decisions/ADR-0009-demo-deployment.md) — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA y rollback (propuesto).
 
 ## 4. Evaluación y gobernanza de IA
 
@@ -78,18 +81,19 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [../scripts/](../scripts/) — Scripts de apoyo: `legacy_inventory.sh` y `check_foundation.sh`.
 - [../.env.example](../.env.example) — Plantilla de variables de entorno (solo valores de desarrollo; nunca secretos reales).
 
-## 7. Estado del repositorio (verificado 24/11/2026)
+## 7. Estado del repositorio (verificado 01/12/2026)
 
-- **Estado del proyecto**: implementación de producto en curso. El repositorio contiene `backend/` y `frontend/`.
-- **Backend**: Python, FastAPI y SQLAlchemy; incluye autenticación/autorización B-02 y endpoints de observabilidad P-05. La rama de trabajo actual desarrolla B-03 (perfil de candidato).
-- **Frontend**: existe `frontend/package.json`; su estado funcional y nivel de integración deben verificarse por separado.
-- **Rama local de trabajo**: `feat/candidate-crud`.
-- **Último commit de HEAD**: `b10c15f` — `merge: integrate B-02 authentication into P-05 observability`.
-- **Alcance en curso**: B-03 — CRUD del perfil de candidato, skills declaradas, preferencias y visibilidad (issue #30).
-- **Estado de B-03**: cambios implementados y validados localmente; todavía sin commit ni push. Los archivos modificados y nuevos permanecen en el árbol de trabajo.
-- **Calidad del backend B-03**: última validación local con 484 tests superados, cobertura de ramas del 97,98 %, Ruff y mypy sin errores.
-- **Migración B-03**: definida en Alembic, pero todavía no ejecutada.
-- **CI y despliegue**: su estado operativo debe comprobarse en GitHub Actions y en el entorno de despliegue; la existencia de los archivos de configuración no demuestra por sí sola que estén funcionando.
-- **Documento rector**: Propuesta Integral Bilateral MVP v5.0, disponible en el canal del equipo y no versionada en el repositorio.
-- **Fuente de verdad del alcance**: requisitos, matriz de trazabilidad, backlog y decisiones documentadas, junto con el documento rector. El estado de ejecución debe contrastarse con GitHub Issues/Projects.
-- **Nota**: este índice refleja el estado verificado en la fecha indicada; debe actualizarse cuando se integren nuevas funcionalidades o cambie el estado de las ramas.
+- **Estado del proyecto**: implementación de producto en curso.
+- **Backend**: Python, FastAPI, SQLAlchemy y PostgreSQL. El repositorio integra autenticación/autorización (B-02), perfil de candidato (B-03), observabilidad (P-05), auditoría y ciclo de vida de datos derivados (B-08), perfiles de rol versionados (S-03) y correcciones del dataset sintético v2 (S-08).
+- **Frontend**: aplicación React/Vite en `frontend/`; la integración de despliegue se sirve mediante Caddy.
+- **Rama de trabajo**: `feat/P-07-demo-deployment`.
+- **Integración de `origin/main`**: preparada mediante merge de `1147820eaacc501dbc95f6d804f13c73b44a902f` (incluye B-08, S-03 y S-08). El merge no tiene conflictos de contenido pendientes, pero todavía no se ha creado el merge commit.
+- **Alcance P-07**: despliegue de demostración con Docker Compose y Caddy, scripts de despliegue, comprobaciones de salud, smoke tests y rollback.
+- **Validación backend anterior a S-03/S-08**: 837 tests superados, cobertura total de ramas del 88,11 %, Ruff y mypy sin errores. Estos resultados corresponden al árbol que ya integraba B-08, pero preceden a la incorporación de S-03/S-08; no deben interpretarse como validación final del merge actual.
+- **Validación P-07 anterior a la integración más reciente**: `scripts/test_deploy.sh` superó 102/102 comprobaciones; también pasaron las comprobaciones de sintaxis Bash, ShellCheck, YAML y smoke tests de imágenes.
+- **Integración Docker Compose**: la prueba local con servicios se superó antes de incorporar B-08. Debe repetirse sobre el árbol combinado actual, incluido el servicio `lifecycle`.
+- **Pendiente de validar tras esta integración**: pruebas específicas de S-03/S-08, validación completa de configuración y servicios Compose, y comprobaciones finales de documentación y estado Git.
+- **CI y publicación de imágenes**: no se consideran verificadas por la mera existencia de workflows; la ejecución de GitHub Actions y la publicación en el registry siguen pendientes.
+- **Límites del despliegue**: no se ha validado un host real, TLS público ni un despliegue de producción. La integración local no equivale a producción validada.
+- **Control de cambios**: el merge permanece sin commit y sin push. Los archivos de respaldo no versionados deben conservarse hasta que se decida expresamente su tratamiento.
+- **Fuente de verdad del alcance**: requisitos, matriz de trazabilidad, backlog, decisiones documentadas y estado de GitHub Issues/Projects. Este índice debe actualizarse al cerrar la integración y completar las validaciones.

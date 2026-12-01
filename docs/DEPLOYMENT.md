@@ -29,7 +29,7 @@ Fecha: 27/10/2026
 
 ## Nivel 3 — Publicación y despliegue funcional (`[P-07]`, issue #82)
 
-Decisión de diseño: [ADR-0008](decisions/ADR-0008-demo-deployment.md). Archivos: `deploy/` (compose, plantilla de entorno y `deploy.sh`), `frontend/Dockerfile` y `frontend/Caddyfile` (imagen web), `scripts/smoke_test_deployment.sh`, `scripts/smoke_test_web_image.sh` y `scripts/test_deploy.sh`.
+Decisión de diseño: [ADR-0009](decisions/ADR-0009-demo-deployment.md). Archivos: `deploy/` (compose, plantilla de entorno y `deploy.sh`), `frontend/Dockerfile` y `frontend/Caddyfile` (imagen web), `scripts/smoke_test_deployment.sh`, `scripts/smoke_test_web_image.sh` y `scripts/test_deploy.sh`.
 
 ```
  navegador ──HTTPS──▶  web (Caddy)  ──/api, /health, /ready, /version──▶  api (FastAPI) ──▶ db (PostgreSQL)
@@ -102,20 +102,22 @@ El conjunto de `data/synthetic/v1/` (`DATA_SPEC.md`) es la única fuente de dato
 | La lógica de despliegue y rollback | `bash scripts/test_deploy.sh` (comprobaciones automatizadas con `docker` y `curl` simulados; corre en el job `Infra`) |
 | Sin secretos | el `.env` no entra en Git; las imágenes no los contienen; el *bundle* se revisa en la prueba de humo; los secretos nunca se pasan como argumento |
 
-### Validación de integración local (2026-12-01)
+### Validación de integración local anterior (2026-12-01)
 
-Se levantó un stack desechable con las imágenes locales de API y web, PostgreSQL real y el Compose de demo (sin el overlay TLS). PostgreSQL quedó saludable, las seis migraciones alcanzaron `b2c3d4e5f6a7`, y los contenedores de API y web quedaron saludables.
+Antes de integrar B-08, S-03 y S-08 se levantó un stack desechable con las imágenes locales de API y web, PostgreSQL real y el Compose de demo (sin el overlay TLS). En aquella ejecución PostgreSQL quedó saludable, las seis migraciones disponibles entonces alcanzaron `b2c3d4e5f6a7`, y los contenedores de API y web quedaron saludables.
 
-`scripts/smoke_test_deployment.sh` pasó las comprobaciones HTTP de SPA, `/health`, `/ready`, `/version`, SHA de ambas imágenes, documentación desactivada, cabeceras de seguridad, autenticación, CORS y bundle. La prueba de login sintético se omitió porque no se configuraron credenciales de prueba. Después se eliminaron los contenedores, volúmenes y red del proyecto desechable.
+En esa misma ejecución, `scripts/smoke_test_deployment.sh` pasó las comprobaciones HTTP de SPA, `/health`, `/ready`, `/version`, SHA de ambas imágenes, documentación desactivada, cabeceras de seguridad, autenticación, CORS y bundle. La prueba de login sintético se omitió porque no se configuraron credenciales de prueba. Después se eliminaron los contenedores, volúmenes y red del proyecto desechable.
 
-Esta prueba valida la integración local con imágenes reales, pero **no** equivale a un despliegue en un host real: no valida el proveedor de alojamiento, el DNS, los certificados TLS, la publicación en Docker Hub ni el procedimiento completo de `deploy.sh` contra infraestructura real.
+Esta evidencia corresponde al estado anterior a la integración de B-08, S-03 y S-08. **No valida el estado integrado actual**: la cadena de migraciones llega ahora a `e5f6a7b8c9d0` y Compose incorpora el servicio `lifecycle`. La repetición de la integración local y de las pruebas de humo con ese estado queda pendiente.
+
+La prueba anterior tampoco equivale a un despliegue en un host real: no valida el proveedor de alojamiento, el DNS, los certificados TLS, la publicación en Docker Hub ni el procedimiento completo de `deploy.sh` contra infraestructura real.
 
 ### Qué no cubre `[P-07]` (límites honestos)
 
 - **Sin alta disponibilidad**: un host y un corte de unos segundos al desplegar.
 - **Despliegue manual** por SSH al host. Automatizarlo desde Actions exige decidir la autenticación (clave restringida a `deploy.sh`) y se hará cuando se elija el alojamiento.
 - **Las copias de seguridad** viven en el mismo host: protegen de un mal despliegue, no de perder la máquina. Para la demo basta; para algo más, copiarlas fuera.
-- `bash scripts/test_deploy.sh` prueba la lógica de despliegue y rollback con `docker` y `curl` simulados. Por separado, una integración local desechable con Docker Compose ha validado las imágenes reales, PostgreSQL, las migraciones, FastAPI y Caddy. La ejecución en un host real sigue pendiente.
+- `bash scripts/test_deploy.sh` prueba la lógica de despliegue y rollback con `docker` y `curl` simulados. La integración local desechable descrita arriba solo validó el estado anterior a B-08, S-03 y S-08; la validación del Compose integrado actual sigue pendiente. La ejecución en un host real también sigue pendiente.
 - El `/ready` público muestra solo `ok` o el fallo de la base de datos; no expone versiones de dependencias ni configuración.
 
 ## Decisiones pendientes

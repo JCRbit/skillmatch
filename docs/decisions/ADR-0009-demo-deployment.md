@@ -1,4 +1,4 @@
-# ADR-0008 — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA
+# ADR-0009 — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA
 
 - Estado: **Propuesto** — pendiente de revisión humana (Luis) y de que el PO y Javi confirmen el alojamiento. Implementa la tarea `P-07` (issue #82) sobre lo publicado en `P-06`.
 
