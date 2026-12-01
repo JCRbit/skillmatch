@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.modules.companies import Company
-from skillmatch.modules.jobs.models import Vacancy
+from skillmatch.modules.jobs.models import Vacancy, VacancyStatus
 
 
 class VacancyRepository:
@@ -21,6 +21,21 @@ class VacancyRepository:
             select(Vacancy).where(Vacancy.company_id == company_id).order_by(Vacancy.id.desc())
         )
         return result.scalars().all()
+
+    async def get_open_for_company(self, vacancy_id: int, company_id: int) -> Vacancy | None:
+        """Return a vacancy of this company when it is open, or ``None``.
+
+        Used by the interactions flow, which may only act on a vacancy its company published and
+        has not closed: an open vacancy of another company answers exactly like a missing one.
+        """
+        result = await self._session.execute(
+            select(Vacancy).where(
+                Vacancy.id == vacancy_id,
+                Vacancy.company_id == company_id,
+                Vacancy.status == VacancyStatus.OPEN.value,
+            )
+        )
+        return result.scalar_one_or_none()
 
     async def get_by_id(self, vacancy_id: int) -> Vacancy | None:
         """Get vacancy by id."""

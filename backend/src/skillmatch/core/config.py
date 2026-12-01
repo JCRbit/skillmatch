@@ -37,6 +37,10 @@ class Settings(BaseSettings):
         auth_service_secret: Secret used to sign and verify access tokens.
         auth_token_ttl_seconds: Lifetime of an issued access token, in seconds.
         audit_pseudonym_key: Secret key that pseudonymises identifiers in audit events.
+        rate_limit_login_per_window: Login attempts allowed per client address and window.
+        rate_limit_register_per_window: Registrations allowed per client address and window.
+        rate_limit_write_per_window: Other write requests allowed per client address and window.
+        rate_limit_window_seconds: Length of the rate-limiting window, in seconds.
         log_level: Minimum level for the JSON application logs.
         git_sha: Commit the running image was built from.
     """
@@ -83,6 +87,17 @@ class Settings(BaseSettings):
         default=SecretStr(""),
         description="Secret key of the audit pseudonymisation HMAC.",
     )
+
+    # --- Rate limiting (task B-09, NFR-005) ----------------------------------------------
+    # Requests allowed per window and per client address. The counters live in each worker's
+    # memory, so with N workers the effective ceiling is the configured one times N; that is
+    # stated in docs/RATE_LIMITING.md instead of being hidden. A limit of 0 disables the limiter
+    # for that route group, which is what the test environment uses so the suite can hammer the
+    # API without hitting its own ceilings.
+    rate_limit_login_per_window: int = Field(default=10, ge=0)
+    rate_limit_register_per_window: int = Field(default=5, ge=0)
+    rate_limit_write_per_window: int = Field(default=120, ge=0)
+    rate_limit_window_seconds: int = Field(default=60, ge=1)
 
     # --- Observability (task P-05) ------------------------------------------------------
     # Logs are emitted as JSON at this level. Kept as a plain string so an invalid value never
