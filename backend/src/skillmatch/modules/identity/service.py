@@ -9,6 +9,7 @@ credentials for a signed token.
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import NoReturn
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +19,17 @@ from skillmatch.core.config import Settings
 from skillmatch.core.errors import InvalidCredentialsError
 from skillmatch.core.logging import get_logger
 from skillmatch.core.security import create_service_token
+from skillmatch.modules.audit import (
+    AuditActor,
+    AuditActorRole,
+    AuditOutcome,
+    AuditRecorder,
+    AuthLogin,
+    AuthLoginFailed,
+    AuthRegistered,
+    LoginFailure,
+    RegisteredRole,
+)
 from skillmatch.modules.identity.errors import (
     AuthenticationUnavailableError,
     EmailAlreadyRegisteredError,
@@ -52,6 +64,11 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def _actor(user: User) -> AuditActor:
+    """The audit actor of an account: its id (to be pseudonymised) and its role."""
+    return AuditActor(user_id=user.id, role=AuditActorRole(user.role.value))
+
+
 class AuthService:
     """Registers accounts and exchanges valid credentials for access tokens."""
 
@@ -75,6 +92,7 @@ class AuthService:
         self._hasher = hasher
         self._settings = settings
         self._clock = clock
+        self._audit = AuditRecorder(session)
 
     async def register(self, data: RegisterRequest) -> User:
         """Create an account through the public registration flow.
@@ -96,6 +114,12 @@ class AuthService:
         )
         self._session.add(user)
         try:
+            await self._session.flush()
+            self._audit.record(
+                AuthRegistered(registered_role=RegisteredRole(user.role.value)),
+                actor=_actor(user),
+                resource_id=user.id,
+            )
             await self._session.commit()
         except IntegrityError as exc:
             # A concurrent registration won the race for the unique email index.
@@ -129,13 +153,14 @@ class AuthService:
         matches = await self._hasher.verify_async(hash_to_verify, data.password)
 
         if user is None or stored_hash is None or not matches:
-            raise InvalidCredentialsError(_INVALID_CREDENTIALS)
+            await self._deny_login(user, LoginFailure.INVALID_CREDENTIALS)
         if user.status != ACTIVE_ACCOUNT_STATUS:
-            raise InvalidCredentialsError(_INVALID_CREDENTIALS)
+            await self._deny_login(user, LoginFailure.INACTIVE_ACCOUNT)
 
         if self._hasher.needs_rehash(stored_hash):
             user.password_hash = await self._hasher.hash_async(data.password)
         user.last_login_at = self._clock()
+        self._audit.record(AuthLogin(), actor=_actor(user), resource_id=user.id)
         await self._session.commit()
 
         expires_in = self._settings.auth_token_ttl_seconds
@@ -146,6 +171,22 @@ class AuthService:
             expires_in=expires_in,
         )
         return IssuedToken(access_token=token, expires_in=expires_in, user=user)
+
+    async def _deny_login(self, user: User | None, reason: LoginFailure) -> NoReturn:
+        """Audit a refused login, then refuse it with the one generic error.
+
+        There is no business change to protect, so the event is committed on its own before the
+        error is raised. The email the client typed is not recorded; the account is referenced
+        only by its pseudonym, and only when it exists.
+        """
+        self._audit.record(
+            AuthLoginFailed(reason=reason),
+            actor=_actor(user) if user is not None else None,
+            resource_id=user.id if user is not None else None,
+            outcome=AuditOutcome.DENIED,
+        )
+        await self._session.commit()
+        raise InvalidCredentialsError(_INVALID_CREDENTIALS)
 
     async def _find_by_email(self, email: str) -> User | None:
         """Return the account registered with this (normalised) email, if any."""
