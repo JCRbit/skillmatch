@@ -57,7 +57,7 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
     "/register",
     status_code=status.HTTP_201_CREATED,
     summary="Create an account",
-    responses=problem_responses(409, 422),
+    responses=problem_responses(409, 422, 429),
 )
 async def register(body: RegisterRequest, service: AuthServiceDep) -> UserRead:
     """Register a candidate (`talento`) or a company (`empresa`).
@@ -71,7 +71,7 @@ async def register(body: RegisterRequest, service: AuthServiceDep) -> UserRead:
 @router.post(
     "/login",
     summary="Exchange credentials for an access token",
-    responses=problem_responses(401, 422, 503),
+    responses=problem_responses(401, 422, 429, 503),
 )
 async def login(body: LoginRequest, service: AuthServiceDep, response: Response) -> TokenResponse:
     """Authenticate with email and password.
