@@ -109,7 +109,7 @@ CandidateServiceDep = Annotated[CandidateService, Depends(get_candidate_service)
     "/me",
     status_code=status.HTTP_201_CREATED,
     summary="Create my candidate profile",
-    responses=problem_responses(401, 403, 409, 422),
+    responses=problem_responses(401, 403, 409, 422, 429),
 )
 async def create_profile(
     body: CandidateProfileCreate, current_user: TalentDep, service: CandidateServiceDep
@@ -126,7 +126,7 @@ async def create_profile(
 @router.get(
     "/me",
     summary="Read my candidate profile",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def read_profile(
     current_user: TalentDep, service: CandidateServiceDep
@@ -139,7 +139,7 @@ async def read_profile(
 @router.patch(
     "/me",
     summary="Update my candidate profile",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def update_profile(
     body: CandidateProfileUpdate, current_user: TalentDep, service: CandidateServiceDep
@@ -153,7 +153,7 @@ async def update_profile(
     "/me",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete my candidate profile",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def delete_profile(current_user: TalentDep, service: CandidateServiceDep) -> None:
     """Delete the profile with its skills, preferences and visibility flags.
@@ -167,7 +167,7 @@ async def delete_profile(current_user: TalentDep, service: CandidateServiceDep) 
 @router.put(
     "/me/preferences",
     summary="Replace my preferences",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def replace_preferences(
     body: PreferencesUpdate, current_user: TalentDep, service: CandidateServiceDep
@@ -180,7 +180,7 @@ async def replace_preferences(
 @router.put(
     "/me/visibility",
     summary="Set my visibility flags",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def replace_visibility(
     body: VisibilityUpdate, current_user: TalentDep, service: CandidateServiceDep
@@ -194,7 +194,7 @@ async def replace_visibility(
 @router.get(
     "/me/skills",
     summary="List my declared skills",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_skills(current_user: TalentDep, service: CandidateServiceDep) -> list[SkillRead]:
     """Return the caller's declared skills ordered by name."""
@@ -206,7 +206,7 @@ async def list_skills(current_user: TalentDep, service: CandidateServiceDep) -> 
     "/me/skills",
     status_code=status.HTTP_201_CREATED,
     summary="Declare a skill",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def add_skill(
     body: SkillCreate, current_user: TalentDep, service: CandidateServiceDep
@@ -219,7 +219,7 @@ async def add_skill(
 @router.patch(
     "/me/skills/{skill_id}",
     summary="Update a declared skill",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def update_skill(
     skill_id: SkillIdPath,
@@ -241,7 +241,7 @@ async def update_skill(
     "/me/skills/{skill_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remove a declared skill",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def delete_skill(
     skill_id: SkillIdPath, current_user: TalentDep, service: CandidateServiceDep
@@ -280,7 +280,7 @@ def _project_with_evidences(
 @router.get(
     "/me/projects",
     summary="List my manual projects",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_projects(
     current_user: TalentDep, service: CandidateServiceDep
@@ -294,7 +294,7 @@ async def list_projects(
     "/me/projects",
     status_code=status.HTTP_201_CREATED,
     summary="Create a manual project",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def create_project(
     body: CandidateProjectCreate, current_user: TalentDep, service: CandidateServiceDep
@@ -307,7 +307,7 @@ async def create_project(
 @router.get(
     "/me/projects/{project_id}",
     summary="Read one of my projects",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def read_project(
     project_id: ProjectIdPath, current_user: TalentDep, service: CandidateServiceDep
@@ -322,7 +322,7 @@ async def read_project(
 @router.patch(
     "/me/projects/{project_id}",
     summary="Update one of my projects",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def update_project(
     project_id: ProjectIdPath,
@@ -341,7 +341,7 @@ async def update_project(
     "/me/projects/{project_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete one of my projects",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def delete_project(
     project_id: ProjectIdPath, current_user: TalentDep, service: CandidateServiceDep
@@ -356,7 +356,7 @@ async def delete_project(
 @router.get(
     "/me/projects/{project_id}/evidences",
     summary="List evidence signals for one of my projects",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_evidences(
     project_id: ProjectIdPath, current_user: TalentDep, service: CandidateServiceDep
@@ -371,7 +371,7 @@ async def list_evidences(
 @router.patch(
     "/me/projects/{project_id}/evidences/{evidence_id}",
     summary="Review an evidence signal",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def review_evidence(
     project_id: ProjectIdPath,
@@ -390,7 +390,7 @@ async def review_evidence(
 @router.get(
     "/me/projects/{project_id}/evidences/{evidence_id}/audit",
     summary="List audit trail for an evidence signal",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_evidence_audit(
     project_id: ProjectIdPath,
@@ -419,7 +419,7 @@ async def list_evidence_audit(
 @router.get(
     "/me/consents",
     summary="Read my consent decisions",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_consents(current_user: TalentDep, service: CandidateServiceDep) -> ConsentsRead:
     """Return every purpose with its state; a purpose never decided is reported as denied."""
@@ -430,7 +430,7 @@ async def list_consents(current_user: TalentDep, service: CandidateServiceDep) -
 @router.put(
     "/me/consents/{purpose}",
     summary="Grant or withdraw consent for one purpose",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def set_consent(
     purpose: ConsentPurposePath,
@@ -457,7 +457,7 @@ async def set_consent(
 @router.get(
     "/{candidate_id}",
     summary="Read a pseudonymised candidate profile",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
     dependencies=[Depends(require_roles(UserRole.EMPRESA))],
     response_model=CandidateProjection,
     response_model_exclude_none=True,

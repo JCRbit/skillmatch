@@ -88,6 +88,12 @@ def account_settings() -> Settings:
         environment=Environment.TEST,
         auth_service_secret=SecretStr(ACCOUNT_SECRET),
         auth_token_ttl_seconds=TOKEN_TTL_SECONDS,
+        # The suite exercises the flow, not the limiter: a real ceiling would make these tests
+        # depend on how many requests the other tests happened to send. The limiter has its own
+        # file, tests/api/test_rate_limiting.py, which turns it on explicitly.
+        rate_limit_login_per_window=0,
+        rate_limit_register_per_window=0,
+        rate_limit_write_per_window=0,
     )
 
 

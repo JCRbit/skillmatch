@@ -26,7 +26,7 @@ CompanyServiceDep = Annotated[CompanyService, Depends(get_company_service)]
     "/me",
     status_code=status.HTTP_201_CREATED,
     summary="Create my company profile",
-    responses=problem_responses(401, 403, 409, 422),
+    responses=problem_responses(401, 403, 409, 422, 429),
 )
 async def create_company(
     body: CompanyCreate, current_user: CompanyUserDep, service: CompanyServiceDep
@@ -36,7 +36,11 @@ async def create_company(
     return CompanyRead.from_company(company)
 
 
-@router.get("/me", summary="Read my company profile", responses=problem_responses(401, 403, 404))
+@router.get(
+    "/me",
+    summary="Read my company profile",
+    responses=problem_responses(401, 403, 404, 429),
+)
 async def read_company(current_user: CompanyUserDep, service: CompanyServiceDep) -> CompanyRead:
     """Return authenticated user's company profile."""
     company = await service.get_mine(current_user.id)
@@ -44,7 +48,7 @@ async def read_company(current_user: CompanyUserDep, service: CompanyServiceDep)
 
 
 @router.patch(
-    "/me", summary="Update my company profile", responses=problem_responses(401, 403, 404, 422)
+    "/me", summary="Update my company profile", responses=problem_responses(401, 403, 404, 422, 429)
 )
 async def update_company(
     body: CompanyUpdate, current_user: CompanyUserDep, service: CompanyServiceDep
@@ -58,7 +62,7 @@ async def update_company(
     "/me",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete my company profile",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def delete_company(current_user: CompanyUserDep, service: CompanyServiceDep) -> None:
     """Delete authenticated user's company profile."""
