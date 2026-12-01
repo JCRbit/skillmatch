@@ -6,6 +6,7 @@ missing evidence is PENDING. Objective conditions are reported separately.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -314,7 +315,17 @@ def evaluate_objective_conditions(
         if candidate.preferred_locations:
             vac_loc = _norm(vacancy.location)
             cand_locs = {_norm(loc) for loc in candidate.preferred_locations}
-            met = any(vac_loc == c or vac_loc in c or c in vac_loc for c in cand_locs)
+            met = any(
+                vac_loc == c
+                or (
+                    len(min(vac_loc, c, key=len)) >= 3
+                    and re.search(
+                        rf"\b{re.escape(min(vac_loc, c, key=len))}\b",
+                        max(vac_loc, c, key=len),
+                    )
+                )
+                for c in cand_locs
+            )
             results.append(
                 _objective(
                     "location",

@@ -80,20 +80,20 @@ def build_semantic_signal(
     normalized = normalize_cosine_similarity(raw_similarity)
     if normalized >= strong_threshold:
         label = "alta"
-        detail = "la similitud sem?ntica es alta"
+        detail = "la similitud semántica es alta"
     elif normalized >= moderate_threshold:
         label = "media"
-        detail = "la similitud sem?ntica es moderada"
+        detail = "la similitud semántica es moderada"
     else:
         label = "baja"
-        detail = "la similitud sem?ntica es baja"
+        detail = "la similitud semántica es baja"
 
     if blocked_by_essential:
         explanation = (
-            f"Se?al sem?ntica auxiliar ({label}) bloqueada: existe al menos un requisito "
-            f"esencial no cubierto, por lo que la se?al no compensa el encaje "
+            f"Señal semántica auxiliar ({label}) bloqueada: existe al menos un requisito "
+            f"esencial no cubierto, por lo que la señal no compensa el encaje "
             f"(coseno={raw_similarity:.3f}, normalizado={normalized:.3f}). "
-            "Esta se?al no es una decisi?n autom?tica ni una probabilidad calibrada."
+            "Esta señal no es una decisión automática ni una probabilidad calibrada."
         )
         return SemanticSignal(
             raw_similarity=raw_similarity,
@@ -105,9 +105,9 @@ def build_semantic_signal(
         )
 
     explanation = (
-        f"Se?al sem?ntica auxiliar ({label}): {detail} "
+        f"Señal semántica auxiliar ({label}): {detail} "
         f"(coseno={raw_similarity:.3f}, normalizado={normalized:.3f}). "
-        "Esta se?al no es una decisi?n autom?tica ni una probabilidad calibrada."
+        "Esta señal no es una decisión automática ni una probabilidad calibrada."
     )
     return SemanticSignal(
         raw_similarity=raw_similarity,

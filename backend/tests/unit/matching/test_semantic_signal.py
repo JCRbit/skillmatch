@@ -49,8 +49,8 @@ def test_build_semantic_signal_labels() -> None:
 
 def test_semantic_signal_has_explanation_and_disclaimer() -> None:
     signal = build_semantic_signal(0.6)
-    assert "Se?al sem?ntica auxiliar" in signal.explanation
-    assert "no es una decisi?n autom?tica" in signal.explanation
+    assert "Señal semántica auxiliar" in signal.explanation
+    assert "no es una decisión automática" in signal.explanation
 
 
 def test_invalid_thresholds_raise() -> None:
@@ -134,4 +134,4 @@ def test_semantic_signal_uses_embeddings_adapter() -> None:
     assert signal.blocked_by_essential is False
     assert 0.0 <= signal.normalized_score <= 1.0
     assert signal.effective_score == signal.normalized_score
-    assert "Se?al sem?ntica auxiliar" in signal.explanation
+    assert "Señal semántica auxiliar" in signal.explanation
