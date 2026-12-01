@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { CompanyDashboardPage } from './pages/CompanyDashboardPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { ProjectsPage } from './pages/ProjectsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { TalentDashboardPage } from './pages/TalentDashboardPage'
 
@@ -19,6 +20,14 @@ export function App() {
           element={
             <ProtectedRoute allowedRoles={['talento']}>
               <TalentDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="talento/proyectos"
+          element={
+            <ProtectedRoute allowedRoles={['talento']}>
+              <ProjectsPage />
             </ProtectedRoute>
           }
         />

@@ -1,0 +1,26 @@
+{
+  "dataset_version": "gold-set-v0-draft",
+  "seed": 42,
+  "cases": 60,
+  "systems": [
+    {
+      "system": "rules",
+      "cases": 60,
+      "recall_at_5": 0.716667,
+      "ndcg_at_10": 0.649953,
+      "mrr": 0.622778
+    },
+    {
+      "system": "rules+semantic",
+      "cases": 60,
+      "recall_at_5": 0.733333,
+      "ndcg_at_10": 0.733333,
+      "mrr": 0.733333
+    }
+  ],
+  "notes": [
+    "Synthetic/deterministic comparison for E-02 harness; not a calibrated production metric.",
+    "Semantic signal is auxiliary and must not compensate uncovered essential requirements.",
+    "Reproduce with the same dataset version and seed."
+  ]
+}

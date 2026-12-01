@@ -21,6 +21,7 @@ from skillmatch.modules.candidates.models import (  # noqa: F401
 )
 from skillmatch.modules.companies.models import Company  # noqa: F401
 from skillmatch.modules.identity.models import User  # noqa: F401
+from skillmatch.modules.interactions.models import Interest, MutualMatch  # noqa: F401
 from skillmatch.modules.jobs.models import Vacancy  # noqa: F401
 from skillmatch.modules.lifecycle.models import DeletionJob, DeletionJobTarget  # noqa: F401
 
