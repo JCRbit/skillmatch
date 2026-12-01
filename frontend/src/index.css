@@ -1,6 +1,6 @@
 :root {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  line-height: 1.55
+  line-height: 1.55;
   font-weight: 400;
   color: #0f172a;
   background-color: #f8fafc;
@@ -26,7 +26,7 @@ h2 {
   margin-top: 0;
 }
 
-app-shell {
+.app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -59,7 +59,7 @@ app-shell {
 }
 
 .brand__badge {
-  display: inline-flix;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2rem;
@@ -98,7 +98,7 @@ app-shell {
 .app-main {
   width: 100%;
   max-width: 1040px;
-  margin: 2 rem auto;
+  margin: 2rem auto;
   padding: 0 1.5rem;
 }
 

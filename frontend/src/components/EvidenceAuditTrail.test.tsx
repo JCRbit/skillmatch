@@ -12,7 +12,7 @@ vi.mock('../api/projects', () => ({
 
 const mockedListAudit = vi.mocked(listEvidenceAudit)
 
-const auditEntry: EvidenceAuditEntry = {
+const auditEntry = {
   action: 'correct',
   from_status: 'proposed',
   to_status: 'corrected',
@@ -21,15 +21,19 @@ const auditEntry: EvidenceAuditEntry = {
     skill_label: 'Programación con Java',
     matched_term: 'Java',
     note_present: true,
+    note: 'TEXTO_PRIVADO_NOTA_ANTES_7f31',
+    private_comment: 'NOTA_CONFIDENCIAL_ANTES_9a42',
   },
   after: {
     canonical_id: 'javascript',
     skill_label: 'JavaScript',
     matched_term: 'JavaScript moderno',
     note_present: false,
+    note: 'TEXTO_PRIVADO_NOTA_DESPUES_8c52',
+    private_comment: 'NOTA_CONFIDENCIAL_DESPUES_3d61',
   },
   created_at: '2026-11-28T10:30:00Z',
-}
+} as EvidenceAuditEntry
 
 function renderAudit(onUnauthorized = vi.fn()) {
   return {
@@ -94,8 +98,10 @@ describe('EvidenceAuditTrail', () => {
     ).toBeTruthy()
     expect(screen.getByText('Se eliminó la nota')).toBeTruthy()
 
-    expect(document.body.textContent).not.toContain('texto privado')
-    expect(document.body.textContent).not.toContain('nota confidencial')
+    expect(document.body.textContent).not.toContain('TEXTO_PRIVADO_NOTA_ANTES_7f31')
+    expect(document.body.textContent).not.toContain('NOTA_CONFIDENCIAL_ANTES_9a42')
+    expect(document.body.textContent).not.toContain('TEXTO_PRIVADO_NOTA_DESPUES_8c52')
+    expect(document.body.textContent).not.toContain('NOTA_CONFIDENCIAL_DESPUES_3d61')
   })
 
   it('muestra el error y permite reintentar', async () => {
