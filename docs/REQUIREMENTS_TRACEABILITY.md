@@ -88,6 +88,25 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 > lock de fila es la garantía en producción y la prueba de la API simula la violación del
 > `UNIQUE` porque SQLite no ejecuta esas dos peticiones en paralelo.
 
+## Trazabilidad de implementación — B-09: rate limiting, validación de entradas y batería IDOR/cross-tenant
+
+**Issue:** [B-09 — Rate limiting y batería IDOR](https://github.com/JCRbit/skillmatch/issues/67)
+**Requisitos:** NFR-005
+**Dependencias:** B-07 (interacciones, ya en `main`), autenticación (FR-001), contrato C-01.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Limitar las peticiones de escritura por cliente y ventana, con respuesta `429` que lleva `Retry-After`; cubrir con una batería generada todas las rutas que nombran un recurso con un identificador, comprobando que un tercero recibe la misma respuesta exista o no el recurso. |
+| Módulo | `backend/src/skillmatch/core/rate_limit.py` (contador de ventana fija), `backend/src/skillmatch/api/observability.py` (`RateLimitMiddleware`), `backend/src/skillmatch/core/errors.py` (`RateLimitedError` y `rate_limited_response`). |
+| Configuración | `SKILLMATCH_RATE_LIMIT_LOGIN_PER_WINDOW` (10), `..._REGISTER_PER_WINDOW` (5), `..._WRITE_PER_WINDOW` (120), `..._WINDOW_SECONDS` (60). Un valor de `0` desactiva la regla; el entorno `test` lo hace para no acoplar la suite a sus propios contadores. |
+| Identidad del cliente | La dirección de la conexión (`request.client.host`), nunca una cabecera: `X-Forwarded-For` lo controla el cliente. Detrás de un proxy que termina TLS, limita el proxy. |
+| Respuesta | `429` en `application/problem+json` con `code = rate_limited` y cabecera `Retry-After` en segundos. El cuerpo no revela si la petición habría funcionado. |
+| Límite conocido | Los contadores son por proceso: con N workers el techo efectivo es el configurado × N. Hacerlo global exigiría almacenamiento compartido, fuera del alcance de la tarea. Documentado en [RATE_LIMITING.md](RATE_LIMITING.md). |
+| Pruebas | `backend/tests/api/test_rate_limiting.py` (12 pruebas, reloj inyectado, sin esperas) y `backend/tests/api/test_idor_sweep.py` (batería generada desde el documento OpenAPI: recorre cada parámetro de recurso y compara la respuesta con el identificador existente y con uno inexistente, en anónimo y autenticado). |
+| Criterios verificados | Agotar la ventana responde `429` con `Retry-After`; la ventana se reinicia; las lecturas no se limitan; un límite `0` lo desactiva; el `429` no revela si la petición habría funcionado; ninguna ruta con parámetro de recurso distingue «existe pero no es tuyo» de «no existe». |
+| Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (144 ficheros), `pytest` (896 pruebas) y contrato congelado regenerado. |
+| Pendiente de DoD | Revisión cruzada de Javi y PR. La validación de entradas ya estaba cubierta por los esquemas existentes (cotas de longitud y listas acotadas en candidatos, empresas, vacantes e interacciones); esta tarea no la duplica. |
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)
@@ -119,7 +138,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | NFR-02 | Mantenibilidad: backend modular, type hints, lint, migraciones versionadas, README ejecución | docs/ARCHITECTURE.md; docs/LOCAL_DEVELOPMENT.md (incompleto) | PARTIAL | `pyproject.toml` o `setup.py` con lint, typecheck, Alembic; estructura modular definida | CI pasa lint/typecheck; README actualizado con instrucciones de ejecución | Esquema DB inicial, repositorio configurado | P0 | Falta archivo `LOCAL_DEVELOPMENT.md` completo y archivo de ejecución base |
 | NFR-03 | Rendimiento vectorial: p95 <300 ms para retrieval top-k en datos/hardware documentados | docs/REQUIREMENTS.md (NFR-003); docs/ARCHITECTURE.md; docs/MATCHING_EVALUATION.md | PARTIAL | Benchmark reproducible; dataset definido; latencia separada por componente (retrieval, embedding, reranking) | Pruebas con datos sintéticos; registro p50/p95/p99 | Datos sintéticos; Qdrant configurado; embeddings definidos | P1 | Requisito no debe confundirse con latencia de generación LLM o parsing PDF; debe documentarse claramente |
 | NFR-04 | Disponibilidad observable: health/readiness, logs estructurados, error IDs, métricas básicas | docs/ARCHITECTURE.md (logs mínimos); docs/OBSERVABILITY_RUNBOOK.md | COVERED | Logs sin PII; error IDs; métricas básicas; no prometer SLA productivo sin despliegue real | Pruebas de error; verificación de logs sin datos personales | Infraestructura desplegada | P1 | Ninguno |
-| NFR-05 | Seguridad: autorización servidor, secretos seguros, límites de tasa, validación uploads, tests acceso indebido | docs/SECURITY.md; docs/ARCHITECTURE.md; docs/SECURITY_PRIVACY.md | COVERED (documental) | Autenticación y autorización implementadas; secrets fuera de código; tests negativos de acceso | Tests de seguridad; revisión de código | Auth implementado | P0 | Ninguno documental |
+| NFR-05 | Seguridad: autorización servidor, secretos seguros, límites de tasa, validación uploads, tests acceso indebido | docs/SECURITY.md; docs/ARCHITECTURE.md; docs/SECURITY_PRIVACY.md; docs/RATE_LIMITING.md | COVERED (documental); límites de tasa y batería IDOR implementados (B-09) | Autenticación y autorización implementadas; secrets fuera de código; tests negativos de acceso | Tests de seguridad; revisión de código | Auth implementado | P0 | Ninguno documental |
 | NFR-06 | Privacidad: minimización, retención limitada, borrado, acceso por finalidad, datos sintéticos | docs/SECURITY.md; docs/SECURITY_PRIVACY.md; docs/AI_GOVERNANCE.md | COVERED | Datos sintéticos en tests; mecanismos de consentimiento y borrado definidos; minimización aplicada | Pruebas con datos sintéticos; verificación de borrado | Modelo de datos con consentimiento | P0 | Ninguno |
 | NFR-07 | Equidad: auditoría de sesgos, variables/proxies, límites y mitigaciones documentadas | docs/AI_GOVERNANCE.md; docs/SECURITY.md | COVERED (documental) | Protocolo de auditoría documentado; variables sensibles no usadas como filtros sin base; resultados revisables | Auditoría con datos sintéticos; registro de decisiones | Datos sintéticos; evaluación del ranking | P0 | Requiere datos etiquetados para evaluación real; debe registrarse como riesgo |
 | NFR-08 | Supervisión humana: resultados informativos, overrides registrables, no decisión laboral autónoma | docs/ARCHITECTURE.md; docs/AI_GOVERNANCE.md; docs/REQUIREMENTS.md (FR-010 nota) | COVERED | Score no es probabilidad de contratación; override humano posible y registrado; no envío automático | Pruebas de interacción humana; verificación de explicaciones | Modelo de ranking definido | P0 | Ninguno |

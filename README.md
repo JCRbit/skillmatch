@@ -11,7 +11,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-local%20dev-2496ED?logo=docker&logoColor=white)
 
-> **Codename provisional / Provisional codename:** `SkillMatch`.  
+> **Codename provisional / Provisional codename:** `SkillMatch`.
 > **Estado / Status:** MVP en desarrollo activo / MVP in active development.
 
 SkillMatch es una plataforma de matching profesional bidireccional para perfiles junior, basada en **competencias demostrables**, **explicabilidad**, **privacidad** y **supervisión humana**.
@@ -22,10 +22,10 @@ SkillMatch is a bidirectional professional matching platform for junior profiles
 
 ## Qué es / What it is
 
-**ES**  
+**ES**
 SkillMatch conecta talento junior y empresas a partir de evidencias de competencias: perfil, skills declaradas, proyectos, evidencias revisadas, vacantes y consentimiento. El objetivo no es “decidir por la empresa”, sino mostrar un encaje explicable por requisito, con control de visibilidad y enfoque privacy-by-design.
 
-**EN**  
+**EN**
 SkillMatch connects junior talent and companies through competency evidence: profiles, declared skills, projects, reviewed evidence, vacancies, and consent. The goal is not to “decide for the company”, but to provide explainable requirement-level matching with visibility control and a privacy-by-design approach.
 
 ## Estado actual / Current status
@@ -57,7 +57,7 @@ SkillMatch connects junior talent and companies through competency evidence: pro
 - **#136** follow-up fixes + drafts docs (mergeado recientemente; revisar estado del branch local si aplica).
 - **#128** este README v1.
 
-> Para el estado operativo real, revisa Issues/PRs y `docs/DECISION_LOG.md`.  
+> Para el estado operativo real, revisa Issues/PRs y `docs/DECISION_LOG.md`.
 > For the real operational status, check Issues/PRs and `docs/DECISION_LOG.md`.
 
 ## Quickstart local
@@ -79,7 +79,7 @@ cp .env.example .env
 
 Edita `.env`:
 - `POSTGRES_PASSWORD`: contraseña local de desarrollo.
-- `SKILLMATCH_AUTH_SERVICE_SECRET`: secreto para firmar tokens.  
+- `SKILLMATCH_AUTH_SERVICE_SECRET`: secreto para firmar tokens.
   Generar: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 
 ### 2. Levantar con Docker Compose

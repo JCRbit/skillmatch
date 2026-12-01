@@ -28,11 +28,29 @@ from skillmatch.core.errors import (
     NotFoundError,
     PermissionDeniedError,
 )
+from skillmatch.core.rate_limit import FixedWindowRateLimiter, RateLimiter
 from skillmatch.core.security import InvalidTokenError, verify_token
 from skillmatch.modules.identity.models import ACTIVE_ACCOUNT_STATUS, User, UserRole
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 """The application settings, resolved once per request."""
+
+_RATE_LIMITER = FixedWindowRateLimiter()
+"""The process-wide rate-limiting counters.
+
+Shared by every request the process serves, and by the middleware, which cannot use
+``Depends``. Tests reset it through :func:`get_rate_limiter`'s override or by calling
+:meth:`FixedWindowRateLimiter.reset`.
+"""
+
+
+def get_rate_limiter() -> RateLimiter:
+    """Return the process-wide rate limiter. Tests override this dependency."""
+    return _RATE_LIMITER
+
+
+RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
+"""The rate limiter, resolved once per request."""
 
 bearer_scheme = HTTPBearer(auto_error=False)
 """Parses ``Authorization: Bearer <token>``.
@@ -165,10 +183,12 @@ def verify_resource_ownership(
 __all__: Sequence[str] = (
     "ACTIVE_ACCOUNT_STATUS",
     "CurrentUserDep",
+    "RateLimiterDep",
     "SessionDep",
     "SettingsDep",
     "get_current_user",
     "get_db_session",
+    "get_rate_limiter",
     "require_roles",
     "verify_resource_ownership",
 )

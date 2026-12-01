@@ -66,7 +66,7 @@ InteractionServiceDep = Annotated[InteractionService, Depends(get_interaction_se
     "/companies/me/interests",
     status_code=status.HTTP_201_CREATED,
     summary="Express interest in a candidate profile",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def express_company_interest(
     body: CompanyInterestCreate,
@@ -85,7 +85,7 @@ async def express_company_interest(
 @router.delete(
     "/companies/me/interests",
     summary="Withdraw an interest",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def withdraw_company_interest(
     vacancy_id: VacancyIdQuery,
@@ -101,7 +101,7 @@ async def withdraw_company_interest(
 @router.get(
     "/companies/me/interests",
     summary="List my company's interests",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def list_company_interests(
     current_user: CompanyUserDep,
@@ -116,7 +116,7 @@ async def list_company_interests(
 @router.get(
     "/companies/me/matches",
     summary="List my company's matches",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_company_matches(
     current_user: CompanyUserDep, service: InteractionServiceDep
@@ -129,7 +129,7 @@ async def list_company_matches(
 @router.get(
     "/companies/me/matches/{match_id}",
     summary="Read one of my company's matches",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def read_company_match(
     match_id: MatchIdPath, current_user: CompanyUserDep, service: InteractionServiceDep
@@ -144,7 +144,7 @@ async def read_company_match(
     "/candidates/me/interests",
     status_code=status.HTTP_201_CREATED,
     summary="Express interest in a vacancy",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def express_candidate_interest(
     body: CandidateInterestCreate,
@@ -159,7 +159,7 @@ async def express_candidate_interest(
 @router.delete(
     "/candidates/me/interests/{vacancy_id}",
     summary="Withdraw an interest",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def withdraw_candidate_interest(
     vacancy_id: VacancyIdPath, current_user: TalentDep, service: InteractionServiceDep
@@ -172,7 +172,7 @@ async def withdraw_candidate_interest(
 @router.get(
     "/candidates/me/interests",
     summary="List my interests",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_candidate_interests(
     current_user: TalentDep, service: InteractionServiceDep
@@ -185,7 +185,7 @@ async def list_candidate_interests(
 @router.get(
     "/candidates/me/matches",
     summary="List my matches",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def list_candidate_matches(
     current_user: TalentDep, service: InteractionServiceDep
@@ -198,7 +198,7 @@ async def list_candidate_matches(
 @router.get(
     "/candidates/me/matches/{match_id}",
     summary="Read one of my matches",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def read_candidate_match(
     match_id: MatchIdPath, current_user: TalentDep, service: InteractionServiceDep
