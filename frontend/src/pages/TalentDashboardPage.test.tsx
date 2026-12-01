@@ -1,0 +1,477 @@
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import {
+  CandidateApiError,
+  createCandidateProfile,
+  createCandidateSkill,
+  deleteCandidateSkill,
+  getCandidateProfile,
+  listCandidateSkills,
+  updateCandidateProfile,
+  updateCandidateSkill,
+  updateCandidateVisibility,
+  type CandidateProfile,
+  type CandidateSkill,
+} from '../api/candidates'
+import { useAuth } from '../context/useAuth'
+import { TalentDashboardPage } from './TalentDashboardPage'
+
+vi.mock('../api/candidates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/candidates')>()
+
+  return {
+    ...actual,
+    getCandidateProfile: vi.fn(),
+    createCandidateProfile: vi.fn(),
+    updateCandidateProfile: vi.fn(),
+    listCandidateSkills: vi.fn(),
+    createCandidateSkill: vi.fn(),
+    updateCandidateSkill: vi.fn(),
+    deleteCandidateSkill: vi.fn(),
+    updateCandidateVisibility: vi.fn(),
+  }
+})
+
+vi.mock('../context/useAuth', () => ({
+  useAuth: vi.fn(),
+}))
+
+const profile: CandidateProfile = {
+  display_name: 'Ana Developer',
+  summary: 'Desarrolladora junior',
+  city: 'Madrid',
+  languages: ['es', 'en'],
+  preferences: {
+    work_modes: ['remote'],
+    contract_types: ['full_time'],
+    preferred_locations: ['Madrid'],
+    interests: ['Backend'],
+  },
+  visibility: {
+    discoverable: false,
+    show_location: false,
+  },
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: '2026-12-01T10:00:00Z',
+}
+
+const skill: CandidateSkill = {
+  id: 1,
+  name: 'Python',
+  level: 'intermediate',
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: '2026-12-01T10:00:00Z',
+}
+
+const accessToken = 'token-de-prueba'
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('TalentDashboardPage (F-02)', () => {
+  beforeEach(() => {
+    vi.mocked(useAuth).mockReturnValue({
+      session: {
+        accessToken,
+        tokenType: 'bearer',
+        email: 'ana@talento.es',
+        role: 'talento',
+      },
+    } as ReturnType<typeof useAuth>)
+
+    vi.mocked(getCandidateProfile).mockReset()
+    vi.mocked(createCandidateProfile).mockReset()
+    vi.mocked(updateCandidateProfile).mockReset()
+    vi.mocked(listCandidateSkills).mockReset()
+    vi.mocked(createCandidateSkill).mockReset()
+    vi.mocked(updateCandidateSkill).mockReset()
+    vi.mocked(deleteCandidateSkill).mockReset()
+    vi.mocked(updateCandidateVisibility).mockReset()
+
+    vi.mocked(listCandidateSkills).mockResolvedValue([])
+  })
+
+  it('muestra el formulario de creación cuando el perfil todavía no existe', async () => {
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No existe el perfil', 404),
+    )
+
+    render(<TalentDashboardPage />)
+
+    expect(
+      await screen.findByRole('heading', { name: /crear perfil/i }),
+    ).toBeInTheDocument()
+
+    expect(screen.getByLabelText(/nombre público/i)).toBeInTheDocument()
+  })
+
+  it('carga y muestra los datos del perfil existente', async () => {
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+
+    render(<TalentDashboardPage />)
+
+    expect(
+      await screen.findByDisplayValue('Ana Developer'),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByDisplayValue('Desarrolladora junior'),
+    ).toBeInTheDocument()
+
+    expect(screen.getByDisplayValue('Madrid')).toBeInTheDocument()
+    expect(listCandidateSkills).toHaveBeenCalledWith(accessToken)
+  })
+
+  it('muestra un error si la carga falla por un motivo distinto de 404', async () => {
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No autorizado', 401),
+    )
+
+    render(<TalentDashboardPage />)
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('No autorizado')
+    })
+
+    expect(
+      screen.queryByRole('heading', { name: /crear perfil/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('crea un perfil y normaliza los datos del formulario', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No existe el perfil', 404),
+    )
+    vi.mocked(createCandidateProfile).mockResolvedValue(profile)
+
+    render(<TalentDashboardPage />)
+
+    await user.type(
+      await screen.findByLabelText(/nombre público/i),
+      'Ana Developer',
+    )
+    await user.type(
+      screen.getByLabelText(/descripción/i),
+      '  Desarrolladora junior  ',
+    )
+    await user.type(
+      screen.getByLabelText(/ciudad/i),
+      '  Madrid  ',
+    )
+    await user.type(
+      screen.getByLabelText(/idiomas/i),
+      ' ES, EN ',
+    )
+
+    await user.click(screen.getByRole('button', { name: /crear perfil/i }))
+
+    await waitFor(() => {
+      expect(createCandidateProfile).toHaveBeenCalledWith(
+        {
+          display_name: 'Ana Developer',
+          summary: 'Desarrolladora junior',
+          city: 'Madrid',
+          languages: ['es', 'en'],
+        },
+        accessToken,
+      )
+    })
+
+    expect(updateCandidateProfile).not.toHaveBeenCalled()
+
+    expect(
+      await screen.findByRole('status'),
+    ).toHaveTextContent('Perfil guardado correctamente.')
+
+    expect(
+      screen.getByRole('heading', { name: /mi perfil/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('actualiza un perfil existente sin crear uno nuevo', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(updateCandidateProfile).mockResolvedValue({
+      ...profile,
+      display_name: 'Ana Developer Updated',
+      city: 'Barcelona',
+    })
+
+    render(<TalentDashboardPage />)
+
+    const nameInput = await screen.findByLabelText(/nombre público/i)
+    const cityInput = screen.getByLabelText(/ciudad/i)
+
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Ana Developer Updated')
+
+    await user.clear(cityInput)
+    await user.type(cityInput, 'Barcelona')
+
+    await user.click(
+      screen.getByRole('button', { name: /guardar cambios/i }),
+    )
+
+    await waitFor(() => {
+      expect(updateCandidateProfile).toHaveBeenCalledWith(
+        {
+          display_name: 'Ana Developer Updated',
+          summary: 'Desarrolladora junior',
+          city: 'Barcelona',
+          languages: ['es', 'en'],
+        },
+        accessToken,
+      )
+    })
+
+    expect(createCandidateProfile).not.toHaveBeenCalled()
+
+    expect(
+      await screen.findByRole('status'),
+    ).toHaveTextContent('Perfil guardado correctamente.')
+
+    expect(
+      screen.getByDisplayValue('Ana Developer Updated'),
+    ).toBeInTheDocument()
+
+    expect(screen.getByDisplayValue('Barcelona')).toBeInTheDocument()
+  })
+
+  it('carga y muestra las skills declaradas', async () => {
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(listCandidateSkills).mockResolvedValue([skill])
+
+    render(<TalentDashboardPage />)
+
+    expect(await screen.findByText('Python')).toBeInTheDocument()
+    expect(screen.getByText('Intermedio')).toBeInTheDocument()
+  })
+
+  it('crea una skill con su nivel declarado', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(createCandidateSkill).mockResolvedValue(skill)
+
+    render(<TalentDashboardPage />)
+
+    await screen.findByRole('heading', { name: /mis skills/i })
+
+    await user.type(screen.getByLabelText(/nombre de la skill/i), 'Python')
+    await user.selectOptions(
+      screen.getByLabelText(/nivel declarado/i),
+      'intermediate',
+    )
+
+    await user.click(screen.getByRole('button', { name: /añadir skill/i }))
+
+    await waitFor(() => {
+      expect(createCandidateSkill).toHaveBeenCalledWith(
+        { name: 'Python', level: 'intermediate' },
+        accessToken,
+      )
+    })
+
+    expect(await screen.findByText('Python')).toBeInTheDocument()
+    expect(await screen.findByText('Skill añadida correctamente.')).toBeInTheDocument()
+  })
+
+  it('edita una skill existente', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(listCandidateSkills).mockResolvedValue([skill])
+    vi.mocked(updateCandidateSkill).mockResolvedValue({
+      ...skill,
+      name: 'Python avanzado',
+      level: 'advanced',
+    })
+
+    render(<TalentDashboardPage />)
+
+    await screen.findByText('Python')
+    await user.click(screen.getByRole('button', { name: 'Editar' }))
+
+    const nameInput = screen.getByLabelText(/nombre de la skill/i)
+
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Python avanzado')
+    await user.selectOptions(
+      screen.getByLabelText(/nivel declarado/i),
+      'advanced',
+    )
+
+    await user.click(screen.getByRole('button', { name: /guardar skill/i }))
+
+    await waitFor(() => {
+      expect(updateCandidateSkill).toHaveBeenCalledWith(
+        1,
+        { name: 'Python avanzado', level: 'advanced' },
+        accessToken,
+      )
+    })
+
+    expect(await screen.findByText('Python avanzado')).toBeInTheDocument()
+    expect(await screen.findByText('Skill actualizada correctamente.')).toBeInTheDocument()
+  })
+
+  it('elimina una skill después de confirmar la acción', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(listCandidateSkills).mockResolvedValue([skill])
+    vi.mocked(deleteCandidateSkill).mockResolvedValue(undefined)
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    render(<TalentDashboardPage />)
+
+    await screen.findByText('Python')
+    await user.click(screen.getByRole('button', { name: /eliminar/i }))
+
+    await waitFor(() => {
+      expect(deleteCandidateSkill).toHaveBeenCalledWith(1, accessToken)
+    })
+
+    expect(screen.queryByText('Python')).not.toBeInTheDocument()
+    expect(await screen.findByText('Skill eliminada correctamente.')).toBeInTheDocument()
+  })
+
+  it('muestra un error si falla la creación de una skill', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(createCandidateSkill).mockRejectedValue(
+      new CandidateApiError('Skill no válida', 422),
+    )
+
+    render(<TalentDashboardPage />)
+
+    await screen.findByRole('heading', { name: /mis skills/i })
+
+    await user.type(screen.getByLabelText(/nombre de la skill/i), 'Python')
+    await user.click(screen.getByRole('button', { name: /añadir skill/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Skill no válida')
+  })
+
+  it('guarda ambos valores de visibilidad', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(updateCandidateVisibility).mockResolvedValue({
+      discoverable: true,
+      show_location: true,
+    })
+
+    render(<TalentDashboardPage />)
+
+    const discoverable = await screen.findByRole('checkbox', {
+      name: /permitir que las empresas descubran mi perfil/i,
+    })
+    const location = screen.getByRole('checkbox', {
+      name: /mostrar mi ubicación/i,
+    })
+
+    await user.click(discoverable)
+    await user.click(location)
+    await user.click(
+      screen.getByRole('button', { name: /guardar visibilidad/i }),
+    )
+
+    await waitFor(() => {
+      expect(updateCandidateVisibility).toHaveBeenCalledWith(
+        { discoverable: true, show_location: true },
+        accessToken,
+      )
+    })
+
+    expect(
+      await screen.findByText(
+        'Preferencias de visibilidad guardadas correctamente.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('conserva los valores de visibilidad devueltos por el servidor', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(updateCandidateVisibility).mockResolvedValue({
+      discoverable: true,
+      show_location: false,
+    })
+
+    render(<TalentDashboardPage />)
+
+    const discoverable = await screen.findByRole('checkbox', {
+      name: /permitir que las empresas descubran mi perfil/i,
+    })
+    const location = screen.getByRole('checkbox', {
+      name: /mostrar mi ubicación/i,
+    })
+
+    await user.click(discoverable)
+    await user.click(location)
+    await user.click(
+      screen.getByRole('button', { name: /guardar visibilidad/i }),
+    )
+
+    await waitFor(() => {
+      expect(discoverable).toBeChecked()
+      expect(location).not.toBeChecked()
+    })
+
+    expect(
+      screen.getByText(
+        'Preferencias de visibilidad guardadas correctamente.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('muestra un error cuando falla el guardado de visibilidad', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(updateCandidateVisibility).mockRejectedValue(
+      new CandidateApiError('No se pudo actualizar la visibilidad', 500),
+    )
+
+    render(<TalentDashboardPage />)
+
+    const discoverable = await screen.findByRole('checkbox', {
+      name: /permitir que las empresas descubran mi perfil/i,
+    })
+
+    await user.click(discoverable)
+    await user.click(
+      screen.getByRole('button', { name: /guardar visibilidad/i }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo actualizar la visibilidad',
+    )
+
+    expect(updateCandidateVisibility).toHaveBeenCalledWith(
+      { discoverable: true, show_location: false },
+      accessToken,
+    )
+  })
+})

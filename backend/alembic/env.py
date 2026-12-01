@@ -5,6 +5,7 @@ import sys
 from logging.config import fileConfig
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 
 from alembic import context
 
@@ -36,14 +37,26 @@ target_metadata = Base.metadata
 # -------------------------------------------------------
 
 
+def get_sync_database_url() -> str:
+    """Convert the application database URL for synchronous Alembic migrations."""
+    url = make_url(DATABASE_URL)
+    query = dict(url.query)
+
+    if url.drivername == "postgresql+asyncpg":
+        url = url.set(drivername="postgresql+psycopg2")
+
+        if "ssl" in query:
+            query["sslmode"] = query.pop("ssl")
+
+    elif url.drivername == "sqlite+aiosqlite":
+        url = url.set(drivername="sqlite")
+
+    return url.set(query=query).render_as_string(hide_password=False)
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
-    # Convertimos cualquier URL asíncrona a síncrona para Alembic
-    sync_url = DATABASE_URL
-    if "postgresql+asyncpg://" in sync_url:
-        sync_url = sync_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
-    elif "sqlite+aiosqlite://" in sync_url:
-        sync_url = sync_url.replace("sqlite+aiosqlite://", "sqlite://")
+    sync_url = get_sync_database_url()
 
     context.configure(
         url=sync_url,
@@ -58,13 +71,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
-    # --- CAMBIO 3: Forzar un motor síncrono para Alembic ---
-    sync_url = DATABASE_URL
-    if "postgresql+asyncpg://" in sync_url:
-        sync_url = sync_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
-    elif "sqlite+aiosqlite://" in sync_url:
-        sync_url = sync_url.replace("sqlite+aiosqlite://", "sqlite://")
-
+    sync_url = get_sync_database_url()
     connectable = create_engine(sync_url)
 
     with connectable.connect() as connection:

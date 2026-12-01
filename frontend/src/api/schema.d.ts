@@ -28,10 +28,1153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness probe
+         * @description Report whether this process can serve traffic.
+         *
+         *     Unlike ``/health`` (liveness), this checks the dependencies the API cannot work without, so an
+         *     orchestrator can take the instance out of the load balancer without restarting it. It answers
+         *     ``503`` when a dependency is down.
+         *
+         *     Args:
+         *         session: Per-request database session.
+         *         response: Response object, used to set the status code.
+         *
+         *     Returns:
+         *         The state of each dependency.
+         */
+        get: operations["ready_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Running version
+         * @description Report the application name, version, environment and commit that is running.
+         *
+         *     Args:
+         *         settings: Application settings.
+         *
+         *     Returns:
+         *         The build identity of the process.
+         */
+        get: operations["version_version_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the audit trail
+         * @description Return audit events newest first.
+         *
+         *     Events carry opaque references, never identities. Reading the trail is itself recorded as an
+         *     ``audit.read`` event.
+         */
+        get: operations["list_audit_events_api_v1_admin_audit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lifecycle/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health of the deletion queue
+         * @description Count deletion jobs by state; ``stuck`` above zero means no processor is running.
+         */
+        get: operations["lifecycle_summary_api_v1_admin_lifecycle_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lifecycle/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List deletion jobs
+         * @description Return deletion jobs newest first, each with the confirmation of every destination.
+         */
+        get: operations["list_deletion_jobs_api_v1_admin_lifecycle_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lifecycle/jobs/{job_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry a dead deletion job
+         * @description Put a dead job back in the queue. Destinations that already confirmed are kept.
+         */
+        post: operations["retry_deletion_job_api_v1_admin_lifecycle_jobs__job_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create an account
+         * @description Register a candidate (`talento`) or a company (`empresa`).
+         *
+         *     Administrators cannot be created here: the `admin` role is rejected. The account starts
+         *     `active`, and the password is stored only as a scrypt hash.
+         */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange credentials for an access token
+         * @description Authenticate with email and password.
+         *
+         *     Returns a short-lived bearer token together with the identity and role stored in the
+         *     database. The error is identical for an unknown email, a wrong password and an inactive
+         *     account.
+         */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The authenticated account
+         * @description Return the account behind the bearer token.
+         */
+        get: operations["read_me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my candidate profile
+         * @description Return the caller's own profile, preferences and visibility flags.
+         */
+        get: operations["read_profile_api_v1_candidates_me_get"];
+        put?: never;
+        /**
+         * Create my candidate profile
+         * @description Create the caller's profile.
+         *
+         *     A new profile is private (not discoverable, location hidden) and has no preferences. A
+         *     candidate has at most one profile.
+         */
+        post: operations["create_profile_api_v1_candidates_me_post"];
+        /**
+         * Delete my candidate profile
+         * @description Delete the profile with its skills, preferences and visibility flags.
+         *
+         *     The account is not deleted and the candidate can create a new profile afterwards.
+         */
+        delete: operations["delete_profile_api_v1_candidates_me_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update my candidate profile
+         * @description Change only the profile fields present in the body.
+         */
+        patch: operations["update_profile_api_v1_candidates_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/candidates/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace my preferences
+         * @description Replace work modes, contract types, preferred locations and interests.
+         */
+        put: operations["replace_preferences_api_v1_candidates_me_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set my visibility flags
+         * @description Set whether the profile is discoverable and whether the city may be shown.
+         */
+        put: operations["replace_visibility_api_v1_candidates_me_visibility_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my declared skills
+         * @description Return the caller's declared skills ordered by name.
+         */
+        get: operations["list_skills_api_v1_candidates_me_skills_get"];
+        put?: never;
+        /**
+         * Declare a skill
+         * @description Declare a skill. Names are unique per candidate, ignoring capitalisation.
+         */
+        post: operations["add_skill_api_v1_candidates_me_skills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/skills/{skill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a declared skill
+         * @description Remove one of the caller's skills.
+         *
+         *     A skill that does not exist and a skill of another candidate both answer ``404``.
+         */
+        delete: operations["delete_skill_api_v1_candidates_me_skills__skill_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a declared skill
+         * @description Change the name and/or level of one of the caller's skills.
+         *
+         *     A skill that does not exist and a skill of another candidate both answer ``404``.
+         */
+        patch: operations["update_skill_api_v1_candidates_me_skills__skill_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/candidates/me/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my manual projects
+         * @description Return the caller's manually entered projects.
+         */
+        get: operations["list_projects_api_v1_candidates_me_projects_get"];
+        put?: never;
+        /**
+         * Create a manual project
+         * @description Create a manual project and return evidence proposals from text.
+         */
+        post: operations["create_project_api_v1_candidates_me_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one of my projects
+         * @description Return one owned project with evidence proposals.
+         */
+        get: operations["read_project_api_v1_candidates_me_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete one of my projects
+         * @description Delete an owned project.
+         */
+        delete: operations["delete_project_api_v1_candidates_me_projects__project_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update one of my projects
+         * @description Update an owned project and return refreshed evidence proposals.
+         */
+        patch: operations["update_project_api_v1_candidates_me_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/candidates/me/projects/{project_id}/evidences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List evidence signals for one of my projects
+         * @description List reviewable evidence signals for an owned project.
+         */
+        get: operations["list_evidences_api_v1_candidates_me_projects__project_id__evidences_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Review an evidence signal
+         * @description Confirm, correct, or withdraw an evidence signal and leave an audit trail.
+         */
+        patch: operations["review_evidence_api_v1_candidates_me_projects__project_id__evidences__evidence_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/candidates/me/projects/{project_id}/evidences/{evidence_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List audit trail for an evidence signal
+         * @description Return the audit trail for an evidence signal.
+         */
+        get: operations["list_evidence_audit_api_v1_candidates_me_projects__project_id__evidences__evidence_id__audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my consent decisions
+         * @description Return every purpose with its state; a purpose never decided is reported as denied.
+         */
+        get: operations["list_consents_api_v1_candidates_me_consents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/me/consents/{purpose}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Grant or withdraw consent for one purpose
+         * @description Set the caller's decision for one purpose.
+         *
+         *     Withdrawing ``discovery`` also turns the ``discoverable`` flag off in the same
+         *     transaction, so the profile stops being reachable at once.
+         */
+        put: operations["set_consent_api_v1_candidates_me_consents__purpose__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/candidates/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a pseudonymised candidate profile
+         * @description Return the pseudonymised profile a company may see (US-15, FR-012).
+         *
+         *     The company role is enforced by the endpoint dependency. Only fields the candidate shared
+         *     are present: there is no identity, contact or link field, and a profile that is not shared
+         *     answers ``404``, exactly like one that does not exist.
+         */
+        get: operations["read_projection_api_v1_candidates__candidate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my company profile
+         * @description Return authenticated user's company profile.
+         */
+        get: operations["read_company_api_v1_companies_me_get"];
+        put?: never;
+        /**
+         * Create my company profile
+         * @description Create company profile for authenticated EMPRESA user.
+         */
+        post: operations["create_company_api_v1_companies_me_post"];
+        /**
+         * Delete my company profile
+         * @description Delete authenticated user's company profile.
+         */
+        delete: operations["delete_company_api_v1_companies_me_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update my company profile
+         * @description Update authenticated user's company profile.
+         */
+        patch: operations["update_company_api_v1_companies_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my company vacancies
+         * @description List vacancies owned by authenticated company.
+         */
+        get: operations["list_vacancies_api_v1_jobs_get"];
+        put?: never;
+        /**
+         * Create a vacancy
+         * @description Create a vacancy for authenticated company.
+         */
+        post: operations["create_vacancy_api_v1_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{vacancy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one of my vacancies
+         * @description Read an owned vacancy.
+         */
+        get: operations["read_vacancy_api_v1_jobs__vacancy_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete one of my vacancies
+         * @description Delete an owned vacancy.
+         */
+        delete: operations["delete_vacancy_api_v1_jobs__vacancy_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update one of my vacancies
+         * @description Update an owned vacancy.
+         */
+        patch: operations["update_vacancy_api_v1_jobs__vacancy_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AuditAction
+         * @description Every sensitive action that produces an audit event.
+         * @enum {string}
+         */
+        AuditAction: "auth.registered" | "auth.login" | "auth.login_failed" | "profile.created" | "profile.deleted" | "visibility.changed" | "consent.granted" | "consent.withdrawn" | "project.deleted" | "evidence.reviewed" | "projection.viewed" | "company.created" | "company.updated" | "company.deleted" | "vacancy.created" | "vacancy.updated" | "vacancy.deleted" | "audit.read" | "deletion.completed" | "deletion.failed" | "deletion.retried";
+        /**
+         * AuditEventPage
+         * @description A page of events, newest first, with the cursor of the next page.
+         */
+        AuditEventPage: {
+            /** Items */
+            items: components["schemas"]["AuditEventRead"][];
+            /** Next Cursor */
+            next_cursor: number | null;
+        };
+        /**
+         * AuditEventRead
+         * @description One audit event as an administrator sees it: pseudonyms, never identities.
+         */
+        AuditEventRead: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Action */
+            action: string;
+            /** Outcome */
+            outcome: string;
+            /** Actor Ref */
+            actor_ref: string | null;
+            /** Actor Role */
+            actor_role: string | null;
+            /** Resource Type */
+            resource_type: string;
+            /** Resource Ref */
+            resource_ref: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Schema Version */
+            schema_version: number;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * AuditOutcome
+         * @description How the audited operation ended.
+         * @enum {string}
+         */
+        AuditOutcome: "success" | "denied" | "failed";
+        /**
+         * AuditResourceType
+         * @description Kind of resource an action acted on.
+         * @enum {string}
+         */
+        AuditResourceType: "user" | "candidate_profile" | "project" | "evidence" | "company" | "vacancy" | "audit_log" | "deletion_job";
+        /**
+         * AuthenticatedUser
+         * @description Identity returned together with a token, as read from the database.
+         */
+        AuthenticatedUser: {
+            /** Id */
+            id: number;
+            /** Email */
+            email: string;
+            role: components["schemas"]["UserRole"];
+        };
+        /**
+         * CandidateProfileCreate
+         * @description Body of ``POST /candidates/me``.
+         *
+         *     Preferences and visibility are not part of creation: a new profile starts private and with
+         *     empty preferences, and the candidate opts in through their own endpoints.
+         */
+        CandidateProfileCreate: {
+            /**
+             * Display Name
+             * @description Pseudonym shown instead of a real name.
+             */
+            display_name: string;
+            /** Summary */
+            summary?: string | null;
+            /** City */
+            city?: string | null;
+            /**
+             * Languages
+             * @description Lower-case ISO 639 codes, e.g. `es`, `en`.
+             */
+            languages?: string[];
+        };
+        /**
+         * CandidateProfileRead
+         * @description The candidate's own profile. It never includes identity data (email, role, ids).
+         */
+        CandidateProfileRead: {
+            /** Display Name */
+            display_name: string;
+            /** Summary */
+            summary: string | null;
+            /** City */
+            city: string | null;
+            /** Languages */
+            languages: string[];
+            preferences: components["schemas"]["PreferencesRead"];
+            visibility: components["schemas"]["VisibilityRead"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CandidateProfileUpdate
+         * @description Body of ``PATCH /candidates/me``: only the fields sent are changed.
+         *
+         *     ``summary`` and ``city`` accept ``null`` to clear them; ``display_name`` and ``languages``
+         *     cannot be null (send ``[]`` to clear the languages).
+         */
+        CandidateProfileUpdate: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** City */
+            city?: string | null;
+            /** Languages */
+            languages?: string[] | null;
+        };
+        /**
+         * CandidateProjectCreate
+         * @description Body of ``POST /candidates/me/projects``.
+         */
+        CandidateProjectCreate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Role */
+            role: string;
+            /** Stack */
+            stack?: string[];
+            /** @default manual */
+            source_type: components["schemas"]["ProjectSourceType"];
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Project Date
+             * Format: date
+             */
+            project_date: string;
+        };
+        /**
+         * CandidateProjectRead
+         * @description A manually entered project.
+         */
+        CandidateProjectRead: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Role */
+            role: string;
+            /** Stack */
+            stack: string[];
+            source_type: components["schemas"]["ProjectSourceType"];
+            /** Source Url */
+            source_url: string | null;
+            /**
+             * Project Date
+             * Format: date
+             */
+            project_date: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CandidateProjectUpdate
+         * @description Body of ``PATCH /candidates/me/projects/{project_id}``.
+         */
+        CandidateProjectUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Stack */
+            stack?: string[] | null;
+            source_type?: components["schemas"]["ProjectSourceType"] | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Project Date */
+            project_date?: string | null;
+        };
+        /**
+         * CandidateProjectWithProposalsRead
+         * @description Project with evidence proposals derived from text.
+         */
+        CandidateProjectWithProposalsRead: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Role */
+            role: string;
+            /** Stack */
+            stack: string[];
+            source_type: components["schemas"]["ProjectSourceType"];
+            /** Source Url */
+            source_url: string | null;
+            /**
+             * Project Date
+             * Format: date
+             */
+            project_date: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Evidence Proposals */
+            evidence_proposals?: components["schemas"]["EvidenceProposalRead"][];
+            /** Evidences */
+            evidences?: components["schemas"]["EvidenceRead"][];
+        };
+        /**
+         * CandidateProjection
+         * @description The pseudonymised profile a company may see (US-15, FR-012).
+         *
+         *     Every field is optional because each one is shared only under its own consent: a field that
+         *     is absent was not shared, and the client cannot tell it apart from an empty one. There is no
+         *     identity, contact or link field here, and none can be added without changing this class.
+         */
+        CandidateProjection: {
+            /** Display Name */
+            display_name: string;
+            /** Summary */
+            summary?: string | null;
+            /** City */
+            city?: string | null;
+            /** Languages */
+            languages?: string[] | null;
+            /** Skills */
+            skills?: components["schemas"]["ProjectedSkill"][] | null;
+        };
+        /**
+         * CompanyCreate
+         * @description Create company request.
+         */
+        CompanyCreate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Location */
+            location?: string | null;
+        };
+        /**
+         * CompanyRead
+         * @description Company response.
+         */
+        CompanyRead: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Website */
+            website: string | null;
+            /** Location */
+            location: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CompanyUpdate
+         * @description Update company request.
+         */
+        CompanyUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Location */
+            location?: string | null;
+        };
+        /**
+         * ConsentPurpose
+         * @description What the candidate may allow sharing of (US-08, FR-019, decision D-09).
+         *
+         *     Every purpose is denied until the candidate grants it explicitly: there is no shared profile
+         *     by default. ``DISCOVERY`` is what lets a company find the pseudonymised profile at all; the
+         *     other two decide which fields that projection may include (built by task B-06).
+         * @enum {string}
+         */
+        ConsentPurpose: "discovery" | "location" | "skills";
+        /**
+         * ConsentRead
+         * @description The state of one purpose. A purpose never decided is reported as not granted.
+         */
+        ConsentRead: {
+            purpose: components["schemas"]["ConsentPurpose"];
+            /** Granted */
+            granted: boolean;
+            /** Granted At */
+            granted_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Policy Version */
+            policy_version: string | null;
+        };
+        /**
+         * ConsentUpdate
+         * @description Body of ``PUT /candidates/me/consents/{purpose}``: the candidate's decision.
+         *
+         *     ``granted`` is required and strict: there is no default, so a client can never grant or
+         *     revoke a purpose by accident. ``policy_version`` is optional; when it is omitted the server
+         *     records the version of the privacy text it currently publishes.
+         */
+        ConsentUpdate: {
+            /**
+             * Granted
+             * @description True to allow sharing for this purpose, false to withdraw it.
+             */
+            granted: boolean;
+            /** Policy Version */
+            policy_version?: string | null;
+        };
+        /**
+         * ConsentsRead
+         * @description Every purpose, always present, so a client never has to guess a missing one.
+         */
+        ConsentsRead: {
+            /** Consents */
+            consents: components["schemas"]["ConsentRead"][];
+        };
+        /**
+         * DeletionJobPage
+         * @description A page of jobs, newest first.
+         */
+        DeletionJobPage: {
+            /** Items */
+            items: components["schemas"]["DeletionJobRead"][];
+            /** Next Cursor */
+            next_cursor: number | null;
+        };
+        /**
+         * DeletionJobRead
+         * @description One deletion job and the state of each destination.
+         */
+        DeletionJobRead: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Kind */
+            kind: string;
+            /** Scope */
+            scope: string;
+            /** State */
+            state: string;
+            /** Attempts */
+            attempts: number;
+            /** Max Attempts */
+            max_attempts: number;
+            /**
+             * Next Attempt At
+             * Format: date-time
+             */
+            next_attempt_at: string;
+            /** Locked Until */
+            locked_until: string | null;
+            /** Last Failure */
+            last_failure: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Targets */
+            targets: components["schemas"]["DeletionTargetRead"][];
+        };
+        /**
+         * DeletionTargetRead
+         * @description Confirmation of one destination.
+         */
+        DeletionTargetRead: {
+            /** Target */
+            target: string;
+            /** State */
+            state: string;
+            /** Attempts */
+            attempts: number;
+            /** Last Failure */
+            last_failure: string | null;
+            /** Confirmed At */
+            confirmed_at: string | null;
+        };
+        /**
+         * EvidenceAuditRead
+         * @description Audit record for an evidence review action.
+         */
+        EvidenceAuditRead: {
+            /** Action */
+            action: string;
+            from_status: components["schemas"]["EvidenceStatus"];
+            to_status: components["schemas"]["EvidenceStatus"];
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            };
+            /** After */
+            after: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * EvidenceProposalRead
+         * @description A skill proposal extracted from project text against the local taxonomy.
+         */
+        EvidenceProposalRead: {
+            /** Canonical Id */
+            canonical_id: string;
+            /** Skill */
+            skill: string;
+            /** Matched Term */
+            matched_term: string;
+            /**
+             * Source
+             * @description Where the term was matched: name, description, role, or stack.
+             */
+            source: string;
+        };
+        /**
+         * EvidenceRead
+         * @description A reviewable evidence signal for a project.
+         */
+        EvidenceRead: {
+            /** Id */
+            id: number;
+            /** Canonical Id */
+            canonical_id: string;
+            /** Skill Label */
+            skill_label: string;
+            /** Matched Term */
+            matched_term: string;
+            /** Source */
+            source: string;
+            status: components["schemas"]["EvidenceStatus"];
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EvidenceReviewRequest
+         * @description Body of ``PATCH /candidates/me/projects/{project_id}/evidences/{evidence_id}``.
+         */
+        EvidenceReviewRequest: {
+            /**
+             * Action
+             * @description Review action: confirm, correct, or withdraw the evidence.
+             * @enum {string}
+             */
+            action: "confirm" | "correct" | "withdraw";
+            /** Canonical Id */
+            canonical_id?: string | null;
+            /** Skill Label */
+            skill_label?: string | null;
+            /** Matched Term */
+            matched_term?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * EvidenceStatus
+         * @description Review state of a project evidence signal.
+         * @enum {string}
+         */
+        EvidenceStatus: "proposed" | "confirmed" | "corrected" | "withdrawn";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthResponse
          * @description Result of the liveness probe.
@@ -44,6 +1187,456 @@ export interface components {
              */
             status: "ok";
         };
+        /**
+         * JobState
+         * @description Lifecycle of a job: ``pending -> processing -> completed`` (or ``dead``).
+         *
+         *     A job turns ``dead`` after too many failed attempts.
+         *     A failed attempt returns the job to ``pending`` with a later ``next_attempt_at``. A job stuck
+         *     in ``processing`` past its lease is claimed again.
+         * @enum {string}
+         */
+        JobState: "pending" | "processing" | "completed" | "dead";
+        /**
+         * LifecycleSummary
+         * @description Health of the queue at a glance.
+         *
+         *     ``stuck`` counts jobs whose lease expired while ``processing``: they are recovered by the
+         *     next pass of the processor, but a number that stays above zero means no processor is running.
+         *     ``dead`` jobs need an administrator.
+         */
+        LifecycleSummary: {
+            /** Pending */
+            pending: number;
+            /** Processing */
+            processing: number;
+            /** Completed */
+            completed: number;
+            /** Dead */
+            dead: number;
+            /** Stuck */
+            stuck: number;
+            /** Oldest Pending At */
+            oldest_pending_at: string | null;
+        };
+        /**
+         * LoginRequest
+         * @description Body of ``POST /auth/login``.
+         *
+         *     There is deliberately no ``role`` field: the role always comes from the stored account.
+         */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /**
+         * PreferencesRead
+         * @description The candidate's preferences.
+         */
+        PreferencesRead: {
+            /** Work Modes */
+            work_modes: components["schemas"]["skillmatch__modules__candidates__models__WorkMode"][];
+            /** Contract Types */
+            contract_types: components["schemas"]["skillmatch__modules__candidates__models__ContractType"][];
+            /** Preferred Locations */
+            preferred_locations: string[];
+            /** Interests */
+            interests: string[];
+        };
+        /**
+         * PreferencesUpdate
+         * @description Body of ``PUT /candidates/me/preferences``: replaces every preference.
+         *
+         *     Every field is required (an empty list means "no preference") so a client can never wipe
+         *     the preferences by omitting a field.
+         */
+        PreferencesUpdate: {
+            /** Work Modes */
+            work_modes: components["schemas"]["skillmatch__modules__candidates__models__WorkMode"][];
+            /** Contract Types */
+            contract_types: components["schemas"]["skillmatch__modules__candidates__models__ContractType"][];
+            /** Preferred Locations */
+            preferred_locations: string[];
+            /** Interests */
+            interests: string[];
+        };
+        /**
+         * ProblemResponse
+         * @description RFC 9457 problem details, as returned for every error.
+         */
+        ProblemResponse: {
+            /**
+             * Type
+             * @description Always `about:blank`.
+             */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail: string;
+            /**
+             * Code
+             * @description Stable machine-readable error code.
+             */
+            code: string;
+            /**
+             * Instance
+             * @description Path of the request that failed.
+             */
+            instance: string;
+            /**
+             * Errors
+             * @description Field-level problems of a validation error.
+             */
+            errors?: {
+                [key: string]: unknown;
+            }[] | null;
+        };
+        /**
+         * ProjectSourceType
+         * @description Origin of a manually entered project.
+         * @enum {string}
+         */
+        ProjectSourceType: "manual" | "github" | "portfolio" | "other";
+        /**
+         * ProjectedSkill
+         * @description A skill as a company sees it: the name and the declared level, no row id.
+         */
+        ProjectedSkill: {
+            /** Name */
+            name: string;
+            level: components["schemas"]["SkillLevel"];
+        };
+        /**
+         * PublicRole
+         * @description Roles that may be chosen at public registration.
+         *
+         *     ``ADMIN`` is intentionally absent: administrators are never self-service. Listing only the
+         *     two public roles here also makes the OpenAPI document say so.
+         * @enum {string}
+         */
+        PublicRole: "talento" | "empresa";
+        /**
+         * ReadinessCheck
+         * @description Result of a single readiness check.
+         */
+        ReadinessCheck: {
+            /**
+             * Status
+             * @default ok
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+        };
+        /**
+         * ReadinessResponse
+         * @description Result of the readiness probe.
+         */
+        ReadinessResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Checks */
+            checks: {
+                [key: string]: components["schemas"]["ReadinessCheck"];
+            };
+        };
+        /**
+         * RegisterRequest
+         * @description Body of ``POST /auth/register``.
+         */
+        RegisterRequest: {
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * @description At least 12 characters; no composition rules.
+             */
+            password: string;
+            /** @description `talento` (candidate) or `empresa` (company). */
+            role: components["schemas"]["PublicRole"];
+        };
+        /**
+         * Seniority
+         * @description Vacancy seniority.
+         * @enum {string}
+         */
+        Seniority: "junior" | "mid" | "senior";
+        /**
+         * SkillCreate
+         * @description Body of ``POST /candidates/me/skills``.
+         */
+        SkillCreate: {
+            /**
+             * Name
+             * @description Skill as the candidate names it, e.g. `Python`.
+             */
+            name: string;
+            /** @description Self-declared proficiency. */
+            level: components["schemas"]["SkillLevel"];
+        };
+        /**
+         * SkillLevel
+         * @description Self-declared proficiency. It is a declaration, not an evaluated level.
+         * @enum {string}
+         */
+        SkillLevel: "beginner" | "intermediate" | "advanced";
+        /**
+         * SkillRead
+         * @description A skill declared by the candidate.
+         */
+        SkillRead: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            level: components["schemas"]["SkillLevel"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * SkillUpdate
+         * @description Body of ``PATCH /candidates/me/skills/{skill_id}``: only the fields sent are changed.
+         */
+        SkillUpdate: {
+            /** Name */
+            name?: string | null;
+            level?: components["schemas"]["SkillLevel"] | null;
+        };
+        /**
+         * TokenResponse
+         * @description Result of a successful login.
+         */
+        TokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /**
+             * Expires In
+             * @description Lifetime of the token in seconds.
+             */
+            expires_in: number;
+            user: components["schemas"]["AuthenticatedUser"];
+        };
+        /**
+         * UserRead
+         * @description Public representation of an account. Never includes the password hash.
+         */
+        UserRead: {
+            /** Id */
+            id: number;
+            /** Email */
+            email: string;
+            role: components["schemas"]["UserRole"];
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * UserRole
+         * @description Possible roles a user can have in the platform.
+         * @enum {string}
+         */
+        UserRole: "talento" | "empresa" | "admin";
+        /**
+         * VacancyCreate
+         * @description Create vacancy request.
+         */
+        VacancyCreate: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Location */
+            location?: string | null;
+            work_mode: components["schemas"]["skillmatch__modules__jobs__models__WorkMode"];
+            contract_type: components["schemas"]["skillmatch__modules__jobs__models__ContractType"];
+            /** Salary Min */
+            salary_min?: number | null;
+            /** Salary Max */
+            salary_max?: number | null;
+            /** Salary Currency */
+            salary_currency?: string | null;
+            /** Essential Skills */
+            essential_skills?: string[];
+            /** Desirable Skills */
+            desirable_skills?: string[];
+            /** @default draft */
+            status: components["schemas"]["VacancyStatus"];
+        };
+        /**
+         * VacancyRead
+         * @description Vacancy response.
+         */
+        VacancyRead: {
+            /** Id */
+            id: number;
+            /** Company Id */
+            company_id: number;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Location */
+            location: string | null;
+            work_mode: components["schemas"]["skillmatch__modules__jobs__models__WorkMode"];
+            contract_type: components["schemas"]["skillmatch__modules__jobs__models__ContractType"];
+            /** Salary Min */
+            salary_min: number | null;
+            /** Salary Max */
+            salary_max: number | null;
+            /** Salary Currency */
+            salary_currency: string | null;
+            /** Essential Skills */
+            essential_skills: string[];
+            /** Desirable Skills */
+            desirable_skills: string[];
+            status: components["schemas"]["VacancyStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * VacancyStatus
+         * @description Vacancy status.
+         * @enum {string}
+         */
+        VacancyStatus: "draft" | "open" | "closed";
+        /**
+         * VacancyUpdate
+         * @description Update vacancy request.
+         */
+        VacancyUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            seniority?: components["schemas"]["Seniority"] | null;
+            /** Location */
+            location?: string | null;
+            work_mode?: components["schemas"]["skillmatch__modules__jobs__models__WorkMode"] | null;
+            contract_type?: components["schemas"]["skillmatch__modules__jobs__models__ContractType"] | null;
+            /** Salary Min */
+            salary_min?: number | null;
+            /** Salary Max */
+            salary_max?: number | null;
+            /** Salary Currency */
+            salary_currency?: string | null;
+            /** Essential Skills */
+            essential_skills?: string[] | null;
+            /** Desirable Skills */
+            desirable_skills?: string[] | null;
+            status?: components["schemas"]["VacancyStatus"] | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /**
+         * VersionResponse
+         * @description Code that is running, for traceability.
+         */
+        VersionResponse: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Environment */
+            environment: string;
+            /** Git Sha */
+            git_sha: string;
+        };
+        /**
+         * VisibilityRead
+         * @description The candidate's visibility flags.
+         */
+        VisibilityRead: {
+            /** Discoverable */
+            discoverable: boolean;
+            /** Show Location */
+            show_location: boolean;
+        };
+        /**
+         * VisibilityUpdate
+         * @description Body of ``PUT /candidates/me/visibility``: both flags are explicit, never defaulted.
+         */
+        VisibilityUpdate: {
+            /**
+             * Discoverable
+             * @description Whether companies may find a pseudonymised version of this profile.
+             */
+            discoverable: boolean;
+            /**
+             * Show Location
+             * @description Whether the city may be part of the pseudonymised version.
+             */
+            show_location: boolean;
+        };
+        /**
+         * ContractType
+         * @description Kinds of engagement the candidate is open to.
+         * @enum {string}
+         */
+        skillmatch__modules__candidates__models__ContractType: "full_time" | "part_time" | "internship" | "freelance";
+        /**
+         * WorkMode
+         * @description How the candidate prefers to work.
+         * @enum {string}
+         */
+        skillmatch__modules__candidates__models__WorkMode: "remote" | "hybrid" | "onsite";
+        /**
+         * ContractType
+         * @description Vacancy contract type.
+         * @enum {string}
+         */
+        skillmatch__modules__jobs__models__ContractType: "full_time" | "part_time" | "internship" | "freelance";
+        /**
+         * WorkMode
+         * @description Vacancy work mode.
+         * @enum {string}
+         */
+        skillmatch__modules__jobs__models__WorkMode: "remote" | "hybrid" | "onsite";
     };
     responses: never;
     parameters: never;
@@ -69,6 +1662,2107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    ready_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessResponse"];
+                };
+            };
+        };
+    };
+    version_version_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionResponse"];
+                };
+            };
+        };
+    };
+    list_audit_events_api_v1_admin_audit_events_get: {
+        parameters: {
+            query?: {
+                action?: components["schemas"]["AuditAction"] | null;
+                outcome?: components["schemas"]["AuditOutcome"] | null;
+                resource_type?: components["schemas"]["AuditResourceType"] | null;
+                occurred_from?: string | null;
+                occurred_to?: string | null;
+                /** @description Cursor: the `next_cursor` of the previous page. */
+                before?: number | null;
+                /** @description Page size. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventPage"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    lifecycle_summary_api_v1_admin_lifecycle_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifecycleSummary"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_deletion_jobs_api_v1_admin_lifecycle_jobs_get: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["JobState"] | null;
+                /** @description Cursor: the `next_cursor` of the previous page. */
+                before?: number | null;
+                /** @description Page size. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionJobPage"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    retry_deletion_job_api_v1_admin_lifecycle_jobs__job_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionJobRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The service cannot fulfil the request right now. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_profile_api_v1_candidates_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProfileRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_profile_api_v1_candidates_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateProfileCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProfileRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    delete_profile_api_v1_candidates_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    update_profile_api_v1_candidates_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProfileRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    replace_preferences_api_v1_candidates_me_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    replace_visibility_api_v1_candidates_me_visibility_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisibilityUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibilityRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_skills_api_v1_candidates_me_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    add_skill_api_v1_candidates_me_skills_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    delete_skill_api_v1_candidates_me_skills__skill_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a declared skill. */
+                skill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_skill_api_v1_candidates_me_skills__skill_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a declared skill. */
+                skill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_projects_api_v1_candidates_me_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProjectRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_project_api_v1_candidates_me_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateProjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProjectWithProposalsRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_project_api_v1_candidates_me_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProjectWithProposalsRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_api_v1_candidates_me_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_project_api_v1_candidates_me_projects__project_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateProjectUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProjectWithProposalsRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_evidences_api_v1_candidates_me_projects__project_id__evidences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_evidence_api_v1_candidates_me_projects__project_id__evidences__evidence_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+                /** @description Id of an evidence. */
+                evidence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_evidence_audit_api_v1_candidates_me_projects__project_id__evidences__evidence_id__audit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a project. */
+                project_id: number;
+                /** @description Id of an evidence. */
+                evidence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceAuditRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_consents_api_v1_candidates_me_consents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentsRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    set_consent_api_v1_candidates_me_consents__purpose__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Purpose the decision applies to. */
+                purpose: components["schemas"]["ConsentPurpose"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_projection_api_v1_candidates__candidate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a candidate profile. */
+                candidate_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateProjection"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_company_api_v1_companies_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_company_api_v1_companies_me_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    delete_company_api_v1_companies_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    update_company_api_v1_companies_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_vacancies_api_v1_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_vacancy_api_v1_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_vacancy_api_v1_jobs__vacancy_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_vacancy_api_v1_jobs__vacancy_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_vacancy_api_v1_jobs__vacancy_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
                 };
             };
         };
