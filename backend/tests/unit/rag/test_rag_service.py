@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from skillmatch.modules.rag.service import NO_KNOWLEDGE_ANSWER, RagService
@@ -14,7 +15,7 @@ class FakeRetriever:
 
 
 class NoneGenerator:
-    def generate(self, *, query: str, chunks: list[RetrievedChunk]) -> str | None:
+    def generate(self, *, query: str, chunks: Sequence[RetrievedChunk]) -> str | None:
         _ = (query, chunks)
         return None
 
