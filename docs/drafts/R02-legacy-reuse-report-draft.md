@@ -21,6 +21,19 @@
 | Verificar runbook en entorno limpio | Comando/resultado o checklist de máquina limpia | Pendiente |
 | Revisión humana | Aprobación de Javi | Pendiente |
 
+### Estado actual del CSV (snapshot 2026-12-01)
+
+| Componente | Fuente | Estado CSV | Nota |
+|---|---|---|---|
+| Legacy offer scraper | TinderJob_Fork | UNKNOWN | No copiar antes de auditoría completa |
+| Cleaning/normalization | TinderJob_Fork | UNKNOWN | Útil solo si determinista + tests |
+| Streamlit dashboard | TinderJob_Fork | REFERENCE_ONLY provisional | Referencia UX, no copiar a React |
+| Offer ingestion patterns | datascry/openroles | REFERENCE_ONLY | Código MIT; datos CC BY-SA 4.0 (verificar) |
+| Semantic matching/RAG | CoderSATTY/Jobs-Tinder | REFERENCE_ONLY | README no es prueba de producción |
+| Candidate job tracker | Gsync/jobsync | REFERENCE_ONLY | Patrón de workflow, privacidad |
+| Job CRUD role flow | Boki136/Jobbing | REFERENCE_ONLY | Licencia no confirmada |
+| Auto-apply automation | GabeGiro/EasyApplyJobsBot | DO_NOT_REUSE | Riesgo ToS/credenciales/auto-submit |
+
 ## 3. Criterio de cierre propuesto
 
 - [ ] No quedan filas `UNKNOWN` sin plan y owner.
