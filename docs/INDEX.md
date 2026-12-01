@@ -64,6 +64,8 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [NARRATIVE_V0.md](NARRATIVE_V0.md) — Narrativa v0 (problema, propuesta de valor y límites honestos para sesión transversal, `[R-03]`).
 - [SPRINT_REVIEW_B.md](SPRINT_REVIEW_B.md) — Preparación y acta de Sprint Review B / Hito M2 (`[V-02]`).
 
+- [SPRINT_PLANNING_B.md](SPRINT_PLANNING_B.md) — Planificación y acta de Sprint B / Hito M2 ([G-04]).
+
 
 ## 6. Operación y desarrollo
 
