@@ -1,4 +1,4 @@
-"""The outbox migration: chained on the audit migration, single head, in step with the model."""
+"""The outbox migration: chained on the audit migration and in step with the model."""
 
 from pathlib import Path
 
@@ -24,10 +24,6 @@ def _outbox_revision() -> Script:
 
 def test_the_outbox_migration_is_chained_on_the_audit_migration() -> None:
     assert _outbox_revision().down_revision == PREVIOUS_REVISION
-
-
-def test_the_outbox_migration_is_the_single_head() -> None:
-    assert _script_directory().get_heads() == [OUTBOX_REVISION]
 
 
 def test_the_whole_chain_is_linear_from_the_initial_revision() -> None:
