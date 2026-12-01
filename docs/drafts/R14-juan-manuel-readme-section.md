@@ -2,7 +2,7 @@
 
 > **Estado:** BORRADOR. No integrar en README final hasta cerrar dependencias #70 (A-01) y #78 (E-02).
 > **Issue:** #100 · **Hito:** MG · **Autor previsto:** Juan Manuel
-> **Dependencias:** #54 S-08 (mergeado, PR #132), #70 A-01 (PR #148, Refs), #78 E-02 (bloqueada por #47 M-01)
+> **Dependencias:** #54 S-08 (mergeado, PR #132), #70 A-01 (PR #148, review), #47 M-01 / #68 M-03 / #78 E-02 (implementados en PR draft #159, Refs; pendientes de review/merge)
 > **Nota:** PR #128 (README v1) ya está mergeada en `main`; esta sección debe integrarse cuando las dependencias estén listas.
 
 ## Sección propuesta para README
