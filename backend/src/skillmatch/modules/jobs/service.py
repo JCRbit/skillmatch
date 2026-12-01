@@ -6,12 +6,25 @@ from http import HTTPStatus
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.core.errors import AppError, NotFoundError
+from skillmatch.modules.audit import (
+    AuditActor,
+    AuditActorRole,
+    AuditRecorder,
+    VacancyCreated,
+    VacancyDeleted,
+    VacancyUpdated,
+)
 from skillmatch.modules.companies import Company, CompanyNotFoundError, CompanyRepository
 from skillmatch.modules.jobs.models import Vacancy
 from skillmatch.modules.jobs.repository import VacancyRepository
 from skillmatch.modules.jobs.schemas import VacancyCreate, VacancyUpdate
 
 _VACANCY_NOT_FOUND = "Recurso no encontrado."
+
+
+def _empresa(user_id: int) -> AuditActor:
+    """The audit actor of a company user acting on their own vacancies."""
+    return AuditActor(user_id=user_id, role=AuditActorRole.EMPRESA)
 
 
 class _VacancyValidationError(AppError):
@@ -27,6 +40,7 @@ class VacancyService:
         self._session = session
         self._repo = VacancyRepository(session)
         self._company_repo = CompanyRepository(session)
+        self._audit = AuditRecorder(session)
 
     async def _require_company(self, user_id: int) -> Company:
         """Return company for user or raise."""
@@ -59,6 +73,8 @@ class VacancyService:
             status=data.status.value,
         )
         self._repo.add(vacancy)
+        await self._session.flush()
+        self._audit.record(VacancyCreated(), actor=_empresa(user_id), resource_id=vacancy.id)
         await self._session.commit()
         await self._session.refresh(vacancy)
         return vacancy
@@ -95,6 +111,7 @@ class VacancyService:
                 setattr(vacancy, field, value.value)
             else:
                 setattr(vacancy, field, value)
+        self._audit.record(VacancyUpdated(), actor=_empresa(user_id), resource_id=vacancy.id)
         await self._session.commit()
         await self._session.refresh(vacancy)
         return vacancy
@@ -103,4 +120,5 @@ class VacancyService:
         """Delete owned vacancy."""
         vacancy = await self.get(vacancy_id, user_id)
         await self._repo.delete(vacancy)
+        self._audit.record(VacancyDeleted(), actor=_empresa(user_id), resource_id=vacancy_id)
         await self._session.commit()
