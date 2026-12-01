@@ -275,4 +275,4 @@ uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 
 ## Licencia / License
 
-MIT — ver [`LICENSE`](LICENSE).
+Pendiente de confirmación en el repositorio (añadir `LICENSE` si corresponde). / Pending repository confirmation (add `LICENSE` if applicable).
