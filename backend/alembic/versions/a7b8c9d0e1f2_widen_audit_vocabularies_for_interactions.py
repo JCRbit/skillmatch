@@ -78,9 +78,15 @@ def _quoted(values: Sequence[str]) -> str:
 
 
 def _replace_check(name: str, column: str, values: Sequence[str]) -> None:
-    """Drop a closed-vocabulary check and create it again with a wider list."""
-    op.drop_constraint(name, "audit_events", type_="check")
-    op.create_check_constraint(name, "audit_events", sa.text(f"{column} IN ({_quoted(values)})"))
+    """Drop a closed-vocabulary check and create it again with a wider list.
+
+    ``batch_alter_table`` is used because SQLite cannot alter a constraint in place; on
+    PostgreSQL it emits the same ``ALTER TABLE ... DROP CONSTRAINT`` and ``ADD CONSTRAINT`` that
+    the flow needs, so one code path serves both engines.
+    """
+    with op.batch_alter_table("audit_events") as batch:
+        batch.drop_constraint(name, type_="check")
+        batch.create_check_constraint(name, sa.text(f"{column} IN ({_quoted(values)})"))
 
 
 def upgrade() -> None:

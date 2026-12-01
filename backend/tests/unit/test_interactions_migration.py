@@ -1,4 +1,9 @@
-"""The interactions migration: chained, single head, and in step with the models."""
+"""The interactions migration: chained, single head, and in step with the models.
+
+A plain unit test rather than a database one: ``alembic check`` in CI is what proves the revision
+and the ORM agree on every table and column, and it runs against PostgreSQL, where a missing column
+is visible. This file keeps the cheap checks that run on every local pytest run.
+"""
 
 from pathlib import Path
 
@@ -42,6 +47,7 @@ def test_the_widening_revision_is_chained_on_the_interactions_migration() -> Non
 
 
 def test_the_frozen_vocabularies_in_the_migration_match_the_model() -> None:
+    """A value added to a model without adding it to the revision leaves the schema behind."""
     migration = _interactions_revision().module
 
     assert tuple(member.value for member in InterestActor) == migration.INTEREST_ACTORS
