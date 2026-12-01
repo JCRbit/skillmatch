@@ -1,0 +1,1 @@
+﻿export type CompanyInterestStatus = 'expressed' | 'pending_review' | 'withdrawn'; export interface CompanyRequestStatusItem { id: string; candidateId: number; roleTrack: string; vacancyTitle?: string; status: CompanyInterestStatus; updatedAt: string; note?: string }

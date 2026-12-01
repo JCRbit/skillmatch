@@ -1,0 +1,1 @@
+﻿export interface PseudonymizedCandidateProfile { candidate_id: number; role_track: string | null; summary: string | null; skills: string[]; evidences: string[]; seniority: string | null; availability: string | null }
