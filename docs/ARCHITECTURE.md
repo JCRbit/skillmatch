@@ -33,7 +33,8 @@ flowchart LR
 - `interactions`: intereses, match mutuo, etapas y acceso de contacto.
 - `rag`: recuperación autorizada y generación con citas/fuentes.
 - `agent_assist`: sugerencias editables de perfil, carta y preparación de entrevista.
-- `audit`: eventos relevantes, consentimiento y overrides.
+- `audit`: eventos de acciones sensibles seudonimizados y solo de inserción (B-08, FR-018). Módulo hoja: no importa ningún otro. Ver [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md).
+- `lifecycle`: outbox de borrados y contrato de destinos de datos derivados (B-08, FR-019). Depende solo de `audit`; `candidates` depende de él y aporta el destino que limpia sus datos.
 - `application_tracker`: registro manual/confirmado de candidaturas.
 - `browser_extension`: producto opcional separado del backend principal.
 
@@ -78,3 +79,11 @@ flowchart LR
 ## Despliegue inicial
 
 Monolito modular FastAPI + frontend React, PostgreSQL, Qdrant y worker cuando se requieran tareas persistentes. Docker Compose para local/integración; despliegue real con secretos, TLS, copias de seguridad, restauración probada, alertas y entornos separados. No usar microservicios antes de que exista una necesidad observada.
+
+## Auditoría y ciclo de vida de datos (B-08)
+
+Dirección de dependencias: `audit` ← `lifecycle` ← `candidates` (y `identity`, `companies`, `jobs` → `audit`). Un test de arquitectura la fija.
+
+- Las operaciones sensibles escriben su evento de auditoría en la misma transacción que el cambio de negocio.
+- El borrado de perfil y la retirada de consentimiento cambian las tablas de la aplicación y encolan un trabajo en la misma transacción; el proceso `skillmatch-lifecycle` (servicio `lifecycle` de `compose.yaml`) lo ejecuta y solo lo marca completado cuando cada destino registrado verifica la ausencia del dato.
+- Hoy no hay índice derivado externo; el único destino real es la base de datos de candidatos. Qdrant (ADR-0003) se integrará añadiendo un adaptador, sin cambiar el contrato.
