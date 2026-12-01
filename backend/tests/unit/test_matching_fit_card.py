@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from skillmatch.modules.matching import (
@@ -43,14 +43,8 @@ class Vacancy:
     contract_type: str = "full_time"
     salary_min: int | None = 20000
     salary_max: int | None = 30000
-    essential_skills: list[str] = None  # type: ignore[assignment]
-    desirable_skills: list[str] = None  # type: ignore[assignment]
-
-    def __post_init__(self) -> None:
-        if self.essential_skills is None:
-            self.essential_skills = []
-        if self.desirable_skills is None:
-            self.desirable_skills = []
+    essential_skills: list[str] = field(default_factory=list)
+    desirable_skills: list[str] = field(default_factory=list)
 
 
 def _dt(hour: int = 10) -> datetime:

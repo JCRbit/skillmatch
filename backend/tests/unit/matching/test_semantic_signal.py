@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pytest
 
@@ -26,12 +26,8 @@ class _Vacancy:
     contract_type: str = "full_time"
     salary_min: int | None = None
     salary_max: int | None = None
-    essential_skills: list[str] = None  # type: ignore[assignment]
-    desirable_skills: list[str] = None  # type: ignore[assignment]
-
-    def __post_init__(self) -> None:
-        self.essential_skills = self.essential_skills or []
-        self.desirable_skills = self.desirable_skills or []
+    essential_skills: list[str] = field(default_factory=list)
+    desirable_skills: list[str] = field(default_factory=list)
 
 
 def test_normalize_cosine_similarity_clamps_and_scales() -> None:
