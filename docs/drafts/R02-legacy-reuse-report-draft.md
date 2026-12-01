@@ -7,8 +7,22 @@
 
 - Registro: `docs/REUSE_REGISTER.csv` (contiene filas con estado `UNKNOWN`/`REFERENCE_ONLY provisional`).
 - Auditoría legacy: `docs/legacy-audit/` (inventario, arquitectura, dependencias/licencias, riesgos, calidad/reproducibilidad, code quality/testing, reuse register, reconstrucción/backlog).
-- ADRs: `docs/adr/ADR-0001`…`ADR-0006`.
+- ADRs: `docs/adr/ADR-0001`..`ADR-0006`.
 - Runbooks/docs operativas: `docs/OBSERVABILITY_RUNBOOK.md`, `docs/LOCAL_DEVELOPMENT.md`, `docs/DEPLOYMENT.md`.
+
+### Evidencia legacy disponible (enlazar en CSV al cerrar)
+
+| Área | Archivo |
+|---|---|
+| Inventario | `docs/legacy-audit/01-repository-inventory.md` |
+| Arquitectura/flujo | `docs/legacy-audit/02-architecture-and-data-flow.md` |
+| Dependencias/licencias | `docs/legacy-audit/03-dependencies-and-licensing.md` |
+| Riesgos seguridad/datos | `docs/legacy-audit/04-security-and-data-risks.md` |
+| Calidad/reproducibilidad | `docs/legacy-audit/05-data-quality-and-reproducibility.md` |
+| Calidad código/tests | `docs/legacy-audit/06-code-quality-and-testing.md` |
+| Registro de reutilización | `docs/legacy-audit/07-reuse-register.md` |
+| Evaluación arquitectura target | `docs/legacy-audit/08-target-architecture-assessment.md` |
+| Plan rebuild/backlog | `docs/legacy-audit/09-rebuild-plan-and-backlog.md` |
 
 ## 2. Trabajo pendiente para cerrar #88
 
