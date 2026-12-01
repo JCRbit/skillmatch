@@ -54,6 +54,14 @@ curl -s http://127.0.0.1:8000/ready
 - [ ] Registrar 3 ejecuciones consecutivas con fecha, commit SHA, resultado.
 - [ ] Capturar fallos y convertir en issues si aparecen.
 
+### Plantilla de registro (3 corridas)
+
+| Corrida | Fecha (UTC) | Commit SHA | Entorno | Dataset | Resultado | Incidencias | Evidencia |
+|---:|---|---|---|---|---|---|---|
+| 1 | TBD | TBD | local/docker | v1 | TBD | TBD | logs/captura |
+| 2 | TBD | TBD | local/docker | v1 | TBD | TBD | logs/captura |
+| 3 | TBD | TBD | local/docker | v1 | TBD | TBD | logs/captura |
+
 ## Riesgos
 - Dependencia de servicios externos (DB/Redis/Qdrant) no disponibles.
 - Datos de demo mutados entre ejecuciones.
