@@ -24,3 +24,10 @@ One case = one query (candidate or vacancy) + ranked/assessed candidate-vacancy 
 
 ## Metrics
 Harness reports Recall@5, NDCG@10, MRR for each system (rules baseline vs rules+semantic).
+
+## Reproducibility
+- Dataset version: gold-set-v0-draft (60 synthetic cases).
+- Seed: 42 for deterministic comparison report generation.
+- Report artifact: data/evaluation/e02-evaluation-report.json.
+- Command: uv run python -c "from pathlib import Path; from skillmatch.modules.evaluation.harness import load_gold_set,load_gold_set_metadata,compare_rules_vs_rules_semantic,write_report; p=Path('../data/evaluation/gold_set_v0.json'); cases=load_gold_set(p); meta=load_gold_set_metadata(p); r=compare_rules_vs_rules_semantic(cases,dataset_version=str(meta.get('version','unknown')),seed=42); write_report(r,Path('../data/evaluation/e02-evaluation-report.json')); print(r)"
+- Limitations: synthetic labels/simulated rankings; not calibrated production quality evidence.

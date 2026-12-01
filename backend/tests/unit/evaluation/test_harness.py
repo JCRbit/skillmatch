@@ -1,7 +1,15 @@
 import json
 from pathlib import Path
 
-from skillmatch.modules.evaluation.harness import evaluate_rankings, load_gold_set
+from skillmatch.modules.evaluation.harness import (
+    compare_rules_vs_rules_semantic,
+    evaluate_rankings,
+    load_gold_set,
+    report_to_dict,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+GOLD_SET = REPO_ROOT / "data/evaluation/gold_set_v0.json"
 
 
 def test_load_and_evaluate_gold_set(tmp_path: Path) -> None:
@@ -21,3 +29,22 @@ def test_load_and_evaluate_gold_set(tmp_path: Path) -> None:
     assert 0 <= summary.recall_at_5 <= 1
     assert 0 <= summary.ndcg_at_10 <= 1
     assert 0 <= summary.mrr <= 1
+
+
+def test_gold_set_has_minimum_60_cases() -> None:
+    cases = load_gold_set(GOLD_SET)
+    assert len(cases) >= 60
+
+
+def test_compare_rules_vs_rules_semantic_reproducible() -> None:
+    cases = load_gold_set(GOLD_SET)
+    r1 = compare_rules_vs_rules_semantic(cases, dataset_version="gold-set-v0-draft", seed=42)
+    r2 = compare_rules_vs_rules_semantic(cases, dataset_version="gold-set-v0-draft", seed=42)
+    assert report_to_dict(r1) == report_to_dict(r2)
+    assert r1.cases >= 60
+    assert len(r1.systems) == 2
+    assert {s.system for s in r1.systems} == {"rules", "rules+semantic"}
+    for s in r1.systems:
+        assert 0 <= s.recall_at_5 <= 1
+        assert 0 <= s.ndcg_at_10 <= 1
+        assert 0 <= s.mrr <= 1
