@@ -1,16 +1,24 @@
-"""Feedback built from what the candidate said, with facts and suggestions kept apart (A-03).
+"""Feedback built from what the candidate said, with claims and suggestions kept apart (A-03).
 
 The rule this file exists to enforce
 ------------------------------------
-A fact is something the candidate said, quoted and attributed to their own answer. A suggestion is
-advice, and it is labelled as advice. Mixing the two in one paragraph is how an assistant ends up
-asserting things the person never said, so they are separate types and separate lists, and no code
-path turns a suggestion into a fact.
+There are two things in a feedback and they are never the same thing:
+
+* A **claim** is what the candidate said about themselves, quoted and attributed to their own
+  answer. It is not a verified fact: nothing in this flow checks that a candidate really did what
+  they describe, so calling it a fact would assert more than the system knows.
+* A **suggestion** is advice, and it is labelled as advice. It carries no evidence by
+  construction, because it reports nothing the candidate said.
+
+Mixing the two in one paragraph is how an assistant ends up asserting things the person never
+said, or presenting an unverified claim as established. They are separate types and separate
+lists, and no code path turns a suggestion into a claim.
 
 What this feedback never does
 -----------------------------
-It does not score, rank or recommend a hiring decision. It says what was covered, what was vague
-and what to prepare; deciding is the human's job (FR-010, NFR-008).
+It does not verify, score, rank or recommend a hiring decision. It says what the candidate claimed,
+what was vague and what to prepare; checking a claim and deciding are the human's job (FR-010,
+NFR-008).
 """
 
 from dataclasses import dataclass
@@ -24,9 +32,9 @@ MIN_ANSWER_LENGTH: Final = 40
 
 
 class FeedbackKind(StrEnum):
-    """Whether a line of feedback reports something said or proposes something to do."""
+    """Whether a line of feedback reports something the candidate claimed or proposes something."""
 
-    FACT = "fact"
+    CLAIM = "claim"
     SUGGESTION = "suggestion"
 
 
@@ -35,10 +43,11 @@ class FeedbackItem:
     """One line of feedback.
 
     Attributes:
-        kind: Whether it is a fact (something the candidate said) or a suggestion (advice).
+        kind: Whether it is a claim (something the candidate said) or a suggestion (advice).
         text: The line itself.
         skill: Skill it refers to, if any.
-        evidence: For a fact, the candidate's own words it comes from. Empty for a suggestion,
+        evidence: For a claim, the candidate's own words it comes from. They are a quote, not a
+            verification: nothing here checks that the claim is true. Empty for a suggestion,
             which has no evidence by definition.
     """
 
@@ -53,14 +62,15 @@ class Feedback:
     """Feedback of one interview, with its sources.
 
     Attributes:
-        facts: What the candidate said that the flow can quote.
+        claims: What the candidate said that the flow can quote. Unverified by design: they are
+            the candidate's own words, not facts the system has checked.
         suggestions: What to prepare next, explicitly advice.
         covered_skills: Skills the candidate answered with substance.
         uncovered_skills: Skills that got no substantive answer.
         sources: Documents the feedback was built from.
     """
 
-    facts: tuple[FeedbackItem, ...]
+    claims: tuple[FeedbackItem, ...]
     suggestions: tuple[FeedbackItem, ...]
     covered_skills: tuple[str, ...]
     uncovered_skills: tuple[str, ...]
@@ -69,7 +79,7 @@ class Feedback:
     @property
     def is_empty(self) -> bool:
         """Whether nothing at all was collected, which makes the feedback useless."""
-        return not self.facts and not self.suggestions
+        return not self.claims and not self.suggestions
 
 
 def _shorten(text: str, limit: int = 160) -> str:
@@ -96,9 +106,9 @@ def build_feedback(
         sources: Additional documents the context came from, cited as they are.
 
     Returns:
-        The feedback, with facts and suggestions in separate lists.
+        The feedback, with the candidate's claims and the suggestions in separate lists.
     """
-    facts: list[FeedbackItem] = []
+    claims: list[FeedbackItem] = []
     suggestions: list[FeedbackItem] = []
     covered: list[str] = []
     uncovered: list[str] = []
@@ -107,9 +117,9 @@ def build_feedback(
         answer = " ".join((answers.get(question.question_id) or "").split())
         if len(answer) >= MIN_ANSWER_LENGTH:
             covered.append(question.skill)
-            facts.append(
+            claims.append(
                 FeedbackItem(
-                    kind=FeedbackKind.FACT,
+                    kind=FeedbackKind.CLAIM,
                     text=_shorten(answer),
                     skill=question.skill,
                     evidence=answer,
@@ -127,7 +137,7 @@ def build_feedback(
         )
 
     return Feedback(
-        facts=tuple(facts),
+        claims=tuple(claims),
         suggestions=tuple(suggestions),
         covered_skills=tuple(dict.fromkeys(covered)),
         uncovered_skills=tuple(dict.fromkeys(uncovered)),

@@ -5,10 +5,11 @@ The graph
 ``get_context`` → ``prepare_questions`` → ``collect_answers`` → ``generate_feedback`` →
 ``human_review`` → ``save_result``, with ``error_handling`` as the only branch out of any step.
 
-Each node is a function from an immutable :class:`InterviewState` to a new one, and
-:class:`InterviewFlow` only decides which node runs next. That split is deliberate: the graph is
-the contract the tests pin, so replacing this executor with LangGraph later means writing another
-executor, not another flow.
+Each node is a function from an immutable :class:`InterviewState` to a new one. The graph is
+declared once, in :data:`INTERVIEW_GRAPH`, and :class:`InterviewFlow` runs it either with
+LangGraph (:class:`LangGraphInterviewFlow`) or with a plain loop (:class:`InterviewFlow`). Both
+executors call the same nodes and produce the same states: the nodes are the contract, and the
+executor is replaceable.
 
 The two rules the graph enforces
 --------------------------------
@@ -25,15 +26,15 @@ What this module does not do
 * **It does not retrieve or authorize context.** ``get_context`` labels the sources the feedback
   cites from; it reads no document and enforces no access rule, and ``tenant_id`` is carried as
   information only, not as an isolation boundary.
-* **It does not orchestrate with LangGraph.** The executor is a deterministic state machine; see
-  ``docs/INTERVIEW_AGENT_FLOW.md`` for why, and for the open question of when the dependency is
-  worth adding.
 """
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Final
+
+from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from skillmatch.modules.interview.feedback import Feedback, build_feedback
 from skillmatch.modules.interview.questions import QuestionSet, prepare_questions
@@ -162,7 +163,10 @@ def _manipulation(answer: str) -> bool:
 
 
 class InterviewFlow:
-    """Runs the interview graph over a state.
+    """Runs the interview graph over a state with a plain loop.
+
+    It is the executor that needs no dependency, and the reference the LangGraph one is checked
+    against: both must walk the same nodes and end in the same state.
 
     Args:
         max_questions: Questions to prepare per interview.
@@ -242,7 +246,7 @@ class InterviewFlow:
         )
 
     def generate_feedback(self, state: InterviewState) -> InterviewState:
-        """Build the feedback, with facts and suggestions apart.
+        """Build the feedback, with the candidate's claims and the suggestions apart.
 
         An answer flagged as an attempt at manipulation is never quoted as a fact: it is left out
         of the answers the feedback is built from.
@@ -361,8 +365,8 @@ class InterviewFlow:
                 elif node is NodeName.GENERATE_FEEDBACK:
                     current = self.generate_feedback(current)
                     feedback = current.feedback
-                    facts = len(feedback.facts) if feedback else 0
-                    self.steps.append(InterviewStep(node, f"{facts} facts"))
+                    claims = len(feedback.claims) if feedback else 0
+                    self.steps.append(InterviewStep(node, f"{claims} claims"))
                 elif node is NodeName.HUMAN_REVIEW:
                     current = self.human_review(current, approved=approved)
                     self.steps.append(InterviewStep(node, "approved" if approved else "rejected"))
@@ -387,6 +391,183 @@ class InterviewFlow:
         return current
 
 
+def _next_node(node: NodeName) -> NodeName | None:
+    """Return the node that follows, or ``None`` when the graph ends here."""
+    following = INTERVIEW_GRAPH.get(node, node)
+    return None if following is node else following
+
+
+class LangGraphInterviewFlow(InterviewFlow):
+    """Runs the same interview graph with LangGraph.
+
+    It is the same flow: it inherits the six nodes and the error path, so there is one
+    implementation of each step and the two executors cannot drift apart. What LangGraph adds is
+    the graph engine itself: the state is the LangGraph channel, the nodes are graph nodes, and
+    the edges are declared once from :data:`INTERVIEW_GRAPH` instead of being walked by hand.
+
+    No model, no network and no checkpointer are involved, so the run stays deterministic and the
+    CI can execute it on every push.
+
+    Args:
+        max_questions: Questions to prepare per interview.
+    """
+
+    def __init__(self, *, max_questions: int = 5) -> None:
+        """Create the flow and compile its graph."""
+        super().__init__(max_questions=max_questions)
+        self._graph: CompiledStateGraph[InterviewState, None, InterviewState, InterviewState] = (
+            self._build_graph()
+        )
+
+    def _build_graph(
+        self,
+    ) -> CompiledStateGraph[InterviewState, None, InterviewState, InterviewState]:
+        """Declare the graph from :data:`INTERVIEW_GRAPH` and compile it."""
+        graph: StateGraph[InterviewState, None, InterviewState, InterviewState] = StateGraph(
+            InterviewState
+        )
+        graph.add_node(NodeName.GET_CONTEXT.value, self._node_get_context)
+        graph.add_node(NodeName.PREPARE_QUESTIONS.value, self._node_prepare_questions)
+        graph.add_node(NodeName.COLLECT_ANSWERS.value, self._node_collect_answers)
+        graph.add_node(NodeName.GENERATE_FEEDBACK.value, self._node_generate_feedback)
+        graph.add_node(NodeName.HUMAN_REVIEW.value, self._node_human_review)
+        graph.add_node(NodeName.SAVE_RESULT.value, self._node_save_result)
+        graph.add_node(NodeName.ERROR_HANDLING.value, self._node_error_handling)
+
+        graph.set_entry_point(NodeName.GET_CONTEXT.value)
+        for node in (
+            NodeName.GET_CONTEXT,
+            NodeName.PREPARE_QUESTIONS,
+            NodeName.COLLECT_ANSWERS,
+            NodeName.GENERATE_FEEDBACK,
+            NodeName.HUMAN_REVIEW,
+            NodeName.SAVE_RESULT,
+        ):
+            self._add_step(graph, node)
+        # ``error_handling`` is the only exit of a failure and ends the run: a failed step must not
+        # carry on to the next one.
+        graph.add_edge(NodeName.ERROR_HANDLING.value, END)
+        return graph.compile()
+
+    def _add_step(
+        self,
+        graph: StateGraph[InterviewState, None, InterviewState, InterviewState],
+        node: NodeName,
+    ) -> None:
+        """Add one node with its edge, or its edge to ``error_handling`` when it can fail."""
+        following = _next_node(node)
+        if following is None:
+            graph.add_edge(node.value, END)
+            return
+        # ``_route`` receives the state the node returned, so it reads the outcome from there.
+        graph.add_conditional_edges(
+            node.value,
+            self._route,
+            {
+                NodeName.ERROR_HANDLING.value: NodeName.ERROR_HANDLING.value,
+                following.value: following.value,
+            },
+        )
+
+    def _route(self, state: InterviewState) -> str:
+        """Return where the run goes after a node: the next node, or the error node on a failure.
+
+        The state always carries the node that produced it, so the route is read from there: a
+        node that failed left ``error_handling`` in the state and goes to the error node, and a
+        node that succeeded goes to its successor in :data:`INTERVIEW_GRAPH`.
+        """
+        if state.node is NodeName.ERROR_HANDLING:
+            return NodeName.ERROR_HANDLING.value
+        return (_next_node(state.node) or state.node).value
+
+    def _step(self, node: NodeName, outcome: str) -> None:
+        """Record one step of the audit trail."""
+        self.steps.append(InterviewStep(node, outcome))
+
+    def _fail(self, state: InterviewState, error: InterviewError) -> InterviewState:
+        """Record a failure and hand the state to ``error_handling``."""
+        self._step(NodeName.ERROR_HANDLING, error.reason)
+        return self.error_handling(state, error)
+
+    # ------------------------------------------------------------ graph nodes
+    def _node_get_context(self, state: InterviewState) -> InterviewState:
+        """Run ``get_context``."""
+        self._step(NodeName.GET_CONTEXT, "context labelled")
+        return self.get_context(state)
+
+    def _node_prepare_questions(self, state: InterviewState) -> InterviewState:
+        """Run ``prepare_questions``, sending a failure to ``error_handling``."""
+        try:
+            prepared = self.prepare_questions(state)
+        except InterviewError as error:
+            return self._fail(state, error)
+        question_set = prepared.question_set
+        count = len(question_set.questions) if question_set else 0
+        self._step(NodeName.PREPARE_QUESTIONS, f"{count} questions prepared")
+        return prepared
+
+    def _node_collect_answers(self, state: InterviewState) -> InterviewState:
+        """Run ``collect_answers``, sending a failure to ``error_handling``."""
+        try:
+            collected = self.collect_answers(state)
+        except InterviewError as error:
+            return self._fail(state, error)
+        self._step(NodeName.COLLECT_ANSWERS, f"{len(collected.answers)} answers collected")
+        return collected
+
+    def _node_generate_feedback(self, state: InterviewState) -> InterviewState:
+        """Run ``generate_feedback``, sending a failure to ``error_handling``."""
+        try:
+            generated = self.generate_feedback(state)
+        except InterviewError as error:
+            return self._fail(state, error)
+        feedback = generated.feedback
+        claims = len(feedback.claims) if feedback else 0
+        self._step(NodeName.GENERATE_FEEDBACK, f"{claims} claims")
+        return generated
+
+    def _node_human_review(self, state: InterviewState) -> InterviewState:
+        """Run ``human_review`` with the decision the run was started with."""
+        try:
+            reviewed = self.human_review(state, approved=self._approved)
+        except InterviewError as error:
+            return self._fail(state, error)
+        self._step(NodeName.HUMAN_REVIEW, "approved" if self._approved else "rejected")
+        return reviewed
+
+    def _node_save_result(self, state: InterviewState) -> InterviewState:
+        """Run ``save_result``, sending a failure to ``error_handling``."""
+        try:
+            accepted = self.save_result(state)
+        except InterviewError as error:
+            return self._fail(state, error)
+        self._step(NodeName.SAVE_RESULT, "result accepted")
+        return accepted
+
+    def _node_error_handling(self, state: InterviewState) -> InterviewState:
+        """Terminal node: the failure is already recorded, so the state is returned as it is."""
+        return state
+
+    # ------------------------------------------------------------------ runner
+    def run(self, state: InterviewState, *, approved: bool = False) -> InterviewState:
+        """Walk the graph with LangGraph from ``get_context`` to ``save_result``.
+
+        Args:
+            state: Initial state, with at least the role and the answers.
+            approved: Whether the human approved the draft at ``human_review``.
+
+        Returns:
+            The final state, the same one :meth:`InterviewFlow.run` returns for the same input.
+        """
+        self.steps = []
+        self._approved = approved
+        initial = replace(state, node=NodeName.GET_CONTEXT)
+        final = self._graph.invoke(initial)
+        # LangGraph hands the state back as the mapping its channels hold; the flow returns the
+        # same immutable dataclass the plain executor returns, so both are interchangeable.
+        return InterviewState(**final)
+
+
 __all__: tuple[str, ...] = (
     "INTERVIEW_GRAPH",
     "MANIPULATION_MARKERS",
@@ -394,6 +575,7 @@ __all__: tuple[str, ...] = (
     "InterviewFlow",
     "InterviewState",
     "InterviewStep",
+    "LangGraphInterviewFlow",
     "NodeName",
     "ReviewPendingError",
     "UnsupportedRoleError",

@@ -8,19 +8,19 @@ feedback, ask a human to review it and only then save the result. Every step is 
 over an immutable state, so the same input always produces the same output and a test can walk
 the whole flow without a network, a model or a database.
 
-Why not LangGraph yet
----------------------
-The issue names LangGraph as the orchestration library. The flow is implemented here as the same
-graph of nodes, with the same names and the same order, and the reason for not depending on
-LangGraph in this task is written down in ``docs/INTERVIEW_AGENT_FLOW.md``: the repository does
-not depend on it, the flow must run in CI without credentials, and the nodes are the contract. The
-graph is what the tests pin; the library can replace the executor later without touching a node.
+How it is orchestrated
+----------------------
+The graph is declared once, in :data:`INTERVIEW_GRAPH`, and it is run by LangGraph:
+:class:`LangGraphInterviewFlow` builds the graph from that declaration and compiles it. The same
+nodes are also runnable with a plain loop (:class:`InterviewFlow`), which is what the tests use as
+a reference: both executors must walk the same nodes and return the same state. No model, no
+network and no checkpointer are involved, so the CI runs the flow on every push.
 
 The guarantees the issue asks for
 ---------------------------------
-* **Facts and suggestions are separate.** Feedback is two lists, never one mixed paragraph: a
-  ``fact`` quotes what the candidate actually said, a ``suggestion`` is advice and is labelled as
-  such.
+* **Claims and suggestions are separate.** Feedback is two lists, never one mixed paragraph: a
+  ``claim`` quotes what the candidate said about themselves and is not presented as verified,
+  and a ``suggestion`` is advice and is labelled as such.
 * **Version and sources are recorded.** Every result carries the role profile version, the
   taxonomy version and the citations of the context it was built from.
 * **No automatic decision.** The result is a draft until a human approves it, and there is no
@@ -36,6 +36,7 @@ from skillmatch.modules.interview.flow import (
     InterviewFlow,
     InterviewState,
     InterviewStep,
+    LangGraphInterviewFlow,
     NodeName,
     ReviewPendingError,
     UnsupportedRoleError,
@@ -50,6 +51,7 @@ __all__ = [
     "InterviewFlow",
     "InterviewState",
     "InterviewStep",
+    "LangGraphInterviewFlow",
     "NodeName",
     "Question",
     "QuestionSet",
