@@ -256,3 +256,14 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 |---|---|---|---|---|
 | FR-018 auditoría de acciones sensibles | COVERED (para las acciones listadas en la matriz de [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md)) | `modules/audit/`, `api/admin.py`, migración `d4e5f6a7b8c9` | `tests/api/test_audit_trail.py`, `tests/unit/test_audit_*.py` | `403` por rol sin auditar; sin retención; inmutabilidad frente a superusuario depende de permisos |
 | FR-019 borrado y retirada que alcanza derivados | PARTIAL | `modules/lifecycle/`, `modules/candidates/{repository,service,lifecycle}.py`, `cli/lifecycle.py`, migración `e5f6a7b8c9d0` | `tests/api/test_lifecycle_erasure.py`, `tests/unit/test_lifecycle_*.py`, `tests/api/test_candidate_residue_adapter.py` | Cubre las tablas de la aplicación; **no existe índice externo** ni política de copias de seguridad, por lo que no se garantiza el borrado en ellos |
+
+## M-02 — Ejecución y consulta de comparaciones
+
+| Criterio | Implementación | Verificación |
+|---|---|---|
+| Comparación en ambos sentidos con el motor y versión de M-01 | `api/matching.py`, `modules/matching/service.py`; llamadas a `build_fit_card` | `tests/api/test_matching_api.py::test_company_and_candidate_use_one_persisted_explainable_result` |
+| Historial persistido, reutilización de entradas idénticas y recálculo explícito | `modules/matching/models.py`, migración `d7e8f9a0b1c2`; parámetro `recompute` | `tests/api/test_matching_api.py::test_runs_are_reused_recomputed_and_marked_stale` |
+| Cobertura calculada sobre requisitos de skills; objetivos separados; ratio nulo si no hay requisitos | `modules/matching/schemas.py` | `tests/api/test_matching_api.py::test_empty_skill_requirements_have_no_coverage_ratio` |
+| Acceso limitado a vacantes propias, perfiles propios o perfiles visibles con consentimiento; snapshot histórico marcado como obsoleto | `modules/{candidates,jobs,matching}/`, `api/matching.py` | `tests/api/test_matching_api.py` (acceso, consentimiento y obsolescencia) |
+
+Validación local de esta tarea: `pytest tests/api/test_matching_api.py tests/architecture` (14 pruebas), Ruff y mypy sobre los módulos nuevos/modificados.
