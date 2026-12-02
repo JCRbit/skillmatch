@@ -1,0 +1,71 @@
+"""Matching endpoints for company discovery and a candidate's own opportunities."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Query
+
+from skillmatch.api.deps import CurrentUserDep, SessionDep, require_roles
+from skillmatch.api.problems import problem_responses
+from skillmatch.core.errors import PermissionDeniedError
+from skillmatch.modules.identity.models import User, UserRole
+from skillmatch.modules.matching.schemas import (
+    CandidateMatchRead,
+    MatchRunRead,
+    VacancyMatchRead,
+)
+from skillmatch.modules.matching.service import MatchingService
+
+router = APIRouter(prefix="/matches", tags=["matching"])
+
+_MAX_DB_INTEGER = 2_147_483_647
+_MAX_PAGE_SIZE = 100
+VacancyIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER)]
+CandidateIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER)]
+MatchRunIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER)]
+CompanyDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
+TalentDep = Annotated[User, Depends(require_roles(UserRole.TALENTO))]
+
+
+def get_matching_service(session: SessionDep) -> MatchingService:
+    """Build the M-02 application service for one request."""
+    return MatchingService(session)
+
+
+MatchingServiceDep = Annotated[MatchingService, Depends(get_matching_service)]
+
+
+@router.get(
+    "/vacancies/{vacancy_id}/candidates",
+    summary="List consented candidates and their fit cards for my vacancy",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def list_candidates_for_vacancy(
+    vacancy_id: VacancyIdPath,
+    current_user: CompanyDep,
+    service: MatchingServiceDep,
+    offset: Annotated[int, Query(ge=0, le=_MAX_DB_INTEGER)] = 0,
+    limit: Annotated[int, Query(ge=1, le=_MAX_PAGE_SIZE)] = 20,
+) -> list[CandidateMatchRead]:
+    """List only pseudonymised profiles that currently allow discovery."""
+    candidates = await service.list_candidates_for_vacancy(
+        current_user.id, vacancy_id, offset=offset, limit=limit
+    )
+    return list(candidates)
+
+
+@router.get(
+    "/me/vacancies",
+    summary="List open vacancies and fit cards for my profile",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def list_vacancies_for_candidate(
+    current_user: TalentDep,
+    service: MatchingServiceDep,
+    offset: Annotated[int, Query(ge=0, le=_MAX_DB_INTEGER)] = 0,
+    limit: Annotated[int, Query(ge=1, le=_MAX_PAGE_SIZE)] = 20,
+) -> list[VacancyMatchRead]:
+    """List open opportunities using only the authenticated candidate's own profile."""
+    vacancies = await service.list_vacancies_for_candidate(
+        current_user.id, offset=offset, limit=limit
+    )
+    return list(vacancies)
