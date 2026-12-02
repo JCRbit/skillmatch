@@ -282,16 +282,47 @@ def test_two_interests_create_the_match_once(
     assert second.status_code == 201, second.text
     match = second.json()["match"]
     assert match["state"] == "active"
-    assert match["contact_released"] is True
-    assert match["contact"]["email"] == "int.hr@skillmatch.test"
+    assert match["contact_released"] is False
+    assert match["contact"] is None
     assert len(_rows(account_db, MutualMatch)) == 1
 
     # The company sees the match too, with the candidate's pseudonym and email.
     company_matches = account_client.get(COMPANY_MATCHES, headers=company_account.headers)
     assert company_matches.status_code == 200
     [seen] = company_matches.json()
-    assert seen["contact"]["email"] == "int.ana@skillmatch.test"
-    assert seen["contact"]["name"] == "Ana P."
+    assert seen["contact_released"] is False
+    assert seen["contact"] is None
+
+
+def test_candidate_must_explicitly_release_match_contact(
+    account_client: TestClient,
+    account_db: async_sessionmaker[AsyncSession],
+    company_account: Account,
+    candidate: Account,
+) -> None:
+    _company_interest(account_client, company_account, candidate)
+    created = _candidate_interest(account_client, candidate, company_account).json()["match"]
+    match_id = created["id"]
+
+    released = account_client.post(
+        f"{CANDIDATE_MATCHES}/{match_id}/release-contact", headers=candidate.headers
+    )
+    repeated = account_client.post(
+        f"{CANDIDATE_MATCHES}/{match_id}/release-contact", headers=candidate.headers
+    )
+    company_match = account_client.get(
+        f"{COMPANY_MATCHES}/{match_id}", headers=company_account.headers
+    )
+
+    assert released.status_code == 200
+    assert released.json()["contact_released"] is True
+    assert released.json()["contact"]["email"] == "int.hr@skillmatch.test"
+    assert repeated.status_code == 200
+    assert repeated.json()["contact"]["email"] == "int.hr@skillmatch.test"
+    assert company_match.json()["contact"]["email"] == "int.ana@skillmatch.test"
+    [contact_event] = _events(account_db, AuditAction.CONTACT_RELEASED)
+    assert contact_event.actor_role == "talento"
+    assert contact_event.details["purpose"] == "match_contact"
 
 
 def test_repeating_the_decisions_creates_no_second_match(
@@ -308,6 +339,7 @@ def test_repeating_the_decisions_creates_no_second_match(
     assert again.status_code == 201
     assert len(_rows(account_db, MutualMatch)) == 1
     assert len(_events(account_db, AuditAction.MATCH_CREATED)) == 1
+    assert again.json()["match"]["contact_released"] is False
 
 
 def test_the_service_survives_the_interest_unique_constraint(
@@ -432,7 +464,26 @@ def test_matches_are_only_readable_by_their_two_parties(
     assert other.status_code == 404
     assert intruder.json()["code"] == other.json()["code"] == "interaction_not_found"
     assert owner.status_code == 200
-    assert owner.json()["contact"]["email"] == "int.hr@skillmatch.test"
+    assert owner.json()["contact"] is None
+
+
+def test_only_the_candidate_can_release_contact_for_their_match(
+    account_client: TestClient,
+    company_account: Account,
+    other_candidate: Account,
+    candidate: Account,
+) -> None:
+    _company_interest(account_client, company_account, candidate)
+    created = _candidate_interest(account_client, candidate, company_account).json()["match"]
+    path = f"{CANDIDATE_MATCHES}/{created['id']}/release-contact"
+
+    as_company = account_client.post(path, headers=company_account.headers)
+    as_other_candidate = account_client.post(path, headers=other_candidate.headers)
+    as_owner = account_client.post(path, headers=candidate.headers)
+
+    assert as_company.status_code == 403
+    assert as_other_candidate.status_code == 404
+    assert as_owner.status_code == 200
 
 
 def test_a_company_cannot_read_a_match_of_another_company(
@@ -550,7 +601,8 @@ def test_a_withdrawn_interest_can_be_expressed_again_and_recreates_the_match(
 
     assert again.status_code == 201
     assert again.json()["match"]["state"] == "active"
-    assert again.json()["match"]["contact"]["email"] == "int.hr@skillmatch.test"
+    assert again.json()["match"]["contact_released"] is False
+    assert again.json()["match"]["contact"] is None
     assert len(_rows(account_db, MutualMatch)) == 1
 
 
