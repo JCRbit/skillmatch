@@ -140,3 +140,44 @@ def test_company_and_candidate_use_one_persisted_explainable_result(
     assert "company_id" not in opportunities[0]["vacancy"]
     assert opportunities[0]["match"]["run_id"] == company_match["run_id"]
     assert opportunities[0]["match"]["fit_card"] == card
+
+
+def test_runs_are_reused_recomputed_and_marked_stale(
+    account_client: TestClient, account: Account
+) -> None:
+    candidate, skill_id = _candidate(account_client, account, email="stale@skillmatch.test")
+    company = _company(account, email="stale-company@skillmatch.test")
+    _create_company_profile(account_client, company)
+    vacancy_id = _vacancy(account_client, company, essential=["Python"])
+    candidate_id = account_client.get(
+        f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=company
+    ).json()[0]["candidate_id"]
+    run_url = f"{MATCHES}/vacancies/{vacancy_id}/candidates/{candidate_id}/run"
+
+    first = account_client.post(run_url, headers=company)
+    repeated = account_client.post(run_url, headers=company)
+    forced = account_client.post(f"{run_url}?recompute=true", headers=company)
+    assert first.status_code == repeated.status_code == forced.status_code == 200
+    assert first.json()["run_id"] == repeated.json()["run_id"]
+    assert forced.json()["run_id"] != first.json()["run_id"]
+
+    updated = account_client.patch(
+        f"{PROFILE}/skills/{skill_id}",
+        json={"name": "Rust"},
+        headers=candidate,
+    )
+    assert updated.status_code == 200, updated.text
+    historical = account_client.get(f"{MATCHES}/runs/{first.json()['run_id']}", headers=candidate)
+    assert historical.status_code == 200, historical.text
+    assert historical.json()["is_stale"] is True
+
+    outsider, _ = _candidate(
+        account_client, account, email="outsider@skillmatch.test", discoverable=False
+    )
+    hidden_history = account_client.get(
+        f"{MATCHES}/runs/{first.json()['run_id']}", headers=outsider
+    )
+    assert hidden_history.status_code == 404
+    refreshed = account_client.post(f"{MATCHES}/me/vacancies/{vacancy_id}/run", headers=candidate)
+    assert refreshed.status_code == 200, refreshed.text
+    assert refreshed.json()["run_id"] not in {first.json()["run_id"], forced.json()["run_id"]}
