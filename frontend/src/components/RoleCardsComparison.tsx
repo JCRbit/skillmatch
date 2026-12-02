@@ -73,7 +73,7 @@ export function RoleCardsComparison({
   }
 
   const comparedCards = useMemo(() => {
-    const profileMap = new Map(profiles.map((profile) => [profile.role_id, profile]))
+    const profileMap = new Map<string, RoleProfileDefinition>(profiles.map((profile) => [profile.role_id, profile]))
     return selectedRoleIds
       .map((roleId) => profileMap.get(roleId))
       .filter((profile): profile is RoleProfileDefinition => Boolean(profile))
