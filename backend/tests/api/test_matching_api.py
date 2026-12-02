@@ -224,3 +224,33 @@ def test_matching_hides_foreign_resources_and_requires_discovery_consent(
         f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=other
     )
     assert foreign_vacancy.status_code == 404
+
+
+def test_closed_vacancy_makes_saved_run_stale_without_returning_it_as_current(
+    account_client: TestClient, account: Account
+) -> None:
+    _candidate(account_client, account, email="closed@skillmatch.test")
+    company = _company(account, email="closed-company@skillmatch.test")
+    _create_company_profile(account_client, company)
+    vacancy_id = _vacancy(account_client, company, essential=["Python"])
+    candidates = account_client.get(
+        f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=company
+    ).json()
+    candidate_id = candidates[0]["candidate_id"]
+    run = account_client.post(
+        f"{MATCHES}/vacancies/{vacancy_id}/candidates/{candidate_id}/run",
+        headers=company,
+    )
+    assert run.status_code == 200
+
+    closed = account_client.patch(
+        f"{JOBS}/{vacancy_id}", json={"status": "closed"}, headers=company
+    )
+    assert closed.status_code == 200
+    historical = account_client.get(f"{MATCHES}/runs/{run.json()['run_id']}", headers=company)
+    assert historical.status_code == 200
+    assert historical.json()["is_stale"] is True
+    unavailable = account_client.get(
+        f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=company
+    )
+    assert unavailable.status_code == 404
