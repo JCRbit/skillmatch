@@ -181,3 +181,21 @@ def test_runs_are_reused_recomputed_and_marked_stale(
     refreshed = account_client.post(f"{MATCHES}/me/vacancies/{vacancy_id}/run", headers=candidate)
     assert refreshed.status_code == 200, refreshed.text
     assert refreshed.json()["run_id"] not in {first.json()["run_id"], forced.json()["run_id"]}
+
+
+def test_empty_skill_requirements_have_no_coverage_ratio(
+    account_client: TestClient, account: Account
+) -> None:
+    candidate, _ = _candidate(account_client, account, email="empty@skillmatch.test")
+    company = _company(account, email="empty-company@skillmatch.test")
+    _create_company_profile(account_client, company)
+    vacancy_id = _vacancy(account_client, company)
+
+    result = account_client.post(f"{MATCHES}/me/vacancies/{vacancy_id}/run", headers=candidate)
+
+    assert result.status_code == 200, result.text
+    assert result.json()["fit_card"]["evidence_coverage"] == {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": None,
+    }
