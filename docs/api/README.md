@@ -127,7 +127,10 @@ se regeneró en el mismo PR (`backend/openapi.json` y `docs/api/openapi-v1.json`
 | `DELETE` | `/api/v1/candidates/me/interests/{vacancy_id}` | El candidato retira su interés. |
 | `GET` | `/api/v1/candidates/me/matches` | Matches del candidato, con el contacto de la empresa solo si está liberado. |
 | `GET` | `/api/v1/candidates/me/matches/{match_id}` | Un match del candidato; `404` si no es suyo. |
+| `POST` | `/api/v1/candidates/me/matches/{match_id}/release-contact` | El candidato autoriza compartir su contacto para un match activo propio. |
 
-El cliente nunca envía el estado del interés, el match ni la liberación del contacto: solo dice si
-le interesa, y el servidor decide. La respuesta de un interés es idéntica tanto si el otro lado
-existe como si no, para que la ruta no sirva para enumerar candidatos.
+El cliente nunca envía un estado ni un campo de liberación. El match se calcula en servidor; el
+candidato expresa el permiso mediante una acción autenticada y el servidor verifica que ese match
+le pertenece y sigue activo. El contacto permanece oculto hasta entonces. La respuesta de un
+interés es idéntica tanto si el otro lado existe como si no, para que la ruta no sirva para
+enumerar candidatos.

@@ -3747,6 +3747,98 @@
         }
       }
     },
+    "/api/v1/candidates/me/matches/{match_id}/release-contact": {
+      "post": {
+        "tags": [
+          "interactions"
+        ],
+        "summary": "Release contact for one mutual match",
+        "description": "Release contact only after the matched candidate explicitly opts in.",
+        "operationId": "release_candidate_match_contact_api_v1_candidates_me_matches__match_id__release_contact_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "Id of a match.",
+              "title": "Match Id"
+            },
+            "description": "Id of a match."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "tags": [
@@ -5788,7 +5880,7 @@
           "interest"
         ],
         "title": "InterestResponse",
-        "description": "What the API returns after expressing or withdrawing interest.\n\n``match`` is ``null`` while only one side has expressed interest, which is the whole point of\nthe flow: one interest never creates a match and never releases anything."
+        "description": "What the API returns after expressing or withdrawing interest.\n\n``match`` is ``null`` while only one side has expressed interest. A mutual match still does not\nrelease contact until the candidate explicitly authorizes it."
       },
       "InterestState": {
         "type": "string",
@@ -5945,7 +6037,7 @@
           "created_at"
         ],
         "title": "MatchRead",
-        "description": "A mutual match and, when it is released, the other party's contact.\n\n``contact`` is ``null`` while the match is closed: withdrawing an interest closes the match\nand takes the contact away at the same time, in the same transaction."
+        "description": "A mutual match and, after candidate permission, the other party's contact.\n\n``contact`` is ``null`` until the candidate releases it for this active match. Withdrawing an\ninterest closes the match and takes the contact away at the same time, in the same transaction."
       },
       "MatchState": {
         "type": "string",

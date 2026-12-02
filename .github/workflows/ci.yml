@@ -409,6 +409,7 @@ jobs:
         if: ${{ hashFiles('backend/pyproject.toml') != '' }}
         uses: astral-sh/setup-uv@v7
         with:
+          version: "0.13.9"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 

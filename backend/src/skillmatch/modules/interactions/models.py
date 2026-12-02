@@ -126,9 +126,9 @@ class Interest(Base):
 class MutualMatch(Base):
     """The match the server created when both interests were active at the same time.
 
-    ``contact_released`` is the gate the contact projection reads: it is turned on when the match
-    is created and off when either side withdraws, in the same transaction, so a client can never
-    see contact data through a match that no longer holds (FR-013).
+    ``contact_released`` is the gate the contact projection reads: it remains off when the match
+    is created, turns on only after the candidate explicitly opts in for this match, and turns off
+    when either side withdraws, so contact is never served without permission (FR-013, US-17).
 
     The unique constraint on ``(candidate_id, vacancy_id)`` is what guarantees that two
     simultaneous expressions of interest cannot create two matches.
