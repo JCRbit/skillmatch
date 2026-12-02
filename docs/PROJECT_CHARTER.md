@@ -27,7 +27,7 @@ Construir una aplicación web demostrable donde perfiles junior (arquetipos Back
 
 1. Competencias y evidencia confirmada antes que títulos/años.
 2. Matching explicable por requisito, con incertidumbre y evidencia visible; sin score global opaco ni porcentaje de contratación.
-3. Interés mutuo verificado en servidor antes de desbloquear datos de contacto.
+3. Interés mutuo verificado en servidor y autorización explícita del candidato para ese match antes de desbloquear datos de contacto.
 4. Seudonimización temprana (allowlist) en vistas iniciales con limitaciones documentadas.
 5. La IA ayuda a personas; no decide contratación por sí sola.
 6. Privacidad desde el diseño (GDPR): minimización, propósito, consentimiento granular, acceso y borrado.
@@ -40,7 +40,7 @@ Construir una aplicación web demostrable donde perfiles junior (arquetipos Back
 - Flujos CRUD completos y protegidos por rol (`Candidate`, `Company`, `Admin`).
 - Vacantes registradas por formulario estructurado con separación de skills esenciales, deseables, seniority y condiciones objetivas.
 - Matching devuelve ficha de encaje por requisito e indicador de **cobertura de evidencia** (numerador/denominador), nunca porcentaje de contratación.
-- El contacto solo se desbloquea cuando ambas partes han expresado interés verificado en servidor.
+- El contacto solo se desbloquea cuando ambas partes han expresado interés verificado en servidor y el candidato lo autoriza para ese match.
 - Proyectos manuales y evidencias revisadas con trazabilidad de fuente y fecha.
 - Asistente RAG responde con citas a documentos de oferta/empresa autorizados y reconoce explícitamente cuando no sabe.
 - Pipeline reproducible con Docker Compose; CI ejecuta calidad, seguridad y tests.

@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from skillmatch import __version__
 from skillmatch.api import health, observability
+from skillmatch.api.deps import get_rate_limiter
 from skillmatch.api.router import API_V1_PREFIX, api_v1_router
 from skillmatch.core.config import Settings, get_settings
 from skillmatch.core.errors import register_exception_handlers
@@ -67,6 +68,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Registered last, so it wraps everything else (Starlette applies middleware in reverse):
     # every response, including CORS preflights and errors, carries a correlation id.
     app.add_middleware(observability.RequestIdMiddleware)
+
+    # Rate limiting (NFR-005) sits inside the request id, so a refused request is logged with the
+    # id the caller sees. The limiter is shared by the whole process, which is why it is resolved
+    # here and not per request.
+    app.state.rate_limiter = get_rate_limiter()
+    app.add_middleware(
+        observability.RateLimitMiddleware,
+        settings=resolved,
+        limiter=app.state.rate_limiter,
+    )
 
     register_exception_handlers(app)
     app.include_router(health.router)
