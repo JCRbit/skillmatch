@@ -4,7 +4,8 @@ The service is the only place where a match can be created. It does so in one tr
 
 1. the interest of the caller is staged (or reactivated);
 2. the interest of the other party is read **with a row lock**;
-3. only if it is active is the match created, with the contact released.
+3. only if it is active is the match created. The contact remains private until the candidate
+   explicitly releases it for that match.
 
 A client cannot reach step 3 by sending anything: it sends its own interest and nothing else. That
 is what "verified by the server" means in ``AGENTS.md`` and decision D-07.
@@ -32,8 +33,8 @@ from skillmatch.modules.audit import (
     AuditActor,
     AuditActorRole,
     AuditRecorder,
-    ConsentPurposeRef,
     ContactReleased,
+    ContactReleasePurposeRef,
     InterestExpressed,
     InterestWithdrawn,
     MatchClosed,
@@ -243,6 +244,27 @@ class InteractionService:
             views.append(MatchView(match=match, contact=contact))
         return views
 
+    async def release_candidate_match_contact(self, user_id: int, match_id: int) -> MatchView:
+        """Release contact for one active match after the candidate explicitly opts in.
+
+        The match is scoped through the authenticated candidate profile, making another person's
+        match indistinguishable from a missing one. Repeating the decision is idempotent.
+        """
+        profile = await self._require_profile(user_id)
+        match = await self._require_match(match_id, for_update=True)
+        if match.candidate_id != profile.id or match.state != MatchState.ACTIVE.value:
+            raise InteractionNotFoundError
+        if not match.contact_released:
+            match.contact_released = True
+            self._audit.record(
+                ContactReleased(purpose=ContactReleasePurposeRef.MATCH_CONTACT),
+                actor=_talento(user_id),
+                resource_id=match.id,
+            )
+            await self._session.commit()
+        company = await self._companies.get_by_id(match.company_id)
+        return MatchView(match=match, contact=await self._company_contact(company))
+
     async def read_candidate_match(self, user_id: int, match_id: int) -> MatchView:
         """Return one of the caller's matches, or ``404`` like a match that does not exist."""
         profile = await self._require_profile(user_id)
@@ -315,9 +337,12 @@ class InteractionService:
             raise InterestNotAllowedError
         return profile
 
-    async def _require_match(self, match_id: int) -> MutualMatch:
+    async def _require_match(self, match_id: int, *, for_update: bool = False) -> MutualMatch:
         """Return a match by id, or ``404``; ownership is checked by the caller."""
-        result = await self._session.execute(select(MutualMatch).where(MutualMatch.id == match_id))
+        statement = select(MutualMatch).where(MutualMatch.id == match_id)
+        if for_update:
+            statement = statement.with_for_update()
+        result = await self._session.execute(statement)
         match = result.scalar_one_or_none()
         if match is None:
             raise InteractionNotFoundError
@@ -466,7 +491,7 @@ class InteractionService:
                 actor=actor,
                 resource_id=interest.id,
             )
-        match = await self._create_match_if_mutual(interest, actor=actor)
+        match = await self._create_match_if_mutual(interest)
         await self._session.commit()
         return InterestOutcome(interest=interest, match=match)
 
@@ -489,9 +514,7 @@ class InteractionService:
             contact = self._candidate_contact(profile, account)
         return outcome.as_response(contact)
 
-    async def _create_match_if_mutual(
-        self, interest: Interest, *, actor: AuditActor
-    ) -> MutualMatch | None:
+    async def _create_match_if_mutual(self, interest: Interest) -> MutualMatch | None:
         """Create the match when the other party's interest is active; return it otherwise.
 
         The row of the match is locked first, so two requests that arrive at the same time are
@@ -505,17 +528,12 @@ class InteractionService:
                 return existing
             # A closed match is reopened by the new mutual interest, on the same row: the unique
             # constraint allows one match per candidate and vacancy, so there is nothing to
-            # insert, and the contact is released again with the same transaction.
+            # insert; contact stays private until the candidate gives match-specific permission.
             existing.state = MatchState.ACTIVE.value
-            existing.contact_released = True
+            existing.contact_released = False
             existing.closed_at = None
             self._audit.record(
                 MatchCreated(vacancy_id=existing.vacancy_id), resource_id=existing.id
-            )
-            self._audit.record(
-                ContactReleased(purpose=ConsentPurposeRef.DISCOVERY),
-                actor=actor,
-                resource_id=existing.id,
             )
             await self._session.flush()
             return existing
@@ -527,7 +545,7 @@ class InteractionService:
             company_id=interest.company_id,
             vacancy_id=interest.vacancy_id,
             state=MatchState.ACTIVE.value,
-            contact_released=True,
+            contact_released=False,
         )
         self._repository.add_match(match)
         try:
@@ -537,17 +555,12 @@ class InteractionService:
             if not _is_duplicate_match(exc):
                 raise
             # The other request created the match first. Its row may not be visible yet, so the
-            # outcome is built from what this request knows: there is exactly one match, and the
-            # contact is released by it.
+            # outcome is built from what this request knows: there is exactly one match, but its
+            # contact remains private until the candidate explicitly opts in.
             # The match exists (the constraint says so) but is not visible from this transaction.
             # The caller still learns the match was created; the row is read on the next request.
             return None
         self._audit.record(MatchCreated(vacancy_id=match.vacancy_id), resource_id=match.id)
-        self._audit.record(
-            ContactReleased(purpose=ConsentPurposeRef.DISCOVERY),
-            actor=actor,
-            resource_id=match.id,
-        )
         return match
 
     async def _find_counterpart_interest(self, interest: Interest) -> Interest | None:

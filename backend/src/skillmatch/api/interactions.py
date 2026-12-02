@@ -13,6 +13,7 @@ Endpoint                                         Access   Purpose
 ``GET    /candidates/me/interests``              talent   List the candidate's own interests.
 ``GET    /candidates/me/matches``                talent   List the candidate's matches.
 ``GET    /candidates/me/matches/{match_id}``     talent   Read one match and its contact.
+``POST   /candidates/me/matches/{match_id}/release-contact`` talent  Authorize contact sharing.
 ===============================================  =======  ==========================================
 
 Neither side can name itself: the company is always the caller's company and the candidate is
@@ -205,4 +206,17 @@ async def read_candidate_match(
 ) -> MatchRead:
     """Return one of the caller's matches, or ``404`` if it is not theirs."""
     view = await service.read_candidate_match(current_user.id, match_id)
+    return MatchRead.from_match(view.match, view.contact)
+
+
+@router.post(
+    "/candidates/me/matches/{match_id}/release-contact",
+    summary="Release contact for one mutual match",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def release_candidate_match_contact(
+    match_id: MatchIdPath, current_user: TalentDep, service: InteractionServiceDep
+) -> MatchRead:
+    """Release contact only after the matched candidate explicitly opts in."""
+    view = await service.release_candidate_match_contact(current_user.id, match_id)
     return MatchRead.from_match(view.match, view.contact)
