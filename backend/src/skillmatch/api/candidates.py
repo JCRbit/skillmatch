@@ -56,6 +56,11 @@ from skillmatch.modules.candidates.schemas import (
     VisibilityUpdate,
 )
 from skillmatch.modules.candidates.service import CandidateService
+from skillmatch.modules.github_evidence import (
+    GitHubRepositoryConnector,
+    GitHubRepositoryPreviewRead,
+    GitHubRepositoryPreviewRequest,
+)
 from skillmatch.modules.identity.models import User, UserRole
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
@@ -102,6 +107,15 @@ def get_candidate_service(session: SessionDep) -> CandidateService:
 
 CandidateServiceDep = Annotated[CandidateService, Depends(get_candidate_service)]
 """The candidate service of the current request."""
+
+
+def get_github_repository_connector() -> GitHubRepositoryConnector:
+    """Build the read-only public GitHub metadata connector for one request."""
+    return GitHubRepositoryConnector()
+
+
+GitHubConnectorDep = Annotated[GitHubRepositoryConnector, Depends(get_github_repository_connector)]
+"""Read-only GitHub connector dependency."""
 
 
 # --------------------------------------------------------------------------- profile
