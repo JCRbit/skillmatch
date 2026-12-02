@@ -18,6 +18,8 @@ import { ProfileForm } from '../components/ProfileForm'
 import { SkillsSection } from '../components/SkillsSection'
 import { VisibilitySection } from '../components/VisibilitySection'
 import { useAuth } from '../context/useAuth'
+import { CandidateOpportunitiesBoard } from '../components/CandidateOpportunitiesBoard'
+import { RoleCardsComparison } from '../components/RoleCardsComparison'
 
 export function TalentDashboardPage() {
   const { session } = useAuth()
@@ -325,23 +327,27 @@ export function TalentDashboardPage() {
   }
 
   const [matches, setMatches] = useState<MatchRecord[]>([])
-  const [isLoadingMatches, setIsLoadingMatches] = useState(
-    Boolean(session?.accessToken),
-  )
+  const [isFetchingMatches, setIsFetchingMatches] = useState(false)
   const [loadingError, setLoadingError] = useState<string | null>(null)
   const [savingMatchId, setSavingMatchId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
+    const token = session?.accessToken
+    if (!token) return
+
     let active = true
 
-    if (!session?.accessToken) {
-      return
-    }
+    Promise.resolve().then(() => {
+      if (active) setIsFetchingMatches(true)
+    })
 
-    listCandidateMatches(session.accessToken)
+    listCandidateMatches(token)
       .then((result) => {
-        if (active) setMatches(result)
+        if (active) {
+          setLoadingError(null)
+          setMatches(result)
+        }
       })
       .catch(() => {
         if (active) {
@@ -349,13 +355,15 @@ export function TalentDashboardPage() {
         }
       })
       .finally(() => {
-        if (active) setIsLoadingMatches(false)
+        if (active) setIsFetchingMatches(false)
       })
 
     return () => {
       active = false
     }
   }, [session?.accessToken])
+
+  const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
 
   async function handleReleaseContact(matchId: number) {
     if (!session?.accessToken) return
@@ -397,12 +405,12 @@ export function TalentDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido • Rol Talento</p>
+      <p className="eyebrow">Espacio protegido · Rol Talento</p>
       <h1>{profile ? 'Mi perfil' : 'Crear perfil'}</h1>
-
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Completa tus datos
-        para construir tu perfil profesional en SkillMatch.
+        Sesión activa como <strong>{session?.email}</strong>. Completa tu perfil
+        profesional, gestiona tus habilidades y privacidad, y explora
+        oportunidades alineadas con tus competencias.
       </p>
 
       <ProfileForm
@@ -499,6 +507,8 @@ export function TalentDashboardPage() {
           </ul>
         )}
       </section>
+      <RoleCardsComparison accessToken={session?.accessToken} />
+      <CandidateOpportunitiesBoard accessToken={session?.accessToken} />
     </section>
   )
 }

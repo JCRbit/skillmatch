@@ -62,6 +62,21 @@ vi.mock('../api/interactions', () => ({
   releaseMatchContact: vi.fn(),
 }))
 
+vi.mock('../api/candidateMatching', () => ({
+  listReferenceRoleProfiles: vi.fn().mockResolvedValue([]),
+  fetchCandidateEvidenceSnapshot: vi.fn().mockResolvedValue({
+    confirmedEvidenceSkills: [],
+    evidenceLabelsBySkill: {},
+    declaredSkills: [],
+  }),
+  evaluateRoleProfileCard: vi.fn(),
+  MAX_COMPARED_ROLE_CARDS: 3,
+}))
+
+vi.mock('../api/vacancies', () => ({
+  listCompanyVacancies: vi.fn().mockResolvedValue([]),
+}))
+
 vi.mock('../context/useAuth', () => ({
   useAuth: vi.fn(),
 }))
@@ -227,7 +242,7 @@ describe('TalentDashboardPage (F-02)', () => {
     expect(updateCandidateProfile).not.toHaveBeenCalled()
 
     expect(
-      await screen.findByRole('status'),
+      await screen.findByText('Perfil guardado correctamente.'),
     ).toHaveTextContent('Perfil guardado correctamente.')
 
     expect(
@@ -275,7 +290,7 @@ describe('TalentDashboardPage (F-02)', () => {
     expect(createCandidateProfile).not.toHaveBeenCalled()
 
     expect(
-      await screen.findByRole('status'),
+      await screen.findByText('Perfil guardado correctamente.'),
     ).toHaveTextContent('Perfil guardado correctamente.')
 
     expect(

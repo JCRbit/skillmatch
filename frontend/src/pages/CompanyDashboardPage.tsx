@@ -6,6 +6,8 @@ import {
   type MatchRecord,
 } from '../api/interactions'
 import { createCompanyVacancy } from '../api/vacancies'
+import { CompanyCandidateDiscovery } from '../components/CompanyCandidateDiscovery'
+import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { VacancyForm } from '../components/VacancyForm'
 import { useAuth } from '../context/useAuth'
 import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
@@ -14,6 +16,7 @@ export function CompanyDashboardPage() {
   const { session } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
+  const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const [interests, setInterests] = useState<InterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(true)
@@ -53,16 +56,29 @@ export function CompanyDashboardPage() {
     }
   }
 
+  function handleToggleInterest(candidateId: number) {
+    setInterestedCandidateIds((prev) =>
+      prev.includes(candidateId) ? prev.filter((id) => id !== candidateId) : [...prev, candidateId],
+    )
+  }
+
+  function handleWithdrawInterest(candidateId: number) {
+    setInterestedCandidateIds((prev) => prev.filter((id) => id !== candidateId))
+  }
+
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido • Rol Empresa</p>
+      <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Desde aquí
-        publicarás vacantes y revisarás el matching auditable de candidatos.
+        publicarás vacantes, consultarás perfiles seudonimizados bajo blind hiring
+        y seguirás solicitudes y matches con control de privacidad.
       </p>
+
       <h2>Publicar nueva vacante</h2>
       <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+
       {createdVacancies.length > 0 && (
         <div className="created-vacancies-list" aria-label="Vacantes publicadas en esta sesión">
           <h3>Vacantes creadas ({createdVacancies.length})</h3>
@@ -76,6 +92,17 @@ export function CompanyDashboardPage() {
           </ul>
         </div>
       )}
+
+      <CompanyCandidateDiscovery
+        accessToken={session?.accessToken}
+        interestedIds={interestedCandidateIds}
+        onToggleInterest={handleToggleInterest}
+      />
+      <CompanyMatchStatusPanel
+        interestedCandidateIds={interestedCandidateIds}
+        onWithdraw={handleWithdrawInterest}
+      />
+
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>
         <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
@@ -98,7 +125,7 @@ export function CompanyDashboardPage() {
                     <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
                   </p>
                 ) : (
-                  <p>Interés mutuo · esperando autorización del candidato para compartir sus datos.</p>
+                  <p>Interés mutuo — esperando autorización del candidato para compartir sus datos.</p>
                 )}
               </li>
             ))}
