@@ -69,3 +69,19 @@ def test_preview_returns_bounded_repository_metadata(monkeypatch: pytest.MonkeyP
     assert preview.primary_language == "Python"
     assert preview.topics == ("api", "demo")
     assert preview.manual_entry_message is None
+
+
+@pytest.mark.parametrize("failure", [OSError("offline"), ValueError("invalid response")])
+def test_preview_falls_back_to_manual_entry(
+    monkeypatch: pytest.MonkeyPatch, failure: Exception
+) -> None:
+    def unavailable(_path: str) -> dict[str, object]:
+        raise failure
+
+    monkeypatch.setattr(github_client, "_read_repository", unavailable)
+
+    preview = asyncio.run(GitHubRepositoryConnector().preview("https://github.com/example/sample"))
+
+    assert preview.available is False
+    assert preview.repository_url == "https://github.com/example/sample"
+    assert preview.manual_entry_message is not None
