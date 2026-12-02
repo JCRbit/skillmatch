@@ -16,22 +16,22 @@
   <img src="https://img.shields.io/badge/React_19-frontend-61DAFB?logo=react&logoColor=111827" alt="React" />
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/Docker-local_dev-2496ED?logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" />
 </p>
 
 <p align="center">
-  <a href="#-visión--vision">Visión</a> •
-  <a href="#-problema-y-propuesta-de-valor--problem--value-proposition">Valor</a> •
-  <a href="#-estado-del-proyecto--project-status">Estado</a> •
-  <a href="#-arquitectura--architecture">Arquitectura</a> •
-  <a href="#-equipo-forma-de-trabajo-y-módulos--team-workflow--modules">Equipo</a> •
-  <a href="#-quickstart-local">Quickstart</a> •
-  <a href="#-documentación--documentation">Docs</a>
+  <a href="#visión--vision">Visión</a> •
+  <a href="#problema-y-propuesta-de-valor--problem--value-proposition">Valor</a> •
+  <a href="#alcance-y-límites-honestos--scope--honest-limits">Alcance</a> •
+  <a href="#guion-de-demo-5-minutos--5-minute-demo-script">Demo</a> •
+  <a href="#arquitectura--architecture">Arquitectura</a> •
+  <a href="#equipo-y-forma-de-trabajo--team--workflow">Equipo</a> •
+  <a href="#quickstart-local">Quickstart</a> •
+  <a href="#documentación--documentation">Docs</a>
 </p>
 
-> **Codename provisional / Provisional codename:** `SkillMatch`. Antes de uso comercial externo, validar nombre/branding (ver `docs/PRODUCT_NAME_DECISION.md`).  
-> **Estado / Status:** MVP en desarrollo activo (pre-release). / Active MVP development (pre-release).  
-> **Datos / Data:** demo y pruebas con **datos sintéticos**; no usar CVs reales, secretos ni PII en Git.
+> **Codename provisional:** `SkillMatch` (validar nombre antes de uso comercial externo: `docs/PRODUCT_NAME_DECISION.md`).  
+> **Estado:** MVP en desarrollo activo (pre-release).  
+> **Datos:** demo y pruebas con **datos sintéticos**; no usar CVs reales, secretos ni PII en Git.
 
 ---
 
@@ -45,57 +45,66 @@
 
 ## Problema y propuesta de valor / Problem & Value Proposition
 
-| Problema (ES) | Propuesta SkillMatch | Problem (EN) | SkillMatch approach |
-|---|---|---|---|
-| El filtrado junior se basa en señales débiles (título, años). | Matching por requisitos con evidencia y estado (`cumplido/parcial/pendiente/no cumplido`). | Junior screening relies on weak signals. | Requirement-level matching with evidence and status. |
-| Los candidatos no entienden por qué no encajan. | Ficha de encaje explicable + siguientes pasos. | Candidates lack actionable feedback. | Explainable fit card + next steps. |
-| Las empresas reciben ruido y riesgo de sesgo. | Vista seudonimizada inicial, condiciones objetivas separadas, revisión humana. | Companies get noisy/biased pipelines. | Pseudonymized initial view, objective conditions separated, human review. |
-| La IA puede introducir opacidad y riesgos. | RAG acotado con citas, no-knowledge, ACL, evaluación y gobernanza. | AI can be opaque/risky. | Grounded RAG with citations, no-knowledge, ACL, evaluation and governance. |
+### Problema / Problem
+- **Filtrado por señales débiles:** perfiles junior descartados por años/títulos, no por competencias demostrables.
+- **Opacidad:** candidatos sin feedback accionable; empresas con ruido y riesgo de sesgo.
+- **Privacidad tardía:** exposición de datos personales antes de interés mutuo.
+- **IA riesgosa:** automatización opaca puede amplificar sesgos o tomar decisiones indebidas.
+
+### Propuesta de valor / Value proposition
+| Pilar | ES | EN |
+|---|---|---|
+| **Evidencia verificable** | Skills normalizadas (catálogo curado + referencia ESCO) y evidencias confirmadas/retiradas por el candidato. | Normalized skills (curated catalog + ESCO reference) and candidate-confirmed/withdrawn evidence. |
+| **Explicabilidad por requisito** | Ficha por requisito (cumplido/parcial/pendiente/no cumplido), cobertura de evidencia y 3 pasos accionables. | Requirement-level fit (met/partial/pending/not met), evidence coverage, and 3 actionable next steps. |
+| **Privacidad por diseño** | Vista inicial seudonimizada (allowlist); contacto solo tras interés mutuo verificado en servidor + consentimiento. | Pseudonymized initial view (allowlist); contact revealed only after server-verified mutual interest + consent. |
+| **IA acotada y supervisada** | RAG con ACL, citas y “no lo sé”; sin decisiones automatizadas de contratación/rechazo (NFR-008). | RAG with ACL, citations, and no-knowledge; no automated hiring/rejection decisions (NFR-008). |
 
 ---
 
-## Modelo de negocio (Lean, hipótesis) / Business Model (Lean, hypotheses)
+## Alcance y límites honestos / Scope & Honest Limits
 
-> **Nota:** sección de planificación de producto; **no contiene métricas reales de mercado/ingresos**. Validar con PO/mentores antes de usar fuera del contexto académico.  
-> **Note:** product-planning section; **no real market/revenue metrics**. Validate with PO/mentors before external use.
+- **Cobertura de evidencia ≠ probabilidad de contratación:** mide requisitos cubiertos/evaluados con evidencia confirmada; no es score global opaco.
+- **Sin porcentajes opacos de afinidad:** la UI muestra coincidencias por requisito, brechas y evidencias.
+- **Sin scraping externo, parsing automático de CV PDF ni auto-apply:** vacantes por formulario estructurado; evidencias revisadas por usuarios; Apply Copilot fuera de alcance.
+- **Datos 100% sintéticos en demo/tests:** perfiles, empresas, vacantes y evaluación usan datasets sintéticos controlados.
+- **IA de empleo de alto riesgo (EU AI Act):** diseño con transparencia, trazabilidad, gobernanza de datos y supervisión humana. Esto no es dictamen jurídico.
+- **Contacto solo con interés mutuo verificado en servidor** y consentimiento explícito, con auditoría.
 
-| Bloque | Hipótesis (ES) | Hypothesis (EN) |
-|---|---|---|
-| **Segmentos** | Candidatos junior tech (backend/frontend/QA), empresas que contratan junior, centros formativos (futuro). | Junior tech candidates, companies hiring juniors, training centers (future). |
-| **Propuesta de valor** | Reducir tiempo de cribado inicial con evidencia explicable; mejorar empleabilidad con feedback accionable. | Reduce initial screening time with explainable evidence; improve employability with actionable feedback. |
-| **Canales** | Web app, pilotos con centros/empresas, demo académica. | Web app, pilots with schools/companies, academic demo. |
-| **Relación** | Autoservicio guiado, soporte de onboarding, transparencia del algoritmo. | Guided self-service, onboarding support, algorithm transparency. |
-| **Ingresos (hipótesis)** | Freemium candidato + suscripción empresa/equipo + pilotos B2B. | Candidate freemium + company/team subscription + B2B pilots. |
-| **Costes** | Infra cloud, LLM/embeddings, observabilidad, cumplimiento/legal, soporte. | Cloud infra, LLM/embeddings, observability, compliance/legal, support. |
-| **Métricas clave** | Tiempo a shortlist, calidad de encaje percibida, tasa de match mutuo, retención, coste por vacante. | Time-to-shortlist, perceived fit quality, mutual-match rate, retention, cost per vacancy. |
-| **Ventaja** | Evidencia + explicabilidad + privacidad + control humano; no “caja negra”. | Evidence + explainability + privacy + human control; not a black box. |
+---
+
+## Guion de demo (5 minutos) / 5-Minute Demo Script
+
+| Tiempo | Bloque | Qué mostrar | Mensaje clave |
+|---|---|---|---|
+| 0:00–0:45 | Problema y enfoque | Portada / reglas de privacidad | Evidencia primero, identidad después. |
+| 0:45–2:00 | Perfil junior y evidencia | Candidato, skills normalizadas, confirmación de evidencia | Nada inferido entra sin revisión humana; audit trail. |
+| 2:00–3:15 | Vacante y matching explicable | Vacante estructurada, vista seudonimizada, ficha por requisito | Cobertura de evidencia, sin nombre/correo inicial. |
+| 3:15–4:15 | Interés mutuo y privacidad | Interés unilateral → mutuo + consentimiento → contacto | Contacto solo tras verificación server-side. |
+| 4:15–5:00 | IA acotada y límites | RAG con citas/no-context refusal, cierre gobernanza | Sin decisiones autónomas, tenant isolation, datos sintéticos. |
 
 ---
 
 ## Estado del proyecto / Project Status
 
-### Integrado en `main` (evidencia de alto nivel)
-- **Plataforma:** FastAPI + SQLAlchemy async + Alembic + PostgreSQL, Docker Compose local, CI (lint/tests/migrations/contract/infra/security/docs).
-- **Identidad/Auth:** registro/login, roles, autorización base.
+### Integrado en `main` (alto nivel)
+- **Plataforma:** FastAPI + SQLAlchemy async + Alembic + PostgreSQL, Docker Compose, CI (lint/tests/mypy/migrations/contract/infra/security/docs).
+- **Auth/RBAC:** registro/login, roles, autorización base.
 - **Candidatos:** perfil, skills, preferencias, visibilidad, consentimiento granular.
 - **Empresas/Vacantes:** CRUD empresa/vacante, validaciones.
 - **Evidencias:** proyectos manuales, propuestas y revisión con audit trail/snapshots.
-- **Matching/Evaluación:** M-01 ficha de encaje por requisito, M-03 señal semántica auxiliar, E-01 benchmark embeddings, E-02 gold set + harness.
-- **RAG (prep):** guardrails ACL/citas/no-knowledge en servicio base; PR #163 en revisión con CI verde.
-- **Frontend:** shell React+TS+Vite, auth base, rutas protegidas, panel empresa (F-03).
+- **Matching/Evaluación:** M-01 fit card por requisito, M-03 señal semántica auxiliar, E-01 benchmark embeddings, E-02 gold set + harness (Recall@k/NDCG/MRR).
+- **RAG (prep):** guardrails ACL/citas/no-knowledge; PR #163 en revisión (CI verde).
+- **Frontend:** shell React+TS+Vite, auth base, rutas protegidas, panel empresa.
 
-### En revisión / integración (PRs abiertas)
-Ver la cola viva: [Pull Requests](https://github.com/JCRbit/skillmatch/pulls).  
-Al momento de esta auditoría: 11 PRs abiertas (incluye #163 A-01 de Juan, #162, #161, #160, #154, #153, #152, #151, #150, #149, #142).
+### En integración
+Cola viva: [Pull Requests](https://github.com/JCRbit/skillmatch/pulls). Priorizar PRs aprobadas/mergeables y resolver conflictos de README/frontend.
 
-### Fuera del MVP (decisiones)
-Scraping de portales, parsing automático CV PDF, Apply Copilot auto-submit, portal centros formativos, publicación de prácticas sin marco legal validado, infraestructura distribuida prematura (Kafka/Spark/K8s), Qdrant/Redis obligatorios en MVP (solo si ADR/need justifica).
+### Fuera de MVP
+Scraping, parsing automático CV PDF, auto-apply, portal centros formativos, publicación de prácticas sin marco legal validado, infra distribuida prematura (Kafka/Spark/K8s).
 
 ---
 
 ## Arquitectura / Architecture
-
-### Vista objetivo (propuesta, alineada a ADRs/docs)
 
 ```mermaid
 flowchart LR
@@ -103,7 +112,7 @@ flowchart LR
     C[Candidate Web]
     CO[Company Web]
   end
-  subgraph Edge
+  subgraph Frontend
     FE[React + TypeScript + Vite]
   end
   subgraph Backend[FastAPI Modular Monolith]
@@ -117,7 +126,7 @@ flowchart LR
   end
   subgraph Data
     PG[(PostgreSQL\nSource of Truth)]
-    V[(Vector Index\nembedded / Qdrant future)]
+    V[(Vector Index\nembedded / future Qdrant)]
   end
   subgraph AI[AI Adapters]
     EMB[Embedding Adapter]
@@ -144,48 +153,21 @@ flowchart LR
   AUD --> PG
 ```
 
-### Principios arquitectónicos
-- **PostgreSQL = fuente de verdad**. Vectores/índices derivados son reconstruibles.
-- **Autorización en servidor**. El frontend no es frontera de seguridad.
-- **Explicabilidad antes que opacidad**. Sin score global opaco ni decisión automática.
-- **Privacidad por diseño**. Seudonimización inicial, consentimiento, minimización, no PII en logs.
-- **AI guardrails**. RAG con ACL antes de recuperar, citas, “no lo sé”, y datos externos tratados como contenido no confiable.
-
-### Módulos (límite actual/objetivo)
-`identity`, `candidates`, `companies/jobs`, `documents`, `matching`, `rag`, `audit/lifecycle`, `evaluation/embeddings`, `observability`. Ver `docs/ARCHITECTURE.md` y `docs/DECISION_LOG.md`.
+**Principios:** PostgreSQL fuente de verdad; autorización en servidor; explicabilidad antes que opacidad; privacidad por diseño; AI guardrails (ACL antes de recuperar, citas, no-knowledge, datos externos no confiables).
 
 ---
 
-## Equipo, forma de trabajo y módulos / Team, Workflow & Modules
+## Equipo y forma de trabajo / Team & Workflow
 
-### Roles (RACI/Acuerdo de equipo)
-| Persona | Rol / foco principal | Responsabilidades clave |
+| Persona | Rol | Foco principal |
 |---|---|---|
-| **Vanessa** | Product Owner (PO) | Prioridad, alcance, criterios de aceptación, aceptación/rechazo, decisiones de producto. |
-| **Javier (Javi, JCRbit)** | Scrum Master / técnico | Facilitación de flujo, bloqueos, calidad de proceso; también contribuye técnicamente. |
-| **Juan Manuel (juandelaf1)** | Datos / matching / evaluación / RAG prep | Embeddings, evaluación, matching explicable, RAG guardrails, docs/evidencia técnica. |
-| **Isabela (Isabela-Tellez)** | Frontend / flujos usuario | UX/UI, rutas/vistas, integración frontend-backend, accesibilidad/flujo. |
-| **Luis (luiselallali18-hub)** | Backend / persistencia / integración | API, esquema/migraciones, permisos, integración y revisión técnica. |
+| Vanessa (garciaguadalupevanessa-bit) | PO | Alcance, prioridad, criterios de aceptación, validación producto |
+| Javier (JCRbit) | SM / técnico | Flujo, bloqueos, calidad de proceso, contribución técnica |
+| Juan Manuel (juandelaf1) | Datos / Matching / IA eval | Embeddings, matching, evaluación, RAG guardrails, docs técnicos |
+| Isabela (Isabela-Tellez) | Frontend / UX | Flujos candidato/empresa, UI, integración frontend |
+| Luis (luiselallali18-hub) | Backend / integración | API, esquema/migraciones, permisos, integración |
 
-> Fuente: `docs/TEAM_WORKING_AGREEMENT.md`, `docs/RACI.md`. Reparto técnico es provisional y se ajusta por capacidad.
-
-### Módulos / tareas por persona (evidencia visible)
-
-| Persona | Áreas/módulos (evidencia) | Ejemplos (issues/PRs, no exhaustivo) |
-|---|---|---|
-| **Juan Manuel** | `embeddings`, `matching`, `evaluation`, `rag` prep, docs técnicos | #52 E-01, #47 M-01, #68 M-03, #78 E-02, #70 A-01 (PR #163), #92 Q-04, #100 R-14 |
-| **Vanessa** | producto, frontend empresa/candidato, gobernanza/docs | PRs visibles: #150 R-01, #149 R-07, #151 F-06, #152 F-05, #153 F-08, #154 F-11, #142 G-04 |
-| **Isabela** | frontend candidato/empresa, retrospectivas/docs | PRs visibles: #160 F-02, #161 G-06 (y otros según board) |
-| **Luis** | backend/API, matching/interview, integraciones | PRs visibles: #162 A-03 (y contribuciones backend según board) |
-| **Javi** | arquitectura/proceso, revisión, integración | contribuciones de coordinación/revisión y PRs técnicos según board |
-
-> Para detalle vivo usar Issues/PRs por assignee/autor. Esta tabla es resumen de auditoría, no nómina cerrada.
-
-### Forma de trabajo / Way of working
-- **Trunk-based ligero**: ramas cortas por issue, PR a `main`, CI verde, review humano.
-- **DoD**: tests/lint/typecheck, trazabilidad, docs/ADR si cambia comportamiento, sin secretos/PII.
-- **Agentes IA**: un issue = unidad verificable; humano responsable del diff; no acciones irreversibles sin confirmación.
-- **Ceremonias**: planning, check-in, review, retro (según `TEAM_WORKING_AGREEMENT.md` y `ROADMAP_6_WEEKS.md`).
+**Forma de trabajo:** ramas cortas por issue, PR a `main`, CI verde, review humano, DoD (`docs/DEFINITION_OF_DONE.md`), trazabilidad `Refs/Closes #n`, sin PII/secretos.
 
 ---
 
@@ -194,18 +176,16 @@ flowchart LR
 ### Requisitos
 - Docker + Docker Compose
 - Git
-- (Opcional) Python 3.12 + [uv](https://docs.astral.sh/uv/) para backend local
-- (Opcional) Node.js 24+ para frontend local
+- (Opcional) Python 3.12 + uv (backend local)
+- (Opcional) Node.js 24+ (frontend local)
 
-### 1) Clonar y configurar
+### 1) Configurar
 ```bash
 git clone https://github.com/JCRbit/skillmatch.git
 cd skillmatch
 cp .env.example .env
+# Configura POSTGRES_PASSWORD y SKILLMATCH_AUTH_SERVICE_SECRET
 ```
-Configura en `.env`:
-- `POSTGRES_PASSWORD`
-- `SKILLMATCH_AUTH_SERVICE_SECRET` (ej.: `python -c "import secrets; print(secrets.token_urlsafe(48))"`)
 
 ### 2) Levantar stack
 ```bash
@@ -214,12 +194,12 @@ docker compose up --build
 
 | Servicio | URL |
 |---|---|
+| Frontend | http://127.0.0.1:5173 |
 | API | http://127.0.0.1:8000 |
-| Docs (non-prod) | http://127.0.0.1:8000/docs |
+| Docs API (non-prod) | http://127.0.0.1:8000/docs |
 | Health | http://127.0.0.1:8000/health |
 | Ready | http://127.0.0.1:8000/ready |
 | Version | http://127.0.0.1:8000/version |
-| Frontend (dev) | http://127.0.0.1:5173 |
 
 ### 3) Calidad backend
 ```bash
@@ -242,10 +222,10 @@ uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 
 ## Seguridad, privacidad y gobernanza IA / Security, Privacy & AI Governance
 
-- **Privacidad por diseño**: minimización, consentimiento granular, seudonimización inicial, contacto solo tras match mutuo verificado en servidor.
-- **Seguridad**: validación entrada/salida, RBAC servidor, logs sin secretos/PII, CI con checks de seguridad.
-- **IA responsable**: no decisión automática de contratación; RAG con ACL/citas/no-knowledge; evaluación de matching (Recall@k/NDCG/MRR) y auditoría de sesgos/ética según docs.
-- **Datos**: solo sintéticos en demo/tests. Reporte de vulnerabilidades: `SECURITY.md`.
+- **Privacidad por diseño:** minimización, consentimiento granular, seudonimización inicial, contacto solo tras match mutuo verificado.
+- **Seguridad:** validación entrada/salida, RBAC servidor, logs sin secretos/PII, checks CI.
+- **IA responsable:** no decisión automática; RAG con ACL/citas/no-knowledge; evaluación y auditoría según docs.
+- **Datos:** solo sintéticos en demo/tests. Vulnerabilidades: `SECURITY.md`.
 
 ---
 
@@ -253,25 +233,22 @@ uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 
 | Área | Ruta |
 |---|---|
-| Índice maestro | `docs/INDEX.md` |
-| Charter / alcance | `docs/PROJECT_CHARTER.md` |
+| Índice | `docs/INDEX.md` |
+| Charter | `docs/PROJECT_CHARTER.md` |
 | Requisitos / trazabilidad | `docs/REQUIREMENTS.md`, `docs/REQUIREMENTS_TRACEABILITY.md` |
-| Arquitectura / ADRs | `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md`, `docs/decisions/` |
-| Modelo de datos | `docs/DATA_MODEL.md` |
-| Seguridad / privacidad | `docs/SECURITY_PRIVACY.md`, `docs/AI_GOVERNANCE.md` |
-| Desarrollo local / CI / deploy | `docs/LOCAL_DEVELOPMENT.md`, `docs/CI.md`, `docs/DEPLOYMENT.md` |
+| Arquitectura / decisiones | `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md`, `docs/decisions/` |
+| Datos / seguridad / IA | `docs/DATA_MODEL.md`, `docs/SECURITY_PRIVACY.md`, `docs/AI_GOVERNANCE.md` |
+| Local dev / CI / deploy | `docs/LOCAL_DEVELOPMENT.md`, `docs/CI.md`, `docs/DEPLOYMENT.md` |
 | Calidad / DoD | `docs/QUALITY_GATES.md`, `docs/DEFINITION_OF_DONE.md` |
-| Roadmap / RACI / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
+| Roadmap / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
 
 ---
 
 ## Contribución / Contributing
 
-- Lee `AGENTS.md`, `START_HERE.md` y el issue antes de cambiar código.
-- PR pequeño, con tests, sin PII/secretos, con trazabilidad (`Refs #n` / `Closes #n` según DoD).
-- No abrir PRs de ruido; consolidar cambios relacionados cuando tenga sentido.
-
----
+- Lee `AGENTS.md` y `START_HERE.md` antes de cambiar código.
+- PR pequeño, con tests, sin PII/secretos, con trazabilidad (`Refs/Closes #n` según DoD).
+- No abrir PRs de ruido; consolidar cambios relacionados.
 
 ## Licencia / License
 
