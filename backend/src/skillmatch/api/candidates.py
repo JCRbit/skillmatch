@@ -270,6 +270,21 @@ async def delete_skill(
 
 
 # ------------------------------------------------------------------------- projects (S-06)
+@router.post(
+    "/me/projects/github/preview",
+    summary="Preview a candidate-selected public GitHub repository",
+    responses=problem_responses(401, 403, 422, 429),
+)
+async def preview_github_project(
+    body: GitHubRepositoryPreviewRequest,
+    _current_user: TalentDep,
+    connector: GitHubConnectorDep,
+) -> GitHubRepositoryPreviewRead:
+    """Read public repository metadata without creating a project or evidence."""
+    preview = await connector.preview(body.repository_url)
+    return GitHubRepositoryPreviewRead.model_validate(preview)
+
+
 def _project_with_evidences(
     project: CandidateProject, evidences: list[CandidateProjectEvidence]
 ) -> CandidateProjectWithProposalsRead:
