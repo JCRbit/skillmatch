@@ -5,6 +5,8 @@ import type { PseudonymizedCandidateProfile } from '../types/pseudonymizedCandid
 interface CompanyCandidateDiscoveryProps {
   accessToken?: string | null
   initialIds?: number[]
+  interestedIds?: number[]
+  onToggleInterest?: (candidateId: number) => void
   batchFetcher?: (
     ids: number[],
     accessToken?: string | null,
@@ -16,14 +18,17 @@ const DEFAULT_IDS = [1, 2, 3]
 export function CompanyCandidateDiscovery({
   accessToken,
   initialIds = DEFAULT_IDS,
+  interestedIds: controlledInterestedIds,
+  onToggleInterest,
   batchFetcher = fetchPseudonymizedCandidatesBatch,
 }: CompanyCandidateDiscoveryProps) {
   const [profiles, setProfiles] = useState<PseudonymizedCandidateProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [idInput, setIdInput] = useState(initialIds.join(', '))
-  const [interestedIds, setInterestedIds] = useState<number[]>([])
+  const [localInterestedIds, setLocalInterestedIds] = useState<number[]>([])
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const interestedIds = onToggleInterest ? (controlledInterestedIds ?? []) : localInterestedIds
 
   useEffect(() => {
     let active = true
@@ -84,12 +89,12 @@ export function CompanyCandidateDiscovery({
   function toggleInterest(candidateId: number) {
     const exists = interestedIds.includes(candidateId)
     if (exists) {
-      setInterestedIds((prev) => prev.filter((id) => id !== candidateId))
+      setLocalInterestedIds((prev) => prev.filter((id) => id !== candidateId))
       setStatusMessage(
         `Interés retirado para el perfil seudonimizado #${candidateId}.`,
       )
     } else {
-      setInterestedIds((prev) => [...prev, candidateId])
+      setLocalInterestedIds((prev) => [...prev, candidateId])
       setStatusMessage(
         `Interés expresado en el perfil seudonimizado #${candidateId} (blind hiring activo).`,
       )
