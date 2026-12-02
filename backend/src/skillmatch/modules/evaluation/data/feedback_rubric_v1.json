@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "rubric_version": 1,
+  "purpose": "Orientar feedback formativo sobre evidencias observadas en respuestas de preparación de entrevistas. No constituye una puntuación de idoneidad ni una decisión laboral.",
+  "levels": [
+    {
+      "level_id": "insufficient_evidence",
+      "label": "Evidencia insuficiente",
+      "description": "La respuesta no aporta todavía información suficiente para valorar el criterio."
+    },
+    {
+      "level_id": "developing",
+      "label": "En desarrollo",
+      "description": "La respuesta muestra una comprensión parcial, pero necesita mayor precisión o desarrollo."
+    },
+    {
+      "level_id": "meets_expectations",
+      "label": "Evidencia acorde con lo esperado",
+      "description": "La respuesta cubre los aspectos principales del criterio con explicaciones comprensibles."
+    },
+    {
+      "level_id": "strong_evidence",
+      "label": "Evidencia sólida",
+      "description": "La respuesta desarrolla el criterio con claridad, justificación y consideración de aspectos relevantes."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_id": "technical_accuracy",
+      "name": "Precisión técnica",
+      "description": "Corrección y coherencia de los conceptos técnicos mencionados.",
+      "levels": {
+        "insufficient_evidence": "No identifica conceptos relevantes o contiene errores que impiden comprender la propuesta.",
+        "developing": "Identifica algunos conceptos relevantes, aunque presenta imprecisiones o explicaciones incompletas.",
+        "meets_expectations": "Explica correctamente los conceptos principales relacionados con la pregunta.",
+        "strong_evidence": "Explica los conceptos con precisión, justifica las decisiones y reconoce limitaciones relevantes."
+      }
+    },
+    {
+      "criterion_id": "reasoning",
+      "name": "Razonamiento y resolución",
+      "description": "Capacidad para explicar pasos, alternativas y decisiones ante un problema.",
+      "levels": {
+        "insufficient_evidence": "No describe un proceso reconocible para abordar el problema.",
+        "developing": "Propone algunos pasos, pero no explica suficientemente su relación o prioridad.",
+        "meets_expectations": "Describe una secuencia coherente de pasos y justifica las decisiones principales.",
+        "strong_evidence": "Compara alternativas, explica compromisos y anticipa posibles dificultades."
+      }
+    },
+    {
+      "criterion_id": "evidence_and_examples",
+      "name": "Evidencias y ejemplos",
+      "description": "Uso de ejemplos concretos para sustentar las afirmaciones de la respuesta.",
+      "levels": {
+        "insufficient_evidence": "No aporta ejemplos ni elementos concretos que permitan entender la experiencia descrita.",
+        "developing": "Incluye ejemplos generales, pero faltan detalles sobre la contribución o el resultado.",
+        "meets_expectations": "Aporta un ejemplo pertinente y explica las acciones realizadas.",
+        "strong_evidence": "Aporta ejemplos concretos, delimita su contribución y explica resultados o aprendizajes verificables."
+      }
+    },
+    {
+      "criterion_id": "communication",
+      "name": "Comunicación técnica",
+      "description": "Claridad, estructura y adecuación de la explicación.",
+      "levels": {
+        "insufficient_evidence": "La explicación resulta difícil de seguir o no responde al núcleo de la pregunta.",
+        "developing": "La idea principal se reconoce, aunque la estructura o algunos términos necesitan aclaración.",
+        "meets_expectations": "La explicación está organizada y utiliza términos adecuados.",
+        "strong_evidence": "La explicación es clara y estructurada, adapta el nivel de detalle y aclara supuestos relevantes."
+      }
+    }
+  ],
+  "feedback_sections": [
+    "observed_evidence",
+    "strengths",
+    "improvement_areas",
+    "recommendations",
+    "facts",
+    "suggestions",
+    "human_review"
+  ]
+}
