@@ -8,6 +8,13 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from skillmatch.modules.jobs.matching import (
+    VacancyMatchData,
+    get_owned_open_vacancy_match_data,
+    get_owned_vacancy_match_data,
+    get_vacancy_match_data,
+    list_open_vacancy_match_data,
+)
 from skillmatch.modules.jobs.repository import VacancyRepository
 
 
@@ -35,4 +42,13 @@ async def find_own_open_vacancy(
     return None if vacancy is None else VacancyView(id=vacancy.id, company_id=vacancy.company_id)
 
 
-__all__ = ["VacancyView", "find_open_vacancy", "find_own_open_vacancy"]
+__all__ = [
+    "VacancyMatchData",
+    "VacancyView",
+    "find_open_vacancy",
+    "find_own_open_vacancy",
+    "get_owned_open_vacancy_match_data",
+    "get_owned_vacancy_match_data",
+    "get_vacancy_match_data",
+    "list_open_vacancy_match_data",
+]
