@@ -109,3 +109,21 @@ async def run_for_company(
         candidate_id,
         recompute=recompute,
     )
+
+
+@router.get(
+    "/runs/{run_id}",
+    summary="Read an authorized match run and its freshness",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def read_run(
+    run_id: MatchRunIdPath,
+    current_user: CurrentUserDep,
+    service: MatchingServiceDep,
+) -> MatchRunRead:
+    """Return a stored snapshot only to its candidate owner or the vacancy-owning company."""
+    if current_user.role == UserRole.TALENTO:
+        return await service.get_run_for_candidate(current_user.id, run_id)
+    if current_user.role == UserRole.EMPRESA:
+        return await service.get_run_for_company(current_user.id, run_id)
+    raise PermissionDeniedError("No tienes permiso para acceder a este recurso.")
