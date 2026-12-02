@@ -20,7 +20,7 @@ describe('RoleCardsComparison', () => {
     const snapshot: CandidateEvidenceSnapshot = {
       confirmedEvidenceSkills: ['sql'],
       evidenceLabelsBySkill: { sql: ['API Pedidos: SQL (PostgreSQL)'] },
-      declaredSkills: ['sql', 'git', 'fastapi'],
+      declaredSkills: ['sql', 'git', 'openapi'],
     }
 
     const evaluated = evaluateRoleProfileCard(ROLE_PROFILES_V1[0], snapshot)
@@ -28,7 +28,7 @@ describe('RoleCardsComparison', () => {
     expect(evaluated.essentialConfirmedCount).toBe(1)
     expect(evaluated.essentialDeclaredOnlyCount).toBe(1)
     expect(evaluated.confirmedSkills).toEqual(['sql'])
-    expect(evaluated.declaredOnlySkills).toEqual(['git', 'fastapi'])
+    expect(evaluated.declaredOnlySkills).toEqual(['git', 'openapi'])
     expect(evaluated.gapSkills).toEqual([])
   })
 
@@ -67,16 +67,13 @@ describe('RoleCardsComparison', () => {
   })
 
   it('enforces the maximum of 3 role cards when attempting to add a 4th profile', async () => {
-    const fourthProfile: RoleProfileDefinition = {
-      ...ROLE_PROFILES_V1[0],
-      role_id: 'backend',
-      name: 'Backend Developer Junior',
-    }
-    const profilesWithExtra: RoleProfileDefinition[] = [
-      { ...ROLE_PROFILES_V1[0], essential_skills: ['sql', 'git'] },
-      { ...ROLE_PROFILES_V1[1], essential_skills: ['html', 'css', 'git'] },
-      { ...ROLE_PROFILES_V1[2], essential_skills: ['test_design', 'api_testing', 'git'] },
-      { ...fourthProfile, name: 'Backend Extra Profile' },
+    const profilesWithExtra = [
+      ...sampleProfiles,
+      {
+        ...ROLE_PROFILES_V1[0],
+        role_id: 'backend_extra' as RoleProfileDefinition['role_id'],
+        name: 'Backend Extra Profile',
+      },
     ]
 
     render(
