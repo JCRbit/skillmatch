@@ -5,5 +5,15 @@ from skillmatch.modules.github_evidence.client import (
     GitHubRepositoryPreview,
     canonicalize_repository_url,
 )
+from skillmatch.modules.github_evidence.schemas import (
+    GitHubRepositoryPreviewRead,
+    GitHubRepositoryPreviewRequest,
+)
 
-__all__ = ["GitHubRepositoryConnector", "GitHubRepositoryPreview", "canonicalize_repository_url"]
+__all__ = [
+    "GitHubRepositoryConnector",
+    "GitHubRepositoryPreview",
+    "GitHubRepositoryPreviewRead",
+    "GitHubRepositoryPreviewRequest",
+    "canonicalize_repository_url",
+]
