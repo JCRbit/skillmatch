@@ -1,0 +1,132 @@
+# Demo deployment of SkillMatch (task P-07): the published images, run by Docker Compose.
+#
+# Unlike ../compose.yaml (local development, builds from source, hot reload), this stack only
+# *pulls* the two images that publish-image.yml pushed, tagged with the full commit SHA, and runs
+# them as they are. Do not call `docker compose` on this file by hand: deploy/deploy.sh does it
+# in the right order (pull, back up, migrate, start, verify) and can roll back.
+#
+# Services
+#   db       PostgreSQL. Never published on the host; data lives in the `postgres_data` volume.
+#   migrate  One-shot `alembic upgrade head` from the API image. The API only starts after it.
+#   api      FastAPI (the `production` image stage). Never published; only the web service reaches it.
+#   web      Caddy serving the built frontend and forwarding /api, /health, /ready and /version.
+#            The only published port. TLS comes from deploy/compose.demo.tls.yaml or from the
+#            platform/tunnel in front of it.
+#
+# Required environment (see deploy/demo.env.example; deploy.sh passes SKILLMATCH_TAG itself)
+#   SKILLMATCH_API_IMAGE, SKILLMATCH_WEB_IMAGE, SKILLMATCH_TAG
+#   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, SKILLMATCH_AUTH_SERVICE_SECRET
+
+name: skillmatch-demo
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api-environment: &api-environment
+  SKILLMATCH_ENVIRONMENT: production
+  # The application uses an async engine, so the driver must be asyncpg. Inside the Compose
+  # network the database host is `db`.
+  SKILLMATCH_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  SKILLMATCH_AUTH_SERVICE_SECRET: ${SKILLMATCH_AUTH_SERVICE_SECRET:?Set SKILLMATCH_AUTH_SERVICE_SECRET in the env file}
+  SKILLMATCH_LOG_LEVEL: ${SKILLMATCH_LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in the env file}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the env file}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # `$$` stops Compose from interpolating; the variables are resolved inside the container.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *default-logging
+
+  migrate:
+    image: ${SKILLMATCH_API_IMAGE:?Set SKILLMATCH_API_IMAGE}:${SKILLMATCH_TAG:?Set SKILLMATCH_TAG}
+    # The image contains alembic.ini and the migrations, so the schema always matches the code.
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    logging: *default-logging
+
+  api:
+    image: ${SKILLMATCH_API_IMAGE:?Set SKILLMATCH_API_IMAGE}:${SKILLMATCH_TAG:?Set SKILLMATCH_TAG}
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # Readiness, not just liveness: the demo is only "up" when the database answers.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *default-logging
+
+  web:
+    image: ${SKILLMATCH_WEB_IMAGE:?Set SKILLMATCH_WEB_IMAGE}:${SKILLMATCH_TAG:?Set SKILLMATCH_TAG}
+    environment:
+      API_UPSTREAM: api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Loopback by default: put TLS or a tunnel in front, or set SKILLMATCH_BIND_ADDRESS=0.0.0.0
+      # on a host whose firewall you control.
+      - "${SKILLMATCH_BIND_ADDRESS:-127.0.0.1}:${SKILLMATCH_HTTP_PORT:-8080}:8080"
+    volumes:
+      # Caddy keeps its (optional) certificates and state here; the image itself is read-only.
+      - caddy_data:/data
+      - caddy_config:/config
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,6 @@
+# Line endings that must not depend on the developer machine (task P-07).
+# Shell scripts run on Linux hosts and in CI; a CRLF in them breaks the shebang and every line.
+*.sh text eol=lf
+deploy/** text eol=lf
+frontend/Caddyfile text eol=lf
+*.yml text eol=lf

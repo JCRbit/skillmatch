@@ -40,6 +40,28 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Alcance de la verificación:** estos resultados acreditan la carga del catálogo, su normalización y la resolución de alias. No acreditan todavía la integración de las skills en los perfiles de candidatos, ofertas o procesos de matching.
 
+## Trazabilidad de implementación — S-03: Perfiles de rol versionados
+
+**Issue:** [S-03 — Perfiles de rol versionados](https://github.com/JCRbit/skillmatch/issues/32)
+**Dependencia:** S-01 — Taxonomía v1 (#24).
+**Alcance:** Backend Developer Junior, Frontend Developer Junior y QA Automation Junior.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Tres perfiles de referencia con competencias esenciales, deseables, grupos de tecnologías habituales y competencias de referencia pendientes de incorporar a la taxonomía. |
+| Documentación | `docs/DATA_MODEL.md` y esta matriz de trazabilidad. |
+| Datos | `backend/src/skillmatch/modules/role_profiles/data/role_profiles_v1.json`. |
+| Implementación | `profiles.py`: carga, validación y representación inmutable de perfiles. `__init__.py`: API pública del módulo. |
+| Versionado | `schema_version`, `profile_version` y `taxonomy_version`. |
+| Integración con S-01 | Validación de los identificadores canónicos contra `load_taxonomy()` mediante la API pública del módulo de skills. |
+| Pruebas | `backend/tests/unit/test_role_profiles.py`. |
+| Evidencia local | 20 pruebas específicas aprobadas. Contraste realizado con las 8 vacantes sintéticas v1. Backend: SQL y Git como esenciales; PostgreSQL como deseable; JavaScript incorporado al grupo de lenguajes típicos. Frontend validado sin cambios. QA Automation incorpora Python como lenguaje típico. |
+| Criterio de aceptación | Contraste con vacantes sintéticas v1 realizado para Backend, Frontend y QA Automation; competencias y agrupaciones revisadas y ajustadas cuando procede. |
+| Revisión humana | Pendiente de revisión cruzada de Vanessa. |
+| Estado | `PARTIAL`: implementación, pruebas específicas y contraste con vacantes v1 completados; revisión humana pendiente. |
+
+> **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. Contraste con vacantes sintéticas v1 realizado para revisar la adecuación de los perfiles. Este contraste no constituye una validación de mercado ni sustituye la revisión humana.
+
 ## Trazabilidad de implementación — C-01: contrato OpenAPI v1 congelado
 
 **Issue:** [C-01 — Congelar contrato OpenAPI v1](https://github.com/JCRbit/skillmatch/issues/45)
