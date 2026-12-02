@@ -3,32 +3,42 @@ import { Link } from 'react-router-dom'
 import { listCandidateMatches, releaseMatchContact, type MatchRecord } from '../api/interactions'
 import { useAuth } from '../context/useAuth'
 import { CandidateOpportunitiesBoard } from '../components/CandidateOpportunitiesBoard'
+import { RoleCardsComparison } from '../components/RoleCardsComparison'
 
 export function TalentDashboardPage() {
   const { session } = useAuth()
   const [matches, setMatches] = useState<MatchRecord[]>([])
-  const [isLoadingMatches, setIsLoadingMatches] = useState(true)
+  const [isFetchingMatches, setIsFetchingMatches] = useState(false)
   const [loadingError, setLoadingError] = useState<string | null>(null)
   const [savingMatchId, setSavingMatchId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
+    const token = session?.accessToken
+    if (!token) return
     let active = true
-    if (!session?.accessToken) return
-    listCandidateMatches(session.accessToken)
+    Promise.resolve().then(() => {
+      if (active) setIsFetchingMatches(true)
+    })
+    listCandidateMatches(token)
       .then((result) => {
-        if (active) setMatches(result)
+        if (active) {
+          setLoadingError(null)
+          setMatches(result)
+        }
       })
       .catch(() => {
         if (active) setLoadingError('No se pudieron cargar tus matches. Inténtalo de nuevo.')
       })
       .finally(() => {
-        if (active) setIsLoadingMatches(false)
+        if (active) setIsFetchingMatches(false)
       })
     return () => {
       active = false
     }
   }, [session?.accessToken])
+
+  const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
 
   async function handleReleaseContact(matchId: number) {
     if (!session?.accessToken) return
@@ -46,7 +56,7 @@ export function TalentDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido • Rol Talento</p>
+      <p className="eyebrow">Espacio protegido · Rol Talento</p>
       <h1>Panel del Talento</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Desde aquí
@@ -99,6 +109,7 @@ export function TalentDashboardPage() {
           </ul>
         )}
       </section>
+      <RoleCardsComparison accessToken={session?.accessToken} />
       <CandidateOpportunitiesBoard accessToken={session?.accessToken} />
     </section>
   )
