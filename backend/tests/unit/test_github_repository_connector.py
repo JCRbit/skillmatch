@@ -85,3 +85,13 @@ def test_preview_falls_back_to_manual_entry(
     assert preview.available is False
     assert preview.repository_url == "https://github.com/example/sample"
     assert preview.manual_entry_message is not None
+
+
+def test_preview_request_canonicalizes_repository_url() -> None:
+    from skillmatch.modules.github_evidence import GitHubRepositoryPreviewRequest
+
+    request = GitHubRepositoryPreviewRequest(
+        repository_url="https://github.com/Example/Repository.git/"
+    )
+
+    assert request.repository_url == "https://github.com/Example/Repository"
