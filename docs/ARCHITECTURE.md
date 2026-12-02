@@ -32,7 +32,7 @@ flowchart LR
 - `matching`: embeddings, filtros, candidatos top-k, ranking y explicación.
 - `interactions`: intereses, match mutuo, etapas y acceso de contacto.
 - `rag`: recuperación autorizada y generación con citas/fuentes.
-- `agent_assist`: sugerencias editables de perfil, carta y preparación de entrevista.
+- `agent_assist`: sugerencias editables de perfil, carta y preparación de entrevista. El flujo de entrevista inicial (`modules/interview/`, A-03) separa hechos de sugerencias, registra versión y fuentes, y no guarda nada sin revisión humana; ver [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md).
 - `audit`: eventos de acciones sensibles seudonimizados y solo de inserción (B-08, FR-018). Módulo hoja: no importa ningún otro. Ver [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md).
 - `lifecycle`: outbox de borrados y contrato de destinos de datos derivados (B-08, FR-019). Depende solo de `audit`; `candidates` depende de él y aporta el destino que limpia sus datos.
 - `application_tracker`: registro manual/confirmado de candidaturas.
