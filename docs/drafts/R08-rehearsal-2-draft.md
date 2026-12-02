@@ -1,19 +1,30 @@
-﻿# R-08 (borrador) — Ensayo 2 defensa completa
+﻿# R-08 (borrador) — Ensayo 2 de la defensa completa
 
-> **Estado:** BORRADOR. **Issue:** #96 · **Hito:** MG · **Revisor:** Stakeholders
+> **Estado:** BORRADOR. **Issue:** #96 · **Hito:** M4  
+> **Aceptación:** demo + exposición cronometrada + preguntas del tribunal.
 
-## Objetivo
-Ensayo completo con demo + exposición cronometrada + preguntas del tribunal.
+## Estado conocido (2026-11-30)
+- PRs abiertos relevantes: #148 (E-01+A-01), #147 (B-08), #146 (S-03), #145/#139 (follow-ups Juan), #142 (G-04), #140 (F-04).
+- Smoke local parcial OK; falta demo E2E/UI completa 3x (Q-04).
+- #47 M-01 sigue OPEN (bloquea M-03/E-02).
 
 ## Checklist
-- [ ] Confirmar disponibilidad de equipo y stakeholders (festivos).
-- [ ] Entorno demo limpio (URL desplegada o local estable) verificado.
-- [ ] Guion cronometrado: intro, problema, demo, arquitectura, privacidad, evaluación, cierre.
-- [ ] Roles de intervención asignados (quién presenta cada bloque).
-- [ ] Demo repetida al menos 1 vez antes del ensayo.
-- [ ] Preguntas difíciles preparadas (ver R-09).
-- [ ] Lista de ajustes capturada durante ensayo.
-- [ ] Ajustes cerrados el mismo día o convertidos en issues con owner.
 
-## Evidencia
-- Fecha/hora, asistentes, duración, incidencias, acciones.
+- [ ] Guion actualizado (R-05) y reparto de intervenciones confirmado.
+- [ ] Demo en entorno limpio (o URL estable) con seed reproducible.
+- [ ] Cronómetro por bloque: contexto, demo, arquitectura, IA/privacidad, cierre.
+- [ ] Preguntas del tribunal simuladas (técnicas, producto, privacidad/GDPR, límites IA).
+- [ ] Registro de incidencias y acciones correctivas.
+- [ ] Evidencia: fecha, commit SHA, participantes, duración, resultado.
+
+## Registro
+
+| Fecha | Commit SHA | Entorno | Duración | Resultado | Incidencias | Acciones |
+|---|---|---|---:|---|---|---|
+| TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+## Riesgos a vigilar
+
+- Exceder tiempo.
+- Dependencia de servicio externo/LLM.
+- Datos no deterministas en demo.

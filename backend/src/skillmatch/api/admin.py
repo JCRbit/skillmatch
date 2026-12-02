@@ -57,7 +57,7 @@ LimitQuery = Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE, description="Page size
 @router.get(
     "/audit-events",
     summary="Read the audit trail",
-    responses=problem_responses(401, 403, 422),
+    responses=problem_responses(401, 403, 422, 429),
 )
 async def list_audit_events(
     admin: AdminDep,
@@ -93,7 +93,7 @@ async def list_audit_events(
 @router.get(
     "/lifecycle/summary",
     summary="Health of the deletion queue",
-    responses=problem_responses(401, 403),
+    responses=problem_responses(401, 403, 429),
 )
 async def lifecycle_summary(session: SessionDep) -> LifecycleSummary:
     """Count deletion jobs by state; ``stuck`` above zero means no processor is running."""
@@ -103,7 +103,7 @@ async def lifecycle_summary(session: SessionDep) -> LifecycleSummary:
 @router.get(
     "/lifecycle/jobs",
     summary="List deletion jobs",
-    responses=problem_responses(401, 403, 422),
+    responses=problem_responses(401, 403, 422, 429),
 )
 async def list_deletion_jobs(
     session: SessionDep,
@@ -120,7 +120,7 @@ async def list_deletion_jobs(
 @router.post(
     "/lifecycle/jobs/{job_id}/retry",
     summary="Retry a dead deletion job",
-    responses=problem_responses(401, 403, 404, 409, 422),
+    responses=problem_responses(401, 403, 404, 409, 422, 429),
 )
 async def retry_deletion_job(job_id: UUID, admin: AdminDep, session: SessionDep) -> DeletionJobRead:
     """Put a dead job back in the queue. Destinations that already confirmed are kept."""
