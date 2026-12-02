@@ -199,3 +199,28 @@ def test_empty_skill_requirements_have_no_coverage_ratio(
         "denominator": 0,
         "ratio": None,
     }
+
+
+def test_matching_hides_foreign_resources_and_requires_discovery_consent(
+    account_client: TestClient, account: Account
+) -> None:
+    _candidate(
+        account_client,
+        account,
+        email="private@skillmatch.test",
+        discoverable=False,
+    )
+    owner = _company(account, email="owner@skillmatch.test")
+    other = _company(account, email="other@skillmatch.test")
+    _create_company_profile(account_client, owner)
+    _create_company_profile(account_client, other)
+    vacancy_id = _vacancy(account_client, owner, essential=["Python"])
+
+    candidates = account_client.get(f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=owner)
+    assert candidates.status_code == 200
+    assert candidates.json() == []
+
+    foreign_vacancy = account_client.get(
+        f"{MATCHES}/vacancies/{vacancy_id}/candidates", headers=other
+    )
+    assert foreign_vacancy.status_code == 404
