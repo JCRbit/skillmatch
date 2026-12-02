@@ -69,3 +69,20 @@ async def list_vacancies_for_candidate(
         current_user.id, offset=offset, limit=limit
     )
     return list(vacancies)
+
+
+@router.post(
+    "/me/vacancies/{vacancy_id}/run",
+    summary="Calculate my fit card for one open vacancy",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def run_for_candidate(
+    vacancy_id: VacancyIdPath,
+    current_user: TalentDep,
+    service: MatchingServiceDep,
+    recompute: Annotated[
+        bool, Query(description="Append a new run even when inputs are unchanged.")
+    ] = False,
+) -> MatchRunRead:
+    """Calculate an auditable fit card for the caller's own profile."""
+    return await service.run_for_candidate(current_user.id, vacancy_id, recompute=recompute)
