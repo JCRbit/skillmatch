@@ -256,3 +256,18 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 |---|---|---|---|---|
 | FR-018 auditoría de acciones sensibles | COVERED (para las acciones listadas en la matriz de [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md)) | `modules/audit/`, `api/admin.py`, migración `d4e5f6a7b8c9` | `tests/api/test_audit_trail.py`, `tests/unit/test_audit_*.py` | `403` por rol sin auditar; sin retención; inmutabilidad frente a superusuario depende de permisos |
 | FR-019 borrado y retirada que alcanza derivados | PARTIAL | `modules/lifecycle/`, `modules/candidates/{repository,service,lifecycle}.py`, `cli/lifecycle.py`, migración `e5f6a7b8c9d0` | `tests/api/test_lifecycle_erasure.py`, `tests/unit/test_lifecycle_*.py`, `tests/api/test_candidate_residue_adapter.py` | Cubre las tablas de la aplicación; **no existe índice externo** ni política de copias de seguridad, por lo que no se garantiza el borrado en ellos |
+
+## Trazabilidad de implementación — S-09: conector GitHub de solo lectura
+
+**Issue:** [S-09 — Conector GitHub de solo lectura](https://github.com/JCRbit/skillmatch/issues/74)
+**Requisitos:** US-11, FR-007, D-04 · **Dependencia:** S-06 (#46), flujo manual de proyectos.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Vista previa de metadatos de un repositorio público elegido por el candidato. El conector no clona, lee archivos, crea proyectos ni infiere competencias. |
+| API | `POST /api/v1/candidates/me/projects/github/preview`; exige rol candidato y acepta solo una URL HTTPS canónica de `github.com`. |
+| Protección | Solicitud de solo lectura a `api.github.com`, sin credenciales ni redirecciones; timeout de 3 segundos y límite de respuesta de 256 KB. |
+| Fallback | Errores de red, repositorio ausente/privado o rate limit devuelven `available=false` y mantienen `manual_entry_available=true`. La ruta S-06 para alta manual no depende del conector. |
+| Pruebas | `backend/tests/unit/test_github_repository_connector.py`; `backend/tests/api/test_candidate_projects.py`. |
+| Verificación local | 13 pruebas unitarias y 15 de API aprobadas; Ruff sobre implementación y tests, y mypy sobre implementación, sin errores. No se realizó una llamada en vivo a GitHub. |
+| Estado / límite | Implementación verificada con proveedor simulado. Falta revisión humana cruzada de Luis; el proveedor público puede aplicar rate limits y el flujo manual permanece como alternativa. |
