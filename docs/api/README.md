@@ -107,9 +107,27 @@ la v2 con la aprobación de la PO y de quien consume el contrato.
 
 El contrato publicado recoge lo que el sprint B ha entregado: identidad y autenticación, perfil de
 candidato con preferencias, visibilidad, skills y consentimientos granulares, la proyección
-seudonimizada que lee una empresa, y el CRUD de empresa y vacantes.
+seudonimizada que lee una empresa, el CRUD de empresa y vacantes, y el flujo de **interés y match
+mutuo** (`B-07`, #49).
 
-Las operaciones del flujo de **interés y match mutuo** (`B-07`, #49) todavía no existen: su código
-no está en `main`, así que no pueden congelarse. Cuando `B-07` se mergee, se regenera el documento
-y esas rutas entran en la v1 con su PR, que es exactamente el procedimiento que describe este
-documento. Este hueco es consciente y está registrado en la issue `C-01`.
+Las diez operaciones de `B-07` entran en la v1 por ser aditivas: ninguna ruta, campo, código de
+respuesta ni valor de enum existente se ha estrechado, así que el checker las admite y el documento
+se regeneró en el mismo PR (`backend/openapi.json` y `docs/api/openapi-v1.json` copia exacta, más
+`docs/api/examples/operations.json`). Son:
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `POST` | `/api/v1/companies/me/interests` | La empresa declara interés en un candidato visible para una de sus vacantes abiertas. |
+| `GET` | `/api/v1/companies/me/interests` | Intereses que la empresa ha expresado. |
+| `DELETE` | `/api/v1/companies/me/interests/{vacancy_id}/{candidate_id}` | La empresa retira su interés; si había match, se cierra y el contacto se retira. |
+| `GET` | `/api/v1/companies/me/matches` | Matches de la empresa, con el contacto del candidato solo si está liberado. |
+| `GET` | `/api/v1/companies/me/matches/{match_id}` | Un match de la empresa; `404` si no es suyo. |
+| `POST` | `/api/v1/candidates/me/interests` | El candidato declara interés en una vacante abierta (solo nombra la vacante). |
+| `GET` | `/api/v1/candidates/me/interests` | Intereses propios del candidato. |
+| `DELETE` | `/api/v1/candidates/me/interests/{vacancy_id}` | El candidato retira su interés. |
+| `GET` | `/api/v1/candidates/me/matches` | Matches del candidato, con el contacto de la empresa solo si está liberado. |
+| `GET` | `/api/v1/candidates/me/matches/{match_id}` | Un match del candidato; `404` si no es suyo. |
+
+El cliente nunca envía el estado del interés, el match ni la liberación del contacto: solo dice si
+le interesa, y el servidor decide. La respuesta de un interés es idéntica tanto si el otro lado
+existe como si no, para que la ruta no sirva para enumerar candidatos.

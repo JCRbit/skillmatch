@@ -75,6 +75,18 @@ El cliente HTTP se encuentra en src/api/client.ts y utiliza la API nativa fetch 
 
 El contrato OpenAPI se encuentra en ../backend/openapi.json.
 
+Los tipos de proyectos y evidencias (`src/types/projects.ts`) están escritos a mano;
+`src/api/projectsContract.test.ts` comprueba que siguen coincidiendo con ese contrato.
+
+### Taxonomía de skills
+
+La corrección de evidencias necesita los identificadores canónicos de la taxonomía v1. Si cambia
+`backend/src/skillmatch/modules/skills/data/skills_v1.csv`, regenera la copia:
+
+```bash
+npm run taxonomy:sync
+```
+
 ---
 
 ## Estructura
@@ -85,9 +97,15 @@ El contrato OpenAPI se encuentra en ../backend/openapi.json.
 frontend/
 ├── src/
 │   ├── api/
-│   │   ├── client.ts          # Cliente HTTP tipado
+│   │   ├── client.ts          # Cliente HTTP tipado (auth)
 │   │   ├── client.test.ts     # Pruebas del cliente API
+│   │   ├── http.ts            # Petición autenticada y errores en español
+│   │   ├── projects.ts        # Proyectos y revisión de evidencias (F-04)
 │   │   └── schema.d.ts        # Tipos generados desde OpenAPI
+│   ├── components/            # ProjectForm, EvidenceCard, EvidenceReviewPanel…
+│   ├── data/skillTaxonomy.ts  # Copia generada de la taxonomía v1 (npm run taxonomy:sync)
+│   ├── pages/ProjectsPage.tsx # /talento/proyectos (F-04)
+│   ├── utils/                 # Lógica pura: validación de proyecto y revisión de evidencias
 │   ├── App.test.tsx           # Pruebas del componente principal
 │   ├── App.tsx                # Componente principal
 │   ├── index.css              # Estilos globales
