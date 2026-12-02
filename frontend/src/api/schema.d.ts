@@ -476,6 +476,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/candidates/me/vacancies/{vacancy_id}/next-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Build my next steps for an open vacancy
+         * @description Build a vacancy-specific plan from the authenticated candidate's fit-card gaps.
+         */
+        get: operations["get_my_vacancy_next_steps_api_v1_candidates_me_vacancies__vacancy_id__next_steps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/candidates/me/consents": {
         parameters: {
             query?: never;
@@ -1377,6 +1397,14 @@ export interface components {
          * @enum {string}
          */
         EvidenceStatus: "proposed" | "confirmed" | "corrected" | "withdrawn";
+        /**
+         * FitState
+         * @description Requirement fit state.
+         *
+         *     No automatic rejection: missing evidence is PENDING.
+         * @enum {string}
+         */
+        FitState: "covered" | "partial" | "pending" | "not_covered";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1511,6 +1539,42 @@ export interface components {
          */
         MatchState: "active" | "closed";
         /**
+         * NextStepRead
+         * @description One actionable next step linked to a vacancy requirement.
+         */
+        NextStepRead: {
+            /** Step Id */
+            step_id: string;
+            /** Requirement */
+            requirement: string;
+            requirement_kind: components["schemas"]["RequirementKind"];
+            previous_state: components["schemas"]["FitState"];
+            /** Action */
+            action: string;
+            /** Rationale */
+            rationale: string;
+            /** Evidence To Generate */
+            evidence_to_generate: string;
+        };
+        /**
+         * NextStepsPlanRead
+         * @description Public representation of a candidate's next-steps plan.
+         */
+        NextStepsPlanRead: {
+            /** Vacancy Id */
+            vacancy_id: number;
+            /** Rule Version */
+            rule_version: string;
+            /** Fit Card Rule Version */
+            fit_card_rule_version: string;
+            /** Requested Step Count */
+            requested_step_count: number;
+            /** Is Complete */
+            is_complete: boolean;
+            /** Steps */
+            steps: components["schemas"]["NextStepRead"][];
+        };
+        /**
          * PreferencesRead
          * @description The candidate's preferences.
          */
@@ -1641,6 +1705,12 @@ export interface components {
             /** @description `talento` (candidate) or `empresa` (company). */
             role: components["schemas"]["PublicRole"];
         };
+        /**
+         * RequirementKind
+         * @description Kind of requirement being evaluated.
+         * @enum {string}
+         */
+        RequirementKind: "essential_skill" | "desirable_skill" | "objective_condition";
         /**
          * Seniority
          * @description Vacancy seniority.
@@ -3582,6 +3652,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    get_my_vacancy_next_steps_api_v1_candidates_me_vacancies__vacancy_id__next_steps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the open vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextStepsPlanRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
                 };
             };
             /** @description Too many requests in the current window. The response carries `Retry-After`. */
