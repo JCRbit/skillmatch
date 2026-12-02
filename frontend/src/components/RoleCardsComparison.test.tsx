@@ -72,7 +72,7 @@ describe('RoleCardsComparison', () => {
       sampleProfiles[0],
       sampleProfiles[1],
       sampleProfiles[2],
-      { ...sampleProfiles[0], role_id: 'extra' as any, name: 'Backend Extra Profile' },
+      { ...sampleProfiles[0], role_id: 'extra' as unknown as RoleProfileDefinition['role_id'], name: 'Backend Extra Profile' },
     ]
 
     render(
@@ -98,7 +98,7 @@ describe('RoleCardsComparison', () => {
   })
 
   it('renders error and empty states', async () => {
-    const { rerender } = render(
+    render(
       <RoleCardsComparison
         accessToken="token-test"
         loadProfiles={vi.fn().mockRejectedValue(new Error('Fallo al cargar perfiles'))}
