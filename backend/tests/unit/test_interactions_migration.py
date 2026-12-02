@@ -8,7 +8,10 @@ is visible. This file keeps the cheap checks that run on every local pytest run.
 from pathlib import Path
 
 from alembic.config import Config
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from alembic.script import Script, ScriptDirectory
+from sqlalchemy import create_engine, text
 
 from skillmatch.modules.audit import AuditAction, AuditResourceType
 from skillmatch.modules.interactions import InterestActor, InterestState, MatchState
@@ -17,6 +20,7 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 INTERACTIONS_REVISION = "f6a7b8c9d0e1"
 PREVIOUS_REVISION = "e5f6a7b8c9d0"
 WIDENING_REVISION = "a7b8c9d0e1f2"
+CONTACT_RELEASE_REVISION = "c7d8e9f0a1b2"
 
 
 def _script_directory() -> ScriptDirectory:
@@ -33,8 +37,47 @@ def test_the_interactions_migration_is_chained_on_the_outbox_migration() -> None
     assert _interactions_revision().down_revision == PREVIOUS_REVISION
 
 
-def test_the_widening_revision_is_the_single_head() -> None:
-    assert _script_directory().get_heads() == [WIDENING_REVISION]
+def test_the_contact_release_revision_is_the_single_head() -> None:
+    assert _script_directory().get_heads() == [CONTACT_RELEASE_REVISION]
+
+
+def test_contact_release_migration_follows_the_audit_vocabulary_revision() -> None:
+    revision = _script_directory().get_revision(CONTACT_RELEASE_REVISION)
+    assert isinstance(revision, Script)
+
+    assert revision.down_revision == WIDENING_REVISION
+
+
+def test_contact_release_migration_hides_existing_active_match_contacts() -> None:
+    revision = _script_directory().get_revision(CONTACT_RELEASE_REVISION)
+    assert isinstance(revision, Script)
+    engine = create_engine("sqlite://")
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TABLE mutual_matches (state TEXT NOT NULL, contact_released BOOLEAN NOT NULL)"
+        )
+        connection.execute(
+            text("INSERT INTO mutual_matches VALUES (:state, :released)"),
+            [
+                {"state": "active", "released": True},
+                {"state": "closed", "released": False},
+            ],
+        )
+        with Operations.context(MigrationContext.configure(connection)):
+            revision.module.upgrade()
+        assert (
+            connection.execute(
+                text("SELECT contact_released FROM mutual_matches WHERE state = 'active'")
+            ).scalar_one()
+            == 0
+        )
+        assert (
+            connection.execute(
+                text("SELECT contact_released FROM mutual_matches WHERE state = 'closed'")
+            ).scalar_one()
+            == 0
+        )
 
 
 def test_the_widening_revision_is_chained_on_the_interactions_migration() -> None:

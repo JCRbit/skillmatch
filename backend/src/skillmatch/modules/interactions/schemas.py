@@ -74,10 +74,10 @@ class ContactRead(BaseModel):
 
 
 class MatchRead(BaseModel):
-    """A mutual match and, when it is released, the other party's contact.
+    """A mutual match and, after candidate permission, the other party's contact.
 
-    ``contact`` is ``null`` while the match is closed: withdrawing an interest closes the match
-    and takes the contact away at the same time, in the same transaction.
+    ``contact`` is ``null`` until the candidate releases it for this active match. Withdrawing an
+    interest closes the match and takes the contact away at the same time, in the same transaction.
     """
 
     id: int
@@ -109,8 +109,8 @@ class MatchRead(BaseModel):
 class InterestResponse(BaseModel):
     """What the API returns after expressing or withdrawing interest.
 
-    ``match`` is ``null`` while only one side has expressed interest, which is the whole point of
-    the flow: one interest never creates a match and never releases anything.
+    ``match`` is ``null`` while only one side has expressed interest. A mutual match still does not
+    release contact until the candidate explicitly authorizes it.
     """
 
     interest: InterestRead

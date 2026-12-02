@@ -27,6 +27,10 @@ import {
   type CandidateProfile,
   type CandidateSkill,
 } from '../api/candidates'
+import {
+  listCandidateMatches,
+  releaseMatchContact,
+} from '../api/interactions'
 import { useAuth } from '../context/useAuth'
 import { TalentDashboardPage } from './TalentDashboardPage'
 
@@ -52,6 +56,11 @@ vi.mock('../api/candidates', async (importOriginal) => {
     updateCandidateVisibility: vi.fn(),
   }
 })
+
+vi.mock('../api/interactions', () => ({
+  listCandidateMatches: vi.fn(),
+  releaseMatchContact: vi.fn(),
+}))
 
 vi.mock('../context/useAuth', () => ({
   useAuth: vi.fn(),
@@ -85,6 +94,17 @@ const skill: CandidateSkill = {
 }
 
 const accessToken = 'token-de-prueba'
+const pendingMatch = {
+  id: 8,
+  candidate_id: 3,
+  company_id: 4,
+  vacancy_id: 12,
+  state: 'active' as const,
+  contact_released: false,
+  created_at: '2026-12-01T10:00:00Z',
+  closed_at: null,
+  contact: null,
+}
 
 afterEach(() => {
   cleanup()
@@ -109,8 +129,11 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(updateCandidateSkill).mockReset()
     vi.mocked(deleteCandidateSkill).mockReset()
     vi.mocked(updateCandidateVisibility).mockReset()
+    vi.mocked(listCandidateMatches).mockReset()
+    vi.mocked(releaseMatchContact).mockReset()
 
     vi.mocked(listCandidateSkills).mockResolvedValue([])
+    vi.mocked(listCandidateMatches).mockResolvedValue([])
   })
 
   it('muestra el formulario de creación cuando el perfil todavía no existe', async () => {
@@ -491,5 +514,54 @@ describe('TalentDashboardPage (F-02)', () => {
     expect(
       await screen.findByRole('link', { name: /mis proyectos y evidencias/i }),
     ).toHaveAttribute('href', '/talento/proyectos')
+  })
+
+  it('permite autorizar explícitamente el contacto para un match mutuo', async () => {
+    const user = userEvent.setup()
+
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No existe el perfil', 404),
+    )
+    vi.mocked(listCandidateMatches).mockResolvedValue([pendingMatch])
+    vi.mocked(releaseMatchContact).mockResolvedValue({
+      ...pendingMatch,
+      contact_released: true,
+      contact: {
+        name: 'SkillMatch Labs',
+        email: 'team@example.test',
+      },
+    })
+
+    renderTalentDashboard()
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Autorizar compartir mi contacto',
+      }),
+    )
+
+    expect(
+      await screen.findByRole('link', { name: 'team@example.test' }),
+    ).toBeInTheDocument()
+
+    expect(releaseMatchContact).toHaveBeenCalledWith(
+      accessToken,
+      pendingMatch.id,
+    )
+  })
+
+  it('no muestra el contacto antes de que el candidato dé permiso', async () => {
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No existe el perfil', 404),
+    )
+    vi.mocked(listCandidateMatches).mockResolvedValue([pendingMatch])
+
+    renderTalentDashboard()
+
+    expect(
+      await screen.findByText(/Hay interés mutuo/),
+    ).toBeInTheDocument()
+
+    expect(screen.queryByText('team@example.test')).not.toBeInTheDocument()
   })
 })
