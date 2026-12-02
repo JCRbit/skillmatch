@@ -212,6 +212,12 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Frontend - verify generated API types
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        working-directory: frontend
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/api/schema.d.ts
       - name: Frontend · lint
         if: ${{ hashFiles('frontend/package.json') != '' }}
         working-directory: frontend
@@ -403,6 +409,7 @@ jobs:
         if: ${{ hashFiles('backend/pyproject.toml') != '' }}
         uses: astral-sh/setup-uv@v7
         with:
+          version: "0.13.9"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 

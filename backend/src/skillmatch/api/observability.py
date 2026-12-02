@@ -18,7 +18,10 @@ from starlette.types import ASGIApp
 
 from skillmatch import __version__
 from skillmatch.api.deps import SessionDep, SettingsDep
+from skillmatch.core.config import Settings
+from skillmatch.core.errors import RateLimitedError, rate_limited_response
 from skillmatch.core.logging import REQUEST_ID_HEADER, get_logger, request_id_var
+from skillmatch.core.rate_limit import RateLimiter, rules_for_path
 
 logger = get_logger(__name__)
 
@@ -67,6 +70,88 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
             request_id_var.reset(token)
         response.headers[REQUEST_ID_HEADER] = request_id
         return response
+
+
+LOGIN_PATH = "/auth/login"
+REGISTER_PATH = "/auth/register"
+WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def _limits(settings: Settings) -> dict[str, int]:
+    """Return the per-path limit the settings configure.
+
+    Args:
+        settings: Application settings holding the configured ceilings.
+
+    Returns:
+        Mapping of path suffix to requests allowed per window. The most specific rule wins
+        because :func:`rules_for_path` matches suffixes and the login and register paths are
+        checked before the generic write limit.
+    """
+    return {
+        LOGIN_PATH: settings.rate_limit_login_per_window,
+        REGISTER_PATH: settings.rate_limit_register_per_window,
+    }
+
+
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    """Refuse write requests that exceed the configured window (NFR-005).
+
+    Reads are not limited: they are cheap, cacheable and already scoped to the caller. Writes are,
+    because each one reaches the database and the authentication routes can be guessed at.
+
+    The client address comes from the transport, never from a header the caller controls: a
+    spoofable ``X-Forwarded-For`` would make the limit trivial to bypass. Behind a proxy that
+    terminates TLS, the proxy must be the one that applies the limit.
+    """
+
+    def __init__(self, app: ASGIApp, *, settings: Settings, limiter: RateLimiter) -> None:
+        """Wrap the ASGI application.
+
+        Args:
+            app: The application to wrap.
+            settings: Application settings holding the configured ceilings.
+            limiter: Counter shared by every request of this process.
+        """
+        super().__init__(app)
+        self._settings = settings
+        self._limiter = limiter
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """Count the request and refuse it when the window is exhausted.
+
+        Args:
+            request: Incoming request.
+            call_next: The rest of the middleware stack and the endpoint.
+
+        Returns:
+            The endpoint response, or a problem-details ``429`` carrying ``Retry-After``.
+
+        Raises:
+            RateLimitedError: The caller exceeded the limit of this window.
+        """
+        if request.method not in WRITE_METHODS:
+            return await call_next(request)
+
+        limit = rules_for_path(_limits(self._settings), request.url.path)
+        if limit is None:
+            limit = self._settings.rate_limit_write_per_window
+        if limit <= 0:
+            return await call_next(request)
+
+        client = request.client.host if request.client else "unknown"
+        retry_after = self._limiter.check(
+            f"{request.method}:{request.url.path}:{client}",
+            limit=limit,
+            window_seconds=self._settings.rate_limit_window_seconds,
+        )
+        if retry_after is not None:
+            logger.warning("Rate limit exceeded")
+            # Answered here and not raised: this middleware runs outside the exception handlers,
+            # so an exception would reach the client as a generic 500.
+            return rate_limited_response(RateLimitedError(retry_after), request.url.path)
+
+        return await call_next(request)
 
 
 class ReadinessCheck(BaseModel):

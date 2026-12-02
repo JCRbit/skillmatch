@@ -111,11 +111,11 @@ Este log es la fuente de verdad de las **decisiones de producto y proceso** (qu�
 
 - **Propuesta v5.0 (§19):** Ambas partes pueden expresar interés; el servidor calcula el match y controla liberación de contacto.
 - **Valida:** Vanessa + Isabela.
-- **Contexto (§5.2, §5.3):** la empresa solicita conversación y el candidato recibe la solicitud y decide si acepta; el contacto se habilita según los permisos del piloto.
+- **Contexto (§5.2, §5.3):** la empresa solicita conversación y el candidato recibe la solicitud y decide si acepta; el contacto se habilita según los permisos del piloto. Para F-09 (#62), ese permiso es una autorización explícita por match tras el interés mutuo.
 - **Alternativas:** se descarta el contacto directo o unidireccional (empresa → candidato) y la liberación automática de datos de contacto.
 - **Implicación en el repo:** coherente con los principios 3 y 4 del [`PROJECT_CHARTER.md`](PROJECT_CHARTER.md) y con `FR-011`/`FR-013` de [`REQUIREMENTS.md`](REQUIREMENTS.md). Concreta la regla de [`AGENTS.md`](../AGENTS.md): "el contacto se revela sólo tras interés mutuo verificado por servidor".
 - **Impacto si no se decide:** se implementa un flujo de contacto sin verificación de doble interés, que es el riesgo de privacidad más alto del producto.
-- **Estado:** DECISION_APPROVED · 20/11/2026 · Responsable: Vanessa (PO) · Evidencia: issues [B-07], [F-06] y [F-09] (interés mutuo y liberación controlada en servidor).
+- **Estado:** DECISION_APPROVED · 20/11/2026 · Responsable: Vanessa (PO) · Evidencia: issues [B-07], [F-06] y [F-09] (#62: el candidato decide; autorización explícita por match).
 
 ### `D-08` — Selección tecnológica
 

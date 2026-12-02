@@ -25,7 +25,7 @@ export function CandidateOpportunitiesBoard({
       .then((items) => {
         if (!active) return
         setError(null)
-        setVacancies(items.filter((item) => item.status === 'open' || item.status === 'draft'))
+        setVacancies(items.filter((item) => item.status === 'open'))
       })
       .catch((err: unknown) => {
         if (!active) return
@@ -51,11 +51,13 @@ export function CandidateOpportunitiesBoard({
     const isInterested = interestedIds.includes(vacancy.id)
     if (isInterested) {
       setInterestedIds((prev) => prev.filter((id) => id !== vacancy.id))
-      setStatusFeedback(`Has retirado tu interés en "${vacancy.title}".`)
+      setStatusFeedback(
+        Has retirado tu marca de interés local en "".,
+      )
     } else {
       setInterestedIds((prev) => [...prev, vacancy.id])
       setStatusFeedback(
-        `Has expresado tu interés en "${vacancy.title}". Tu contacto se mantiene protegido hasta interés mutuo verificado.`,
+        Has marcado interés local en "". Tu contacto permanece privado hasta un match mutuo verificado en servidor.,
       )
     }
   }
@@ -66,8 +68,8 @@ export function CandidateOpportunitiesBoard({
         <div>
           <h2>Oportunidades disponibles</h2>
           <p className="muted">
-            Revisa vacantes y requisitos de competencia. Expresar interés no implica decisión
-            automática ni expone tus datos personales antes de un interés mutuo verificado.
+            Revisa vacantes y requisitos de competencia. Marcar interés en esta vista no implica decisión
+            automática ni expone tus datos personales.
           </p>
         </div>
 
@@ -140,7 +142,7 @@ export function CandidateOpportunitiesBoard({
                     aria-pressed={isInterested}
                     onClick={() => toggleInterest(vacancy)}
                   >
-                    {isInterested ? 'Retirar interés' : 'Expresar interés'}
+                    {isInterested ? Retirar interés : Expresar interés}
                   </button>
                 </div>
               </article>
