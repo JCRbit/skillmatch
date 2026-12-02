@@ -34,7 +34,13 @@ from skillmatch.modules.interview import (
     ReviewPendingError,
     UnsupportedRoleError,
 )
-from skillmatch.modules.interview.feedback import MIN_ANSWER_LENGTH, FeedbackKind, build_feedback
+from skillmatch.modules.interview.feedback import (
+    CLAIM_ATTRIBUTION,
+    CLAIM_VERIFICATION,
+    MIN_ANSWER_LENGTH,
+    FeedbackKind,
+    build_feedback,
+)
 from skillmatch.modules.interview.questions import UnknownRoleError, prepare_questions
 from skillmatch.modules.role_profiles import (
     ReferenceCompetency,
@@ -132,6 +138,32 @@ def test_a_substantive_answer_becomes_a_claim_quoting_the_candidate() -> None:
     assert first.skill in feedback.covered_skills
 
 
+def test_a_claim_is_written_as_a_statement_by_the_candidate_not_as_a_fact() -> None:
+    question_set = _question_set()
+    first = question_set.questions[0]
+
+    feedback = build_feedback(question_set, {first.question_id: LONG_ANSWER})
+
+    claim = next(item for item in feedback.claims if item.skill == first.skill)
+    assert claim.text.startswith(CLAIM_ATTRIBUTION)
+    assert first.skill in claim.text
+    assert claim.text.endswith(f"({CLAIM_VERIFICATION}).")
+    assert claim.verified is False
+
+
+def test_no_claim_of_a_full_run_is_presented_as_verified() -> None:
+    state = _interview_state()
+
+    final = LangGraphInterviewFlow().run(state, approved=True)
+
+    assert final.feedback is not None
+    assert final.feedback.claims
+    assert all(item.verified is False for item in final.feedback.claims)
+    assert all(item.kind is FeedbackKind.CLAIM for item in final.feedback.claims)
+    # The verification is the reviewer's job: the flow states it, it does not do it.
+    assert all(CLAIM_VERIFICATION in item.text for item in final.feedback.claims)
+
+
 def test_a_short_answer_becomes_a_suggestion_and_never_a_claim() -> None:
     question_set = _question_set()
     first = question_set.questions[0]
@@ -175,7 +207,12 @@ def test_a_very_long_answer_is_quoted_shortened_but_kept_whole_as_evidence() -> 
     feedback = build_feedback(question_set, {first.question_id: long_text})
 
     claim = next(item for item in feedback.claims if item.skill == first.skill)
-    assert len(claim.text) <= 161
+    # The line is attributed and names what would verify it; the quote inside stays bounded.
+    prefix = f"{CLAIM_ATTRIBUTION} sobre «{first.skill}»: "
+    suffix = f" ({CLAIM_VERIFICATION})."
+    assert claim.text.startswith(prefix)
+    assert claim.text.endswith(suffix)
+    assert len(claim.text.removeprefix(prefix).removesuffix(suffix)) <= 161
     assert claim.evidence == long_text
 
 
@@ -187,7 +224,7 @@ def test_a_single_long_word_is_cut_without_a_boundary() -> None:
     feedback = build_feedback(question_set, {first.question_id: single_word})
 
     claim = next(item for item in feedback.claims if item.skill == first.skill)
-    assert claim.text == "x" * 160 + "…"
+    assert "x" * 160 + "…" in claim.text
 
 
 def test_the_minimum_answer_length_is_the_threshold() -> None:

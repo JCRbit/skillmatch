@@ -6,7 +6,9 @@ There are two things in a feedback and they are never the same thing:
 
 * A **claim** is what the candidate said about themselves, quoted and attributed to their own
   answer. It is not a verified fact: nothing in this flow checks that a candidate really did what
-  they describe, so calling it a fact would assert more than the system knows.
+  they describe, so calling it a fact would assert more than the system knows. The line is written
+  as an attributed statement ("the candidate states…") and names what would verify it, so a reader
+  cannot take it for a checked fact.
 * A **suggestion** is advice, and it is labelled as advice. It carries no evidence by
   construction, because it reports nothing the candidate said.
 
@@ -30,6 +32,16 @@ from skillmatch.modules.interview.questions import Question, QuestionSet
 MIN_ANSWER_LENGTH: Final = 40
 """Answers shorter than this cannot be quoted as evidence of anything."""
 
+CLAIM_ATTRIBUTION: Final = "El candidato afirma"
+"""Prefix of every claim line.
+
+A claim reports what the candidate said, so it is written as an attributed statement and never as
+an established fact: nothing in this flow verifies it.
+"""
+
+CLAIM_VERIFICATION: Final = "Requiere verificación de la persona revisora"
+"""Suffix of every claim line: what would turn the statement into a checked fact."""
+
 
 class FeedbackKind(StrEnum):
     """Whether a line of feedback reports something the candidate claimed or proposes something."""
@@ -49,12 +61,16 @@ class FeedbackItem:
         evidence: For a claim, the candidate's own words it comes from. They are a quote, not a
             verification: nothing here checks that the claim is true. Empty for a suggestion,
             which has no evidence by definition.
+        verified: Always false for a claim. No node of this flow checks a statement, so the flag
+            exists to make that explicit in the result instead of leaving it to the reader; a
+            suggestion has nothing to verify and keeps the default.
     """
 
     kind: FeedbackKind
     text: str
     skill: str | None = None
     evidence: str = ""
+    verified: bool = False
 
 
 @dataclass(frozen=True)
@@ -120,7 +136,7 @@ def build_feedback(
             claims.append(
                 FeedbackItem(
                     kind=FeedbackKind.CLAIM,
-                    text=_shorten(answer),
+                    text=_claim_line(question.skill, answer),
                     skill=question.skill,
                     evidence=answer,
                 )
@@ -149,6 +165,11 @@ def build_feedback(
     )
 
 
+def _claim_line(skill: str, answer: str) -> str:
+    """Return the claim as an attributed statement, never as a verified fact."""
+    return f"{CLAIM_ATTRIBUTION} sobre «{skill}»: {_shorten(answer)} ({CLAIM_VERIFICATION})."
+
+
 def _suggestion_for(question: Question) -> str:
     """Return the advice for a skill that got no substantive answer."""
     return (
@@ -158,6 +179,8 @@ def _suggestion_for(question: Question) -> str:
 
 
 __all__: tuple[str, ...] = (
+    "CLAIM_ATTRIBUTION",
+    "CLAIM_VERIFICATION",
     "MIN_ANSWER_LENGTH",
     "Feedback",
     "FeedbackItem",

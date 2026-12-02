@@ -31,7 +31,7 @@ get_context ──▶ prepare_questions ──▶ collect_answers ──▶ gene
 | `get_context` | Etiqueta las fuentes que el resultado va a citar: perfiles de rol versionados y taxonomía de skills. No recupera documentos ni autoriza nada. | `context_labels`, `tenant_id` (informativo) |
 | `prepare_questions` | Construye las preguntas a partir de las skills esenciales del perfil de rol pedido. | `question_set` (preguntas, versión del perfil, versión de la taxonomía) |
 | `collect_answers` | Guarda las respuestas y detecta las que intentan que el asistente decida por una persona. | `answers`, `incidents` |
-| `generate_feedback` | Separa lo que el candidato afirma de sí mismo (afirmaciones sin verificar) de lo que conviene preparar (sugerencias). | `feedback` |
+| `generate_feedback` | Separa lo que el candidato afirma de sí mismo (afirmaciones sin verificar) de lo que conviene preparar (sugerencias). | `feedback` (`claims` sin verificar, `verified=False`) |
 | `human_review` | Registra la decisión de una persona sobre el borrador. Sin aprobación, el flujo se detiene aquí. | `reviewed` |
 | `save_result` | Acepta el resultado. Se niega si no hubo revisión humana. No persiste nada: la tabla y su migración son de otra tarea. | `result_accepted` |
 | `error_handling` | Anota el fallo sin descartar lo recogido hasta ese momento. | `incidents`, `node` |
@@ -50,6 +50,9 @@ El feedback no es un párrafo mezclado: son dos listas de tipos distintos.
   respuesta tiene sustancia (≥ 40 caracteres). **No se presenta como hecho verificado**: el flujo
   no comprueba que el candidato hiciera lo que describe, así que llamarlo hecho afirmaría más de
   lo que el sistema sabe. Lo que se registra es la cita, no su veracidad.
+  Por eso la línea se escribe siempre como declaración atribuida —`El candidato afirma sobre
+  «sql»: … (Requiere verificación de la persona revisora).`— y `FeedbackItem.verified` vale
+  siempre `False` en las afirmaciones: el resultado dice por sí mismo que nada se ha comprobado.
 - **Sugerencia** (`FeedbackKind.SUGGESTION`): consejo de preparación. Su `evidence` está vacía por
   construcción: un consejo no tiene cita porque nadie lo dijo.
 
@@ -119,10 +122,11 @@ Tres decisiones que importan para revisarlo:
 
 ## Pruebas
 
-`backend/tests/unit/test_interview_flow.py` (43 pruebas) cubre: el orden del grafo, la
+`backend/tests/unit/test_interview_flow.py` (45 pruebas) cubre: el orden del grafo, la
 procedencia y el determinismo de las preguntas, la separación entre afirmaciones del candidato y
-sugerencias, la cita acortada con evidencia íntegra, el umbral de sustancia, la puerta de revisión
-humana, los errores, la manipulación, la inmutabilidad del estado y la equivalencia de los dos
-ejecutores (LangGraph y bucle plano) sobre la misma entrada.
+sugerencias (incluida su redacción atribuida y su `verified=False`), la cita acortada con
+evidencia íntegra, el umbral de sustancia, la puerta de revisión humana, los errores, la
+manipulación, la inmutabilidad del estado y la equivalencia de los dos ejecutores (LangGraph y
+bucle plano) sobre la misma entrada.
 
 Se ejecutan sin red, sin base de datos y sin modelo, en menos de un segundo.
