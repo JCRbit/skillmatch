@@ -70,11 +70,9 @@ def limited_settings() -> Settings:
 def limited_client(
     limited_settings: Settings,
     limiter: FixedWindowRateLimiter,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[TestClient]:
     """Client of an application whose limiter is driven by the test's clock."""
-    monkeypatch.setattr("skillmatch.app.get_rate_limiter", lambda: limiter)
-    app = create_app(limited_settings)
+    app = create_app(limited_settings, rate_limiter=limiter)
     with TestClient(app) as client:
         yield client
 

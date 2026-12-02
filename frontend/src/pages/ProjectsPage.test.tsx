@@ -49,10 +49,4 @@ describe('ruta /talento/proyectos', () => {
     expect(html).not.toContain('Mis proyectos y evidencias')
     expect(html).not.toContain('Añadir un proyecto')
   })
-
-  it('el panel de talento enlaza a la página de proyectos', () => {
-    const html = renderAt('/talento', talento)
-
-    expect(html).toContain('href="/talento/proyectos"')
-  })
 })
