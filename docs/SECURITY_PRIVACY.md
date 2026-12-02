@@ -14,6 +14,7 @@ For each field/document, record purpose, source, legal basis/consent process, ro
 - Server-side authorization, tenant isolation, rate limits, upload size/type limits, parser sandboxing/timeouts and safe file names.
 - Protect against SSRF, SQL injection, XSS, CSRF where applicable, broken access control, insecure redirects, path traversal and malicious file uploads.
 - Validate GitHub/repository URLs and prevent server-side requests to internal/private network targets; prefer API client with allowlisted hosts.
+- S-09 implementation: POST /api/v1/candidates/me/projects/github/preview accepts only an HTTPS URL for one repository on github.com, then requests public metadata from the fixed api.github.com host. It does not follow redirects, send credentials, clone repositories, read source files, create projects, or infer skills. Requests time out after three seconds and responses are capped at 256 KB. Missing/private repositories, rate limits and connection failures return a preview marked unavailable with manual entry still enabled. The candidate's existing manual project endpoint remains independent. Treat returned repository names, descriptions and topics as untrusted display text.
 - Structured logs must redact email, phone, CV text, tokens, cookies, personal prompts and content fields.
 - Backups encrypted; restoration drills; define deletion's treatment of backups and legal obligations.
 - Retention job for expired CVs, derived text/embeddings, temporary artifacts and candidate exports.
