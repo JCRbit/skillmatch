@@ -338,10 +338,14 @@ def test_pending_evidence_removed_when_no_longer_detected(
     evidences = account_client.get(evidences_url, headers=ana).json()
     python_ev = next(e for e in evidences if e["canonical_id"] == "python")
     fastapi_ev = next(e for e in evidences if e["canonical_id"] == "fastapi")
+    docker_ev = next(e for e in evidences if e["canonical_id"] == "docker")
+    postgresql_ev = next(e for e in evidences if e["canonical_id"] == "postgresql")
     assert python_ev["status"] == "proposed"
     assert fastapi_ev["status"] == "proposed"
+    assert docker_ev["status"] == "proposed"
+    assert postgresql_ev["status"] == "proposed"
 
-    # Confirm FastAPI so it is preserved even if no longer detected.
+    # Confirm FastAPI: reviewed evidence preserved even if no longer detected.
     confirmed = account_client.patch(
         f"{evidences_url}/{fastapi_ev['id']}",
         json={"action": "confirm"},
@@ -349,12 +353,31 @@ def test_pending_evidence_removed_when_no_longer_detected(
     )
     assert confirmed.status_code == 200, confirmed.text
 
-    # Remove Python/FastAPI from text and stack; keep PostgreSQL.
+    # Correct Docker -> Redis: corrected evidence preserved even if no longer detected.
+    corrected = account_client.patch(
+        f"{evidences_url}/{docker_ev['id']}",
+        json={"action": "correct", "canonical_id": "redis"},
+        headers=ana,
+    )
+    assert corrected.status_code == 200, corrected.text
+    assert corrected.json()["canonical_id"] == "redis"
+    assert corrected.json()["status"] == "corrected"
+
+    # Withdraw PostgreSQL: withdrawn evidence preserved even if no longer detected.
+    withdrawn = account_client.patch(
+        f"{evidences_url}/{postgresql_ev['id']}",
+        json={"action": "withdraw"},
+        headers=ana,
+    )
+    assert withdrawn.status_code == 200, withdrawn.text
+    assert withdrawn.json()["status"] == "withdrawn"
+
+    # Remove all previously detected skills from text/stack; detect a different one.
     updated = account_client.patch(
         f"{PROJECTS}/{project_id}",
         json={
-            "description": "Construí una API usando PostgreSQL y Docker.",
-            "stack": ["PostgreSQL", "Docker"],
+            "description": "Construí una interfaz web con React.",
+            "stack": ["React"],
         },
         headers=ana,
     )
@@ -364,6 +387,10 @@ def test_pending_evidence_removed_when_no_longer_detected(
     by_id = {e["canonical_id"]: e for e in evidences_after}
 
     assert "python" not in by_id  # stale proposed evidence removed
-    assert "fastapi" in by_id  # reviewed evidence preserved
+    assert "fastapi" in by_id
     assert by_id["fastapi"]["status"] == "confirmed"
+    assert "redis" in by_id
+    assert by_id["redis"]["status"] == "corrected"
     assert "postgresql" in by_id
+    assert by_id["postgresql"]["status"] == "withdrawn"
+    assert "react" in by_id

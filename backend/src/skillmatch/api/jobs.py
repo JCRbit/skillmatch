@@ -24,7 +24,11 @@ def get_vacancy_service(session: SessionDep) -> VacancyService:
 VacancyServiceDep = Annotated[VacancyService, Depends(get_vacancy_service)]
 
 
-@router.get("", summary="List my company vacancies", responses=problem_responses(401, 403, 404))
+@router.get(
+    "",
+    summary="List my company vacancies",
+    responses=problem_responses(401, 403, 404, 429),
+)
 async def list_vacancies(
     current_user: CompanyUserDep, service: VacancyServiceDep
 ) -> list[VacancyRead]:
@@ -37,7 +41,7 @@ async def list_vacancies(
     "",
     status_code=status.HTTP_201_CREATED,
     summary="Create a vacancy",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def create_vacancy(
     body: VacancyCreate, current_user: CompanyUserDep, service: VacancyServiceDep
@@ -50,7 +54,7 @@ async def create_vacancy(
 @router.get(
     "/{vacancy_id}",
     summary="Read one of my vacancies",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def read_vacancy(
     vacancy_id: VacancyIdPath, current_user: CompanyUserDep, service: VacancyServiceDep
@@ -65,7 +69,7 @@ async def read_vacancy(
 @router.patch(
     "/{vacancy_id}",
     summary="Update one of my vacancies",
-    responses=problem_responses(401, 403, 404, 422),
+    responses=problem_responses(401, 403, 404, 422, 429),
 )
 async def update_vacancy(
     vacancy_id: VacancyIdPath,
@@ -84,7 +88,7 @@ async def update_vacancy(
     "/{vacancy_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete one of my vacancies",
-    responses=problem_responses(401, 403, 404),
+    responses=problem_responses(401, 403, 404, 429),
 )
 async def delete_vacancy(
     vacancy_id: VacancyIdPath, current_user: CompanyUserDep, service: VacancyServiceDep

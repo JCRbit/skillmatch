@@ -80,6 +80,7 @@ SAFE_MESSAGES: Final[frozenset[str]] = frozenset(
     {
         "readiness check passed",
         "readiness check failed",
+        "Rate limit exceeded",
         "Login refused: SKILLMATCH_AUTH_SERVICE_SECRET is not configured.",
         "Unhandled error while processing %s %s",
     }
