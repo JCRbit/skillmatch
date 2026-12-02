@@ -4,14 +4,16 @@
 > Regla: 3 corridas **consecutivas** sin fallo. Si una falla, se corrige y se reinicia el conteo.
 
 ## Preflight (antes de corrida 1)
-- [ ] `git rev-parse --short HEAD` registrado: `______`
-- [ ] `.env` configurado (sin secretos en evidencia)
-- [ ] `docker compose up --build -d`
-- [ ] `docker compose ps` (api/postgres/lifecycle healthy/up)
-- [ ] `docker compose exec api alembic upgrade head` OK
-- [ ] Seed sintético aplicado (dataset/version): `______`
-- [ ] `/health`, `/ready`, `/version` OK
+- [x] `git rev-parse --short HEAD` registrado: `704fa4e` (rama PR #163; stack corriendo con imagen previa, ver nota)
+- [x] `.env` configurado (sin secretos en evidencia)
+- [x] `docker compose up --build -d` (stack ya arriba/healthy al verificar)
+- [x] `docker compose ps` (api/postgres/lifecycle healthy/up) - verificado 2026-12-02T12:44:05+01:00
+- [x] `docker compose exec api alembic upgrade head` OK (`a7b8c9d0e1f2 head`)
+- [x] Seed sintético aplicado (dataset/version): `v1` dry-run+apply OK (users/profiles/skills skipped=existentes; companies/vacancies/projects pending por modelo no persistido en main)
+- [x] `/health`, `/ready`, `/version` OK
 - [ ] Navegador limpio / sesión privada
+
+> Nota smoke 2026-12-02: preflight técnico verificado localmente. Faltan las **3 corridas E2E manuales consecutivas** en navegador (pasos 1-7) con evidencia para cerrar #92.
 
 ## Flujo E2E mínimo por corrida
 Marcar PASS/FAIL y adjuntar evidencia (captura/log con timestamp).
