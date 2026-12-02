@@ -58,7 +58,8 @@ describe('App shell y rutas protegidas', () => {
       role: 'talento',
     })
 
-    expect(html).toContain('Panel del Talento')
+    expect(html).toContain('Panel Talento')
+    expect(html).toContain('Cargando tu perfil...')
     expect(html).toContain('ana@talento.es')
   })
 

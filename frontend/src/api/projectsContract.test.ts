@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   EVIDENCE_ACTIONS,
@@ -46,7 +46,7 @@ interface OpenApi {
 
 const spec = JSON.parse(
   readFileSync(
-    fileURLToPath(new URL('../../../backend/openapi.json', import.meta.url)),
+    resolve(process.cwd(), '../backend/openapi.json'),
     'utf8',
   ).replace(/^\uFEFF/, ''),
 ) as OpenApi
