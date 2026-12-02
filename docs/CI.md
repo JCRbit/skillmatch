@@ -16,10 +16,11 @@ required check **`CI · gate`** is green; that check succeeds only if every job 
 | `Database · migrations on a temporary database` | `alembic upgrade head`, `downgrade base`, `upgrade head` and `alembic check` on a throwaway PostgreSQL | see below |
 | `Infra · compose config and image build` | `docker compose config` is valid; the API development image builds; the API **production** image builds and passes `scripts/smoke_test_image.sh` | `docker compose config -q && docker compose build api`, then the production commands below |
 | `Contract · compatibilidad` | `backend/openapi.json` is not stale; the published contract (`docs/api/openapi-v1.json`) loses nothing a consumer relies on; the mocks in `docs/api/examples/` follow it (`C-01`) | see below |
+| `E2E · camino feliz candidato y empresa` | Playwright drives both authenticated dashboards against a fresh PostgreSQL database and verifies contact remains private until candidate approval | see below |
 | `CI · gate` | Aggregates all of the above; the only check that needs to be required | — |
 
-Jobs whose code does not exist yet (frontend, Alembic, compose) print a `notice` annotation and skip
-their steps, so a skipped step is always visible in the run summary instead of passing silently.
+Jobs whose required components are not configured print a `notice` annotation and skip their
+steps, so a skipped step is always visible in the run summary instead of passing silently.
 
 ### Local equivalents
 
@@ -52,6 +53,10 @@ uvx pip-audit --strict --no-deps --disable-pip --requirement /tmp/requirements.t
 npm ci && npm run lint && npm run typecheck --if-present && npm test && npm run build
 npm audit --omit=dev --audit-level=high
 
+# Browser journey (from frontend/, with a fresh PostgreSQL DB and API on :8000)
+npx playwright install chromium
+npm run test:e2e
+
 # Production image (from the repository root; needs Docker and curl)
 docker build backend --target production --build-arg GIT_SHA="$(git rev-parse HEAD)" --tag skillmatch-api:local
 bash scripts/smoke_test_image.sh skillmatch-api:local "$(git rev-parse HEAD)"
@@ -61,6 +66,11 @@ export SKILLMATCH_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432
 uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head
 uv run alembic check
 ```
+
+The E2E scenario creates only synthetic accounts and interests through the API, then publishes the
+vacancy in the company dashboard. Its database must be empty: the first profile gets the first
+profile id, because self-profile responses intentionally do not expose internal candidate
+identifiers. CI provides a fresh, isolated PostgreSQL service.
 
 ## Contracts with other tasks
 
