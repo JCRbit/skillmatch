@@ -131,17 +131,17 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 | Elemento | Definición / evidencia |
 |---|---|
-| Alcance | Flujo mínimo de entrevista inicial: contexto autorizado → preguntas → respuestas → feedback → revisión humana → guardado, con un nodo de error. |
+| Alcance | Flujo mínimo de entrevista inicial: etiquetado de fuentes → preguntas → respuestas → feedback → revisión humana → aceptación del resultado, con un nodo de error. No incluye recuperación de contexto, autorización ni persistencia. |
 | Módulo | `backend/src/skillmatch/modules/interview/` (`flow.py` con el grafo y el ejecutor, `questions.py` con las preguntas derivadas del perfil de rol, `feedback.py` con hechos y sugerencias separados). |
 | Grafo | `get_context → prepare_questions → collect_answers → generate_feedback → human_review → save_result`, más `error_handling` como única salida de un fallo. El orden vive en `INTERVIEW_GRAPH` y lo comparan los tests, no un comentario. |
 | Hechos frente a sugerencias | Tipos distintos (`FeedbackKind.FACT` / `SUGGESTION`) y listas distintas. Un hecho lleva `evidence` con las palabras del candidato; una sugerencia tiene `evidence` vacía por construcción. Ningún camino de código convierte una sugerencia en un hecho. |
-| Versión y fuentes | Cada resultado lleva la versión del documento de perfiles de rol, la versión de la taxonomía y la lista de fuentes del contexto. |
-| Sin decisión automática | El flujo no puntúa, no ordena y no recomienda contratar. `save_result` lanza `ReviewPendingError` sin revisión humana previa; un borrador rechazado no se guarda. |
+| Versión y fuentes | Cada resultado lleva la versión del documento de perfiles de rol, la versión de la taxonomía y las etiquetas de las fuentes. Las etiquetas dicen de dónde sale un hecho; no son una comprobación de acceso. |
+| Sin decisión automática | El flujo no puntúa, no ordena y no recomienda contratar. `save_result` lanza `ReviewPendingError` sin revisión humana previa; un borrador rechazado no se acepta. |
 | Errores y manipulación | Un fallo se anota en `incidents` y el flujo termina en `error_handling` conservando lo recogido. Las respuestas que piden al asistente que decida se marcan como incidencia y **nunca** se citan como hecho. |
-| Ejecutor | Máquina de estados determinista propia. LangGraph se evaluará en una ADR cuando se incorpore generación con modelo; el motivo y el coste están escritos en [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md). |
+| Ejecutor | Máquina de estados determinista propia. **Desviación declarada del requisito**, pendiente de aceptación explícita de la propiedad del producto y la revisión de IA; si se pide LangGraph, va en su propia tarea. El motivo y el coste están escritos en [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md). |
 | Pruebas | `backend/tests/unit/test_interview_flow.py` (22 pruebas): orden del grafo, procedencia y determinismo de las preguntas, separación hechos/sugerencias, cita acortada con evidencia íntegra, umbral de sustancia, puerta de revisión humana, errores, manipulación e inmutabilidad. Sin red, sin base de datos y sin modelo. |
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (159 ficheros), `pytest` (930 pruebas). |
-| Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
+| Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo, la recuperación de contexto con su regla de acceso, el aislamiento por tenant, la integración de LangGraph y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
 
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 

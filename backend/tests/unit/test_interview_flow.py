@@ -73,7 +73,7 @@ def test_a_full_run_walks_every_node_once_and_saves() -> None:
 
     final = flow.run(InterviewState(role_id=ROLE), approved=True)
 
-    assert final.saved is True
+    assert final.result_accepted is True
     assert final.node is NodeName.SAVE_RESULT
     assert [step.node for step in flow.steps] == [
         NodeName.GET_CONTEXT,
@@ -202,7 +202,7 @@ def test_nothing_is_saved_without_a_human() -> None:
 
     final = flow.run(InterviewState(role_id=ROLE), approved=False)
 
-    assert final.saved is False
+    assert final.result_accepted is False
     assert final.reviewed is False
     assert final.node is NodeName.HUMAN_REVIEW
 
@@ -214,7 +214,7 @@ def test_save_result_refuses_a_draft_that_was_not_reviewed() -> None:
 
     final = flow.run(state, approved=False)
 
-    assert final.saved is False
+    assert final.result_accepted is False
 
 
 def test_a_reviewed_draft_is_saved() -> None:
@@ -223,7 +223,7 @@ def test_a_reviewed_draft_is_saved() -> None:
     final = flow.run(InterviewState(role_id=ROLE), approved=True)
 
     assert final.reviewed is True
-    assert final.saved is True
+    assert final.result_accepted is True
 
 
 # --------------------------------------------------------------------------- errors
@@ -233,7 +233,7 @@ def test_an_unknown_role_ends_in_error_handling() -> None:
     final = flow.run(InterviewState(role_id="no-existe"), approved=True)
 
     assert final.node is NodeName.ERROR_HANDLING
-    assert final.saved is False
+    assert final.result_accepted is False
     assert any("prepare_questions" in incident for incident in final.incidents)
 
 
@@ -289,8 +289,8 @@ def test_a_node_returns_a_new_state_instead_of_mutating_the_old_one() -> None:
 
     after = flow.get_context(before)
 
-    assert before.context_sources == ()
-    assert after.context_sources
+    assert before.context_labels == ()
+    assert after.context_labels
 
 
 def test_the_feedback_is_immutable() -> None:

@@ -1,4 +1,4 @@
-"""The interview graph: six nodes, one error path, and a human before anything is saved (A-03).
+"""The interview graph: six nodes, one error path, and a human before a result is accepted (A-03).
 
 The graph
 ---------
@@ -12,11 +12,22 @@ executor, not another flow.
 
 The two rules the graph enforces
 --------------------------------
-* **Nothing is saved without a human.** ``save_result`` refuses while the review is pending, and
-  refusing is an error, not a silent no-op.
+* **No result is accepted without a human.** ``save_result`` refuses while the review is pending,
+  and refusing is an error, not a silent no-op.
 * **A failed step does not lose the interview.** ``error_handling`` records the incident and keeps
   whatever the previous steps produced, so a candidate never has to start over because one answer
   was empty.
+
+What this module does not do
+----------------------------
+* **It does not persist anything.** ``save_result`` marks the result as accepted in memory; the
+  table and its migration are a separate task, so nothing here survives the process.
+* **It does not retrieve or authorize context.** ``get_context`` labels the sources the feedback
+  cites from; it reads no document and enforces no access rule, and ``tenant_id`` is carried as
+  information only, not as an isolation boundary.
+* **It does not orchestrate with LangGraph.** The executor is a deterministic state machine; see
+  ``docs/INTERVIEW_AGENT_FLOW.md`` for why, and for the open question of when the dependency is
+  worth adding.
 """
 
 from collections.abc import Mapping
@@ -83,7 +94,7 @@ class InterviewError(Exception):
 
 
 class ReviewPendingError(InterviewError):
-    """The result was asked to be saved before a human reviewed it."""
+    """The result was asked to be accepted before a human reviewed it."""
 
 
 class UnsupportedRoleError(InterviewError, ValueError):
@@ -104,25 +115,29 @@ class InterviewState:
 
     Attributes:
         role_id: Role the interview is about.
-        context_sources: Documents the context was read from.
-        tenant_id: Tenant the context belongs to; no chunk of another tenant is ever used.
+        tenant_id: Tenant the interview is filed under. Informational only: this flow reads no
+            document and applies no access rule, so nothing is filtered by it here.
+        context_labels: Labels of the sources the feedback cites. They are set from the role
+            profile and the taxonomy the questions come from, not from a context retrieval, and
+            they grant no access: a label says what a fact came from, not that it was authorized.
         question_set: Questions prepared for the role, once ``prepare_questions`` ran.
         answers: Answer per question id, as collected.
         feedback: Feedback built from the answers, once ``generate_feedback`` ran.
         reviewed: Whether a human approved the result.
-        saved: Whether the result was stored.
+        result_accepted: Whether the reviewed result was accepted. Nothing is persisted: the flag
+            only says the flow let the result through.
         incidents: Errors and attempts at manipulation, in the order they happened.
         node: Node that produced this state.
     """
 
     role_id: str
     tenant_id: str = "local"
-    context_sources: tuple[str, ...] = ()
+    context_labels: tuple[str, ...] = ()
     question_set: QuestionSet | None = None
     answers: Mapping[str, str] = field(default_factory=dict)
     feedback: Feedback | None = None
     reviewed: bool = False
-    saved: bool = False
+    result_accepted: bool = False
     incidents: tuple[str, ...] = ()
     node: NodeName = NodeName.GET_CONTEXT
 
@@ -160,19 +175,24 @@ class InterviewFlow:
 
     # ------------------------------------------------------------------ nodes
     def get_context(self, state: InterviewState) -> InterviewState:
-        """Read the authorized context the interview may use.
+        """Label the sources the interview will cite.
+
+        This node retrieves nothing and authorizes nothing: it records the labels of the versioned
+        documents the questions and the feedback come from, so the result can say what it is based
+        on. Real context retrieval, and the access rule that would filter it, are not part of this
+        task.
 
         Args:
             state: State before the node.
 
         Returns:
-            The state with the sources of the context.
+            The state with the source labels.
         """
-        sources = state.context_sources or (
+        labels = state.context_labels or (
             "role_profiles",
             "skills_taxonomy",
         )
-        return replace(state, context_sources=sources, node=NodeName.GET_CONTEXT)
+        return replace(state, context_labels=labels, node=NodeName.GET_CONTEXT)
 
     def prepare_questions(self, state: InterviewState) -> InterviewState:
         """Prepare the questions from the versioned role profile.
@@ -247,7 +267,7 @@ class InterviewFlow:
         feedback = build_feedback(
             state.question_set,
             clean,
-            sources=state.context_sources,
+            sources=state.context_labels,
         )
         return replace(state, feedback=feedback, node=NodeName.GENERATE_FEEDBACK)
 
@@ -269,22 +289,26 @@ class InterviewFlow:
         return replace(state, reviewed=approved, node=NodeName.HUMAN_REVIEW)
 
     def save_result(self, state: InterviewState) -> InterviewState:
-        """Store the result, which requires a human to have approved it first.
+        """Accept the result, which requires a human to have approved it first.
+
+        It does not persist anything: there is no table for an interview result yet, so the result
+        lives only in the returned state. The node name is the one the issue and the graph use;
+        what it does is gate the result on a human review, not write it.
 
         Args:
             state: State before the node.
 
         Returns:
-            The state, marked saved.
+            The state, marked as accepted.
 
         Raises:
             ReviewPendingError: No human approved the draft.
         """
         if not state.reviewed or state.feedback is None:
             raise ReviewPendingError(
-                NodeName.SAVE_RESULT, "a human must approve the feedback before it is saved"
+                NodeName.SAVE_RESULT, "a human must approve the feedback before it is accepted"
             )
-        return replace(state, saved=True, node=NodeName.SAVE_RESULT)
+        return replace(state, result_accepted=True, node=NodeName.SAVE_RESULT)
 
     def error_handling(self, state: InterviewState, error: InterviewError) -> InterviewState:
         """Record a failure without losing what the run had already produced.
@@ -323,7 +347,7 @@ class InterviewFlow:
             try:
                 if node is NodeName.GET_CONTEXT:
                     current = self.get_context(current)
-                    self.steps.append(InterviewStep(node, "context read"))
+                    self.steps.append(InterviewStep(node, "context labelled"))
                 elif node is NodeName.PREPARE_QUESTIONS:
                     current = self.prepare_questions(current)
                     prepared = current.question_set
@@ -347,7 +371,7 @@ class InterviewFlow:
                         return current
                 elif node is NodeName.SAVE_RESULT:
                     current = self.save_result(current)
-                    self.steps.append(InterviewStep(node, "saved"))
+                    self.steps.append(InterviewStep(node, "result accepted"))
                 else:
                     return current
             except InterviewError as error:

@@ -27,12 +27,12 @@ get_context ──▶ prepare_questions ──▶ collect_answers ──▶ gene
 
 | Nodo | Qué hace | Qué deja en el estado |
 |---|---|---|
-| `get_context` | Reúne las fuentes autorizadas con las que se puede trabajar: perfiles de rol versionados y taxonomía de skills. | `context_sources`, `tenant_id` |
+| `get_context` | Etiqueta las fuentes que el resultado va a citar: perfiles de rol versionados y taxonomía de skills. No recupera documentos ni autoriza nada. | `context_labels`, `tenant_id` (informativo) |
 | `prepare_questions` | Construye las preguntas a partir de las skills esenciales del perfil de rol pedido. | `question_set` (preguntas, versión del perfil, versión de la taxonomía) |
 | `collect_answers` | Guarda las respuestas y detecta las que intentan que el asistente decida por una persona. | `answers`, `incidents` |
 | `generate_feedback` | Separa lo que dijo el candidato (hechos) de lo que conviene preparar (sugerencias). | `feedback` |
 | `human_review` | Registra la decisión de una persona sobre el borrador. Sin aprobación, el flujo se detiene aquí. | `reviewed` |
-| `save_result` | Guarda el resultado. Se niega si no hubo revisión humana. | `saved` |
+| `save_result` | Acepta el resultado. Se niega si no hubo revisión humana. No persiste nada: la tabla y su migración son de otra tarea. | `result_accepted` |
 | `error_handling` | Anota el fallo sin descartar lo recogido hasta ese momento. | `incidents`, `node` |
 
 El orden del grafo es un dato del código (`INTERVIEW_GRAPH`), no un comentario: los tests lo
@@ -62,8 +62,16 @@ datos se construyó (NFR-009, reproducibilidad).
 ### 3. Sin decisión automática
 
 El flujo no puntúa, no ordena y no recomienda contratar. Su resultado es un borrador que una
-persona aprueba o rechaza, y hasta que eso pasa no se guarda nada. Esto es NFR-008 aplicado al
-código: `save_result` lanza `ReviewPendingError` si se intenta guardar sin revisión.
+persona aprueba o rechaza, y hasta que eso pasa el flujo no lo acepta. Esto es NFR-008 aplicado al
+código: `save_result` lanza `ReviewPendingError` si se intenta aceptar sin revisión.
+
+### Lo que el flujo no garantiza
+
+`get_context` **no recupera contexto autorizado**: etiqueta las fuentes versionadas de las que
+salen las preguntas y el feedback, para que el resultado pueda decir en qué se basa. No hay
+recuperación documental ni regla de acceso en esta tarea, y `tenant_id` viaja solo como dato: el
+flujo no filtra nada por él. Por eso el campo del estado se llama `context_labels` y no
+`context_sources`: un rótulo dice de dónde sale un hecho, no que estuviera permitido leerlo.
 
 ## Errores y manipulación
 
@@ -80,7 +88,11 @@ código: `save_result` lanza `ReviewPendingError` si se intenta guardar sin revi
 
 La issue nombra LangGraph como librería de orquestación. En esta tarea el grafo está implementado
 como una máquina de estados determinista y el ejecutor propio se limita a decidir qué nodo va
-después:
+después. **Esto es una desviación del requisito tal y como está escrito, no una decisión cerrada**:
+queda pendiente de que la propiedad del producto y la revisión de IA acepten el alcance o pidan la
+integración, que en tal caso iría en su propia tarea.
+
+Los motivos de haberlo hecho así en esta entrega:
 
 1. **El repositorio no depende de LangGraph** y el flujo tiene que correr en CI sin credenciales,
    sin red y sin un modelo externo. Un grafo determinista lo consigue hoy; un orquestador con
@@ -101,7 +113,7 @@ credenciales.
 | Fuera de alcance | Motivo |
 |---|---|
 | Generación de preguntas y feedback con un LLM | Requiere proveedor, credenciales y evaluación con dataset sintético (FR-015: «no implementar sin datos y criterios»). El flujo actual es determinista y citable. |
-| Persistencia en base de datos | `save_result` marca el resultado como guardado; la tabla y su migración son de otra tarea. El flujo no depende de ello para probarse. |
+| Persistencia en base de datos | `save_result` acepta el resultado en memoria y no escribe nada: la tabla y su migración son de otra tarea. El flujo no depende de ello para probarse, y el código no lo llama «guardado». |
 | Interfaz de usuario | El flujo es de backend; la pantalla de entrevista es de frontend. |
 | Puntuación o ranking del candidato | Prohibido por NFR-008 y por el criterio de aceptación de la issue. |
 
