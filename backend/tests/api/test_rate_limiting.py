@@ -68,7 +68,8 @@ def limited_settings() -> Settings:
 
 @pytest.fixture
 def limited_client(
-    limited_settings: Settings, limiter: FixedWindowRateLimiter
+    limited_settings: Settings,
+    limiter: FixedWindowRateLimiter,
 ) -> Iterator[TestClient]:
     """Client of an application whose limiter is driven by the test's clock."""
     app = create_app(limited_settings, rate_limiter=limiter)

@@ -188,6 +188,30 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (169 ficheros), `pytest` (978 pruebas, cobertura 87 %). |
 | Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo, la recuperación de contexto con su regla de acceso, el aislamiento por tenant y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
 
+## Trazabilidad de implementación — A-04: banco de preguntas, rúbrica y prompts versionados
+
+**Issue:** [A-04 — Banco de preguntas por perfil de rol + rúbrica de feedback + prompts versionados](https://github.com/JCRbit/skillmatch/issues/51)
+**Requisito relacionado:** FR-015 · preparación de entrevista y feedback (P1).
+**Dependencia:** S-03 (#32), perfiles de rol versionados; S-01 (#24), taxonomía de skills.
+**Alcance:** materiales versionados para preparar preguntas por perfil y estructurar feedback formativo. No implementa el agente conversacional ni el flujo LangGraph.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Banco de preguntas | `backend/src/skillmatch/modules/evaluation/question_bank.py` y `data/question_bank_v1.json`. Incluye 14 preguntas: Backend (5), Frontend (5) y QA Automation (4). |
+| Validación del banco | Comprueba versiones de perfiles y taxonomía, roles conocidos, referencias de skills y competencias por perfil, identificadores únicos y criterios de evaluación. |
+| Rúbrica | `backend/src/skillmatch/modules/evaluation/rubric.py` y `data/feedback_rubric_v1.json`. Define cuatro criterios y cuatro niveles de evidencia, además de secciones para fortalezas, mejoras, recomendaciones, hechos, sugerencias y revisión humana. |
+| Registro de prompts | `backend/src/skillmatch/modules/evaluation/prompts.py` y `data/prompt_registry_v1.json`. Incluye tres prompts con versión semántica y hash SHA-256 verificado al cargar el registro. |
+| Seguridad y supervisión | Los prompts limitan el contexto a información autorizada, prohíben inventar hechos y decisiones laborales automáticas, y requieren revisión humana del feedback. |
+| API pública | `skillmatch.modules.evaluation` expone los modelos, errores y funciones de carga de A-04, preservando las exportaciones previas de E-02. |
+| Pruebas | `backend/tests/unit/evaluation/`: 25 pruebas específicas para banco, rúbrica y registro de prompts. |
+| Criterios verificados | 14 preguntas válidas y vinculadas a sus perfiles; referencias de skills y competencias comprobadas; rúbrica con niveles y criterios completos; tres prompts con hashes coincidentes; rechazo de estructuras y versiones inválidas. |
+| Evidencia de ejecución | Ruff: `ruff check` correcto y `ruff format --check` correcto (176 archivos). Mypy: 175 archivos sin errores. Pytest: 997 pruebas aprobadas (25 específicas de A-04). |
+| Evidencia de distribución | Wheel construido correctamente; incluye los tres módulos Python y los tres JSON de A-04. |
+| Estado de implementación | `VERIFIED` para los artefactos y validaciones incluidos en el alcance de A-04, mediante pruebas reproducibles locales. |
+| Pendiente de DoD | Revisión humana cruzada de Juan Manuel y revisión/integración del PR. |
+
+> **Límite de la verificación:** A-04 proporciona el banco de preguntas, la rúbrica y los prompts versionados. No implementa LangGraph, recogida y persistencia de respuestas, orquestación conversacional ni generación integrada de feedback personalizado. Por tanto, FR-015 continúa parcialmente implementado; véase Brecha A.
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)
