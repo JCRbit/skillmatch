@@ -89,6 +89,55 @@ class ConflictError(AppError):
     title = "Conflict"
 
 
+class RateLimitedError(Exception):
+    """The caller sent too many requests in the current window (NFR-005).
+
+    It is deliberately **not** an :class:`AppError`: this one is raised by the rate-limiting
+    middleware, which runs *outside* FastAPI's exception handlers, so the application's handler
+    would never see it and the client would get a generic ``500``. The middleware turns it into
+    the problem-details ``429`` itself (see :func:`rate_limited_response`).
+
+    The response carries ``Retry-After`` so a well-behaved client can wait instead of retrying
+    blindly, and it says nothing about the limit itself beyond that, so it cannot be used to
+    calibrate an attack more finely than the counters allow.
+    """
+
+    status_code: ClassVar[HTTPStatus] = HTTPStatus.TOO_MANY_REQUESTS
+    code: ClassVar[str] = "rate_limited"
+    title: ClassVar[str] = "Too many requests"
+
+    def __init__(self, retry_after_seconds: int, detail: str | None = None) -> None:
+        """Create the error.
+
+        Args:
+            retry_after_seconds: Seconds until the current window resets.
+            detail: Client-safe explanation. Defaults to a message naming the wait.
+        """
+        self.retry_after_seconds = max(1, retry_after_seconds)
+        self.detail = detail or "Too many requests. Try again later."
+        super().__init__(self.detail)
+
+
+def rate_limited_response(error: RateLimitedError, path: str) -> JSONResponse:
+    """Build the problem-details ``429`` of a refused request.
+
+    Args:
+        error: The error the limiter raised.
+        path: Path of the request that was refused.
+
+    Returns:
+        The response, with ``Retry-After`` set.
+    """
+    return _problem(
+        status=error.status_code,
+        title=error.title,
+        code=error.code,
+        detail=error.detail,
+        instance=path,
+        headers={"Retry-After": str(error.retry_after_seconds)},
+    )
+
+
 def _phrase(status_code: int) -> str:
     """Return the standard reason phrase for an HTTP status code."""
     try:

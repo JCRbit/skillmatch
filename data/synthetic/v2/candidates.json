@@ -1030,13 +1030,13 @@
   },
   {
     "candidate_id": "can-016",
-    "display_name": "Candidato Sint?tico 16",
+    "display_name": "Candidato Sintético 16",
     "email": "candidate16@example.com",
     "location": "Madrid, ES",
     "modality_preference": "hybrid",
     "availability": "immediate",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico data.",
+    "summary": "Perfil junior sintético data.",
     "languages": [
       {
         "language": "es",
@@ -1082,13 +1082,13 @@
   },
   {
     "candidate_id": "can-017",
-    "display_name": "Candidato Sint?tico 17",
+    "display_name": "Candidato Sintético 17",
     "email": "candidate17@example.com",
     "location": "Barcelona, ES",
     "modality_preference": "remote",
     "availability": "2_weeks",
     "years_experience": 0,
-    "summary": "Perfil junior sint?tico frontend.",
+    "summary": "Perfil junior sintético frontend.",
     "languages": [
       {
         "language": "es",
@@ -1147,13 +1147,13 @@
   },
   {
     "candidate_id": "can-018",
-    "display_name": "Candidato Sint?tico 18",
+    "display_name": "Candidato Sintético 18",
     "email": "candidate18@example.com",
     "location": "Valencia, ES",
     "modality_preference": "hybrid",
     "availability": "immediate",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico Node.",
+    "summary": "Perfil junior sintético Node.",
     "languages": [
       {
         "language": "es",
@@ -1208,13 +1208,13 @@
   },
   {
     "candidate_id": "can-019",
-    "display_name": "Candidato Sint?tico 19",
+    "display_name": "Candidato Sintético 19",
     "email": "candidate19@example.com",
     "location": "Sevilla, ES",
     "modality_preference": "remote",
     "availability": "1_month",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico QA.",
+    "summary": "Perfil junior sintético QA.",
     "languages": [
       {
         "language": "es",
@@ -1251,13 +1251,13 @@
   },
   {
     "candidate_id": "can-020",
-    "display_name": "Candidato Sint?tico 20",
+    "display_name": "Candidato Sintético 20",
     "email": "candidate20@example.com",
     "location": "Bilbao, ES",
     "modality_preference": "hybrid",
     "availability": "2_weeks",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico fullstack.",
+    "summary": "Perfil junior sintético fullstack.",
     "languages": [
       {
         "language": "es",
@@ -1316,13 +1316,13 @@
   },
   {
     "candidate_id": "can-021",
-    "display_name": "Candidato Sint?tico 21",
+    "display_name": "Candidato Sintético 21",
     "email": "candidate21@example.com",
     "location": "Madrid, ES",
     "modality_preference": "remote",
     "availability": "immediate",
     "years_experience": 0,
-    "summary": "Perfil junior sint?tico DevOps.",
+    "summary": "Perfil junior sintético DevOps.",
     "languages": [
       {
         "language": "es",
@@ -1359,13 +1359,13 @@
   },
   {
     "candidate_id": "can-022",
-    "display_name": "Candidato Sint?tico 22",
+    "display_name": "Candidato Sintético 22",
     "email": "candidate22@example.com",
     "location": "Zaragoza, ES",
     "modality_preference": "hybrid",
     "availability": "1_month",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico data ETL.",
+    "summary": "Perfil junior sintético data ETL.",
     "languages": [
       {
         "language": "es",
@@ -1402,13 +1402,13 @@
   },
   {
     "candidate_id": "can-023",
-    "display_name": "Candidato Sint?tico 23",
+    "display_name": "Candidato Sintético 23",
     "email": "candidate23@example.com",
-    "location": "M?laga, ES",
+    "location": "Málaga, ES",
     "modality_preference": "remote",
     "availability": "2_weeks",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico frontend TS.",
+    "summary": "Perfil junior sintético frontend TS.",
     "languages": [
       {
         "language": "es",
@@ -1454,13 +1454,13 @@
   },
   {
     "candidate_id": "can-024",
-    "display_name": "Candidato Sint?tico 24",
+    "display_name": "Candidato Sintético 24",
     "email": "candidate24@example.com",
     "location": "Valladolid, ES",
     "modality_preference": "onsite",
     "availability": "immediate",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico Java.",
+    "summary": "Perfil junior sintético Java.",
     "languages": [
       {
         "language": "es",
@@ -1506,13 +1506,13 @@
   },
   {
     "candidate_id": "can-025",
-    "display_name": "Candidato Sint?tico 25",
+    "display_name": "Candidato Sintético 25",
     "email": "candidate25@example.com",
     "location": "Murcia, ES",
     "modality_preference": "remote",
     "availability": "2_weeks",
     "years_experience": 0,
-    "summary": "Perfil junior sint?tico QA automation.",
+    "summary": "Perfil junior sintético QA automation.",
     "languages": [
       {
         "language": "es",
@@ -1558,13 +1558,13 @@
   },
   {
     "candidate_id": "can-026",
-    "display_name": "Candidato Sint?tico 26",
+    "display_name": "Candidato Sintético 26",
     "email": "candidate26@example.com",
     "location": "Alicante, ES",
     "modality_preference": "hybrid",
     "availability": "immediate",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico Django.",
+    "summary": "Perfil junior sintético Django.",
     "languages": [
       {
         "language": "es",
@@ -1610,13 +1610,13 @@
   },
   {
     "candidate_id": "can-027",
-    "display_name": "Candidato Sint?tico 27",
+    "display_name": "Candidato Sintético 27",
     "email": "candidate27@example.com",
     "location": "Granada, ES",
     "modality_preference": "remote",
     "availability": "1_month",
     "years_experience": 1,
-    "summary": "Perfil junior sint?tico Angular.",
+    "summary": "Perfil junior sintético Angular.",
     "languages": [
       {
         "language": "es",
@@ -1662,13 +1662,13 @@
   },
   {
     "candidate_id": "can-028",
-    "display_name": "Candidato Sint?tico 28",
+    "display_name": "Candidato Sintético 28",
     "email": "candidate28@example.com",
     "location": "Santander, ES",
     "modality_preference": "hybrid",
     "availability": "2_weeks",
     "years_experience": 0,
-    "summary": "Perfil junior sint?tico Go.",
+    "summary": "Perfil junior sintético Go.",
     "languages": [
       {
         "language": "es",
@@ -1705,13 +1705,13 @@
   },
   {
     "candidate_id": "can-029",
-    "display_name": "Candidato Sint?tico 29 (alias)",
+    "display_name": "Candidato Sintético 29 (alias)",
     "email": "candidate29@example.com",
     "location": "Madrid, ES",
     "modality_preference": "remote",
     "availability": "immediate",
     "years_experience": 1,
-    "summary": "Perfil sint?tico con alias de skills (JS, Postgres, Node).",
+    "summary": "Perfil sintético con alias de skills (JS, Postgres, Node).",
     "languages": [
       {
         "language": "es",
@@ -1757,13 +1757,13 @@
   },
   {
     "candidate_id": "can-030",
-    "display_name": "Candidato Sint?tico 30 (falso amigo)",
+    "display_name": "Candidato Sintético 30 (falso amigo)",
     "email": "candidate30@example.com",
     "location": "Barcelona, ES",
     "modality_preference": "hybrid",
     "availability": "1_month",
     "years_experience": 1,
-    "summary": "Perfil sint?tico con falso amigo Java/JavaScript y proyecto sin evidencia t?cnica.",
+    "summary": "Perfil sintético con falso amigo Java/JavaScript y proyecto sin evidencia técnica.",
     "languages": [
       {
         "language": "es",

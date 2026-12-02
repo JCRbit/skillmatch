@@ -1,6 +1,6 @@
 :root {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  line-height: 1.55
+  line-height: 1.55;
   font-weight: 400;
   color: #0f172a;
   background-color: #f8fafc;
@@ -26,7 +26,7 @@ h2 {
   margin-top: 0;
 }
 
-app-shell {
+.app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -59,7 +59,7 @@ app-shell {
 }
 
 .brand__badge {
-  display: inline-flix;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2rem;
@@ -98,7 +98,7 @@ app-shell {
 .app-main {
   width: 100%;
   max-width: 1040px;
-  margin: 2 rem auto;
+  margin: 2rem auto;
   padding: 0 1.5rem;
 }
 
@@ -195,7 +195,7 @@ app-shell {
   margin: 0;
   padding: 0.65rem 0.8rem;
   border-radius: 0.5rem;
-  background: #fef2r2;
+  background: #fef2f2;
   border: 1px solid #fecaca;
   color: #b91c1c;
   font-size: 0.9rem;
@@ -244,4 +244,231 @@ app-shell {
 .btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+/* ---- Proyectos y revisión de evidencias (F-04) ---- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.projects-page h2 {
+  margin-top: 2rem;
+}
+
+.project-list,
+.evidence-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.project-card p {
+  margin: 0.25rem 0 0;
+}
+
+.project-form {
+  max-width: 640px;
+}
+
+.field textarea {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.field-hint {
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #b91c1c;
+}
+
+.form-success {
+  margin: 0.75rem 0 0;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
+.form-success:empty {
+  display: none;
+}
+
+.evidence-panel {
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.evidence-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left-width: 4px;
+  border-radius: 0.65rem;
+  padding: 1rem 1.25rem;
+}
+
+.evidence-card--confirmed,
+.evidence-card--corrected {
+  border-left-color: #16a34a;
+}
+
+.evidence-card--proposed {
+  border-left-color: #d97706;
+}
+
+.evidence-card--withdrawn {
+  border-left-color: #94a3b8;
+}
+
+.evidence-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.evidence-card__meta,
+.evidence-card__note {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.status-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.status-badge--proposed {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge--confirmed,
+.status-badge--corrected {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.evidence-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.evidence-actions .btn {
+  min-height: 2.5rem;
+}
+
+.evidence-correction {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.evidence-withdrawn summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #475569;
+}
+
+.btn:focus-visible,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.evidence-withdrawn summary:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.evidence-audit {
+  margin-top: 0.85rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.65rem;
+}
+.evidence-audit summary {
+  cursor: pointer;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.evidence-audit__list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.evidence-audit__entry {
+  border-left: 3px solid #cbd5e1;
+  padding-left: 0.75rem;
+  font-size: 0.9rem;
+}
+.evidence-audit__entry time {
+  display: block;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+.evidence-audit__entry p {
+  margin: 0.25rem 0;
+}
+
+.interaction-panel {
+  margin-top: 2rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1rem;
+}
+
+.interaction-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.interaction-list__item {
+  border: 1px solid #dbe3ee;
+  border-radius: 0.65rem;
+  padding: 1rem;
+}
+
+.interaction-list__item p {
+  margin: 0.5rem 0 0;
+}
+
+.interaction-list__item .btn {
+  margin-top: 0.75rem;
 }
