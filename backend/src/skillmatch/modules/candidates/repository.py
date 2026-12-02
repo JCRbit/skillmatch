@@ -235,6 +235,17 @@ class CandidateRepository:
         )
         return result.scalars().all()
 
+    async def list_evidences_for_candidate(
+        self, candidate_id: int
+    ) -> Sequence[CandidateProjectEvidence]:
+        """Return all evidences belonging to a candidate, ordered by id."""
+        result = await self._session.execute(
+            select(CandidateProjectEvidence)
+            .where(CandidateProjectEvidence.candidate_id == candidate_id)
+            .order_by(CandidateProjectEvidence.id.asc())
+        )
+        return result.scalars().all()
+
     async def get_evidence_owner_id(self, evidence_id: int) -> int | None:
         """Return user_id owner of an evidence."""
         result = await self._session.execute(

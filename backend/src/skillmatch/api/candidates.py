@@ -1,23 +1,16 @@
 """HTTP endpoints of the candidate: own profile, preferences, visibility and declared skills.
 
-====================================  ======  ==================================================
-Endpoint                              Access  Purpose
-====================================  ======  ==================================================
-``POST   /candidates/me``             talent  Create the caller's profile.
-``GET    /candidates/me``             talent  Read it.
-``PATCH  /candidates/me``             talent  Change some of its fields.
-``DELETE /candidates/me``             talent  Delete it and its skills (the account stays).
-``PUT    /candidates/me/preferences`` talent  Replace the preferences.
-``PUT    /candidates/me/visibility``  talent  Set the visibility flags.
-``GET    /candidates/me/skills``      talent  List the declared skills.
-``POST   /candidates/me/skills``      talent  Declare a skill.
-``PATCH  /candidates/me/skills/{id}`` talent  Change a skill.
-``DELETE /candidates/me/skills/{id}`` talent  Remove a skill.
-====================================  ======  ==================================================
+Endpoint                                        Access  Purpose
+--------------------------------------------    ------  -----------------------------------------
+POST   /candidates/me                           talent  Create the caller's profile.
+GET    /candidates/me                           talent  Read it.
+PATCH  /candidates/me                           talent  Update it.
+DELETE /candidates/me                           talent  Delete it.
+GET    /candidates/me/vacancies/{id}/next-steps talent  Build a vacancy-specific next-steps plan.
 
 There is no identifier of a candidate anywhere in these URLs or bodies: the profile is always the
-one of the authenticated user (:data:`TalentDep`). The only client-supplied identifier is a skill
-id, and it is checked with :func:`skillmatch.api.deps.verify_resource_ownership` before use.
+one of the authenticated user (:data:`TalentDep`). Client-supplied resource ids are checked
+against the authenticated user's ownership or visibility before use.
 """
 
 from typing import Annotated, Any
@@ -57,6 +50,8 @@ from skillmatch.modules.candidates.schemas import (
 )
 from skillmatch.modules.candidates.service import CandidateService
 from skillmatch.modules.identity.models import User, UserRole
+from skillmatch.modules.matching.schemas import NextStepsPlanRead
+from skillmatch.modules.matching.service import MatchingService
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
 
@@ -102,6 +97,15 @@ def get_candidate_service(session: SessionDep) -> CandidateService:
 
 CandidateServiceDep = Annotated[CandidateService, Depends(get_candidate_service)]
 """The candidate service of the current request."""
+
+
+def get_matching_service(session: SessionDep) -> MatchingService:
+    """Build the :class:`MatchingService` for one request."""
+    return MatchingService(session)
+
+
+MatchingServiceDep = Annotated[MatchingService, Depends(get_matching_service)]
+"""The matching service of the current request."""
 
 
 # --------------------------------------------------------------------------- profile
@@ -413,6 +417,28 @@ async def list_evidence_audit(
         )
         for a in audits
     ]
+
+
+# -------------------------------------------------------------------- next steps
+@router.get(
+    "/me/vacancies/{vacancy_id}/next-steps",
+    summary="Build my next steps for an open vacancy",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def get_my_vacancy_next_steps(
+    vacancy_id: Annotated[
+        int,
+        Path(ge=1, le=_MAX_DB_INTEGER, description="Id of the open vacancy."),
+    ],
+    current_user: TalentDep,
+    service: MatchingServiceDep,
+) -> NextStepsPlanRead:
+    """Build a vacancy-specific plan from the authenticated candidate's fit-card gaps."""
+    plan = await service.build_candidate_next_steps(
+        user_id=current_user.id,
+        vacancy_id=vacancy_id,
+    )
+    return NextStepsPlanRead.from_plan(plan)
 
 
 # ------------------------------------------------------------------------ consent

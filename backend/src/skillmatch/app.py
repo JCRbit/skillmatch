@@ -18,6 +18,7 @@ from skillmatch.api.router import API_V1_PREFIX, api_v1_router
 from skillmatch.core.config import Settings, get_settings
 from skillmatch.core.errors import register_exception_handlers
 from skillmatch.core.logging import configure_logging
+from skillmatch.core.rate_limit import RateLimiter
 
 
 @asynccontextmanager
@@ -30,11 +31,16 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    rate_limiter: RateLimiter | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application.
 
     Args:
         settings: Configuration to use. Defaults to the settings read from the environment.
+        rate_limiter: Optional limiter instance. Defaults to the process-wide limiter.
 
     Returns:
         A ready-to-serve application.
@@ -70,9 +76,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(observability.RequestIdMiddleware)
 
     # Rate limiting (NFR-005) sits inside the request id, so a refused request is logged with the
-    # id the caller sees. The limiter is shared by the whole process, which is why it is resolved
-    # here and not per request.
-    app.state.rate_limiter = get_rate_limiter()
+    # id the caller sees. Production uses the process-wide limiter; tests can inject an isolated
+    # one.
+    app.state.rate_limiter = rate_limiter if rate_limiter is not None else get_rate_limiter()
     app.add_middleware(
         observability.RateLimitMiddleware,
         settings=resolved,
