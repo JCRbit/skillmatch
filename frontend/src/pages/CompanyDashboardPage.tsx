@@ -6,6 +6,7 @@ import {
   type MatchRecord,
 } from '../api/interactions'
 import { createCompanyVacancy } from '../api/vacancies'
+import { CompanyCandidateDiscovery } from '../components/CompanyCandidateDiscovery'
 import { VacancyForm } from '../components/VacancyForm'
 import { useAuth } from '../context/useAuth'
 import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
@@ -55,14 +56,17 @@ export function CompanyDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido • Rol Empresa</p>
+      <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Desde aquí
-        publicarás vacantes y revisarás el matching auditable de candidatos.
+        publicarás vacantes, descubrirás perfiles seudonimizados y revisarás
+        solicitudes con control de privacidad.
       </p>
+
       <h2>Publicar nueva vacante</h2>
       <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+
       {createdVacancies.length > 0 && (
         <div className="created-vacancies-list" aria-label="Vacantes publicadas en esta sesión">
           <h3>Vacantes creadas ({createdVacancies.length})</h3>
@@ -76,6 +80,10 @@ export function CompanyDashboardPage() {
           </ul>
         </div>
       )}
+
+      <hr />
+      <CompanyCandidateDiscovery accessToken={session?.accessToken} />
+
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>
         <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
@@ -98,7 +106,7 @@ export function CompanyDashboardPage() {
                     <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
                   </p>
                 ) : (
-                  <p>Interés mutuo · esperando autorización del candidato para compartir sus datos.</p>
+                  <p>Interés mutuo — esperando autorización del candidato para compartir sus datos.</p>
                 )}
               </li>
             ))}
