@@ -1,0 +1,83 @@
+{
+  "model": {
+    "model_version": "e03-logistic-v1",
+    "features": [
+      "essential_coverage",
+      "desirable_coverage",
+      "seniority_match",
+      "location_match",
+      "work_mode_match",
+      "contract_match"
+    ],
+    "weights": {
+      "essential_coverage": 3.913264739712143,
+      "desirable_coverage": 0.7863783498867755,
+      "seniority_match": -0.703729916242242,
+      "location_match": -0.20189072051909399,
+      "work_mode_match": -0.10531215856094489,
+      "contract_match": 0.0035339897484582255
+    },
+    "bias": -2.4722010894614366,
+    "learning_rate": 0.5,
+    "epochs": 400,
+    "seed": 42
+  },
+  "dataset_version": "gold-set-v0-draft",
+  "dataset_fingerprint": "897174cdbf425f8c",
+  "split": {
+    "by": "query_id",
+    "train_queries": [
+      "can-001",
+      "can-002",
+      "can-003",
+      "can-004",
+      "can-005",
+      "can-006",
+      "can-010",
+      "can-011",
+      "can-012",
+      "can-013",
+      "can-015"
+    ],
+    "test_queries": [
+      "can-007",
+      "can-008",
+      "can-009",
+      "can-014"
+    ]
+  },
+  "systems": [
+    {
+      "system": "baseline_random",
+      "queries": 4,
+      "pairs": 32,
+      "recall_at_5": 0.5,
+      "ndcg_at_10": 0.468152,
+      "mrr": 0.285714
+    },
+    {
+      "system": "baseline_rules",
+      "queries": 4,
+      "pairs": 32,
+      "recall_at_5": 0.75,
+      "ndcg_at_10": 0.955387,
+      "mrr": 1.0
+    },
+    {
+      "system": "trained_logistic",
+      "queries": 4,
+      "pairs": 32,
+      "recall_at_5": 0.75,
+      "ndcg_at_10": 0.956961,
+      "mrr": 1.0
+    }
+  ],
+  "notes": [
+    "Synthetic gold set, labelled by a script: this is a demonstration, not evidence of production quality.",
+    "The split is by query (candidate), so no candidate is seen in training and scored in test.",
+    "Both systems rank the same evidence: the difference is the weighting, learned in one case and hand-set in the other.",
+    "The score is a ranking signal, not a probability of being hired and not a calibrated metric.",
+    "Reproduce with the same dataset version, seed, learning rate and epochs."
+  ],
+  "disclaimer": "Demostración sobre datos sintéticos. No válido para uso real ni para decisiones de selección: el gold set es sintético y fue etiquetado por un script, no por personas."
+}

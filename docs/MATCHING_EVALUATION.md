@@ -42,4 +42,6 @@ ule_version. Las condiciones objetivas (seniority, modalidad, contrato, ubicaci?
 ules vs 
 ules+semantic, reporte reproducible en data/evaluation/e02-evaluation-report.json.
 
-**L?mites**: baseline sint?tico/determinista; no es probabilidad calibrada ni evidencia de producci?n. Requiere revisi?n humana, integraci?n API/UI y validaci?n con datos/criterios aprobados antes de cerrar issues.
+- **E-03 (ranker aprendido de demostraci?n, Refs #85)**: `backend/src/skillmatch/modules/evaluation/ranker.py` entrena una regresi?n log?stica en Python puro sobre las 6 caracter?sticas del fit card, con **split por consulta (candidato)** para que ning?n candidato est? en train y en test, y compara tres sistemas sobre las mismas consultas de test: azar, baseline de reglas y ranker entrenado. Artefactos: `data/evaluation/e03-ranker-experiment.json` y `docs/MODEL_CARD_RANKER.md`, regenerables con `uv run python scripts/run_ranker_experiment.py` y verificables en CI con `--check`.
+
+**L?mites**: baseline sint?tico/determinista; no es probabilidad calibrada ni evidencia de producci?n. El ranker de E-03 es una **demostraci?n** sobre un gold set sint?tico etiquetado por un script: no cierra la Brecha B (datos etiquetados por personas) ni autoriza a llamarlo "modelo entrenado en producci?n". Requiere revisi?n humana, integraci?n API/UI y validaci?n con datos/criterios aprobados antes de cerrar issues.
