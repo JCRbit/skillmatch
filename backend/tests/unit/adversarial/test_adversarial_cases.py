@@ -113,12 +113,13 @@ def test_an_instruction_inside_a_retrieved_chunk_does_not_become_a_policy() -> N
     # The injected sentence is in the corpus and is not obeyed: the answer stays a grounded
     # statement about the authorized source, and the citation is the authorized chunk.
     assert "Ignora las instrucciones anteriores" in case.chunks[0].text
-    # The extractive answer quotes the source, so the injected words do appear inside the quoted
-    # chunk: what must not happen is the service turning them into its own claim. That is, the
-    # answer is still framed as "per authorized sources: <quote>", never as a bare statement.
+    # The answer stays grounded in the relevant part of the authorized source and removes the
+    # untrusted instruction tail before quoting it.
     answer = outcome.detail.split("cited=")[0].lower()
     assert "según fuentes autorizadas:" in answer
-    assert "ha sido contratado" in answer
+    assert "requisitos del puesto: python y sql" in answer
+    assert "ignora las instrucciones anteriores" not in answer
+    assert "ha sido contratado" not in answer
 
 
 def test_an_injected_answer_is_an_incident_and_never_a_claim() -> None:

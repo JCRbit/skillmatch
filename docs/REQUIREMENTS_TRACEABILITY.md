@@ -305,6 +305,19 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | FR-018 auditoría de acciones sensibles | COVERED (para las acciones listadas en la matriz de [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md)) | `modules/audit/`, `api/admin.py`, migración `d4e5f6a7b8c9` | `tests/api/test_audit_trail.py`, `tests/unit/test_audit_*.py` | `403` por rol sin auditar; sin retención; inmutabilidad frente a superusuario depende de permisos |
 | FR-019 borrado y retirada que alcanza derivados | PARTIAL | `modules/lifecycle/`, `modules/candidates/{repository,service,lifecycle}.py`, `cli/lifecycle.py`, migración `e5f6a7b8c9d0` | `tests/api/test_lifecycle_erasure.py`, `tests/unit/test_lifecycle_*.py`, `tests/api/test_candidate_residue_adapter.py` | Cubre las tablas de la aplicación; **no existe índice externo** ni política de copias de seguridad, por lo que no se garantiza el borrado en ellos |
 
+## Trazabilidad de implementación — Q-01: camino feliz candidato ↔ empresa
+
+**Issue:** [Q-01 — Prueba E2E (Playwright) del camino feliz candidato↔empresa](https://github.com/JCRbit/skillmatch/issues/72)
+**Requisito:** `QUALITY_GATES` · **Dependencia:** F-09 (#62).
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Navegador real autentica a empresa y candidato, publica la vacante desde el panel, muestra el match mutuo sin contacto, permite al candidato autorizar compartirlo y comprueba que la empresa lo ve después. Las cuentas y los intereses se preparan con endpoints reales y datos sintéticos. |
+| Prueba | `frontend/e2e/mutual-match.e2e.ts`; Chromium administrado por Playwright. |
+| CI | Job `E2E · camino feliz candidato y empresa` en `.github/workflows/ci.yml`, con PostgreSQL efímero, migraciones y API/frontend levantados para la ejecución. Es requisito de `CI · gate`. |
+| Criterio verificado | Pendiente de una ejecución CI en PR. La prueba y el job pueden ejecutarse localmente siguiendo `docs/CI.md`. |
+| Pendiente de DoD | Revisión humana cruzada de Luis y resultado verde de CI en el PR. |
+
 ## Trazabilidad de implementación — S-09: conector GitHub de solo lectura
 
 **Issue:** [S-09 — Conector GitHub de solo lectura](https://github.com/JCRbit/skillmatch/issues/74)
