@@ -91,3 +91,32 @@ def test_complete_coverage_counts_both_evaluable_requirements() -> None:
     assert result.evidence_coverage.numerator == 2
     assert result.evidence_coverage.denominator == 2
     assert result.evidence_coverage.ratio == 1.0
+
+
+def test_partial_coverage_counts_pending_requirement_separately() -> None:
+    card = _fit_card(
+        essential=(
+            _skill_result(
+                "Python",
+                kind=RequirementKind.ESSENTIAL_SKILL,
+                source=EvidenceSource.DECLARED_SKILL,
+                state=FitState.PARTIAL,
+            ),
+        ),
+        desirable=(
+            _skill_result(
+                "SQL",
+                kind=RequirementKind.DESIRABLE_SKILL,
+                source=EvidenceSource.NONE,
+                state=FitState.PENDING,
+            ),
+        ),
+    )
+
+    result = MatchFitCardRead.from_fit_card(card)
+
+    assert result.essential_results[0].state == FitState.PARTIAL
+    assert result.desirable_results[0].state == FitState.PENDING
+    assert result.evidence_coverage.numerator == 1
+    assert result.evidence_coverage.denominator == 2
+    assert result.evidence_coverage.ratio == 0.5
