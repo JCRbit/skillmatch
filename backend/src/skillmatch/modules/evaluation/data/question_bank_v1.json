@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "bank_version": 1,
+  "profile_version": 1,
+  "taxonomy_version": 1,
+  "questions": [
+    {
+      "question_id": "backend-sql-001",
+      "role_id": "backend",
+      "question": "¿Cómo diseñarías una consulta SQL para obtener los pedidos de un cliente ordenados por fecha, y qué tendrías en cuenta para evitar problemas de rendimiento?",
+      "question_type": "technical",
+      "difficulty": "basic",
+      "skill_id": "sql",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Identifica las tablas y relaciones necesarias.",
+        "Explica el filtrado por cliente y la ordenación por fecha.",
+        "Reconoce la importancia de los índices y del volumen de datos."
+      ]
+    },
+    {
+      "question_id": "backend-git-001",
+      "role_id": "backend",
+      "question": "Estás trabajando en una funcionalidad y otra persona modifica los mismos archivos. ¿Cómo organizarías los cambios para integrarlos?",
+      "question_type": "problem_solving",
+      "difficulty": "basic",
+      "skill_id": "git",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Describe el uso de ramas y commits.",
+        "Explica cómo revisaría y resolvería conflictos.",
+        "Menciona la revisión y validación de los cambios antes de integrarlos."
+      ]
+    },
+    {
+      "question_id": "backend-python-001",
+      "role_id": "backend",
+      "question": "¿Cómo organizarías en Python la lógica de una API que recibe datos, valida la entrada y consulta una base de datos?",
+      "question_type": "technical",
+      "difficulty": "intermediate",
+      "skill_id": "python",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Distingue responsabilidades entre entrada, validación y lógica de negocio.",
+        "Explica cómo estructuraría funciones o módulos.",
+        "Considera el tratamiento de errores y la legibilidad."
+      ]
+    },
+    {
+      "question_id": "backend-fastapi-001",
+      "role_id": "backend",
+      "question": "¿Cómo plantearías un endpoint con FastAPI que reciba información validada y devuelva una respuesta estructurada?",
+      "question_type": "technical",
+      "difficulty": "intermediate",
+      "skill_id": "fastapi",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Explica el método y la ruta HTTP adecuados.",
+        "Describe la validación del esquema de entrada.",
+        "Identifica códigos de estado y estructura de respuesta."
+      ]
+    },
+    {
+      "question_id": "backend-security-001",
+      "role_id": "backend",
+      "question": "Una API permite consultar recursos de una cuenta. ¿Qué comprobarías para evitar que una persona acceda a recursos de otra cuenta?",
+      "question_type": "problem_solving",
+      "difficulty": "intermediate",
+      "skill_id": null,
+      "competency_id": "security_fundamentals",
+      "evaluation_criteria": [
+        "Distingue autenticación de autorización.",
+        "Explica la comprobación de permisos en el servidor.",
+        "Propone pruebas para detectar accesos entre cuentas."
+      ]
+    },
+    {
+      "question_id": "frontend-html-001",
+      "role_id": "frontend",
+      "question": "¿Cómo estructurarías semánticamente una página que contiene navegación, contenido principal y un formulario?",
+      "question_type": "technical",
+      "difficulty": "basic",
+      "skill_id": "html",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Identifica elementos semánticos apropiados.",
+        "Explica la jerarquía de encabezados.",
+        "Considera etiquetas y asociaciones de campos del formulario."
+      ]
+    },
+    {
+      "question_id": "frontend-css-001",
+      "role_id": "frontend",
+      "question": "¿Cómo organizarías los estilos de una interfaz para que se adapte a pantallas de distintos tamaños?",
+      "question_type": "technical",
+      "difficulty": "basic",
+      "skill_id": "css",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Explica el enfoque de diseño adaptable.",
+        "Describe el uso de layouts flexibles y puntos de ruptura.",
+        "Considera la legibilidad y el comportamiento en distintos dispositivos."
+      ]
+    },
+    {
+      "question_id": "frontend-react-001",
+      "role_id": "frontend",
+      "question": "En React, ¿cómo dividirías una pantalla compleja en componentes y cómo compartirías entre ellos el estado necesario?",
+      "question_type": "technical",
+      "difficulty": "intermediate",
+      "skill_id": "react",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Identifica responsabilidades claras para los componentes.",
+        "Explica el flujo de props y el estado.",
+        "Evita duplicar estado derivable y lógica innecesaria."
+      ]
+    },
+    {
+      "question_id": "frontend-api-001",
+      "role_id": "frontend",
+      "question": "¿Cómo consumirías desde una interfaz una API que puede tardar en responder o devolver un error?",
+      "question_type": "problem_solving",
+      "difficulty": "intermediate",
+      "skill_id": null,
+      "competency_id": "api_consumption",
+      "evaluation_criteria": [
+        "Describe el envío de la petición y el tratamiento de la respuesta.",
+        "Contempla estados de carga, éxito y error.",
+        "Considera validación de datos y mensajes comprensibles para la persona usuaria."
+      ]
+    },
+    {
+      "question_id": "frontend-accessibility-001",
+      "role_id": "frontend",
+      "question": "¿Qué revisarías para comprobar que un formulario web puede utilizarse mediante teclado y tecnologías de asistencia?",
+      "question_type": "problem_solving",
+      "difficulty": "basic",
+      "skill_id": null,
+      "competency_id": "basic_accessibility",
+      "evaluation_criteria": [
+        "Considera el orden y la visibilidad del foco.",
+        "Explica la asociación entre etiquetas y campos.",
+        "Menciona nombres accesibles y mensajes de error comprensibles."
+      ]
+    },
+    {
+      "question_id": "qa-test-design-001",
+      "role_id": "qa_automation",
+      "question": "Tienes que probar un formulario que admite distintos valores y reglas de validación. ¿Cómo diseñarías los casos de prueba?",
+      "question_type": "technical",
+      "difficulty": "basic",
+      "skill_id": "test_design",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Identifica escenarios válidos e inválidos.",
+        "Considera límites y valores representativos.",
+        "Explica cómo organizaría los resultados esperados."
+      ]
+    },
+    {
+      "question_id": "qa-api-testing-001",
+      "role_id": "qa_automation",
+      "question": "¿Qué comprobarías al probar un endpoint que crea un recurso y devuelve su identificador?",
+      "question_type": "technical",
+      "difficulty": "basic",
+      "skill_id": "api_testing",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Comprueba código de estado y estructura de respuesta.",
+        "Verifica los datos enviados y el identificador devuelto.",
+        "Considera errores de validación y peticiones repetidas."
+      ]
+    },
+    {
+      "question_id": "qa-playwright-001",
+      "role_id": "qa_automation",
+      "question": "¿Cómo automatizarías con Playwright una prueba que completa un formulario y comprueba el resultado?",
+      "question_type": "technical",
+      "difficulty": "intermediate",
+      "skill_id": "playwright",
+      "competency_id": null,
+      "evaluation_criteria": [
+        "Describe la localización estable de elementos.",
+        "Explica las acciones y aserciones necesarias.",
+        "Considera sincronización y aislamiento de la prueba."
+      ]
+    },
+    {
+      "question_id": "qa-logs-001",
+      "role_id": "qa_automation",
+      "question": "Una prueba automatizada falla de forma intermitente. ¿Cómo utilizarías los logs para investigar el problema?",
+      "question_type": "problem_solving",
+      "difficulty": "intermediate",
+      "skill_id": null,
+      "competency_id": "log_analysis",
+      "evaluation_criteria": [
+        "Busca marcas temporales y contexto de ejecución.",
+        "Relaciona mensajes de error con los pasos de la prueba.",
+        "Propone recopilar evidencias antes de formular una causa."
+      ]
+    }
+  ]
+}

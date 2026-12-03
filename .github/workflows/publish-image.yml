@@ -1,19 +1,22 @@
-# Publish the API image to Docker Hub (task P-06).
+# Publish the API and web images to Docker Hub (tasks P-06 and P-07).
 #
 # Manual and protected: it only runs from `workflow_dispatch` on `main`, only for a commit whose
 # `CI · gate` check is green, and the publishing job waits for approval of the `docker-hub`
-# environment (required reviewers). The image is tagged with the full commit SHA, never `latest`,
-# and an existing tag is never overwritten.
+# environment (required reviewers). Both images are tagged with the same full commit SHA, never
+# `latest`, and an existing tag is never overwritten. The pair is what the demo deploys
+# (deploy/deploy.sh), so both are built and smoke-tested before either is pushed.
 #
 # Jobs
 #   verify    Refuses anything that is not `main` with a green `CI · gate` for this exact commit.
-#   publish   Builds the `production` stage, smoke-tests that exact image and then pushes it.
+#   publish   Builds the API (`production` stage) and web images, smoke-tests those exact images
+#             and then pushes both.
 #
 # One-time setup (repository settings, see docs/DEPLOYMENT.md):
 #   Environment `docker-hub`      Required reviewers; deployment branches limited to `main`.
 #   Environment secrets           DOCKER_HUB_USERNAME, DOCKER_HUB_TOKEN (access token, not a password).
-#   Environment/repository var    DOCKER_HUB_IMAGE, e.g. `<namespace>/<repository>` (decision pending).
-#   Optional repository variable  UV_VERSION, to pin the uv release used by the build.
+#   Environment/repository var    DOCKER_HUB_IMAGE and DOCKER_HUB_WEB_IMAGE, each
+#                                 `<namespace>/<repository>` and different from the other.
+#   Optional repository variable  UV_VERSION, to override the pinned default (0.13.9).
 
 name: Publish image
 
@@ -61,8 +64,8 @@ jobs:
         run: |
           set -euo pipefail
           conclusion="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs" \
-            -f check_name='CI · gate' -f filter=latest \
-            --jq '[.check_runs[] | select(.status == "completed") | .conclusion] | first // "none"')"
+            -f check_name='CI · gate' -f filter=latest -f per_page=100 \
+            --jq '[.check_runs[] | select(.name == "CI \u00b7 gate" and .status == "completed")] | sort_by(.completed_at) | last | .conclusion // "none"')"
           echo "CI · gate for ${SHA}: ${conclusion}"
           if [[ "${conclusion}" != "success" ]]; then
             echo "::error::'CI · gate' is not green for ${SHA} (result: ${conclusion}). Wait for CI to finish on main, or fix it, and run this workflow again."
@@ -82,6 +85,7 @@ jobs:
       contents: read
     env:
       IMAGE: ${{ vars.DOCKER_HUB_IMAGE }}
+      WEB_IMAGE: ${{ vars.DOCKER_HUB_WEB_IMAGE }}
       SHA: ${{ github.sha }}
       DOCKER_BUILDKIT: "1"
     steps:
@@ -93,6 +97,14 @@ jobs:
           set -euo pipefail
           if [[ ! "${IMAGE}" =~ ^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$ ]]; then
             echo "::error::Set the variable DOCKER_HUB_IMAGE to '<namespace>/<repository>' (lower case). Current value: '${IMAGE}'."
+            exit 1
+          fi
+          if [[ ! "${WEB_IMAGE}" =~ ^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$ ]]; then
+            echo "::error::Set the variable DOCKER_HUB_WEB_IMAGE to '<namespace>/<repository>' (lower case). Current value: '${WEB_IMAGE}'."
+            exit 1
+          fi
+          if [[ "${WEB_IMAGE}" == "${IMAGE}" ]]; then
+            echo "::error::DOCKER_HUB_IMAGE and DOCKER_HUB_WEB_IMAGE must be different repositories."
             exit 1
           fi
           if [[ -z "${DOCKER_HUB_USERNAME}" || -z "${DOCKER_HUB_TOKEN}" ]]; then
@@ -108,7 +120,7 @@ jobs:
 
       - name: Build the production image
         env:
-          UV_VERSION: ${{ vars.UV_VERSION || 'latest' }}
+          UV_VERSION: ${{ vars.UV_VERSION || '0.13.9' }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           set -euo pipefail
@@ -120,9 +132,23 @@ jobs:
             --build-arg "SOURCE_URL=${SOURCE_URL}" \
             --tag "${IMAGE}:${SHA}"
 
-      # Tests the very image that is pushed below: nothing is rebuilt between the test and the push.
-      - name: Smoke-test the image
+      - name: Build the web image
+        env:
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          docker build frontend \
+            --build-arg "GIT_SHA=${SHA}" \
+            --build-arg "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --build-arg "SOURCE_URL=${SOURCE_URL}" \
+            --tag "${WEB_IMAGE}:${SHA}"
+
+      # Tests the very images that are pushed below: nothing is rebuilt between the test and the push.
+      - name: Smoke-test the API image
         run: bash scripts/smoke_test_image.sh "${IMAGE}:${SHA}" "${SHA}"
+
+      - name: Smoke-test the web image
+        run: bash scripts/smoke_test_web_image.sh "${WEB_IMAGE}:${SHA}" "${SHA}"
 
       - name: Log in to Docker Hub
         env:
@@ -132,32 +158,91 @@ jobs:
           set -euo pipefail
           printf '%s' "${DOCKER_HUB_TOKEN}" | docker login --username "${DOCKER_HUB_USERNAME}" --password-stdin
 
-      # A published tag is a release record: refuse to replace it.
-      - name: Refuse to overwrite an existing tag
+      # A published tag is a release record: refuse to replace it. If a previous run pushed only one
+      # of the two (for example the network dropped between pushes), the missing one is pushed and
+      # the existing one is left untouched; if both exist there is nothing to do and that is an error.
+      - name: Decide what to push
+        id: plan
         run: |
           set -euo pipefail
-          if docker manifest inspect "${IMAGE}:${SHA}" >/dev/null 2>&1; then
-            echo "::error::${IMAGE}:${SHA} already exists in Docker Hub; published tags are immutable."
-            exit 1
+          push_api=true
+          push_web=true
+          tag_exists() {
+            local ref="$1"
+            local output
+            if output="$(docker manifest inspect "${ref}" 2>&1)"; then
+              return 0
+            fi
+            if grep -Eqi 'manifest unknown|no such manifest' <<< "${output}"; then
+              return 1
+            fi
+            echo "::error::Could not determine whether ${ref} exists."
+            printf '%s\n' "${output}" >&2
+            return 2
+          }
+          if tag_exists "${IMAGE}:${SHA}"; then
+            push_api=false
+          else
+            result=$?
+            if [[ "${result}" -ne 1 ]]; then exit "${result}"; fi
+          fi
+          if tag_exists "${WEB_IMAGE}:${SHA}"; then
+            push_web=false
+          else
+            result=$?
+            if [[ "${result}" -ne 1 ]]; then exit "${result}"; fi
           fi
 
-      - name: Push the image
+          if [[ "${push_api}" == false && "${push_web}" == false ]]; then
+            echo "::error::Both ${IMAGE}:${SHA} and ${WEB_IMAGE}:${SHA} already exist in Docker Hub; published tags are immutable."
+            exit 1
+          fi
+          if [[ "${push_api}" == false || "${push_web}" == false ]]; then
+            echo "::warning::Only one of the two images exists for ${SHA}; pushing the missing one and leaving the other untouched."
+          fi
+          echo "push_api=${push_api}" >> "${GITHUB_OUTPUT}"
+          echo "push_web=${push_web}" >> "${GITHUB_OUTPUT}"
+
+      - name: Push the API image
+        if: ${{ steps.plan.outputs.push_api == 'true' }}
         run: |
           set -euo pipefail
           docker push "${IMAGE}:${SHA}"
 
+      - name: Push the web image
+        if: ${{ steps.plan.outputs.push_web == 'true' }}
+        run: |
+          set -euo pipefail
+          docker push "${WEB_IMAGE}:${SHA}"
+
       - name: Summary
         run: |
           set -euo pipefail
-          digest="$(docker image inspect --format '{{ index .RepoDigests 0 }}' "${IMAGE}:${SHA}")"
+          remote_digest() {
+            local ref="$1"
+            local output digest
+            if ! output="$(docker buildx imagetools inspect "${ref}" 2>&1)"; then
+              printf 'unavailable'
+              return 0
+            fi
+            digest="$(awk '$1 == "Digest:" { print $2; exit }' <<< "${output}")"
+            if [[ "${digest}" =~ ^sha256:[[:xdigit:]]{64}$ ]]; then
+              printf '%s' "${digest}"
+            else
+              printf 'unavailable'
+            fi
+          }
+          api_digest="$(remote_digest "${IMAGE}:${SHA}")"
+          web_digest="$(remote_digest "${WEB_IMAGE}:${SHA}")"
           {
-            echo "### Image published"
+            echo "### Images published"
             echo
-            echo "- Tag: \`${IMAGE}:${SHA}\`"
-            echo "- Digest: \`${digest}\`"
+            echo "- API: \`${IMAGE}:${SHA}\` (digest: \`${api_digest}\`)"
+            echo "- Web: \`${WEB_IMAGE}:${SHA}\` (digest: \`${web_digest}\`)"
             echo "- Commit: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${SHA}"
             echo
-            echo "Deploy by digest or by this tag; roll back by deploying the previous SHA tag."
+            echo "Deploy the pair on the demo host with \`deploy/deploy.sh deploy ${SHA}\`;"
+            echo "roll back with \`deploy/deploy.sh rollback\`."
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Log out of Docker Hub

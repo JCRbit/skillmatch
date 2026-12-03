@@ -1,0 +1,22 @@
+# Optional overlay: Caddy terminates TLS itself (automatic certificates).
+#
+# deploy.sh adds this file by itself when SKILLMATCH_DOMAIN is set in the env file. Requirements:
+#   * a DNS record for SKILLMATCH_DOMAIN pointing at this host;
+#   * ports 80 and 443 reachable from the Internet (the ACME challenge uses them);
+#   * a host name, not an IP address.
+# Skip it entirely when a platform or tunnel in front of the stack already provides HTTPS: the
+# base file then serves plain HTTP on 127.0.0.1:${SKILLMATCH_HTTP_PORT:-8080}.
+
+services:
+  web:
+    environment:
+      # A host name makes Caddy obtain and renew a certificate and redirect HTTP to HTTPS.
+      SITE_ADDRESS: "${SKILLMATCH_DOMAIN:?Set SKILLMATCH_DOMAIN to use the TLS overlay}, :8080"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    sysctls:
+      # The image runs as an unprivileged user and drops every capability, so low ports are
+      # allowed through this namespaced sysctl instead of a file capability on the binary.
+      net.ipv4.ip_unprivileged_port_start: 0

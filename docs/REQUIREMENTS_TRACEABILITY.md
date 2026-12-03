@@ -40,6 +40,28 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Alcance de la verificación:** estos resultados acreditan la carga del catálogo, su normalización y la resolución de alias. No acreditan todavía la integración de las skills en los perfiles de candidatos, ofertas o procesos de matching.
 
+## Trazabilidad de implementación — S-03: Perfiles de rol versionados
+
+**Issue:** [S-03 — Perfiles de rol versionados](https://github.com/JCRbit/skillmatch/issues/32)
+**Dependencia:** S-01 — Taxonomía v1 (#24).
+**Alcance:** Backend Developer Junior, Frontend Developer Junior y QA Automation Junior.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Tres perfiles de referencia con competencias esenciales, deseables, grupos de tecnologías habituales y competencias de referencia pendientes de incorporar a la taxonomía. |
+| Documentación | `docs/DATA_MODEL.md` y esta matriz de trazabilidad. |
+| Datos | `backend/src/skillmatch/modules/role_profiles/data/role_profiles_v1.json`. |
+| Implementación | `profiles.py`: carga, validación y representación inmutable de perfiles. `__init__.py`: API pública del módulo. |
+| Versionado | `schema_version`, `profile_version` y `taxonomy_version`. |
+| Integración con S-01 | Validación de los identificadores canónicos contra `load_taxonomy()` mediante la API pública del módulo de skills. |
+| Pruebas | `backend/tests/unit/test_role_profiles.py`. |
+| Evidencia local | 20 pruebas específicas aprobadas. Contraste realizado con las 8 vacantes sintéticas v1. Backend: SQL y Git como esenciales; PostgreSQL como deseable; JavaScript incorporado al grupo de lenguajes típicos. Frontend validado sin cambios. QA Automation incorpora Python como lenguaje típico. |
+| Criterio de aceptación | Contraste con vacantes sintéticas v1 realizado para Backend, Frontend y QA Automation; competencias y agrupaciones revisadas y ajustadas cuando procede. |
+| Revisión humana | Pendiente de revisión cruzada de Vanessa. |
+| Estado | `PARTIAL`: implementación, pruebas específicas y contraste con vacantes v1 completados; revisión humana pendiente. |
+
+> **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. Contraste con vacantes sintéticas v1 realizado para revisar la adecuación de los perfiles. Este contraste no constituye una validación de mercado ni sustituye la revisión humana.
+
 ## Trazabilidad de implementación — C-01: contrato OpenAPI v1 congelado
 
 **Issue:** [C-01 — Congelar contrato OpenAPI v1](https://github.com/JCRbit/skillmatch/issues/45)
@@ -123,14 +145,59 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (144 ficheros), `pytest` (896 pruebas) y contrato congelado regenerado. |
 | Pendiente de DoD | Revisión cruzada de Javi y PR. La validación de entradas ya estaba cubierta por los esquemas existentes (cotas de longitud y listas acotadas en candidatos, empresas, vacantes e interacciones); esta tarea no la duplica. |
 
+## Trazabilidad de implementación — A-03: flujo de entrevista inicial (FR-015, Brecha A)
+
+**Issue:** [A-03 — Flujo de entrevista inicial en LangGraph](https://github.com/JCRbit/skillmatch/issues/71)
+**Requisitos:** FR-015, NFR-008 (supervisión humana), NFR-009 (reproducibilidad)
+**Dependencias:** B-01 (modelo de datos), S-03 (perfiles de rol versionados, ya en `main`).
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Flujo mínimo de entrevista inicial: etiquetado de fuentes → preguntas → respuestas → feedback → revisión humana → aceptación del resultado, con un nodo de error. No incluye recuperación de contexto, autorización ni persistencia. |
+| Módulo | `backend/src/skillmatch/modules/interview/` (`flow.py` con el grafo y los dos ejecutores, `questions.py` con las preguntas derivadas del perfil de rol, `feedback.py` con afirmaciones del candidato y sugerencias separadas). |
+| Grafo | `get_context → prepare_questions → collect_answers → generate_feedback → human_review → save_result`, más `error_handling` como única salida de un fallo. El orden vive en `INTERVIEW_GRAPH` y lo comparan los tests, no un comentario. |
+| Afirmaciones frente a sugerencias | Tipos distintos (`FeedbackKind.CLAIM` / `SUGGESTION`) y listas distintas. Una afirmación lleva `evidence` con las palabras literales del candidato y **no se presenta como hecho verificado**: el flujo no comprueba su veracidad, así que la línea se escribe como declaración atribuida (`El candidato afirma sobre «…»: … (Requiere verificación de la persona revisora).`) y `FeedbackItem.verified` vale `False`. Una sugerencia tiene `evidence` vacía por construcción. Ningún camino de código convierte una sugerencia en afirmación. |
+| Versión y fuentes | Cada resultado lleva la versión del documento de perfiles de rol, la versión de la taxonomía y las etiquetas de las fuentes. Las etiquetas dicen de dónde sale un hecho; no son una comprobación de acceso. |
+| Sin decisión automática | El flujo no puntúa, no ordena y no recomienda contratar. `save_result` lanza `ReviewPendingError` sin revisión humana previa; un borrador rechazado no se acepta. |
+| Errores y manipulación | Un fallo se anota en `incidents` y el flujo termina en `error_handling` conservando lo recogido. Las respuestas que piden al asistente que decida se marcan como incidencia y **nunca** se citan como hecho. |
+| Ejecutor | LangGraph (`LangGraphInterviewFlow`), con el grafo declarado en `INTERVIEW_GRAPH` y aristas condicionales a `error_handling`. El ejecutor propio (`InterviewFlow`, bucle plano) se conserva como referencia y un test comprueba que ambos terminan en el mismo estado. Sin modelo, sin red y sin checkpointer, para que el CI lo ejecute sin credenciales. |
+| Pruebas | `backend/tests/unit/test_interview_flow.py` (45 pruebas): orden del grafo, procedencia y determinismo de las preguntas, separación entre afirmaciones del candidato y sugerencias (con su redacción atribuida y `verified=False`), cita acortada con evidencia íntegra, umbral de sustancia, puerta de revisión humana, errores, manipulación, inmutabilidad y equivalencia de los dos ejecutores. Sin red, sin base de datos y sin modelo. |
+| Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (169 ficheros), `pytest` (978 pruebas, cobertura 87 %). |
+| Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo, la recuperación de contexto con su regla de acceso, el aislamiento por tenant y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
+
+## Trazabilidad de implementación — A-04: banco de preguntas, rúbrica y prompts versionados
+
+**Issue:** [A-04 — Banco de preguntas por perfil de rol + rúbrica de feedback + prompts versionados](https://github.com/JCRbit/skillmatch/issues/51)
+**Requisito relacionado:** FR-015 · preparación de entrevista y feedback (P1).
+**Dependencia:** S-03 (#32), perfiles de rol versionados; S-01 (#24), taxonomía de skills.
+**Alcance:** materiales versionados para preparar preguntas por perfil y estructurar feedback formativo. No implementa el agente conversacional ni el flujo LangGraph.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Banco de preguntas | `backend/src/skillmatch/modules/evaluation/question_bank.py` y `data/question_bank_v1.json`. Incluye 14 preguntas: Backend (5), Frontend (5) y QA Automation (4). |
+| Validación del banco | Comprueba versiones de perfiles y taxonomía, roles conocidos, referencias de skills y competencias por perfil, identificadores únicos y criterios de evaluación. |
+| Rúbrica | `backend/src/skillmatch/modules/evaluation/rubric.py` y `data/feedback_rubric_v1.json`. Define cuatro criterios y cuatro niveles de evidencia, además de secciones para fortalezas, mejoras, recomendaciones, hechos, sugerencias y revisión humana. |
+| Registro de prompts | `backend/src/skillmatch/modules/evaluation/prompts.py` y `data/prompt_registry_v1.json`. Incluye tres prompts con versión semántica y hash SHA-256 verificado al cargar el registro. |
+| Seguridad y supervisión | Los prompts limitan el contexto a información autorizada, prohíben inventar hechos y decisiones laborales automáticas, y requieren revisión humana del feedback. |
+| API pública | `skillmatch.modules.evaluation` expone los modelos, errores y funciones de carga de A-04, preservando las exportaciones previas de E-02. |
+| Pruebas | `backend/tests/unit/evaluation/`: 25 pruebas específicas para banco, rúbrica y registro de prompts. |
+| Criterios verificados | 14 preguntas válidas y vinculadas a sus perfiles; referencias de skills y competencias comprobadas; rúbrica con niveles y criterios completos; tres prompts con hashes coincidentes; rechazo de estructuras y versiones inválidas. |
+| Evidencia de ejecución | Ruff: `ruff check` correcto y `ruff format --check` correcto (176 archivos). Mypy: 175 archivos sin errores. Pytest: 997 pruebas aprobadas (25 específicas de A-04). |
+| Evidencia de distribución | Wheel construido correctamente; incluye los tres módulos Python y los tres JSON de A-04. |
+| Estado de implementación | `VERIFIED` para los artefactos y validaciones incluidos en el alcance de A-04, mediante pruebas reproducibles locales. |
+| Pendiente de DoD | Revisión humana cruzada de Juan Manuel y revisión/integración del PR. |
+
+> **Límite de la verificación:** A-04 proporciona el banco de preguntas, la rúbrica y los prompts versionados. No implementa LangGraph, recogida y persistencia de respuestas, orquestación conversacional ni generación integrada de feedback personalizado. Por tanto, FR-015 continúa parcialmente implementado; véase Brecha A.
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)
 - Requisito oficial: "Sistema Multi-Agente: Implementación en LangGraph para agenciar la entrevista inicial y simular feedback personalizado."
 - Estado actual en docs/ARCHITECTURE.md: `agent_assist`: sugerencias editables de perfil, carta y preparación de entrevista.
 - Estado actual en docs/REQUIREMENTS.md: FR-015 (asistente preparación entrevista, P1); FR-016 (sugerencias perfil/carta, P1).
-- **Falta**: flujo específico de entrevista inicial con LangGraph que contemple: contexto autorizado, preparación de preguntas, recogida de respuestas, generación de feedback personalizado con fortalezas/mejoras/recomendaciones, distinción hechos/sugerencias, revisión humana, registro versión/fuentes/evaluación, casos de error/manipulación.
+- **Falta**: flujo específico de entrevista inicial con LangGraph que contemple: contexto autorizado, preparación de preguntas, recogida de respuestas, generación de feedback personalizado con fortalezas/mejoras/recomendaciones, distinción entre lo que afirma el candidato y las sugerencias, revisión humana, registro versión/fuentes/evaluación, casos de error/manipulación.
 - **Corrección necesaria**: actualizar `docs/REQUIREMENTS.md` para incluir `FR-021` (o extender `FR-015`) con criterios de flujo LangGraph; crear documento `docs/INTERVIEW_AGENT_FLOW.md`; actualizar `docs/ARCHITECTURE.md` para incluir nodo `interview_agent` en módulo `agent_assist` con restricciones claras (no decisión automática).
+- **Estado tras A-03**: `docs/INTERVIEW_AGENT_FLOW.md` creado; el flujo de seis nodos más `error_handling` implementado en `modules/interview/` con hechos/sugerencias separados, versión y fuentes registradas y guardado bloqueado sin revisión humana. Queda pendiente la generación con modelo y la persistencia (ver sección A-03).
 
 ### Brecha B — Modelo de ranking entrenado
 - Requisito oficial: "Motor de matching con embeddings semánticos y un modelo de ranking entrenado, que muestra el porcentaje de afinidad y los motivos del match."

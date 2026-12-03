@@ -68,13 +68,11 @@ def limited_settings() -> Settings:
 
 @pytest.fixture
 def limited_client(
-    limited_settings: Settings, limiter: FixedWindowRateLimiter
+    limited_settings: Settings,
+    limiter: FixedWindowRateLimiter,
 ) -> Iterator[TestClient]:
     """Client of an application whose limiter is driven by the test's clock."""
-    app = create_app(limited_settings)
-    # The middleware reads the limiter from the application state at request time, so replacing
-    # it here is enough to put the window under the test's control.
-    app.state.rate_limiter = limiter
+    app = create_app(limited_settings, rate_limiter=limiter)
     with TestClient(app) as client:
         yield client
 

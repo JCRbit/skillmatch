@@ -46,3 +46,9 @@ agent-traces/
 
 # Coverage debug artifacts
 coverage-debug.json
+
+# Demo host (task P-07): the real environment file, the release state and the database dumps
+# stay on the host and never enter the repository.
+deploy/demo.env
+deploy/.state/
+deploy/backups/

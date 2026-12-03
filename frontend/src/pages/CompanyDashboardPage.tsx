@@ -7,6 +7,7 @@ import {
 } from '../api/interactions'
 import { createCompanyVacancy } from '../api/vacancies'
 import { CompanyCandidateDiscovery } from '../components/CompanyCandidateDiscovery'
+import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { VacancyForm } from '../components/VacancyForm'
 import { useAuth } from '../context/useAuth'
 import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
@@ -15,6 +16,7 @@ export function CompanyDashboardPage() {
   const { session } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
+  const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const [interests, setInterests] = useState<InterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(true)
@@ -54,14 +56,24 @@ export function CompanyDashboardPage() {
     }
   }
 
+  function handleToggleInterest(candidateId: number) {
+    setInterestedCandidateIds((prev) =>
+      prev.includes(candidateId) ? prev.filter((id) => id !== candidateId) : [...prev, candidateId],
+    )
+  }
+
+  function handleWithdrawInterest(candidateId: number) {
+    setInterestedCandidateIds((prev) => prev.filter((id) => id !== candidateId))
+  }
+
   return (
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Desde aquí
-        publicarás vacantes, descubrirás perfiles seudonimizados y revisarás
-        solicitudes con control de privacidad.
+        publicarás vacantes, consultarás perfiles seudonimizados bajo blind hiring
+        y seguirás solicitudes y matches con control de privacidad.
       </p>
 
       <h2>Publicar nueva vacante</h2>
@@ -81,8 +93,15 @@ export function CompanyDashboardPage() {
         </div>
       )}
 
-      <hr />
-      <CompanyCandidateDiscovery accessToken={session?.accessToken} />
+      <CompanyCandidateDiscovery
+        accessToken={session?.accessToken}
+        interestedIds={interestedCandidateIds}
+        onToggleInterest={handleToggleInterest}
+      />
+      <CompanyMatchStatusPanel
+        interestedCandidateIds={interestedCandidateIds}
+        onWithdraw={handleWithdrawInterest}
+      />
 
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>

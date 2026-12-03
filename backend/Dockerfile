@@ -12,7 +12,7 @@
 # Build arguments
 #   PYTHON_VERSION  Must match backend/.python-version.
 #   UV_VERSION      uv release to copy into the image. Pin it to the output of `uv --version`
-#                   (e.g. 0.9.5) for reproducible builds; `latest` is only a convenience default.
+#                   (e.g. 0.13.9) for reproducible builds; the default is pinned to 0.13.9.
 #   GIT_SHA         (production) Commit the image is built from. Recorded in the
 #                   `org.opencontainers.image.revision` label and in SKILLMATCH_GIT_SHA.
 #   BUILD_DATE      (production) RFC 3339 build timestamp, recorded in the `created` label.
@@ -24,7 +24,7 @@
 #   bash scripts/smoke_test_image.sh skillmatch-api:local "$(git rev-parse HEAD)"
 
 ARG PYTHON_VERSION=3.12
-ARG UV_VERSION=latest
+ARG UV_VERSION=0.13.9
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 
