@@ -269,4 +269,4 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 Decisión arquitectónica: [ADR-0005](decisions/ADR-0005-matching-explicabilidad.md) acepta la línea base determinista y documenta snapshots, cobertura, idempotencia y límites de uso.
 
-Validación local de esta tarea: `pytest tests/api/test_matching_api.py tests/architecture` (14 pruebas), Ruff y mypy sobre los módulos nuevos/modificados.
+Validación completa local: `uv run --locked pytest --cov --cov-report=term` (1.009 pruebas, cobertura 85,85 %); `ruff check`, `ruff format --check` y `mypy` sobre todo el backend. Se verificaron también OpenAPI, ejemplos y compatibilidad del contrato. La migración se probó con `upgrade head`, `downgrade base`, `upgrade head` y `alembic check` en SQLite; el job PostgreSQL de CI requiere un daemon Docker que no está disponible en este entorno.
