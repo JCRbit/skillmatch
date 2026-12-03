@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   listCompanyInterests,
   listCompanyMatches,
@@ -22,29 +22,27 @@ export function CompanyDashboardPage() {
   const [isLoadingRequests, setIsLoadingRequests] = useState(true)
   const [matchesError, setMatchesError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const loadRequests = useCallback(async () => {
     if (!session?.accessToken) return
-    let active = true
-    Promise.all([
-      listCompanyMatches(session.accessToken),
-      listCompanyInterests(session.accessToken),
-    ])
-      .then(([companyMatches, companyInterests]) => {
-        if (active) {
-          setMatches(companyMatches)
-          setInterests(companyInterests)
-        }
-      })
-      .catch(() => {
-        if (active) setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
-      })
-      .finally(() => {
-        if (active) setIsLoadingRequests(false)
-      })
-    return () => {
-      active = false
+    setIsLoadingRequests(true)
+    setMatchesError(null)
+    try {
+      const [companyMatches, companyInterests] = await Promise.all([
+        listCompanyMatches(session.accessToken),
+        listCompanyInterests(session.accessToken),
+      ])
+      setMatches(companyMatches)
+      setInterests(companyInterests)
+    } catch {
+      setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
+    } finally {
+      setIsLoadingRequests(false)
     }
   }, [session?.accessToken])
+
+  useEffect(() => {
+    void loadRequests()
+  }, [loadRequests])
 
   async function handleCreateVacancy(payload: VacancyCreatePayload) {
     setIsSubmitting(true)
@@ -71,22 +69,19 @@ export function CompanyDashboardPage() {
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Desde aquí
-        publicarás vacantes, consultarás perfiles seudonimizados bajo blind hiring
-        y seguirás solicitudes y matches con control de privacidad.
+        Sesión activa como <strong>{session?.email}</strong>. Publica vacantes, consulta perfiles seudonimizados bajo blind hiring y gestiona solicitudes con control de privacidad.
       </p>
 
       <h2>Publicar nueva vacante</h2>
       <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
 
       {createdVacancies.length > 0 && (
-        <div className="created-vacancies-list" aria-label="Vacantes publicadas en esta sesión">
+        <div className="info-card" aria-label="Vacantes publicadas en esta sesión">
           <h3>Vacantes creadas ({createdVacancies.length})</h3>
           <ul>
             {createdVacancies.map((vacancy) => (
               <li key={vacancy.id}>
-                <strong>{vacancy.title}</strong> ({vacancy.seniority} · {vacancy.work_mode} ·{' '}
-                {vacancy.status})
+                <strong>{vacancy.title}</strong> ({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})
               </li>
             ))}
           </ul>
@@ -106,12 +101,21 @@ export function CompanyDashboardPage() {
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>
         <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
-        {isLoadingRequests && <p role="status">Cargando solicitudes…</p>}
+        {isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
+        {matchesError && (
+          <div role="alert" className="form-error">
+            <p>{matchesError}</p>
+            <button type="button" className="btn btn--secondary" onClick={() => void loadRequests()}>
+              Reintentar
+            </button>
+          </div>
+        )}
         {!isLoadingRequests && !matchesError && (
           <p>Intereses expresados: {interests.filter((interest) => interest.state === 'active').length}</p>
         )}
-        {matchesError && <p role="alert">{matchesError}</p>}
-        {!isLoadingRequests && !matchesError && matches.length === 0 && <p>Aún no hay matches mutuos.</p>}
+        {!isLoadingRequests && !matchesError && matches.length === 0 && (
+          <p className="muted">Aún no hay matches mutuos.</p>
+        )}
         {matches.length > 0 && (
           <ul className="interaction-list">
             {matches.map((match) => (
