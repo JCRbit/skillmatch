@@ -80,6 +80,8 @@ def test_candidate_can_ask_about_open_vacancy_and_sees_cited_source(
         }
     ]
     assert "Python" in answer["answer"]
+
+
 def test_chat_hides_closed_vacancies_and_rejects_non_candidate_roles(
     account_client: TestClient,
 ) -> None:
@@ -98,3 +100,18 @@ def test_chat_hides_closed_vacancies_and_rejects_non_candidate_roles(
     assert denied.status_code == 403
 
 
+def test_chat_rejects_missing_auth_and_questions_over_rag_limit(
+    account_client: TestClient,
+) -> None:
+    _, vacancy_id = _create_company_and_vacancy(account_client)
+    candidate = _create_account(account_client, "candidate-limit@rag.test", "talento")
+
+    missing_auth = account_client.post(f"{JOBS}/{vacancy_id}/chat", json={"question": "Python"})
+    too_long = account_client.post(
+        f"{JOBS}/{vacancy_id}/chat",
+        json={"question": "x" * 2001},
+        headers=candidate,
+    )
+
+    assert missing_auth.status_code == 401
+    assert too_long.status_code == 422
