@@ -29,7 +29,7 @@ const COMMON_LANGUAGES: { code: string; label: string }[] = [
 function parseLanguages(value: string): string[] {
   return value
     .split(',')
-    .map((item) => item.trim().toLower())
+    .map((item) => item.trim().toLowerCase())
     .filter(Boolean)
 }
 
