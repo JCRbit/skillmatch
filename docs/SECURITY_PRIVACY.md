@@ -51,3 +51,11 @@ For each field/document, record purpose, source, legal basis/consent process, ro
 ## Incident response
 
 Document how to disable a source/worker/model, rotate credentials, isolate affected data, restore from backup, notify owners and review logs. The first demo must not depend on real CVs or production credentials.
+
+## RGPD baseline (entrega final — diferido)
+
+- **Evaluado:** se revisó la guía AEPD *Facilita RGPD* como base para tratamientos de bajo riesgo en SkillMatch. Borradores locales: `docs/drafts/RGPD-baseline-doc-draft.md` y `docs/drafts/RGPD-registro-consentimiento-draft.md`.
+- **Decisión de entrega:** dado el cierre de entrega, **no se implementa ahora** la primera capa RGPD en registro ni la trazabilidad de consentimiento (cambio de contrato/API/UI/tests). Se documenta como **pendiente post-MVP**.
+- **No cerrado:** esto no constituye asesoría legal ni declaración de cumplimiento RGPD.
+- **Antes de datos reales:** adaptar salida de Facilita RGPD a tratamientos reales de SkillMatch, revisión PO (Vanessa) + revisión legal/privacidad, definir RAT, conservación, encargados/transferencias y medidas aplicadas.
+- **Implementación futura (cuando se apruebe):** primera capa visible, checkbox desmarcado obligatorio, enlace a política completa, traza mínima (`accepted_terms`, `terms_version`, `terms_accepted_at` UTC); IP solo si se justifica por minimización/base legal.
