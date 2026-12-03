@@ -149,8 +149,9 @@ class MatchingService:
             await self._session.flush()
             return MatchRunRead.from_run(run, is_stale=False)
 
-        self._session.add(run)
-        await self._session.flush()
+        async with self._session.begin_nested():
+            self._session.add(run)
+            await self._session.flush()
         return MatchRunRead.from_run(run, is_stale=False)
 
     async def run_for_candidate(
