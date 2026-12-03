@@ -65,8 +65,12 @@ flowchart LR
 
 ## RAG
 
+- Retrieval includes the cosine similarity score in each chunk; low-confidence matches are excluded below `MIN_RETRIEVAL_SIMILARITY` (`0.25`), and the answer generator abstains if a score is absent, non-finite, or outside cosine's `[-1, 1]` range. The current hashing embedder is a deterministic baseline rather than a pretrained semantic model. The threshold therefore needs calibration against a representative relevance set before production tuning or swapping embedding providers.
 - Corpus autorizado de páginas corporativas/ofertas/preguntas y fuentes identificadas.
 - ACL aplicada antes de recuperar contexto, no solo después de generar la respuesta.
+- El retriever local filtra `tenant_id` dentro del índice antes de calcular similitudes; la validación del servicio tras recuperar es defensa adicional. Entradas sin metadatos de fuente válidos se descartan.
+- La respuesta extractiva aplica un umbral de similitud y devuelve los IDs exactos de los chunks usados. Sin una puntuación suficiente, IDs citables o contexto, responde «No lo sé»; las citas se limitan a esos chunks.
+- La consulta se limita a 2.000 caracteres y la recuperación a 20 chunks. La puntuación coseno con el hashing embedder es un filtro de relevancia inicial, no una garantía semántica calibrada; cualquier cambio de modelo o umbral requiere evaluación propia de relevancia, abstención, citas y fuga entre tenants antes de habilitarse.
 - Instrucciones del usuario separadas de documentos recuperados; documentos externos no pueden invocar herramientas.
 - Respuesta con fuentes, fecha, fallback si hay evidencia insuficiente y tests de inyección.
 
