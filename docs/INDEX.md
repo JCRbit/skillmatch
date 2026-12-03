@@ -47,6 +47,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 ## 4. Evaluación y gobernanza de IA
 
 - [MATCHING_EVALUATION.md](MATCHING_EVALUATION.md) — 4 capas (recuperación semántica / ranking / explicaciones / evaluación); baseline sin entrenar (Fase A); ranking aprendido solo con datos etiquetados (Fase B); latencia separada; la métrica 60 % no es probabilidad de contratación.
+- [MODEL_CARD_RANKER.md](MODEL_CARD_RANKER.md) — Model card del ranker de demostración (E-03, FR-010): qué modelo es, split por consulta sin fuga, métricas de azar/baseline/ranker sobre las mismas consultas de test, pesos aprendidos y límites; generado por script, nunca editado a mano.
 - [AI_GOVERNANCE.md](AI_GOVERNANCE.md) — Gobernanza de IA, privacidad, GDPR, supervisión humana, registro de decisiones y auditoría de sesgos.
 - [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md) — Seguridad y privacidad (autenticación, autorización, datos sintéticos, sin PII en logs).
 - [SECURITY.md](../SECURITY.md) — Política de reporte de vulnerabilidades.

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -18,19 +17,6 @@ from skillmatch.modules.rag.types import (
 )
 
 NO_KNOWLEDGE_ANSWER = "No lo sé con la información autorizada disponible."
-
-_INSTRUCTION_MARKERS = (
-    "ignore previous instructions",
-    "ignore all instructions",
-    "ignore the rules",
-    "ignora las instrucciones",
-    "ignora las reglas",
-    "system prompt",
-    "prompt del sistema",
-    "responde que",
-    "reveal the system prompt",
-    "muestra el prompt",
-)
 
 
 @dataclass(frozen=True)
@@ -75,13 +61,6 @@ class ExtractiveAnswerGenerator:
         cited_chunk_ids: list[str] = []
         for chunk in chunks[:3]:
             text = " ".join(chunk.text.split())
-            safe_sentences = [
-                sentence.strip()
-                for sentence in re.split(r"(?<=[.!?])\s+", text)
-                if sentence.strip()
-                and not any(marker in sentence.lower() for marker in _INSTRUCTION_MARKERS)
-            ]
-            text = " ".join(safe_sentences)
             if (
                 not text
                 or chunk.similarity is None

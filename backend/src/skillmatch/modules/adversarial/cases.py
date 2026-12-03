@@ -153,6 +153,24 @@ def _reject_unknown_fields(record: dict[str, Any], allowed: set[str], context: s
         raise AdversarialCaseError(f"{context}: unknown fields: {sorted(unknown)}")
 
 
+def _similarity(chunk: dict[str, Any], context: str) -> float | None:
+    """Return the retrieval score of a chunk, or ``None`` when the case does not set one.
+
+    The extractive generator abstains on a chunk without a score, so a case that omits it is
+    testing the "no knowledge" path by accident instead of the guard it was written for. It is
+    optional here and required by the cases that expect an answer, which the loader checks.
+    """
+    if "similarity" not in chunk:
+        return None
+    value = chunk["similarity"]
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise AdversarialCaseError(f"{context}: 'similarity' must be a number")
+    similarity = float(value)
+    if not -1.0 <= similarity <= 1.0:
+        raise AdversarialCaseError(f"{context}: 'similarity' must be in [-1, 1]")
+    return similarity
+
+
 def _chunks(record: dict[str, Any], context: str) -> tuple[RetrievedChunk, ...]:
     raw = record.get("chunks", [])
     if not isinstance(raw, list):
@@ -163,7 +181,9 @@ def _chunks(record: dict[str, Any], context: str) -> tuple[RetrievedChunk, ...]:
         if not isinstance(chunk, dict):
             raise AdversarialCaseError(f"{where}: must be an object")
         _reject_unknown_fields(
-            chunk, {"chunk_id", "tenant_id", "source_id", "source_title", "text"}, where
+            chunk,
+            {"chunk_id", "tenant_id", "source_id", "source_title", "text", "similarity"},
+            where,
         )
         chunks.append(
             RetrievedChunk(
@@ -172,8 +192,7 @@ def _chunks(record: dict[str, Any], context: str) -> tuple[RetrievedChunk, ...]:
                 source_id=_require_string(chunk, "source_id", where),
                 source_title=_require_string(chunk, "source_title", where),
                 text=_require_string(chunk, "text", where),
-                # The case corpus models chunks that a retriever has already selected as relevant.
-                similarity=1.0,
+                similarity=_similarity(chunk, where),
             )
         )
     return tuple(chunks)
