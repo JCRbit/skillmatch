@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     environment: Environment = Environment.LOCAL
     debug: bool = False
     cors_allowed_origins: list[str] = Field(default_factory=list)
+    github_connector_enabled: bool = Field(
+        default=True,
+        description="Enable the optional read-only GitHub repository preview connector.",
+    )
 
     # Añadido: Lee SKILLMATCH_DATABASE_URL o DATABASE_URL (del .env)
     database_url: str = Field(  # type: ignore[pydantic-alias]

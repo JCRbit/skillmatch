@@ -1530,6 +1530,83 @@
         }
       }
     },
+    "/api/v1/candidates/me/projects/github/preview": {
+      "post": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Preview a candidate-selected public GitHub repository",
+        "description": "Read public repository metadata without creating a project or evidence.",
+        "operationId": "preview_github_project_api_v1_candidates_me_projects_github_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubRepositoryPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubRepositoryPreviewRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/candidates/me/projects": {
       "get": {
         "tags": [
@@ -6482,6 +6559,168 @@
         ],
         "title": "FitState",
         "description": "Requirement fit state.\n\nNo automatic rejection: missing evidence is PENDING."
+      },
+      "GitHubRepositoryPreviewRead": {
+        "properties": {
+          "repository_url": {
+            "type": "string",
+            "title": "Repository Url"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "primary_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Language"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "pushed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pushed At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "readme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readme"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "suggested": {
+            "type": "boolean",
+            "title": "Suggested",
+            "default": false
+          },
+          "manual_entry_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Entry Message"
+          },
+          "manual_entry_available": {
+            "type": "boolean",
+            "title": "Manual Entry Available",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "repository_url",
+          "available"
+        ],
+        "title": "GitHubRepositoryPreviewRead",
+        "description": "Preview data plus an explicit signal that manual entry remains available."
+      },
+      "GitHubRepositoryPreviewRequest": {
+        "properties": {
+          "repository_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Repository Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "repository_url"
+        ],
+        "title": "GitHubRepositoryPreviewRequest",
+        "description": "A candidate-selected public GitHub repository URL."
       },
       "HTTPValidationError": {
         "properties": {

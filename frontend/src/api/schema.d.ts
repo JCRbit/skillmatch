@@ -364,6 +364,26 @@ export interface paths {
         patch: operations["update_skill_api_v1_candidates_me_skills__skill_id__patch"];
         trace?: never;
     };
+    "/api/v1/candidates/me/projects/github/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a candidate-selected public GitHub repository
+         * @description Read public repository metadata without creating a project or evidence.
+         */
+        post: operations["preview_github_project_api_v1_candidates_me_projects_github_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/candidates/me/projects": {
         parameters: {
             query?: never;
@@ -1536,6 +1556,56 @@ export interface components {
          * @enum {string}
          */
         FitState: "covered" | "partial" | "pending" | "not_covered";
+        /**
+         * GitHubRepositoryPreviewRead
+         * @description Preview data plus an explicit signal that manual entry remains available.
+         */
+        GitHubRepositoryPreviewRead: {
+            /** Repository Url */
+            repository_url: string;
+            /** Available */
+            available: boolean;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Primary Language */
+            primary_language?: string | null;
+            /** Languages */
+            languages?: string[];
+            /** Topics */
+            topics?: string[];
+            /** Created At */
+            created_at?: string | null;
+            /** Pushed At */
+            pushed_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Readme */
+            readme?: string | null;
+            /** Error Kind */
+            error_kind?: string | null;
+            /**
+             * Suggested
+             * @default false
+             */
+            suggested: boolean;
+            /** Manual Entry Message */
+            manual_entry_message?: string | null;
+            /**
+             * Manual Entry Available
+             * @default true
+             */
+            manual_entry_available: boolean;
+        };
+        /**
+         * GitHubRepositoryPreviewRequest
+         * @description A candidate-selected public GitHub repository URL.
+         */
+        GitHubRepositoryPreviewRequest: {
+            /** Repository Url */
+            repository_url: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -3330,6 +3400,66 @@ export interface operations {
             };
             /** @description The request conflicts with the current state of the resource. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    preview_github_project_api_v1_candidates_me_projects_github_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubRepositoryPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepositoryPreviewRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -39,7 +39,7 @@ Una historia entra en el tablero ("Esta semana") sólo si cumple las cuatro:
 | `US-08` | Como junior, quiero controlar mi visibilidad, mis evidencias y qué datos comparto. | `MUST` | Luis | Consentimiento granular, retirada y control de visibilidad; sin perfil compartido por defecto. |
 | `US-09` | Como empresa, quiero expresar interés por un perfil seudonimizado. | `MUST` | Luis (con Isabela) | El interés queda registrado sin revelar contacto ni identidad. El servidor comprueba si existe interés previo del junior en esa oportunidad. |
 | `US-10` | Como junior, quiero describir una experiencia transversal. | `SHOULD` | Isabela (con Vanessa) | Dos preguntas guiadas; contenido etiquetado como declaración. |
-| `US-11` | Conector GitHub read-only. | `COULD` | Juan (con Luis) | Solo repositorio elegido; validación de URL, límites, timeout y fallback. |
+| `US-11` | Conector GitHub read-only. | `COULD` | Juan (con Luis) | Solo repo elegido; URL HTTPS validada, metadatos sugeridos, timeout/límites y alta manual disponible ante fallos (FR-007, D-04). |
 | `US-12` | Como centro formativo, quiero ver brechas agregadas de competencias de una cohorte. | `FUTURO` | Juan (con validación legal) | Solo con base de tratamiento validada, tamaño mínimo de grupo y sin acceso por defecto a perfiles individuales. |
 | `US-13` | Como empresa, quiero publicar un programa de prácticas o beca formativa. | `FUTURO` | Vanessa (con asesoría/entidad formativa) | La oportunidad incluye naturaleza, objetivos, tareas, duración, tutoría, condiciones y marco aplicable. |
 | `US-14` | Como junior, quiero descubrir empresas y oportunidades compatibles. | `MUST` | Isabela (con Luis) | Solo aparecen oportunidades publicadas y perfiles de empresa visibles; la afinidad se explica. |
