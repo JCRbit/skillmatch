@@ -33,7 +33,13 @@ class GitHubRepositoryPreviewRead(BaseModel):
     name: str | None = None
     description: str | None = None
     primary_language: str | None = None
+    languages: list[str] = Field(default_factory=list)
     topics: list[str] = Field(default_factory=list)
+    created_at: datetime | None = None
+    pushed_at: datetime | None = None
     updated_at: datetime | None = None
+    readme: str | None = None
+    error_kind: str | None = None
+    suggested: bool = False
     manual_entry_message: str | None = None
     manual_entry_available: bool = True

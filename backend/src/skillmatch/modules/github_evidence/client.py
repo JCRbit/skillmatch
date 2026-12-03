@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import http.client
 import json
 import re
@@ -15,12 +16,13 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 _GITHUB_HOST = "github.com"
+_WWW_GITHUB_HOST = "www.github.com"
 _API_HOST = "api.github.com"
 _REQUEST_TIMEOUT_SECONDS = 3.0
 _MAX_RESPONSE_BYTES = 256_000
 _SEGMENT_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 _MANUAL_MESSAGE = (
-    "GitHub could not provide this repository preview. You can enter the project manually."
+    "GitHub no pudo proporcionar la vista previa. Puedes completar el proyecto manualmente."
 )
 
 
@@ -33,8 +35,14 @@ class GitHubRepositoryPreview:
     name: str | None = None
     description: str | None = None
     primary_language: str | None = None
+    languages: tuple[str, ...] = ()
     topics: tuple[str, ...] = ()
+    created_at: datetime | None = None
+    pushed_at: datetime | None = None
     updated_at: datetime | None = None
+    readme: str | None = None
+    error_kind: str | None = None
+    suggested: bool = False
     manual_entry_message: str | None = None
 
 
@@ -56,14 +64,14 @@ class _NoRedirect(HTTPRedirectHandler):
 def canonicalize_repository_url(value: str) -> tuple[str, str]:
     """Validate a user-selected GitHub repository URL and return canonical URL/API path."""
     if not value or value != value.strip() or any(ord(char) < 32 for char in value):
-        raise ValueError("Enter an HTTPS GitHub repository URL.")
+        raise ValueError("La URL no parece un repositorio de GitHub. Usa una URL HTTPS válida.")
 
     try:
         parsed = urlsplit(value)
         if (
             parsed.scheme.lower() != "https"
             or parsed.hostname is None
-            or parsed.hostname.lower() != _GITHUB_HOST
+            or parsed.hostname.lower() not in {_GITHUB_HOST, _WWW_GITHUB_HOST}
             or parsed.username is not None
             or parsed.password is not None
             or parsed.port is not None
@@ -72,14 +80,16 @@ def canonicalize_repository_url(value: str) -> tuple[str, str]:
             or "%" in parsed.path
             or "\\" in parsed.path
         ):
-            raise ValueError("Enter an HTTPS GitHub repository URL.")
+            raise ValueError("La URL no parece un repositorio de GitHub. Usa una URL HTTPS válida.")
     except ValueError as exc:
-        raise ValueError("Enter an HTTPS GitHub repository URL.") from exc
+        raise ValueError(
+            "La URL no parece un repositorio de GitHub. Usa una URL HTTPS válida."
+        ) from exc
 
     path = parsed.path.strip("/")
     segments = path.split("/")
     if len(segments) != 2:
-        raise ValueError("Enter a URL for one GitHub repository.")
+        raise ValueError("Indica la URL de un único repositorio de GitHub.")
 
     owner, repository = segments
     if repository.endswith(".git"):
@@ -94,7 +104,7 @@ def canonicalize_repository_url(value: str) -> tuple[str, str]:
         or not _SEGMENT_RE.fullmatch(owner)
         or not _SEGMENT_RE.fullmatch(repository)
     ):
-        raise ValueError("Enter a valid GitHub owner and repository name.")
+        raise ValueError("La URL no parece un repositorio de GitHub válido.")
 
     return f"https://github.com/{owner}/{repository}", f"{owner}/{repository}"
 
@@ -119,20 +129,64 @@ def _read_repository(api_path: str) -> dict[str, Any]:
         if len(payload) > _MAX_RESPONSE_BYTES:
             raise OSError("GitHub response exceeded the size limit.")
         data = json.loads(payload)
+    except HTTPError:
+        raise
+    except TimeoutError:
+        raise
+    except URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            raise TimeoutError("GitHub request timed out.") from exc
+        raise OSError("GitHub repository metadata is unavailable.") from exc
     except (
-        HTTPError,
-        URLError,
-        TimeoutError,
         OSError,
         http.client.HTTPException,
         UnicodeDecodeError,
-        json.JSONDecodeError,
     ) as exc:
         raise OSError("GitHub repository metadata is unavailable.") from exc
 
     if not isinstance(data, dict):
         raise OSError("GitHub returned an invalid response.")
     return data
+
+
+def _read_optional_endpoint(api_path: str, suffix: str) -> object:
+    """Fetch one allowlisted metadata endpoint using the same response bounds."""
+    request = Request(
+        f"https://{_API_HOST}/repos/{api_path}/{suffix}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "SkillMatch-read-only-connector",
+        },
+        method="GET",
+    )
+    with build_opener(_NoRedirect()).open(request, timeout=_REQUEST_TIMEOUT_SECONDS) as response:
+        payload = response.read(_MAX_RESPONSE_BYTES + 1)
+    if len(payload) > _MAX_RESPONSE_BYTES:
+        raise OSError("GitHub response exceeded the size limit.")
+    return json.loads(payload)
+
+
+async def _read_optional_metadata(api_path: str, suffix: str) -> object:
+    """Treat a missing README as empty, but preserve rate, network and timeout failures."""
+    try:
+        return await asyncio.to_thread(_read_optional_endpoint, api_path, suffix)
+    except HTTPError as exc:
+        if suffix == "readme" and exc.code == 404:
+            return {}
+        raise
+    except URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            raise TimeoutError("GitHub request timed out.") from exc
+        raise OSError("GitHub repository metadata is unavailable.") from exc
+
+
+def _parse_datetime(data: dict[str, Any], key: str) -> datetime | None:
+    value = data.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str) or len(value) > 40:
+        raise ValueError("Invalid repository date.")
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
 def _optional_text(value: object, *, limit: int) -> str | None:
@@ -166,11 +220,24 @@ class GitHubRepositoryConnector:
                 or any(not isinstance(topic, str) or len(topic) > 100 for topic in topics_data)
             ):
                 raise ValueError("Invalid repository metadata.")
-            updated_value = data.get("updated_at")
-            updated_at = (
-                datetime.fromisoformat(updated_value.replace("Z", "+00:00"))
-                if isinstance(updated_value, str) and len(updated_value) <= 40
-                else None
+            created_at = _parse_datetime(data, "created_at")
+            pushed_at = _parse_datetime(data, "pushed_at")
+            updated_at = _parse_datetime(data, "updated_at")
+            language_data = await _read_optional_metadata(api_path, "languages")
+            readme_data = await _read_optional_metadata(api_path, "readme")
+            readme_encoded = readme_data.get("content") if isinstance(readme_data, dict) else None
+            readme = None
+            if isinstance(readme_encoded, str):
+                readme_bytes = base64.b64decode(readme_encoded, validate=False)
+                readme = readme_bytes[:20_000].decode("utf-8", errors="replace")
+            languages = (
+                tuple(
+                    language
+                    for language, size in language_data.items()
+                    if isinstance(language, str) and isinstance(size, int) and size >= 0
+                )
+                if isinstance(language_data, dict)
+                else ()
             )
             return GitHubRepositoryPreview(
                 repository_url=canonical_url,
@@ -178,12 +245,45 @@ class GitHubRepositoryConnector:
                 name=name,
                 description=description,
                 primary_language=language,
+                languages=languages,
                 topics=tuple(topics_data),
+                created_at=created_at,
+                pushed_at=pushed_at,
                 updated_at=updated_at,
+                readme=readme,
+                suggested=True,
             )
-        except (OSError, ValueError, TypeError):
+        except HTTPError as exc:
+            if exc.code == 404:
+                kind = "not_found"
+            elif exc.code in {403, 429}:
+                kind = "rate_limit"
+            else:
+                kind = "http_error"
             return GitHubRepositoryPreview(
                 repository_url=canonical_url,
                 available=False,
+                error_kind=kind,
+                manual_entry_message=_MANUAL_MESSAGE,
+            )
+        except TimeoutError:
+            return GitHubRepositoryPreview(
+                repository_url=canonical_url,
+                available=False,
+                error_kind="timeout",
+                manual_entry_message=_MANUAL_MESSAGE,
+            )
+        except OSError:
+            return GitHubRepositoryPreview(
+                repository_url=canonical_url,
+                available=False,
+                error_kind="network",
+                manual_entry_message=_MANUAL_MESSAGE,
+            )
+        except (ValueError, TypeError):
+            return GitHubRepositoryPreview(
+                repository_url=canonical_url,
+                available=False,
+                error_kind="invalid_response",
                 manual_entry_message=_MANUAL_MESSAGE,
             )
