@@ -4361,6 +4361,536 @@
           }
         }
       }
+    },
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List consented candidates and their fit cards for my vacancy",
+        "description": "List only pseudonymised profiles that currently allow discovery.",
+        "operationId": "list_candidates_for_vacancy_api_v1_matches_vacancies__vacancy_id__candidates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateMatchRead"
+                  },
+                  "title": "Response List Candidates For Vacancy Api V1 Matches Vacancies  Vacancy Id  Candidates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/me/vacancies": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List open vacancies and fit cards for my profile",
+        "description": "List open opportunities using only the authenticated candidate's own profile.",
+        "operationId": "list_vacancies_for_candidate_api_v1_matches_me_vacancies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VacancyMatchRead"
+                  },
+                  "title": "Response List Vacancies For Candidate Api V1 Matches Me Vacancies Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/me/vacancies/{vacancy_id}/run": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Calculate my fit card for one open vacancy",
+        "description": "Calculate an auditable fit card for the caller's own profile.",
+        "operationId": "run_for_candidate_api_v1_matches_me_vacancies__vacancy_id__run_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "recompute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Append a new run even when inputs are unchanged.",
+              "default": false,
+              "title": "Recompute"
+            },
+            "description": "Append a new run even when inputs are unchanged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates/{candidate_id}/run": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Calculate a fit card for a candidate and my vacancy",
+        "description": "Calculate an auditable fit card only for a discoverable candidate and owned vacancy.",
+        "operationId": "run_for_company_api_v1_matches_vacancies__vacancy_id__candidates__candidate_id__run_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Candidate Id"
+            }
+          },
+          {
+            "name": "recompute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Append a new run even when inputs are unchanged.",
+              "default": false,
+              "title": "Recompute"
+            },
+            "description": "Append a new run even when inputs are unchanged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Read an authorized match run and its freshness",
+        "description": "Return a stored snapshot only to its candidate owner or the vacancy-owning company.",
+        "operationId": "read_run_api_v1_matches_runs__run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4586,6 +5116,28 @@
         ],
         "title": "CandidateInterestCreate",
         "description": "A candidate's decision about one of a company's vacancies."
+      },
+      "CandidateMatchRead": {
+        "properties": {
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CandidateProjection"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchRunRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "profile",
+          "match"
+        ],
+        "title": "CandidateMatchRead",
+        "description": "Blind, consent-scoped candidate view and the corresponding match run."
       },
       "CandidateProfileCreate": {
         "properties": {
@@ -5707,6 +6259,43 @@
         "title": "EvidenceAuditRead",
         "description": "Audit record for an evidence review action."
       },
+      "EvidenceCoverageRead": {
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Numerator",
+            "description": "Requirements with some evidence to evaluate."
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Denominator",
+            "description": "Essential plus desirable skill requirements."
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio",
+            "description": "Numerator / denominator, or null when no skill requirements exist."
+          }
+        },
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "EvidenceCoverageRead",
+        "description": "Availability of evidence to evaluate skill requirements, not candidate suitability."
+      },
       "EvidenceProposalRead": {
         "properties": {
           "canonical_id": {
@@ -6076,6 +6665,59 @@
         "title": "LoginRequest",
         "description": "Body of ``POST /auth/login``.\n\nThere is deliberately no ``role`` field: the role always comes from the stored account."
       },
+      "MatchFitCardRead": {
+        "properties": {
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "essential_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Essential Results"
+          },
+          "desirable_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Desirable Results"
+          },
+          "objective_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Objective Results"
+          },
+          "evidence_coverage": {
+            "$ref": "#/components/schemas/EvidenceCoverageRead"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "vacancy_id",
+          "rule_version",
+          "essential_results",
+          "desirable_results",
+          "objective_results",
+          "evidence_coverage"
+        ],
+        "title": "MatchFitCardRead",
+        "description": "One M-01 fit card with separate objective conditions and evidence coverage."
+      },
       "MatchRead": {
         "properties": {
           "id": {
@@ -6141,6 +6783,162 @@
         ],
         "title": "MatchRead",
         "description": "A mutual match and, after candidate permission, the other party's contact.\n\n``contact`` is ``null`` until the candidate releases it for this active match. Withdrawing an\ninterest closes the match and takes the contact away at the same time, in the same transaction."
+      },
+      "MatchRequirementEvidenceRead": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "MatchRequirementEvidenceRead",
+        "description": "Evidence metadata supporting a requirement result, without internal row identifiers."
+      },
+      "MatchRequirementRead": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RequirementKind"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FitState"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "evidences": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementEvidenceRead"
+            },
+            "type": "array",
+            "title": "Evidences"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "requirement",
+          "state",
+          "source",
+          "rule_version",
+          "explanation"
+        ],
+        "title": "MatchRequirementRead",
+        "description": "Status and explainability for one requirement."
+      },
+      "MatchRunRead": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Run At"
+          },
+          "is_stale": {
+            "type": "boolean",
+            "title": "Is Stale"
+          },
+          "fit_card": {
+            "$ref": "#/components/schemas/MatchFitCardRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "candidate_id",
+          "vacancy_id",
+          "rule_version",
+          "run_at",
+          "is_stale",
+          "fit_card"
+        ],
+        "title": "MatchRunRead",
+        "description": "Persisted match result and whether its inputs still match current data."
       },
       "MatchState": {
         "type": "string",
@@ -6795,6 +7593,126 @@
         ],
         "title": "VacancyCreate",
         "description": "Create vacancy request."
+      },
+      "VacancyMatchRead": {
+        "properties": {
+          "vacancy": {
+            "$ref": "#/components/schemas/VacancyOpportunityRead"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchRunRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy",
+          "match"
+        ],
+        "title": "VacancyMatchRead",
+        "description": "Open opportunity and its current match run for a candidate."
+      },
+      "VacancyOpportunityRead": {
+        "properties": {
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "seniority": {
+            "type": "string",
+            "title": "Seniority"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "work_mode": {
+            "type": "string",
+            "title": "Work Mode"
+          },
+          "contract_type": {
+            "type": "string",
+            "title": "Contract Type"
+          },
+          "salary_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Min"
+          },
+          "salary_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Max"
+          },
+          "salary_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Currency"
+          },
+          "essential_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Essential Skills"
+          },
+          "desirable_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Desirable Skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy_id",
+          "title",
+          "description",
+          "seniority",
+          "location",
+          "work_mode",
+          "contract_type",
+          "salary_min",
+          "salary_max",
+          "salary_currency",
+          "essential_skills",
+          "desirable_skills"
+        ],
+        "title": "VacancyOpportunityRead",
+        "description": "Public fields of an open vacancy discoverable by a candidate."
       },
       "VacancyRead": {
         "properties": {
