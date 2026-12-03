@@ -124,17 +124,10 @@ class MatchingService:
     ) -> MatchRunRead:
         """Reuse a current identical run, or append a new immutable result snapshot."""
         fingerprint = _fingerprint(candidate, vacancy)
+        idempotency_key = _idempotency_key(candidate, vacancy, fingerprint)
         if not recompute:
             result = await self._session.execute(
-                select(MatchRun)
-                .where(
-                    MatchRun.candidate_id == candidate.candidate_id,
-                    MatchRun.vacancy_id == vacancy.id,
-                    MatchRun.rule_version == RULE_VERSION,
-                    MatchRun.input_fingerprint == fingerprint,
-                )
-                .order_by(MatchRun.run_at.desc(), MatchRun.id.desc())
-                .limit(1)
+                select(MatchRun).where(MatchRun.idempotency_key == idempotency_key).limit(1)
             )
             existing = result.scalar_one_or_none()
             if existing is not None:
@@ -148,6 +141,7 @@ class MatchingService:
             vacancy_id=vacancy.id,
             rule_version=RULE_VERSION,
             input_fingerprint=fingerprint,
+            idempotency_key=None if recompute else idempotency_key,
             result=fit_card.model_dump(mode="json"),
         )
         self._session.add(run)
