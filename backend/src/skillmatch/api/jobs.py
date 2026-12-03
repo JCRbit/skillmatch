@@ -12,6 +12,7 @@ from skillmatch.modules.jobs.service import VacancyService
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 CompanyUserDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
+CandidateUserDep = Annotated[User, Depends(require_roles(UserRole.TALENTO))]
 _MAX_DB_INTEGER = 2_147_483_647
 VacancyIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of a vacancy.")]
 
@@ -35,6 +36,19 @@ async def list_vacancies(
     """List vacancies owned by authenticated company."""
     vacancies = await service.list_mine(current_user.id)
     return [VacancyRead.from_vacancy(v) for v in vacancies]
+
+
+@router.get(
+    "/open",
+    summary="List open vacancies for candidates",
+    responses=problem_responses(401, 403, 429),
+)
+async def list_open_vacancies(
+    _current_user: CandidateUserDep, service: VacancyServiceDep
+) -> list[VacancyRead]:
+    """List published vacancies without exposing drafts or closed offers."""
+    vacancies = await service.list_open()
+    return [VacancyRead.from_vacancy(vacancy) for vacancy in vacancies]
 
 
 @router.post(
