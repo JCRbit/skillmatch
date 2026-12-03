@@ -6,9 +6,13 @@ from fastapi import APIRouter, Depends, Path, status
 
 from skillmatch.api.deps import SessionDep, require_roles, verify_resource_ownership
 from skillmatch.api.problems import problem_responses
+from skillmatch.core.errors import NotFoundError
 from skillmatch.modules.identity.models import User, UserRole
+from skillmatch.modules.jobs import get_vacancy_match_data
 from skillmatch.modules.jobs.schemas import VacancyCreate, VacancyRead, VacancyUpdate
 from skillmatch.modules.jobs.service import VacancyService
+from skillmatch.modules.rag.schemas import RagAnswerRead, RagQuestion
+from skillmatch.modules.rag.vacancy import answer_vacancy_question
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 CompanyUserDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
@@ -78,6 +82,24 @@ async def read_vacancy(
     verify_resource_ownership(owner_id, current_user, hide_if_unauthorized=True)
     vacancy = await service.get(vacancy_id, current_user.id)
     return VacancyRead.from_vacancy(vacancy)
+
+
+@router.post(
+    "/{vacancy_id}/chat",
+    summary="Ask a grounded question about an open vacancy",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def chat_about_vacancy(
+    vacancy_id: VacancyIdPath,
+    body: RagQuestion,
+    _current_user: CandidateUserDep,
+    session: SessionDep,
+) -> RagAnswerRead:
+    """Answer a candidate's question using only the selected open vacancy."""
+    vacancy = await get_vacancy_match_data(session, vacancy_id, require_open=True)
+    if vacancy is None:
+        raise NotFoundError("Recurso no encontrado.")
+    return RagAnswerRead.from_answer(answer_vacancy_question(vacancy, body.question))
 
 
 @router.patch(
