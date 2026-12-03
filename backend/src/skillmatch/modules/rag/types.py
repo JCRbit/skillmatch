@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+MAX_RETRIEVAL_LIMIT = 20
+MAX_QUERY_LENGTH = 2_000
+MIN_RETRIEVAL_SIMILARITY = 0.25
+
 
 @dataclass(frozen=True)
 class RetrievedChunk:
@@ -14,6 +18,7 @@ class RetrievedChunk:
     source_id: str
     source_title: str
     text: str
+    similarity: float | None = None
 
 
 @dataclass(frozen=True)

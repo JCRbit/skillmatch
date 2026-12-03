@@ -1,5 +1,6 @@
 """Candidates: profiles, declared skills, preferences, projects and reviewed evidence."""
 
+from skillmatch.modules.candidates.errors import CandidateProfileNotFoundError
 from skillmatch.modules.candidates.matching import (
     CandidateEvidenceMatchData,
     CandidateMatchData,
@@ -16,6 +17,7 @@ __all__ = [
     "CandidateEvidenceMatchData",
     "CandidateMatchData",
     "CandidateProfile",
+    "CandidateProfileNotFoundError",
     "CandidateProjection",
     "CandidateRepository",
     "CandidateSkillMatchData",

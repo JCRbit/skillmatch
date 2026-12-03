@@ -76,10 +76,11 @@ def create_app(
     app.add_middleware(observability.RequestIdMiddleware)
 
     # Rate limiting (NFR-005) sits inside the request id, so a refused request is logged with the
-    # id the caller sees. The limiter is shared by the whole process, which is why it is resolved
-    # here and not per request.
+    # id the caller sees. Production uses the process-wide limiter; tests can inject an isolated
+    # one.
     resolved_limiter = rate_limiter if rate_limiter is not None else get_rate_limiter()
     app.state.rate_limiter = resolved_limiter
+
     app.add_middleware(
         observability.RateLimitMiddleware,
         settings=resolved,

@@ -30,7 +30,11 @@ class CandidateSkillLike(Protocol):
     name: str
     name_key: str
     level: str
-    updated_at: datetime | None
+
+    @property
+    def updated_at(self) -> datetime | None:
+        """Return the last update timestamp."""
+        ...
 
 
 class CandidateEvidenceLike(Protocol):
@@ -39,22 +43,65 @@ class CandidateEvidenceLike(Protocol):
     canonical_id: str
     skill_label: str
     status: str
-    updated_at: datetime | None
-    created_at: datetime | None
+
+    @property
+    def updated_at(self) -> datetime | None:
+        """Return the last update timestamp."""
+        ...
+
+    @property
+    def created_at(self) -> datetime | None:
+        """Return the creation timestamp."""
+        ...
 
 
 class VacancyLike(Protocol):
-    """Minimal vacancy shape used by the engine."""
+    """Minimal read-only vacancy shape used by the engine."""
 
-    id: int
-    seniority: str
-    location: str | None
-    work_mode: str
-    contract_type: str
-    salary_min: int | None
-    salary_max: int | None
-    essential_skills: list[str]
-    desirable_skills: list[str]
+    @property
+    def id(self) -> int:
+        """Return the vacancy identifier."""
+        ...
+
+    @property
+    def seniority(self) -> str:
+        """Return the vacancy seniority."""
+        ...
+
+    @property
+    def location(self) -> str | None:
+        """Return the vacancy location, if specified."""
+        ...
+
+    @property
+    def work_mode(self) -> str:
+        """Return the vacancy work mode."""
+        ...
+
+    @property
+    def contract_type(self) -> str:
+        """Return the vacancy contract type."""
+        ...
+
+    @property
+    def salary_min(self) -> int | None:
+        """Return the minimum salary, if specified."""
+        ...
+
+    @property
+    def salary_max(self) -> int | None:
+        """Return the maximum salary, if specified."""
+        ...
+
+    @property
+    def essential_skills(self) -> list[str]:
+        """Return the essential skill requirements."""
+        ...
+
+    @property
+    def desirable_skills(self) -> list[str]:
+        """Return the desirable skill requirements."""
+        ...
 
 
 class CandidateProfileLike(Protocol):

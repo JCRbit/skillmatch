@@ -12,13 +12,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from skillmatch.core.errors import NotFoundError
 from skillmatch.modules.candidates import (
     CandidateMatchData,
+    CandidateProfileNotFoundError,
     CandidateProjection,
+    CandidateRepository,
     get_discoverable_candidate_match_data,
     get_own_candidate_match_data,
     list_discoverable_candidate_match_data,
 )
 from skillmatch.modules.jobs import (
     VacancyMatchData,
+    VacancyNotFoundError,
+    find_open_vacancy,
     get_owned_open_vacancy_match_data,
     get_owned_vacancy_match_data,
     get_vacancy_match_data,
@@ -26,6 +30,11 @@ from skillmatch.modules.jobs import (
 )
 from skillmatch.modules.matching.engine import CandidateSnapshot, build_fit_card
 from skillmatch.modules.matching.models import MatchRun
+from skillmatch.modules.matching.next_steps import (
+    DEFAULT_STEP_COUNT,
+    NextStepsPlan,
+    build_next_steps_plan,
+)
 from skillmatch.modules.matching.schemas import (
     CandidateMatchRead,
     MatchFitCardRead,
@@ -114,6 +123,7 @@ class MatchingService:
     def __init__(self, session: AsyncSession) -> None:
         """Bind the service to one request-scoped database session."""
         self._session = session
+        self._candidates = CandidateRepository(session)
 
     async def _run(
         self,
@@ -269,3 +279,33 @@ class MatchingService:
         if run is None:
             raise NotFoundError(_RESOURCE_NOT_FOUND)
         return run
+
+    async def build_candidate_next_steps(
+        self,
+        user_id: int,
+        vacancy_id: int,
+        step_count: int = DEFAULT_STEP_COUNT,
+    ) -> NextStepsPlan:
+        """Build a next-steps plan using only the authenticated candidate's data."""
+        profile = await self._candidates.get_profile_by_user(user_id)
+        if profile is None:
+            raise CandidateProfileNotFoundError
+
+        vacancy = await find_open_vacancy(self._session, vacancy_id)
+        if vacancy is None:
+            raise VacancyNotFoundError
+
+        skills = await self._candidates.list_skills(profile.id)
+        evidences = await self._candidates.list_evidences_for_candidate(profile.id)
+
+        snapshot = CandidateSnapshot(
+            candidate_id=profile.id,
+            skills=tuple(skills),
+            evidences=tuple(evidences),
+            work_modes=tuple(profile.work_modes),
+            contract_types=tuple(profile.contract_types),
+            preferred_locations=tuple(profile.preferred_locations),
+        )
+
+        fit_card = build_fit_card(snapshot, vacancy)
+        return build_next_steps_plan(fit_card, step_count)

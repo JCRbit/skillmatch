@@ -849,6 +849,32 @@
         }
       }
     },
+    "GET /api/v1/candidates/me/vacancies/{vacancy_id}/next-steps": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/vacancies/{vacancy_id}/next-steps",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "vacancy_id": 1,
+          "rule_version": "sample",
+          "fit_card_rule_version": "sample",
+          "requested_step_count": 1,
+          "is_complete": true,
+          "steps": [
+            {
+              "step_id": "sample",
+              "requirement": "sample",
+              "requirement_kind": "essential_skill",
+              "previous_state": "covered",
+              "action": "sample",
+              "rationale": "sample",
+              "evidence_to_generate": "sample"
+            }
+          ]
+        }
+      }
+    },
     "PUT /api/v1/candidates/me/visibility": {
       "method": "PUT",
       "path": "/api/v1/candidates/me/visibility",

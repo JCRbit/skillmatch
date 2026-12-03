@@ -23,4 +23,3 @@ describe('copia de la taxonomía v1', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 })
-

@@ -26,6 +26,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
 - [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md) — Flujo de entrevista inicial (A-03, FR-015): los seis nodos y el de error, hechos frente a sugerencias, la revisión humana que bloquea el guardado, casos de error y manipulación, y por qué el ejecutor es propio de momento.
+- [ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) — Pruebas adversariales de las rutas de IA (A-06, FR-015): inyección de prompt, fuga cross-tenant y grounding, con el corpus versionado que ejecuta CI, los cinco resultados posibles y los límites de la verificación.
 - [RATE_LIMITING.md](RATE_LIMITING.md) — Limitación de peticiones (B-09, NFR-005): qué rutas se limitan, ajustes y valores por defecto, forma del `429` con `Retry-After`, de dónde sale la identidad del cliente, por qué es por proceso y qué no se guarda.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
 
