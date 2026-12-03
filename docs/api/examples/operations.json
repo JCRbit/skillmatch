@@ -1258,6 +1258,281 @@
         }
       }
     },
+    "GET /api/v1/matches/me/vacancies": {
+      "method": "GET",
+      "path": "/api/v1/matches/me/vacancies",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "vacancy": {
+              "vacancy_id": 1,
+              "title": "Sample vacancy title",
+              "description": "Sample description for the contract example.",
+              "seniority": "junior",
+              "location": "Sample City",
+              "work_mode": "hybrid",
+              "contract_type": "full_time",
+              "salary_min": 24000,
+              "salary_max": 32000,
+              "salary_currency": "EUR",
+              "essential_skills": [
+                "sample"
+              ],
+              "desirable_skills": [
+                "sample"
+              ]
+            },
+            "match": {
+              "run_id": 1,
+              "candidate_id": 1,
+              "vacancy_id": 1,
+              "rule_version": "sample",
+              "run_at": "sample",
+              "is_stale": true,
+              "fit_card": {
+                "candidate_id": null,
+                "vacancy_id": null,
+                "rule_version": null,
+                "essential_results": null,
+                "desirable_results": null,
+                "objective_results": null,
+                "evidence_coverage": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /api/v1/matches/me/vacancies/{vacancy_id}/run": {
+      "method": "POST",
+      "path": "/api/v1/matches/me/vacancies/{vacancy_id}/run",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "run_id": 1,
+          "candidate_id": 1,
+          "vacancy_id": 1,
+          "rule_version": "sample",
+          "run_at": "sample",
+          "is_stale": true,
+          "fit_card": {
+            "candidate_id": 1,
+            "vacancy_id": 1,
+            "rule_version": "sample",
+            "essential_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "desirable_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "objective_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "evidence_coverage": {
+              "numerator": 1,
+              "denominator": 1,
+              "ratio": null
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/matches/runs/{run_id}": {
+      "method": "GET",
+      "path": "/api/v1/matches/runs/{run_id}",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "run_id": 1,
+          "candidate_id": 1,
+          "vacancy_id": 1,
+          "rule_version": "sample",
+          "run_at": "sample",
+          "is_stale": true,
+          "fit_card": {
+            "candidate_id": 1,
+            "vacancy_id": 1,
+            "rule_version": "sample",
+            "essential_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "desirable_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "objective_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "evidence_coverage": {
+              "numerator": 1,
+              "denominator": 1,
+              "ratio": null
+            }
+          }
+        }
+      }
+    },
+    "GET /api/v1/matches/vacancies/{vacancy_id}/candidates": {
+      "method": "GET",
+      "path": "/api/v1/matches/vacancies/{vacancy_id}/candidates",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "candidate_id": 1,
+            "profile": {
+              "display_name": "Sample Candidate",
+              "summary": "Sample summary written for the contract example.",
+              "city": "Sample City",
+              "languages": [
+                "spanish",
+                "english"
+              ],
+              "skills": [
+                null
+              ]
+            },
+            "match": {
+              "run_id": 1,
+              "candidate_id": 1,
+              "vacancy_id": 1,
+              "rule_version": "sample",
+              "run_at": "sample",
+              "is_stale": true,
+              "fit_card": {
+                "candidate_id": null,
+                "vacancy_id": null,
+                "rule_version": null,
+                "essential_results": null,
+                "desirable_results": null,
+                "objective_results": null,
+                "evidence_coverage": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /api/v1/matches/vacancies/{vacancy_id}/candidates/{candidate_id}/run": {
+      "method": "POST",
+      "path": "/api/v1/matches/vacancies/{vacancy_id}/candidates/{candidate_id}/run",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "run_id": 1,
+          "candidate_id": 1,
+          "vacancy_id": 1,
+          "rule_version": "sample",
+          "run_at": "sample",
+          "is_stale": true,
+          "fit_card": {
+            "candidate_id": 1,
+            "vacancy_id": 1,
+            "rule_version": "sample",
+            "essential_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "desirable_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "objective_results": [
+              {
+                "kind": null,
+                "requirement": null,
+                "state": null,
+                "source": null,
+                "observed_at": null,
+                "rule_version": null,
+                "evidences": null,
+                "explanation": null
+              }
+            ],
+            "evidence_coverage": {
+              "numerator": 1,
+              "denominator": 1,
+              "ratio": null
+            }
+          }
+        }
+      }
+    },
     "GET /health": {
       "method": "GET",
       "path": "/health",
