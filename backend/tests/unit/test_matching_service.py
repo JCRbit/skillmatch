@@ -91,3 +91,77 @@ def test_idempotency_key_is_scoped_to_candidate_and_vacancy() -> None:
     assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
         candidate, other_vacancy, _fingerprint(candidate, other_vacancy)
     )
+class _Result:
+    def __init__(self, value: MatchRun | None) -> None:
+        self.value = value
+
+    def scalar_one_or_none(self) -> MatchRun | None:
+        return self.value
+
+
+class _Savepoint:
+    async def __aenter__(self) -> "_Savepoint":
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool:
+        return False
+
+
+class _ConcurrentInsertSession:
+    """Minimal session double: a competing request wins the unique-key insert."""
+
+    def __init__(self, winning_run: MatchRun) -> None:
+        self.winning_run = winning_run
+        self.query_count = 0
+
+    async def execute(self, _statement: Select[tuple[MatchRun]]) -> _Result:
+        self.query_count += 1
+        return _Result(None if self.query_count == 1 else self.winning_run)
+
+    def begin_nested(self) -> _Savepoint:
+        return _Savepoint()
+
+    def add(self, _instance: MatchRun) -> None:
+        return None
+
+    async def flush(self) -> None:
+        raise IntegrityError("insert", {}, RuntimeError("unique idempotency key conflict"))
+
+
+def test_concurrent_idempotent_insert_returns_the_winning_run() -> None:
+    candidate, vacancy = _inputs()
+    fit_card = MatchFitCardRead.from_fit_card(
+        build_fit_card(
+            CandidateSnapshot(
+                candidate_id=candidate.candidate_id,
+                skills=candidate.skills,
+                evidences=candidate.evidences,
+                work_modes=candidate.work_modes,
+                contract_types=candidate.contract_types,
+                preferred_locations=candidate.preferred_locations,
+            ),
+            vacancy,
+        )
+    )
+    winning_run = MatchRun(
+        id=99,
+        candidate_id=candidate.candidate_id,
+        vacancy_id=vacancy.id,
+        rule_version=RULE_VERSION,
+        input_fingerprint=_fingerprint(candidate, vacancy),
+        idempotency_key=_idempotency_key(candidate, vacancy, _fingerprint(candidate, vacancy)),
+        result=fit_card.model_dump(mode="json"),
+        run_at=datetime(2026, 12, 3, tzinfo=UTC),
+    )
+    service = MatchingService(cast(AsyncSession, _ConcurrentInsertSession(winning_run)))
+
+    result = asyncio.run(service._run(candidate, vacancy, recompute=False))
+
+    assert result.run_id == winning_run.id
+    assert result.is_stale is False
+
