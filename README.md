@@ -2,224 +2,254 @@
   <img src=".github/assets/banner-github.jpg" alt="SkillMatch banner" width="100%" />
 </p>
 
-# SkillMatch
+<h1 align="center">SkillMatch</h1>
 
-[![CI](https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-frontend-61DAFB?logo=react&logoColor=111827)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-local%20dev-2496ED?logo=docker&logoColor=white)
+<p align="center">
+  <strong>Matching profesional bidireccional basado en competencias demostrables</strong><br/>
+  <em>Bidirectional professional matching based on demonstrable competencies</em>
+</p>
 
-> **Codename provisional / Provisional codename:** `SkillMatch`.
-> **Estado / Status:** MVP en desarrollo activo / MVP in active development.
+<p align="center">
+  <a href="https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml"><img src="https://github.com/JCRbit/skillmatch/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/React_19-frontend-61DAFB?logo=react&logoColor=111827" alt="React" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Docker-local_dev-2496ED?logo=docker&logoColor=white" alt="Docker" />
+</p>
 
-SkillMatch es una plataforma de matching profesional bidireccional para perfiles junior, basada en **competencias demostrables**, **explicabilidad**, **privacidad** y **supervisión humana**.
+<p align="center">
+  <a href="#visión--vision">Visión</a> •
+  <a href="#problema-y-propuesta-de-valor--problem--value-proposition">Valor</a> •
+  <a href="#alcance-y-límites-honestos--scope--honest-limits">Alcance</a> •
+  <a href="#guion-de-demo-5-minutos--5-minute-demo-script">Demo</a> •
+  <a href="#arquitectura--architecture">Arquitectura</a> •
+  <a href="#equipo-y-forma-de-trabajo--team--workflow">Equipo</a> •
+  <a href="#quickstart-local">Quickstart</a> •
+  <a href="#documentación--documentation">Docs</a>
+</p>
 
-SkillMatch is a bidirectional professional matching platform for junior profiles, based on **demonstrable competencies**, **explainability**, **privacy**, and **human oversight**.
+> **Codename provisional:** `SkillMatch` (validar nombre antes de uso comercial externo: `docs/PRODUCT_NAME_DECISION.md`).  
+> **Estado:** MVP en desarrollo activo (pre-release).  
+> **Datos:** demo y pruebas con **datos sintéticos**; no usar CVs reales, secretos ni PII en Git.
+
+---
+
+## Visión / Vision
+
+**ES.** SkillMatch conecta talento junior y empresas mediante **evidencias de competencias**, no solo títulos o años de experiencia. El sistema genera un encaje explicable por requisito, con privacidad por diseño, consentimiento granular y supervisión humana. La IA asiste; no decide contrataciones.
+
+**EN.** SkillMatch connects junior talent and companies through **competency evidence**, not just degrees or years of experience. The system produces requirement-level explainable fit, with privacy by design, granular consent, and human oversight. AI assists; it does not make hiring decisions.
 
 ---
 
 ## Problema y propuesta de valor / Problem & Value Proposition
 
-### El problema / The problem
-
-**ES**
-SkillMatch conecta talento junior y empresas a partir de evidencias de competencias: perfil, skills declaradas, proyectos, evidencias revisadas, vacantes y consentimiento. El objetivo no es “decidir por la empresa”, sino mostrar un encaje explicable por requisito, con control de visibilidad y enfoque privacy-by-design.
-
-**EN**
-SkillMatch connects junior talent and companies through competency evidence: profiles, declared skills, projects, reviewed evidence, vacancies, and consent. The goal is not to “decide for the company”, but to provide explainable requirement-level matching with visibility control and a privacy-by-design approach.
+### Problema / Problem
+- **Filtrado por señales débiles:** perfiles junior descartados por años/títulos, no por competencias demostrables.
+- **Opacidad:** candidatos sin feedback accionable; empresas con ruido y riesgo de sesgo.
+- **Privacidad tardía:** exposición de datos personales antes de interés mutuo.
+- **IA riesgosa:** automatización opaca puede amplificar sesgos o tomar decisiones indebidas.
 
 ### Propuesta de valor / Value proposition
-
-**ES**  
-SkillMatch articula un matching bilateral transparente para perfiles junior (**Backend**, **Frontend** y **QA Automation**) y empresas basado en cuatro garantías:
-- **Evidencia verificable antes que CV tradicional:** habilidades normalizadas contra un catálogo local curado (~80 skills con referencia ESCO) y señales de proyecto **confirmadas o retiradas explícitamente por el candidato**.
-- **Explicabilidad por requisito y cobertura de evidencia:** ficha desglosada por requisitos esenciales, deseables y condiciones objetivas, acompañada de **3 pasos accionables** para mejorar el encaje.
-- **Privacidad desde el diseño (*blind hiring*):** las empresas exploran inicialmente una proyección seudonimizada por lista blanca (*allowlist*); el contacto se libera únicamente tras **interés mutuo verificado en servidor** y consentimiento explícito, con trazabilidad en auditoría.
-- **IA acotada y supervisada por personas:** asistente RAG restringido a documentación autorizada del tenant (con citas y rechazo explícito ante falta de contexto) y preparador de entrevistas con revisión humana obligatoria.
-
-**EN**  
-SkillMatch provides transparent bilateral matching for junior talent (**Backend**, **Frontend**, and **QA Automation**) and companies built on four guarantees:
-- **Verifiable evidence over traditional resumes:** skills normalized against a curated local catalog (~80 skills with ESCO reference) and project signals **explicitly confirmed or withdrawn by the candidate**.
-- **Requirement-level explainability & evidence coverage:** structured breakdown across essential, desirable, and objective requirements, paired with **3 actionable next steps** to close gaps.
-- **Privacy by design (blind hiring):** companies initially browse an allowlist-pseudonymized projection; contact details are released only after **server-verified mutual interest** and explicit consent, with audit logging.
-- **Bounded, human-overseen AI:** RAG assistant strictly scoped to authorized tenant documentation (with citations and explicit refusal when context is missing) and an interview prep assistant requiring human review.
+| Pilar | ES | EN |
+|---|---|---|
+| **Evidencia verificable** | Skills normalizadas (catálogo curado + referencia ESCO) y evidencias confirmadas/retiradas por el candidato. | Normalized skills (curated catalog + ESCO reference) and candidate-confirmed/withdrawn evidence. |
+| **Explicabilidad por requisito** | Ficha por requisito (cumplido/parcial/pendiente/no cumplido), cobertura de evidencia y 3 pasos accionables. | Requirement-level fit (met/partial/pending/not met), evidence coverage, and 3 actionable next steps. |
+| **Privacidad por diseño** | Vista inicial seudonimizada (allowlist); contacto solo tras interés mutuo verificado en servidor + consentimiento. | Pseudonymized initial view (allowlist); contact revealed only after server-verified mutual interest + consent. |
+| **IA acotada y supervisada** | RAG con ACL, citas y “no lo sé”; sin decisiones automatizadas de contratación/rechazo (NFR-008). | RAG with ACL, citations, and no-knowledge; no automated hiring/rejection decisions (NFR-008). |
 
 ---
 
 ## Alcance y límites honestos / Scope & Honest Limits
 
-> Para el estado operativo real, revisa Issues/PRs y `docs/DECISION_LOG.md`.
-> For the real operational status, check Issues/PRs and `docs/DECISION_LOG.md`.
-
-**ES**
-- **Diseño consciente de los riesgos de la IA en empleo:** los usos de IA relacionados con selección y empleo pueden estar sujetos a obligaciones reforzadas en el marco del Reglamento europeo de IA (incluido su Anexo III, según el uso y la clasificación aplicables). SkillMatch adopta como principios de diseño la transparencia, la trazabilidad, la gobernanza de datos y la supervisión humana. **No toma decisiones automatizadas de contratación ni de rechazo** (NFR-008); las decisiones finales corresponden siempre a personas. Esta descripción no constituye un dictamen jurídico sobre la clasificación regulatoria del producto.
-- **Qué significa «cobertura de evidencia»:** mide la proporción de requisitos de una vacante respaldados por evidencias confirmadas por el candidato (requisitos cubiertos / requisitos evaluados). **No** es una puntuación global de idoneidad ni una probabilidad de contratación.
-- **Sin porcentajes opacos de afinidad:** la interfaz evita etiquetas como «92 % de encaje» y muestra coincidencias por requisito, brechas y evidencias de respaldo.
-- **Sin scraping externo, análisis automatizado de PDF ni solicitud automática de empleo:** las vacantes se introducen mediante formularios estructurados y las evidencias proceden de proyectos revisados por las personas usuarias. La plataforma no presenta solicitudes externas en nombre del candidato. Apply Copilot queda fuera del alcance actual.
-- **Datos 100 % sintéticos:** los perfiles, empresas, vacantes y conjuntos de evaluación (incluidas las auditorías de sesgo contrafactual y las mediciones de tiempo de filtrado) utilizan conjuntos de datos sintéticos controlados. El objetivo inicial de reducir un 60 % el tiempo de filtrado es una hipótesis experimental, no un resultado demostrado ni una garantía.
-
-**EN**
-- **Risk-aware AI design for employment:** AI uses related to recruitment and employment may be subject to enhanced obligations under the EU AI Act (including Annex III, depending on the applicable use and classification). SkillMatch adopts transparency, traceability, data governance, and human oversight as design principles. It **does not make automated hiring or rejection decisions** (NFR-008); final decisions always rest with people. This description is not a legal opinion on the product's regulatory classification.
-- **What “evidence coverage” means:** it measures the share of vacancy requirements backed by candidate-confirmed evidence (covered requirements / evaluated requirements). It is **not** an overall suitability score or a hiring probability.
-- **No opaque affinity percentages:** the UI avoids labels such as “92% match” and exposes requirement-level matches, gaps, and supporting evidence.
-- **No external scraping, automated PDF parsing, or auto-apply:** vacancies are entered through structured forms, evidence comes from user-reviewed projects, and the platform never submits external applications on a candidate's behalf. Apply Copilot is outside the current scope.
-- **100% synthetic data:** profiles, companies, vacancies, and evaluation suites (including counterfactual bias audits and screening-time measurements) use controlled synthetic datasets. The initial 60% screening-time reduction target is an experimental hypothesis, not a demonstrated result or guarantee.
+- **Cobertura de evidencia ≠ probabilidad de contratación:** mide requisitos cubiertos/evaluados con evidencia confirmada; no es score global opaco.
+- **Sin porcentajes opacos de afinidad:** la UI muestra coincidencias por requisito, brechas y evidencias.
+- **Sin scraping externo, parsing automático de CV PDF ni auto-apply:** vacantes por formulario estructurado; evidencias revisadas por usuarios; Apply Copilot fuera de alcance.
+- **Datos 100% sintéticos en demo/tests:** perfiles, empresas, vacantes y evaluación usan datasets sintéticos controlados.
+- **IA de empleo de alto riesgo (EU AI Act):** diseño con transparencia, trazabilidad, gobernanza de datos y supervisión humana. Esto no es dictamen jurídico.
+- **Contacto solo con interés mutuo verificado en servidor** y consentimiento explícito, con auditoría.
 
 ---
 
-## Guion de la demo en 5 minutos / 5-Minute Tribunal Demo Script
+## Guion de demo (5 minutos) / 5-Minute Demo Script
 
-| Tiempo | Bloque | Qué mostrar en pantalla / API | Mensaje clave para el tribunal |
+| Tiempo | Bloque | Qué mostrar | Mensaje clave |
 |---|---|---|---|
-| **0:00 – 0:45** | **1. Problema y enfoque** | Portada / vista general y reglas de privacidad | El talento junior se filtra por años/títulos y expone datos antes de tiempo. SkillMatch invierte el orden: evidencia primero, identidad después. |
-| **0:45 – 2:00** | **2. Perfil junior y evidencia** | Alta/edición de candidato, skills normalizadas (S-01) y confirmación explícita de señales de proyecto (S-06/S-07) | Ninguna habilidad inferida entra sin revisión humana del candidato; todo cambio deja traza auditada. |
-| **2:00 – 3:15** | **3. Vacante y matching explicable** | Creación de vacante estructurada (F-03/B-04), vista seudonimizada (B-06) y ficha de encaje por requisito | La empresa ve competencias y **cobertura de evidencia** sin nombre ni correo. El candidato recibe 3 pasos accionables. |
-| **3:15 – 4:15** | **4. Interés mutuo y privacidad** | Expresión de interés unilateral (contacto oculto) → interés mutuo + consentimiento (B-05) → liberación de contacto | El contacto solo se desbloquea cuando ambas partes confirman interés en servidor, con registro transaccional (B-08). |
-| **4:15 – 5:00** | **5. IA acotada y límites honestos** | Consulta RAG con citas y rechazo ante consulta sin contexto (A-01), más cierre de gobernanza | IA sin decisiones autónomas, aislamiento estricto por tenant, datos 100 % sintéticos y supervisión humana obligatoria. |
+| 0:00–0:45 | Problema y enfoque | Portada / reglas de privacidad | Evidencia primero, identidad después. |
+| 0:45–2:00 | Perfil junior y evidencia | Candidato, skills normalizadas, confirmación de evidencia | Nada inferido entra sin revisión humana; audit trail. |
+| 2:00–3:15 | Vacante y matching explicable | Vacante estructurada, vista seudonimizada, ficha por requisito | Cobertura de evidencia, sin nombre/correo inicial. |
+| 3:15–4:15 | Interés mutuo y privacidad | Interés unilateral → mutuo + consentimiento → contacto | Contacto solo tras verificación server-side. |
+| 4:15–5:00 | IA acotada y límites | RAG con citas/no-context refusal, cierre gobernanza | Sin decisiones autónomas, tenant isolation, datos sintéticos. |
 
-## Quickstart / Inicio rápido
+---
 
-### Requisitos previos
+## Estado del proyecto / Project Status
 
-- Git.
-- Docker Desktop (Windows/macOS) o Docker Engine con Docker Compose v2 (Linux).
+### Integrado en `main` (alto nivel)
+- **Plataforma:** FastAPI + SQLAlchemy async + Alembic + PostgreSQL, Docker Compose, CI (lint/tests/mypy/migrations/contract/infra/security/docs).
+- **Auth/RBAC:** registro/login, roles, autorización base.
+- **Candidatos:** perfil, skills, preferencias, visibilidad, consentimiento granular.
+- **Empresas/Vacantes:** CRUD empresa/vacante, validaciones.
+- **Evidencias:** proyectos manuales, propuestas y revisión con audit trail/snapshots.
+- **Matching/Evaluación:** M-01 fit card por requisito, M-03 señal semántica auxiliar, E-01 benchmark embeddings, E-02 gold set + harness (Recall@k/NDCG/MRR).
+- **RAG (prep):** guardrails ACL/citas/no-knowledge; PR #163 en revisión (CI verde).
+- **Frontend:** shell React+TS+Vite, auth base, rutas protegidas, panel empresa.
 
-No necesitas instalar Python, Node.js ni PostgreSQL en el host para ejecutar el stack completo: Compose construye y ejecuta los servicios en contenedores.
+### En integración
+Cola viva: [Pull Requests](https://github.com/JCRbit/skillmatch/pulls). Priorizar PRs aprobadas/mergeables y resolver conflictos de README/frontend.
 
-### Arranque local con Docker Compose
+### Fuera de MVP
+Scraping, parsing automático CV PDF, auto-apply, portal centros formativos, publicación de prácticas sin marco legal validado, infra distribuida prematura (Kafka/Spark/K8s).
 
-Desde la raíz del repositorio:
+---
 
-```powershell
-Copy-Item .env.example .env
+## Arquitectura / Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    C[Candidate Web]
+    CO[Company Web]
+  end
+  subgraph Frontend
+    FE[React + TypeScript + Vite]
+  end
+  subgraph Backend[FastAPI Modular Monolith]
+    API[REST API / OpenAPI]
+    ID[identity]
+    CAN[candidates]
+    COM[companies/jobs]
+    MAT[matching]
+    RAG[rag]
+    AUD[audit/lifecycle]
+  end
+  subgraph Data
+    PG[(PostgreSQL\nSource of Truth)]
+    V[(Vector Index\nembedded / future Qdrant)]
+  end
+  subgraph AI[AI Adapters]
+    EMB[Embedding Adapter]
+    LLM[LLM Adapter\noptional, guarded]
+  end
+
+  C --> FE
+  CO --> FE
+  FE --> API
+  API --> ID
+  API --> CAN
+  API --> COM
+  API --> MAT
+  API --> RAG
+  API --> AUD
+  CAN --> PG
+  COM --> PG
+  MAT --> PG
+  MAT --> V
+  RAG --> V
+  RAG --> PG
+  MAT --> EMB
+  RAG --> LLM
+  AUD --> PG
 ```
 
-Edita `.env` y sustituye, como mínimo, `POSTGRES_PASSWORD` por una contraseña local de desarrollo. Utiliza caracteres seguros para URL, ya que Compose incorpora este valor a la URL de conexión de PostgreSQL.
+**Principios:** PostgreSQL fuente de verdad; autorización en servidor; explicabilidad antes que opacidad; privacidad por diseño; AI guardrails (ACL antes de recuperar, citas, no-knowledge, datos externos no confiables).
 
-Para habilitar el inicio de sesión local, configura también `SKILLMATCH_AUTH_SERVICE_SECRET` con un secreto aleatorio. Puedes generar uno con:
+---
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
+## Equipo y forma de trabajo / Team & Workflow
+
+| Persona | Rol | Foco principal |
+|---|---|---|
+| Vanessa (garciaguadalupevanessa-bit) | PO | Alcance, prioridad, criterios de aceptación, validación producto |
+| Javier (JCRbit) | SM / técnico | Flujo, bloqueos, calidad de proceso, contribución técnica |
+| Juan Manuel (juandelaf1) | Datos / Matching / IA eval | Embeddings, matching, evaluación, RAG guardrails, docs técnicos |
+| Isabela (Isabela-Tellez) | Frontend / UX | Flujos candidato/empresa, UI, integración frontend |
+| Luis (luiselallali18-hub) | Backend / integración | API, esquema/migraciones, permisos, integración |
+
+**Forma de trabajo:** ramas cortas por issue, PR a `main`, CI verde, review humano, DoD (`docs/DEFINITION_OF_DONE.md`), trazabilidad `Refs/Closes #n`, sin PII/secretos.
+
+---
+
+## Quickstart local
+
+### Requisitos
+- Docker + Docker Compose
+- Git
+- (Opcional) Python 3.12 + uv (backend local)
+- (Opcional) Node.js 24+ (frontend local)
+
+### 1) Configurar
+```bash
+git clone https://github.com/JCRbit/skillmatch.git
+cd skillmatch
+cp .env.example .env
+# Configura POSTGRES_PASSWORD y SKILLMATCH_AUTH_SERVICE_SECRET
 ```
 
-Copia el resultado en `.env`. Si lo dejas vacío, el stack puede arrancar, pero el login responderá `503` y no emitirá tokens.
-
-Construye e inicia los servicios:
-
-```powershell
+### 2) Levantar stack
+```bash
 docker compose up --build
 ```
 
-Compose inicia PostgreSQL, la API, el worker de ciclo de vida y el servidor de desarrollo frontend. Los puertos publicados se enlazan a `127.0.0.1`.
-
-Cuando los servicios estén listos, puedes comprobarlos aquí:
-
-| Servicio | Dirección |
+| Servicio | URL |
 |---|---|
 | Frontend | http://127.0.0.1:5173 |
 | API | http://127.0.0.1:8000 |
-| Documentación interactiva de la API | http://127.0.0.1:8000/docs |
-| Health check | http://127.0.0.1:8000/health |
+| Docs API (non-prod) | http://127.0.0.1:8000/docs |
+| Health | http://127.0.0.1:8000/health |
+| Ready | http://127.0.0.1:8000/ready |
+| Version | http://127.0.0.1:8000/version |
 
-En PowerShell, el health check se puede consultar con:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
-
-Para detener los servicios:
-
-```powershell
-docker compose down
-```
-
-Este comando conserva el volumen de datos de PostgreSQL. **No añadas `-v` salvo que quieras eliminar también los datos locales de la base de datos.**
-
-### Desarrollo y validaciones del backend
-
-Para trabajar directamente con el backend desde el host, necesitas Python 3.12 y `uv`. Ejecuta desde la raíz:
-
-```powershell
-Set-Location backend
+### 3) Calidad backend
+```bash
+cd backend
 uv sync
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest
+uv run pytest -q
 ```
 
-Para ejecutar los tests con cobertura:
-
-```powershell
-uv run pytest --cov --cov-report=term-missing
+### 4) Seed sintético (opcional)
+```bash
+cd backend
+uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1 --dry-run
+uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 ```
 
-Consulta [`backend/README.md`](backend/README.md) para los comandos adicionales y las convenciones del backend.
+---
 
-## Estructura del repositorio
+## Seguridad, privacidad y gobernanza IA / Security, Privacy & AI Governance
 
-```text
-.
-|-- .github/                 # CI, plantillas y recursos
-|-- backend/                 # FastAPI y módulos de dominio
-|   |-- alembic/             # Migraciones de base de datos
-|   |-- src/skillmatch/      # Código fuente
-|   `-- tests/               # Tests unitarios, API y arquitectura
-|-- frontend/                # React, TypeScript y Vite
-|-- data/synthetic/          # Datasets sintéticos
-|-- docs/                    # Requisitos, arquitectura, ADRs y runbooks
-|-- scripts/                 # Scripts de soporte
-|-- compose.yaml             # Stack local de desarrollo
-|-- .env.example             # Plantilla de variables de entorno
-|-- AGENTS.md                # Reglas para agentes y contribución
-`-- START_HERE.md            # Contexto fundacional
-```
+- **Privacidad por diseño:** minimización, consentimiento granular, seudonimización inicial, contacto solo tras match mutuo verificado.
+- **Seguridad:** validación entrada/salida, RBAC servidor, logs sin secretos/PII, checks CI.
+- **IA responsable:** no decisión automática; RAG con ACL/citas/no-knowledge; evaluación y auditoría según docs.
+- **Datos:** solo sintéticos en demo/tests. Vulnerabilidades: `SECURITY.md`.
 
-## Documentación clave
+---
 
-- [`docs/INDEX.md`](docs/INDEX.md) — índice maestro.
-- [`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md) — misión y alcance.
-- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) — requisitos trazables.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura.
-- [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md) y [`docs/decisions/`](docs/decisions/) — registro de decisiones y ADRs.
-- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — modelo de datos.
-- [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md) — seguridad y privacidad.
-- [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md) — desarrollo local.
-- [`docs/OBSERVABILITY_RUNBOOK.md`](docs/OBSERVABILITY_RUNBOOK.md) — observabilidad.
-- [`docs/NARRATIVE_V0.md`](docs/NARRATIVE_V0.md) — narrativa funcional y propuesta de valor.
-- [`docs/AI_GOVERNANCE.md`](docs/AI_GOVERNANCE.md) — gobernanza de IA, explicabilidad y supervisión humana.
-- [`docs/ROADMAP_6_WEEKS.md`](docs/ROADMAP_6_WEEKS.md) — hoja de ruta e hitos M1–M4.
-- [`docs/RACI.md`](docs/RACI.md) — matriz de responsabilidades del equipo.
-- [`docs/QUALITY_GATES.md`](docs/QUALITY_GATES.md) y [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md) — puertas de calidad y definición de terminado.
-- [`docs/SPRINT_REVIEW_A.md`](docs/SPRINT_REVIEW_A.md) — acta de Sprint Review A (hito M1).
+## Documentación / Documentation
 
-## Assets / branding (GitHub + React)
+| Área | Ruta |
+|---|---|
+| Índice | `docs/INDEX.md` |
+| Charter | `docs/PROJECT_CHARTER.md` |
+| Requisitos / trazabilidad | `docs/REQUIREMENTS.md`, `docs/REQUIREMENTS_TRACEABILITY.md` |
+| Arquitectura / decisiones | `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md`, `docs/decisions/` |
+| Datos / seguridad / IA | `docs/DATA_MODEL.md`, `docs/SECURITY_PRIVACY.md`, `docs/AI_GOVERNANCE.md` |
+| Local dev / CI / deploy | `docs/LOCAL_DEVELOPMENT.md`, `docs/CI.md`, `docs/DEPLOYMENT.md` |
+| Calidad / DoD | `docs/QUALITY_GATES.md`, `docs/DEFINITION_OF_DONE.md` |
+| Roadmap / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
 
-| Uso | Archivo recomendado | Proporción | Implementación recomendada |
-|---|---|---:|---|
-| GitHub README | `.github/assets/banner-github.jpg` | 21:9 | Cabecera del README con `<img ... width="100%" />`. |
-| Hero / Landing Page | `.github/assets/banner-hero.jpg` | 16:9 | Exportar también a WebP para optimizar la carga y usar en `src/assets/` con `object-fit: cover` o `aspect-video`. |
-| Navbar / Header | `.github/assets/banner-navbar.jpg` | 4:1 | Para un `<header>` con altura fija (`h-10` / `h-12` en Tailwind) y fondo controlado. |
-| Logo | `.github/assets/skillmatch-logo.png` | — | Favicon, redes sociales, avatar o componentes de marca. |
+---
 
-**Consejo React/Tailwind:** si colocas el logo sobre un fondo que no sea blanco y quieres evitar recortar manualmente el fondo blanco, prueba `mix-blend-mode: multiply` (Tailwind: `mix-blend-multiply`) en la etiqueta `<img>`.
+## Contribución / Contributing
 
-## Reglas importantes
+- Lee `AGENTS.md` y `START_HERE.md` antes de cambiar código.
+- PR pequeño, con tests, sin PII/secretos, con trazabilidad (`Refs/Closes #n` según DoD).
+- No abrir PRs de ruido; consolidar cambios relacionados.
 
-- **Sin datos reales:** no subas CVs reales, secretos, tokens ni datos personales a Git, issues, PRs o logs.
-- **Legacy read-only:** `TinderJob_Fork` se audita en modo de solo lectura hasta la aprobación explícita del PO (ver `AGENTS.md`).
-- **IA con supervisión humana:** el matching no toma decisiones automatizadas de contratación; requiere explicabilidad y supervisión humana.
-- **Privacidad por diseño:** el contacto se revela solo tras interés mutuo verificado por el servidor y consentimiento explícito.
+## Licencia / License
 
-## Seguridad
-
-- Reporte de vulnerabilidades: [`SECURITY.md`](SECURITY.md).
-- Política de privacidad y seguridad del proyecto: [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md).
-
-## Licencia
-
-**ES:** Actualmente no existe un archivo `LICENSE` en la raíz del repositorio. La elección de licencia está pendiente de definición por el equipo antes de cualquier distribución pública. El código y la documentación se mantienen en el marco del desarrollo del proyecto y conforme a las reglas de privacidad y uso de datos sintéticos descritas en [`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md).
-
-**EN:** No `LICENSE` file is currently present at the repository root. The team must decide on a license before any public distribution. Code and documentation are maintained for project development under the privacy and synthetic-data rules described in [`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md).
+Pendiente de confirmación en el repositorio (añadir `LICENSE` si corresponde). / Pending repository confirmation (add `LICENSE` if applicable).

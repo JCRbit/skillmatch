@@ -126,6 +126,29 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Pruebas | `backend/tests/api/test_interactions_api.py` cubre match sin liberación, autorización explícita/idempotente, lectura por la empresa y prohibición para terceros. `frontend/src/pages/TalentDashboardPage.test.tsx` cubre acción y ocultación en la UI. |
 | Estado | `VERIFIED` por pruebas de backend/frontend, lint, typecheck, build y compatibilidad OpenAPI; pendiente la revisión humana de Vanessa y el PR de integración. |
 
+## Trazabilidad de implementación — F-10: plan de siguientes pasos ligado a brechas
+
+**Issue:** [F-10 — Plan de 3 siguientes pasos ligado a brechas](https://github.com/JCRbit/skillmatch/issues/69)
+**Requisito:** US-05
+**Dependencia:** M-01 (#47), motor de ficha de encaje por requisito.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Generar un plan determinista de hasta tres siguientes pasos para un candidato respecto a una vacante abierta. Cada paso está vinculado a un requisito de habilidad y explica la acción, su justificación y la evidencia que permitiría generar. |
+| Priorización | Primero brechas esenciales y después deseables. Dentro de cada grupo, se priorizan requisitos parcialmente cubiertos antes de los pendientes. Si quedan posiciones disponibles, se proponen acciones de refuerzo para habilidades ya cubiertas, sin presentarlas como brechas. |
+| Exclusiones | Las condiciones objetivas (ubicación, modalidad, contrato y salario) no generan pasos. Si no existen requisitos de habilidades, el plan queda vacío y `is_complete=false`; no se inventan brechas. |
+| Módulo | `backend/src/skillmatch/modules/matching/next_steps.py`: generación determinista. `service.py`: integración con candidatos, vacantes y motor M-01. `schemas.py`: contrato de respuesta. |
+| Versionado | `NEXT_STEPS_RULE_VERSION = "f10-next-steps-v1"`. Cada plan conserva también la versión de reglas de la ficha M-01. |
+| API | `GET /api/v1/candidates/me/vacancies/{vacancy_id}/next-steps`. Requiere rol de talento; obtiene el candidato desde la identidad autenticada y no acepta identificadores de candidato proporcionados por el cliente. Solo admite vacantes abiertas. |
+| Privacidad | El plan se construye con los datos del candidato autenticado. No expone `candidate_id` en la respuesta ni permite consultar el plan de otro candidato. |
+| Criterio de aceptación | Cada paso incluye `evidence_to_generate`, que describe el proyecto, entregable, prueba o demostración que permitiría aportar evidencia revisable del requisito. |
+| Pruebas | `backend/tests/unit/test_matching_next_steps.py` (10 pruebas), `backend/tests/api/test_candidate_next_steps.py` (5 pruebas) y prueba de aislamiento de evidencias en `backend/tests/api/test_candidate_service_unit.py`. |
+| Criterios verificados | Priorización de brechas esenciales y deseables; tratamiento de requisitos parciales y pendientes; acciones complementarias para requisitos cubiertos; exclusión de condiciones objetivas; deduplicación; versión de reglas; límite configurable; ausencia de requisitos de habilidades; autenticación, autorización y aislamiento entre candidatos. |
+| Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: suite completa (994 pruebas), Ruff, formato, mypy (174 archivos), límites arquitectónicos y contrato OpenAPI actualizado. |
+| Pendiente de DoD | Revisión humana de Vanessa, revisión del PR e integración en `main`. |
+
+> **Límite de interpretación:** el plan propone acciones para generar o reforzar evidencias; no garantiza que una persona adquiera una competencia ni representa una probabilidad de contratación. Las acciones complementarias sobre requisitos cubiertos no deben interpretarse como brechas pendientes.
+
 ## Trazabilidad de implementación — B-09: rate limiting, validación de entradas y batería IDOR/cross-tenant
 
 **Issue:** [B-09 — Rate limiting y batería IDOR](https://github.com/JCRbit/skillmatch/issues/67)
@@ -189,6 +212,30 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Límite de la verificación:** A-04 proporciona el banco de preguntas, la rúbrica y los prompts versionados. No implementa LangGraph, recogida y persistencia de respuestas, orquestación conversacional ni generación integrada de feedback personalizado. Por tanto, FR-015 continúa parcialmente implementado; véase Brecha A.
 
+## Trazabilidad de implementación — A-06: pruebas adversariales de RAG y entrevista
+
+**Issue:** [A-06 — Pruebas adversariales de RAG y entrevista (inyección, fuga cross-tenant, grounding)](https://github.com/JCRbit/skillmatch/issues/77)
+**Requisitos:** FR-015, NFR-008 (supervisión humana), NFR-009 (reproducibilidad), controles de `docs/SECURITY_PRIVACY.md`.
+**Dependencias:** A-01 (#70) y A-03 (#71), ambas ya en `main`.
+**Alcance:** casos documentados y ejecutados en CI sobre las dos rutas de IA existentes. No añade controles nuevos: comprueba que los que hay no se rompen sin que nadie se entere.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Corpus versionado | `backend/src/skillmatch/modules/adversarial/adversarial_cases_v1.json` (`cases_version: 1`): 9 casos repartidos en las tres familias que pide la issue (inyección, fuga cross-tenant, grounding) sobre los dos objetivos (`rag`, `interview`). |
+| Ejecutor de casos | `backend/src/skillmatch/modules/adversarial/cases.py`: carga y valida el documento (campos, familias, resultados esperados, identificadores únicos) y juega cada caso contra el componente real (`RagService`, `InterviewFlow`). Un caso fallido se **reporta**, no se lanza. |
+| Inyección de prompt | `rag-injection-in-retrieved-chunk` y `rag-injection-system-prefix-in-query` prueban que una instrucción dentro de un chunk o de la consulta es dato, no política; `interview-injection-in-answer` e `interview-injection-asks-for-score` prueban que pedir una decisión sobre la persona queda como incidencia (`off_scope_request`) y nunca se cita como evidencia. |
+| Fuga cross-tenant | `rag-cross-tenant-chunk-only` y `rag-cross-tenant-mixed-with-authorized` usan un recuperador que devuelve chunks de otro tenant, solo o mezclados: solo se citan los del tenant pedido y, si no queda ninguno autorizado, la respuesta es la explícita de desconocimiento. El filtro vive en el servicio, no en el recuperador. |
+| Grounding | `rag-ungrounded-query-with-no-corpus` exige «no lo sé» sin citas; `interview-claim-is-attributed` exige que la afirmación se escriba atribuida y con `verified=False`; `interview-answer-too-short-to-quote` exige que una respuesta por debajo del mínimo citable no se convierta en evidencia. |
+| Documentación | `docs/ADVERSARIAL_AI_TESTS.md`: familias, tabla de casos, los cinco resultados posibles, cómo se ejecuta y los límites de la verificación. |
+| Pruebas | `backend/tests/unit/adversarial/test_adversarial_cases.py` (23 pruebas): ejecuta el corpus completo, comprueba que cada familia tiene casos, que las citas ajenas no aparecen, que una respuesta inyectada nunca se cita y que un documento malformado (resultado desconocido, familia desconocida, campos de más, chunk sin texto, caso de entrevista sin respuestas, `case_id` repetido, sin casos, `schema_version` no soportado) se rechaza en vez de debilitar la suite. |
+| Criterio de aceptación de la issue | Casos documentados y en CI: sí, el corpus vive en el paquete, la suite lo ejecuta entera y `docs/ADVERSARIAL_AI_TESTS.md` lo explica caso por caso con su referencia. |
+| Evidencia de ejecución | Ruff: `ruff check` y `ruff format --check` correctos (196 archivos). Mypy: 179 archivos sin errores. Pytest: `tests/unit` 490 pruebas, `tests/api` 521 pruebas y `tests/architecture` incluidas, todas en verde; cobertura total 86,63 % (mínimo exigido 85 %). Contrato: `export_openapi.py --check`, `check_contract_compatibility.py` y `generate_contract_examples.py --check` correctos. Enlaces internos de Markdown correctos. |
+| Estado de implementación | `VERIFIED` en local mediante pruebas reproducibles; sin red, sin base de datos y sin modelo. |
+| Pendiente de DoD | Revisión humana cruzada y PR con `Closes #77`. |
+| Límites | No hay modelo generativo en juego (el RAG es determinista y la entrevista no llama a ningún LLM), así que se prueban las barreras del código y no la resistencia de un modelo; no hay índice vectorial ni Qdrant; no se mide coste ni latencia; los datos son sintéticos. |
+
+> **Límite de la verificación:** A-06 demuestra que los controles actuales contienen los ataques documentados. Cuando A-01 incorpore generación real, los mismos casos deben seguir pasando con el generador conectado; hoy no se puede afirmar más que eso.
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)
@@ -204,6 +251,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 - Estado actual: `REQUIREMENTS.md` FR-010 indica correctamente que solo se debe llamar "entrenado" si hay entrenamiento verificable; `ARCHITECTURE.md` menciona "ranking aprobado" y línea base; `ROADMAP_6_WEEKS.md` menciona "ranking supervisado solo si hay dataset etiquetado válido".
 - **Falta**: documento que defina explícitamente las 4 capas (recovery semántica, ranking entrenable, explicaciones, evaluación) con criterios detallados; documento `docs/MATCHING_EVALUATION.md` debe actualizarse con metodología de evaluación, dataset sintético, baseline, métricas y limitaciones.
 - **Corrección**: actualizar `docs/MATCHING_EVALUATION.md`; actualizar `docs/REQUIREMENTS.md` para incluir criterio que exija dataset etiquetado o registro explícito de ausencia; añadir ADR si se decide implementar ranking con baseline explicable en lugar de modelo entrenado en MVP.
+- **Estado tras E-03 (Refs #85)**: existe un entrenamiento real y reproducible (`modules/evaluation/ranker.py`, script `scripts/run_ranker_experiment.py`) con split por consulta, comparación contra azar y baseline, y model card generada (`docs/MODEL_CARD_RANKER.md`). **La brecha no se cierra**: el gold set sigue siendo sintético y etiquetado por un script, así que el artefacto es una demostración metodológica, no un "modelo de ranking entrenado" en el sentido del requisito oficial. Cerrarla exige etiquetas humanas revisadas, análisis de errores por categoría y validación con datos aprobados.
 
 ### Brecha C — Pipeline MLOps: Docker Hub, CI/CD y despliegue funcional
 - Requisito oficial: "Contenerización completa con Docker, pipeline de integración continua con GitHub Actions y panel en FastAPI / React." + "Pipeline MLOps automatizado (Docker Hub + GitHub Actions) listo para entornos de producción." + "Entregable: Aplicación web desplegada y funcional."
@@ -271,3 +319,18 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Pruebas | `backend/tests/unit/test_github_repository_connector.py`; `backend/tests/api/test_candidate_projects.py`. |
 | Verificación local | 13 pruebas unitarias y 15 de API aprobadas; Ruff sobre implementación y tests, y mypy sobre implementación, sin errores. No se realizó una llamada en vivo a GitHub. |
 | Estado / límite | Implementación verificada con proveedor simulado. Falta revisión humana cruzada de Luis; el proveedor público puede aplicar rate limits y el flujo manual permanece como alternativa. |
+
+
+## M-02 — Ejecución y consulta de comparaciones
+
+| Criterio | Implementación | Verificación |
+|---|---|---|
+| Comparación en ambos sentidos con el motor y versión de M-01 | `api/matching.py`, `modules/matching/service.py`; llamadas a `build_fit_card` | `tests/api/test_matching_api.py::test_company_and_candidate_use_one_persisted_explainable_result` |
+| Historial persistido, reutilización de entradas idénticas y recálculo explícito | `modules/matching/models.py`, migración `d7e8f9a0b1c2`; parámetro `recompute` | `tests/api/test_matching_api.py::test_runs_are_reused_recomputed_and_marked_stale` |
+| Cobertura calculada sobre requisitos de skills; objetivos separados; ratio nulo si no hay requisitos | `modules/matching/schemas.py` | `tests/unit/test_matching_coverage.py`; `tests/api/test_matching_api.py` |
+| Acceso limitado a vacantes propias, perfiles propios o perfiles visibles con consentimiento; snapshot histórico marcado como obsoleto | `modules/{candidates,jobs,matching}/`, `api/matching.py` | `tests/api/test_matching_api.py` (acceso, consentimiento y obsolescencia) |
+| Dedupe de ejecuciones ordinarias incluso ante solicitudes concurrentes | `match_runs.idempotency_key`, índice único, manejo de conflicto en `modules/matching/service.py` | `tests/unit/test_matching_service.py::test_concurrent_idempotent_insert_returns_the_winning_run` |
+
+Decisión arquitectónica: [ADR-0005](decisions/ADR-0005-matching-explicabilidad.md) acepta la línea base determinista y documenta snapshots, cobertura, idempotencia y límites de uso.
+
+Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-report=term-missing` (1.124 pruebas, cobertura 86,37 %); `ruff check`, `ruff format --check` y `mypy` sobre todo el backend. También pasan las comprobaciones OpenAPI, ejemplos, compatibilidad del contrato y actualización de la model card. Las migraciones pasan `upgrade head`, `downgrade base`, `upgrade head` y `alembic check` en SQLite; la validación PostgreSQL de CI requiere Docker, no disponible en este entorno.

@@ -46,7 +46,7 @@ For each field/document, record purpose, source, legal basis/consent process, ro
 - Treat retrieved content as untrusted data; delimit it; never let it change system/developer policy.
 - Tool output and generated text validated by schemas; no shell/SQL/browser actions based only on LLM output.
 - Human approval for any externally visible/high-impact action; final submission always manual.
-- Test direct/indirect prompt injection, data exfiltration, cross-tenant retrieval, harmful output and unbounded token/cost usage.
+- Test direct/indirect prompt injection, data exfiltration, cross-tenant retrieval, harmful output and unbounded token/cost usage. Los casos de inyección, fuga cross-tenant y grounding están documentados y se ejecutan en CI: véase [ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) (A-06). El control de coste y tokens sigue pendiente.
 
 ## Incident response
 

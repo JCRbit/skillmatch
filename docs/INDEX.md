@@ -26,6 +26,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
 - [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md) — Flujo de entrevista inicial (A-03, FR-015): los seis nodos y el de error, hechos frente a sugerencias, la revisión humana que bloquea el guardado, casos de error y manipulación, y por qué el ejecutor es propio de momento.
+- [ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) — Pruebas adversariales de las rutas de IA (A-06, FR-015): inyección de prompt, fuga cross-tenant y grounding, con el corpus versionado que ejecuta CI, los cinco resultados posibles y los límites de la verificación.
 - [RATE_LIMITING.md](RATE_LIMITING.md) — Limitación de peticiones (B-09, NFR-005): qué rutas se limitan, ajustes y valores por defecto, forma del `429` con `Retry-After`, de dónde sale la identidad del cliente, por qué es por proceso y qué no se guarda.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
 
@@ -46,6 +47,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 ## 4. Evaluación y gobernanza de IA
 
 - [MATCHING_EVALUATION.md](MATCHING_EVALUATION.md) — 4 capas (recuperación semántica / ranking / explicaciones / evaluación); baseline sin entrenar (Fase A); ranking aprendido solo con datos etiquetados (Fase B); latencia separada; la métrica 60 % no es probabilidad de contratación.
+- [MODEL_CARD_RANKER.md](MODEL_CARD_RANKER.md) — Model card del ranker de demostración (E-03, FR-010): qué modelo es, split por consulta sin fuga, métricas de azar/baseline/ranker sobre las mismas consultas de test, pesos aprendidos y límites; generado por script, nunca editado a mano.
 - [AI_GOVERNANCE.md](AI_GOVERNANCE.md) — Gobernanza de IA, privacidad, GDPR, supervisión humana, registro de decisiones y auditoría de sesgos.
 - [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md) — Seguridad y privacidad (autenticación, autorización, datos sintéticos, sin PII en logs).
 - [SECURITY.md](../SECURITY.md) — Política de reporte de vulnerabilidades.
