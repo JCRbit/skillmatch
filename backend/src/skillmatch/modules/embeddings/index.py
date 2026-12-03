@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -73,17 +74,29 @@ class EmbeddedVectorIndex:
         """Return the number of indexed records."""
         return len(self._records)
 
-    def search(self, query_vector: list[float], k: int = 10) -> list[SearchResult]:
-        """Return top-k most similar records by cosine similarity."""
+    def search(
+        self,
+        query_vector: list[float],
+        k: int = 10,
+        *,
+        metadata_filter: Mapping[str, object] | None = None,
+    ) -> list[SearchResult]:
+        """Return top-k records, applying metadata ACL filters before vector scoring."""
         if k <= 0:
             return []
+        eligible_records = (
+            record
+            for record in self._records.values()
+            if metadata_filter is None
+            or all(record.metadata.get(key) == value for key, value in metadata_filter.items())
+        )
         scored = [
             SearchResult(
                 record_id=record.record_id,
                 score=cosine_similarity(query_vector, record.vector),
                 metadata=dict(record.metadata),
             )
-            for record in self._records.values()
+            for record in eligible_records
         ]
         scored.sort(key=lambda r: r.score, reverse=True)
         return scored[:k]

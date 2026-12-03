@@ -23,6 +23,17 @@ def test_embedded_index_search_returns_most_similar_first() -> None:
     assert results[0].score >= results[1].score
 
 
+def test_embedded_index_applies_metadata_filter_before_vector_scoring() -> None:
+    index = EmbeddedVectorIndex()
+    index.upsert("authorized", [1.0, 0.0], {"tenant_id": "t1"})
+    # This foreign record has an incompatible vector dimension; scoring it would raise.
+    index.upsert("foreign", [1.0, 0.0, 0.0], {"tenant_id": "t2"})
+
+    results = index.search([1.0, 0.0], metadata_filter={"tenant_id": "t1"})
+
+    assert [result.record_id for result in results] == ["authorized"]
+
+
 def test_embedded_index_upsert_and_remove() -> None:
     index = EmbeddedVectorIndex()
     index.upsert("a", [1.0, 0.0])
