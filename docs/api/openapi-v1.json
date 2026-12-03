@@ -1530,6 +1530,83 @@
         }
       }
     },
+    "/api/v1/candidates/me/projects/github/preview": {
+      "post": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Preview a candidate-selected public GitHub repository",
+        "description": "Read public repository metadata without creating a project or evidence.",
+        "operationId": "preview_github_project_api_v1_candidates_me_projects_github_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubRepositoryPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubRepositoryPreviewRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/candidates/me/projects": {
       "get": {
         "tags": [
@@ -4087,6 +4164,67 @@
         ]
       }
     },
+    "/api/v1/jobs/open": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "List open vacancies for candidates",
+        "description": "List published vacancies without exposing drafts or closed offers.",
+        "operationId": "list_open_vacancies_api_v1_jobs_open_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VacancyRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Open Vacancies Api V1 Jobs Open Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/jobs/{vacancy_id}": {
       "get": {
         "tags": [
@@ -4361,6 +4499,638 @@
           }
         }
       }
+    },
+    "/api/v1/jobs/{vacancy_id}/chat": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Ask a grounded question about an open vacancy",
+        "description": "Answer a candidate's question using only the selected open vacancy.",
+        "operationId": "chat_about_vacancy_api_v1_jobs__vacancy_id__chat_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "Id of a vacancy.",
+              "title": "Vacancy Id"
+            },
+            "description": "Id of a vacancy."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagQuestion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagAnswerRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List consented candidates and their fit cards for my vacancy",
+        "description": "List only pseudonymised profiles that currently allow discovery.",
+        "operationId": "list_candidates_for_vacancy_api_v1_matches_vacancies__vacancy_id__candidates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateMatchRead"
+                  },
+                  "title": "Response List Candidates For Vacancy Api V1 Matches Vacancies  Vacancy Id  Candidates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/me/vacancies": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List open vacancies and fit cards for my profile",
+        "description": "List open opportunities using only the authenticated candidate's own profile.",
+        "operationId": "list_vacancies_for_candidate_api_v1_matches_me_vacancies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VacancyMatchRead"
+                  },
+                  "title": "Response List Vacancies For Candidate Api V1 Matches Me Vacancies Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/me/vacancies/{vacancy_id}/run": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Calculate my fit card for one open vacancy",
+        "description": "Calculate an auditable fit card for the caller's own profile.",
+        "operationId": "run_for_candidate_api_v1_matches_me_vacancies__vacancy_id__run_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "recompute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Append a new run even when inputs are unchanged.",
+              "default": false,
+              "title": "Recompute"
+            },
+            "description": "Append a new run even when inputs are unchanged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates/{candidate_id}/run": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Calculate a fit card for a candidate and my vacancy",
+        "description": "Calculate an auditable fit card only for a discoverable candidate and owned vacancy.",
+        "operationId": "run_for_company_api_v1_matches_vacancies__vacancy_id__candidates__candidate_id__run_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Candidate Id"
+            }
+          },
+          {
+            "name": "recompute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Append a new run even when inputs are unchanged.",
+              "default": false,
+              "title": "Recompute"
+            },
+            "description": "Append a new run even when inputs are unchanged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Read an authorized match run and its freshness",
+        "description": "Return a stored snapshot only to its candidate owner or the vacancy-owning company.",
+        "operationId": "read_run_api_v1_matches_runs__run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4586,6 +5356,28 @@
         ],
         "title": "CandidateInterestCreate",
         "description": "A candidate's decision about one of a company's vacancies."
+      },
+      "CandidateMatchRead": {
+        "properties": {
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CandidateProjection"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchRunRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "profile",
+          "match"
+        ],
+        "title": "CandidateMatchRead",
+        "description": "Blind, consent-scoped candidate view and the corresponding match run."
       },
       "CandidateProfileCreate": {
         "properties": {
@@ -5151,6 +5943,30 @@
         "title": "CandidateProjection",
         "description": "The pseudonymised profile a company may see (US-15, FR-012).\n\nEvery field is optional because each one is shared only under its own consent: a field that\nis absent was not shared, and the client cannot tell it apart from an empty one. There is no\nidentity, contact or link field here, and none can be added without changing this class."
       },
+      "CitationRead": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_title": {
+            "type": "string",
+            "title": "Source Title"
+          },
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_title",
+          "chunk_id"
+        ],
+        "title": "CitationRead",
+        "description": "A source shown alongside a grounded answer."
+      },
       "CompanyCreate": {
         "properties": {
           "name": {
@@ -5707,6 +6523,43 @@
         "title": "EvidenceAuditRead",
         "description": "Audit record for an evidence review action."
       },
+      "EvidenceCoverageRead": {
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Numerator",
+            "description": "Requirements with some evidence to evaluate."
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Denominator",
+            "description": "Essential plus desirable skill requirements."
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio",
+            "description": "Numerator / denominator, or null when no skill requirements exist."
+          }
+        },
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "EvidenceCoverageRead",
+        "description": "Availability of evidence to evaluate skill requirements, not candidate suitability."
+      },
       "EvidenceProposalRead": {
         "properties": {
           "canonical_id": {
@@ -5894,6 +6747,168 @@
         "title": "FitState",
         "description": "Requirement fit state.\n\nNo automatic rejection: missing evidence is PENDING."
       },
+      "GitHubRepositoryPreviewRead": {
+        "properties": {
+          "repository_url": {
+            "type": "string",
+            "title": "Repository Url"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "primary_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Language"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "pushed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pushed At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "readme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readme"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "suggested": {
+            "type": "boolean",
+            "title": "Suggested",
+            "default": false
+          },
+          "manual_entry_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Entry Message"
+          },
+          "manual_entry_available": {
+            "type": "boolean",
+            "title": "Manual Entry Available",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "repository_url",
+          "available"
+        ],
+        "title": "GitHubRepositoryPreviewRead",
+        "description": "Preview data plus an explicit signal that manual entry remains available."
+      },
+      "GitHubRepositoryPreviewRequest": {
+        "properties": {
+          "repository_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Repository Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "repository_url"
+        ],
+        "title": "GitHubRepositoryPreviewRequest",
+        "description": "A candidate-selected public GitHub repository URL."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -6076,6 +7091,59 @@
         "title": "LoginRequest",
         "description": "Body of ``POST /auth/login``.\n\nThere is deliberately no ``role`` field: the role always comes from the stored account."
       },
+      "MatchFitCardRead": {
+        "properties": {
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "essential_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Essential Results"
+          },
+          "desirable_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Desirable Results"
+          },
+          "objective_results": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementRead"
+            },
+            "type": "array",
+            "title": "Objective Results"
+          },
+          "evidence_coverage": {
+            "$ref": "#/components/schemas/EvidenceCoverageRead"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "vacancy_id",
+          "rule_version",
+          "essential_results",
+          "desirable_results",
+          "objective_results",
+          "evidence_coverage"
+        ],
+        "title": "MatchFitCardRead",
+        "description": "One M-01 fit card with separate objective conditions and evidence coverage."
+      },
       "MatchRead": {
         "properties": {
           "id": {
@@ -6141,6 +7209,162 @@
         ],
         "title": "MatchRead",
         "description": "A mutual match and, after candidate permission, the other party's contact.\n\n``contact`` is ``null`` until the candidate releases it for this active match. Withdrawing an\ninterest closes the match and takes the contact away at the same time, in the same transaction."
+      },
+      "MatchRequirementEvidenceRead": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "MatchRequirementEvidenceRead",
+        "description": "Evidence metadata supporting a requirement result, without internal row identifiers."
+      },
+      "MatchRequirementRead": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RequirementKind"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FitState"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "evidences": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRequirementEvidenceRead"
+            },
+            "type": "array",
+            "title": "Evidences"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "requirement",
+          "state",
+          "source",
+          "rule_version",
+          "explanation"
+        ],
+        "title": "MatchRequirementRead",
+        "description": "Status and explainability for one requirement."
+      },
+      "MatchRunRead": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Run At"
+          },
+          "is_stale": {
+            "type": "boolean",
+            "title": "Is Stale"
+          },
+          "fit_card": {
+            "$ref": "#/components/schemas/MatchFitCardRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "candidate_id",
+          "vacancy_id",
+          "rule_version",
+          "run_at",
+          "is_stale",
+          "fit_card"
+        ],
+        "title": "MatchRunRead",
+        "description": "Persisted match result and whether its inputs still match current data."
       },
       "MatchState": {
         "type": "string",
@@ -6421,6 +7645,49 @@
         ],
         "title": "PublicRole",
         "description": "Roles that may be chosen at public registration.\n\n``ADMIN`` is intentionally absent: administrators are never self-service. Listing only the\ntwo public roles here also makes the OpenAPI document say so."
+      },
+      "RagAnswerRead": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationRead"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "grounded": {
+            "type": "boolean",
+            "title": "Grounded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "grounded"
+        ],
+        "title": "RagAnswerRead",
+        "description": "A grounded answer or explicit no-knowledge response."
+      },
+      "RagQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "RagQuestion",
+        "description": "A bounded candidate question about one vacancy."
       },
       "ReadinessCheck": {
         "properties": {
@@ -6795,6 +8062,126 @@
         ],
         "title": "VacancyCreate",
         "description": "Create vacancy request."
+      },
+      "VacancyMatchRead": {
+        "properties": {
+          "vacancy": {
+            "$ref": "#/components/schemas/VacancyOpportunityRead"
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchRunRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy",
+          "match"
+        ],
+        "title": "VacancyMatchRead",
+        "description": "Open opportunity and its current match run for a candidate."
+      },
+      "VacancyOpportunityRead": {
+        "properties": {
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "seniority": {
+            "type": "string",
+            "title": "Seniority"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "work_mode": {
+            "type": "string",
+            "title": "Work Mode"
+          },
+          "contract_type": {
+            "type": "string",
+            "title": "Contract Type"
+          },
+          "salary_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Min"
+          },
+          "salary_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Max"
+          },
+          "salary_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Currency"
+          },
+          "essential_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Essential Skills"
+          },
+          "desirable_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Desirable Skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy_id",
+          "title",
+          "description",
+          "seniority",
+          "location",
+          "work_mode",
+          "contract_type",
+          "salary_min",
+          "salary_max",
+          "salary_currency",
+          "essential_skills",
+          "desirable_skills"
+        ],
+        "title": "VacancyOpportunityRead",
+        "description": "Public fields of an open vacancy discoverable by a candidate."
       },
       "VacancyRead": {
         "properties": {

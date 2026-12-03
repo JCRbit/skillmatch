@@ -490,6 +490,13 @@ jobs:
         working-directory: backend
         run: uv run python scripts/generate_contract_examples.py --check
 
+      # The model card of the learned ranker must be what the code produces (E-03, FR-010):
+      # a card nobody regenerates is a card that lies.
+      - name: Ranker model card and report are up to date
+        if: ${{ hashFiles('backend/pyproject.toml') != '' }}
+        working-directory: backend
+        run: uv run python scripts/run_ranker_experiment.py --check
+
   playwright:
     name: E2E · camino feliz candidato y empresa
     runs-on: ubuntu-latest

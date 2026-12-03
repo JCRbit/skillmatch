@@ -14,7 +14,7 @@
 - Fallo de LLM: mostrar fallback o error, no inventar la respuesta.
 - Worker retry: idempotencia con clave de trabajo; no duplicar intereses/matches.
 - Error al borrar usuario: bloquear afirmación de borrado completado hasta reconciliar PostgreSQL, archivos, Qdrant, caché, exports y políticas de backup.
-- Fuente externa caída/ToS cambia: deshabilitar con source flag y mantener último estado/fecha, sin scraping agresivo.
+- Fuente externa caída/ToS cambia: para GitHub establecer `SKILLMATCH_GITHUB_CONNECTOR_ENABLED=false` y mantener el alta manual S-06 disponible. El conector consulta solo un repositorio público elegido, sin autenticación; GitHub limita las llamadas anónimas a 60 por hora y la aplicación usa un timeout de 3 s por respuesta, máximo 256 KB por respuesta y ningún reintento automático.
 
 ## Antes de despliegue real
 

@@ -2,6 +2,7 @@ import type {
   Evidence,
   EvidenceAuditEntry,
   EvidenceReviewPayload,
+  GitHubRepositoryPreview,
   Project,
   ProjectCreatePayload,
   ProjectWithEvidences,
@@ -9,6 +10,16 @@ import type {
 import { apiRequest } from './http'
 
 const PROJECTS_PATH = '/candidates/me/projects'
+
+/** Pide una vista previa opcional de un único repositorio público, sin crear el proyecto. */
+export function previewGitHubRepository(
+  accessToken: string,
+  repositoryUrl: string,
+): Promise<GitHubRepositoryPreview> {
+  return apiRequest<GitHubRepositoryPreview>(`${PROJECTS_PATH}/github/preview`, {
+    method: 'POST', accessToken, body: { repository_url: repositoryUrl },
+  })
+}
 
 /** `GET /candidates/me/projects` — proyectos del candidato autenticado. */
 export function listProjects(accessToken: string): Promise<Project[]> {

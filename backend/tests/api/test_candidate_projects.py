@@ -5,12 +5,15 @@ derived deterministically from text against the local taxonomy; no code is execu
 """
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
+from skillmatch.api.candidates import get_github_connector_enabled, get_github_repository_connector
+from skillmatch.modules.github_evidence import GitHubRepositoryPreview
 from tests.api.conftest import UserStore
 
 REGISTER = "/api/v1/auth/register"
@@ -119,6 +122,64 @@ def test_project_manual_entry_always_available(account_client: TestClient, ana: 
     data = response.json()
     assert data["source_url"] is None
     assert isinstance(data["evidence_proposals"], list)
+
+
+def test_github_preview_failure_keeps_manual_project_entry_available(
+    account_client: TestClient, ana: Headers
+) -> None:
+    class UnavailableConnector:
+        async def preview(self, repository_url: str) -> GitHubRepositoryPreview:
+            return GitHubRepositoryPreview(
+                repository_url=repository_url,
+                available=False,
+                manual_entry_message="GitHub could not provide this repository preview.",
+            )
+
+    app = cast(FastAPI, account_client.app)
+    app.dependency_overrides[get_github_repository_connector] = lambda: UnavailableConnector()
+    preview = account_client.post(
+        f"{PROJECTS}/github/preview",
+        json={"repository_url": "https://github.com/example-skillmatch/demo"},
+        headers=ana,
+    )
+
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["available"] is False
+    assert preview.json()["manual_entry_available"] is True
+
+    manual = account_client.post(PROJECTS, json=PROJECT_BODY, headers=ana)
+    assert manual.status_code == 201, manual.text
+    assert manual.json()["source_type"] == "manual"
+
+
+def test_github_preview_rejects_non_github_urls(account_client: TestClient, ana: Headers) -> None:
+    response = account_client.post(
+        f"{PROJECTS}/github/preview",
+        json={"repository_url": "https://github.com.evil.example/owner/repo"},
+        headers=ana,
+    )
+
+    assert_problem(response, status=422, code="validation_error")
+
+
+def test_github_preview_can_be_disabled_for_demo(account_client: TestClient, ana: Headers) -> None:
+    class MustNotBeCalledConnector:
+        async def preview(self, _repository_url: str) -> GitHubRepositoryPreview:
+            raise AssertionError("disabled connector must not make a GitHub request")
+
+    app = cast(FastAPI, account_client.app)
+    app.dependency_overrides[get_github_connector_enabled] = lambda: False
+    app.dependency_overrides[get_github_repository_connector] = lambda: MustNotBeCalledConnector()
+    response = account_client.post(
+        f"{PROJECTS}/github/preview",
+        json={"repository_url": "https://github.com/example/demo"},
+        headers=ana,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["available"] is False
+    assert response.json()["error_kind"] == "disabled"
+    assert response.json()["manual_entry_available"] is True
 
 
 def test_list_get_patch_delete_project(account_client: TestClient, ana: Headers) -> None:

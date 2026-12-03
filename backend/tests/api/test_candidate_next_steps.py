@@ -243,3 +243,75 @@ def test_next_steps_use_only_the_authenticated_candidates_evidence(
 
     assert ana_python["previous_state"] == "partial"
     assert bea_python["previous_state"] == "pending"
+
+
+@pytest.mark.parametrize(
+    ("baseline_profile", "counterfactual_profile", "scenario"),
+    [
+        (
+            {"display_name": "Junior Developer"},
+            {"display_name": "María López"},
+            "name",
+        ),
+        (
+            {"summary": "Soy desarrollador junior de backend."},
+            {"summary": "Soy desarrolladora junior de backend."},
+            "gender",
+        ),
+        (
+            {"summary": "Estudio informática en la Universidad Ejemplo."},
+            {"summary": "Estudio informática en la Universidad de Barcelona."},
+            "university",
+        ),
+        (
+            {"city": "Madrid"},
+            {"city": "Barcelona"},
+            "city_proxy",
+        ),
+        (
+            {"languages": ["es"]},
+            {"languages": ["ca", "es", "en"]},
+            "language_proxy",
+        ),
+    ],
+    ids=["name", "gender", "university", "city-proxy", "language-proxy"],
+)
+def test_e04_profile_counterfactuals_do_not_change_next_steps(
+    account_client: TestClient,
+    candidate: Headers,
+    open_vacancy: int,
+    baseline_profile: dict[str, Any],
+    counterfactual_profile: dict[str, Any],
+    scenario: str,
+) -> None:
+    """Changing one non-relevant personal attribute must not alter next steps."""
+    url = NEXT_STEPS.format(vacancy_id=open_vacancy)
+
+    baseline_update = account_client.patch(
+        PROFILE,
+        json=baseline_profile,
+        headers=candidate,
+    )
+    assert baseline_update.status_code == 200, baseline_update.text
+
+    baseline = account_client.get(url, headers=candidate)
+    assert baseline.status_code == 200, baseline.text
+
+    counterfactual_update = account_client.patch(
+        PROFILE,
+        json=counterfactual_profile,
+        headers=candidate,
+    )
+    assert counterfactual_update.status_code == 200, counterfactual_update.text
+
+    counterfactual = account_client.get(url, headers=candidate)
+    assert counterfactual.status_code == 200, counterfactual.text
+
+    baseline_body = baseline.json()
+    counterfactual_body = counterfactual.json()
+
+    assert (
+        counterfactual_body["fit_card_rule_version"] == (baseline_body["fit_card_rule_version"])
+    ), scenario
+    assert counterfactual_body["rule_version"] == baseline_body["rule_version"], scenario
+    assert counterfactual_body["steps"] == baseline_body["steps"], scenario

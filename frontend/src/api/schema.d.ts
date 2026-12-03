@@ -364,6 +364,26 @@ export interface paths {
         patch: operations["update_skill_api_v1_candidates_me_skills__skill_id__patch"];
         trace?: never;
     };
+    "/api/v1/candidates/me/projects/github/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a candidate-selected public GitHub repository
+         * @description Read public repository metadata without creating a project or evidence.
+         */
+        post: operations["preview_github_project_api_v1_candidates_me_projects_github_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/candidates/me/projects": {
         parameters: {
             query?: never;
@@ -794,6 +814,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List open vacancies for candidates
+         * @description List published vacancies without exposing drafts or closed offers.
+         */
+        get: operations["list_open_vacancies_api_v1_jobs_open_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{vacancy_id}": {
         parameters: {
             query?: never;
@@ -820,6 +860,126 @@ export interface paths {
          * @description Update an owned vacancy.
          */
         patch: operations["update_vacancy_api_v1_jobs__vacancy_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/jobs/{vacancy_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask a grounded question about an open vacancy
+         * @description Answer a candidate's question using only the selected open vacancy.
+         */
+        post: operations["chat_about_vacancy_api_v1_jobs__vacancy_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List consented candidates and their fit cards for my vacancy
+         * @description List only pseudonymised profiles that currently allow discovery.
+         */
+        get: operations["list_candidates_for_vacancy_api_v1_matches_vacancies__vacancy_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/me/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List open vacancies and fit cards for my profile
+         * @description List open opportunities using only the authenticated candidate's own profile.
+         */
+        get: operations["list_vacancies_for_candidate_api_v1_matches_me_vacancies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/me/vacancies/{vacancy_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate my fit card for one open vacancy
+         * @description Calculate an auditable fit card for the caller's own profile.
+         */
+        post: operations["run_for_candidate_api_v1_matches_me_vacancies__vacancy_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/vacancies/{vacancy_id}/candidates/{candidate_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate a fit card for a candidate and my vacancy
+         * @description Calculate an auditable fit card only for a discoverable candidate and owned vacancy.
+         */
+        post: operations["run_for_company_api_v1_matches_vacancies__vacancy_id__candidates__candidate_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read an authorized match run and its freshness
+         * @description Return a stored snapshot only to its candidate owner or the vacancy-owning company.
+         */
+        get: operations["read_run_api_v1_matches_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -908,6 +1068,16 @@ export interface components {
         CandidateInterestCreate: {
             /** Vacancy Id */
             vacancy_id: number;
+        };
+        /**
+         * CandidateMatchRead
+         * @description Blind, consent-scoped candidate view and the corresponding match run.
+         */
+        CandidateMatchRead: {
+            /** Candidate Id */
+            candidate_id: number;
+            profile: components["schemas"]["CandidateProjection"];
+            match: components["schemas"]["MatchRunRead"];
         };
         /**
          * CandidateProfileCreate
@@ -1108,6 +1278,18 @@ export interface components {
             languages?: string[] | null;
             /** Skills */
             skills?: components["schemas"]["ProjectedSkill"][] | null;
+        };
+        /**
+         * CitationRead
+         * @description A source shown alongside a grounded answer.
+         */
+        CitationRead: {
+            /** Source Id */
+            source_id: string;
+            /** Source Title */
+            source_title: string;
+            /** Chunk Id */
+            chunk_id: string;
         };
         /**
          * CompanyCreate
@@ -1326,6 +1508,27 @@ export interface components {
             created_at: string;
         };
         /**
+         * EvidenceCoverageRead
+         * @description Availability of evidence to evaluate skill requirements, not candidate suitability.
+         */
+        EvidenceCoverageRead: {
+            /**
+             * Numerator
+             * @description Requirements with some evidence to evaluate.
+             */
+            numerator: number;
+            /**
+             * Denominator
+             * @description Essential plus desirable skill requirements.
+             */
+            denominator: number;
+            /**
+             * Ratio
+             * @description Numerator / denominator, or null when no skill requirements exist.
+             */
+            ratio?: number | null;
+        };
+        /**
          * EvidenceProposalRead
          * @description A skill proposal extracted from project text against the local taxonomy.
          */
@@ -1405,6 +1608,56 @@ export interface components {
          * @enum {string}
          */
         FitState: "covered" | "partial" | "pending" | "not_covered";
+        /**
+         * GitHubRepositoryPreviewRead
+         * @description Preview data plus an explicit signal that manual entry remains available.
+         */
+        GitHubRepositoryPreviewRead: {
+            /** Repository Url */
+            repository_url: string;
+            /** Available */
+            available: boolean;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Primary Language */
+            primary_language?: string | null;
+            /** Languages */
+            languages?: string[];
+            /** Topics */
+            topics?: string[];
+            /** Created At */
+            created_at?: string | null;
+            /** Pushed At */
+            pushed_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Readme */
+            readme?: string | null;
+            /** Error Kind */
+            error_kind?: string | null;
+            /**
+             * Suggested
+             * @default false
+             */
+            suggested: boolean;
+            /** Manual Entry Message */
+            manual_entry_message?: string | null;
+            /**
+             * Manual Entry Available
+             * @default true
+             */
+            manual_entry_available: boolean;
+        };
+        /**
+         * GitHubRepositoryPreviewRequest
+         * @description A candidate-selected public GitHub repository URL.
+         */
+        GitHubRepositoryPreviewRequest: {
+            /** Repository Url */
+            repository_url: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1505,6 +1758,25 @@ export interface components {
             password: string;
         };
         /**
+         * MatchFitCardRead
+         * @description One M-01 fit card with separate objective conditions and evidence coverage.
+         */
+        MatchFitCardRead: {
+            /** Candidate Id */
+            candidate_id: number;
+            /** Vacancy Id */
+            vacancy_id: number;
+            /** Rule Version */
+            rule_version: string;
+            /** Essential Results */
+            essential_results: components["schemas"]["MatchRequirementRead"][];
+            /** Desirable Results */
+            desirable_results: components["schemas"]["MatchRequirementRead"][];
+            /** Objective Results */
+            objective_results: components["schemas"]["MatchRequirementRead"][];
+            evidence_coverage: components["schemas"]["EvidenceCoverageRead"];
+        };
+        /**
          * MatchRead
          * @description A mutual match and, after candidate permission, the other party's contact.
          *
@@ -1531,6 +1803,62 @@ export interface components {
             /** Closed At */
             closed_at?: string | null;
             contact?: components["schemas"]["ContactRead"] | null;
+        };
+        /**
+         * MatchRequirementEvidenceRead
+         * @description Evidence metadata supporting a requirement result, without internal row identifiers.
+         */
+        MatchRequirementEvidenceRead: {
+            /** Source */
+            source: string;
+            /** Label */
+            label?: string | null;
+            /** Observed At */
+            observed_at?: string | null;
+            /** Detail */
+            detail?: string | null;
+        };
+        /**
+         * MatchRequirementRead
+         * @description Status and explainability for one requirement.
+         */
+        MatchRequirementRead: {
+            kind: components["schemas"]["RequirementKind"];
+            /** Requirement */
+            requirement: string;
+            state: components["schemas"]["FitState"];
+            /** Source */
+            source: string;
+            /** Observed At */
+            observed_at?: string | null;
+            /** Rule Version */
+            rule_version: string;
+            /** Evidences */
+            evidences?: components["schemas"]["MatchRequirementEvidenceRead"][];
+            /** Explanation */
+            explanation: string;
+        };
+        /**
+         * MatchRunRead
+         * @description Persisted match result and whether its inputs still match current data.
+         */
+        MatchRunRead: {
+            /** Run Id */
+            run_id: number;
+            /** Candidate Id */
+            candidate_id: number;
+            /** Vacancy Id */
+            vacancy_id: number;
+            /** Rule Version */
+            rule_version: string;
+            /**
+             * Run At
+             * Format: date-time
+             */
+            run_at: string;
+            /** Is Stale */
+            is_stale: boolean;
+            fit_card: components["schemas"]["MatchFitCardRead"];
         };
         /**
          * MatchState
@@ -1663,6 +1991,26 @@ export interface components {
          * @enum {string}
          */
         PublicRole: "talento" | "empresa";
+        /**
+         * RagAnswerRead
+         * @description A grounded answer or explicit no-knowledge response.
+         */
+        RagAnswerRead: {
+            /** Answer */
+            answer: string;
+            /** Citations */
+            citations?: components["schemas"]["CitationRead"][];
+            /** Grounded */
+            grounded: boolean;
+        };
+        /**
+         * RagQuestion
+         * @description A bounded candidate question about one vacancy.
+         */
+        RagQuestion: {
+            /** Question */
+            question: string;
+        };
         /**
          * ReadinessCheck
          * @description Result of a single readiness check.
@@ -1836,6 +2184,44 @@ export interface components {
             desirable_skills?: string[];
             /** @default draft */
             status: components["schemas"]["VacancyStatus"];
+        };
+        /**
+         * VacancyMatchRead
+         * @description Open opportunity and its current match run for a candidate.
+         */
+        VacancyMatchRead: {
+            vacancy: components["schemas"]["VacancyOpportunityRead"];
+            match: components["schemas"]["MatchRunRead"];
+        };
+        /**
+         * VacancyOpportunityRead
+         * @description Public fields of an open vacancy discoverable by a candidate.
+         */
+        VacancyOpportunityRead: {
+            /** Vacancy Id */
+            vacancy_id: number;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Seniority */
+            seniority: string;
+            /** Location */
+            location: string | null;
+            /** Work Mode */
+            work_mode: string;
+            /** Contract Type */
+            contract_type: string;
+            /** Salary Min */
+            salary_min: number | null;
+            /** Salary Max */
+            salary_max: number | null;
+            /** Salary Currency */
+            salary_currency: string | null;
+            /** Essential Skills */
+            essential_skills: string[];
+            /** Desirable Skills */
+            desirable_skills: string[];
         };
         /**
          * VacancyRead
@@ -3086,6 +3472,66 @@ export interface operations {
             };
             /** @description The request conflicts with the current state of the resource. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    preview_github_project_api_v1_candidates_me_projects_github_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubRepositoryPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepositoryPreviewRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5053,6 +5499,53 @@ export interface operations {
             };
         };
     };
+    list_open_vacancies_api_v1_jobs_open_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     read_vacancy_api_v1_jobs__vacancy_id__get: {
         parameters: {
             query?: never;
@@ -5210,6 +5703,424 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    chat_about_vacancy_api_v1_jobs__vacancy_id__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RagQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RagAnswerRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_candidates_for_vacancy_api_v1_matches_vacancies__vacancy_id__candidates_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateMatchRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_vacancies_for_candidate_api_v1_matches_me_vacancies_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyMatchRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    run_for_candidate_api_v1_matches_me_vacancies__vacancy_id__run_post: {
+        parameters: {
+            query?: {
+                /** @description Append a new run even when inputs are unchanged. */
+                recompute?: boolean;
+            };
+            header?: never;
+            path: {
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRunRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    run_for_company_api_v1_matches_vacancies__vacancy_id__candidates__candidate_id__run_post: {
+        parameters: {
+            query?: {
+                /** @description Append a new run even when inputs are unchanged. */
+                recompute?: boolean;
+            };
+            header?: never;
+            path: {
+                vacancy_id: number;
+                candidate_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRunRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_run_api_v1_matches_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRunRead"];
                 };
             };
             /** @description Missing, invalid or expired credentials. */
