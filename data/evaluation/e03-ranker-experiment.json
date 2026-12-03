@@ -10,20 +10,20 @@
       "contract_match"
     ],
     "weights": {
-      "essential_coverage": 3.913264739712143,
-      "desirable_coverage": 0.7863783498867755,
-      "seniority_match": -0.703729916242242,
-      "location_match": -0.20189072051909399,
-      "work_mode_match": -0.10531215856094489,
+      "essential_coverage": 4.0887659044934335,
+      "desirable_coverage": 0.8636976928185356,
+      "seniority_match": -0.7560553422608092,
+      "location_match": -0.10839453149882156,
+      "work_mode_match": -0.17258863792789275,
       "contract_match": 0.0035339897484582255
     },
-    "bias": -2.4722010894614366,
+    "bias": -2.344420306622516,
     "learning_rate": 0.5,
     "epochs": 400,
     "seed": 42
   },
   "dataset_version": "gold-set-v0-draft",
-  "dataset_fingerprint": "897174cdbf425f8c",
+  "dataset_fingerprint": "475a7fcae9ed131b",
   "split": {
     "by": "query_id",
     "train_queries": [
@@ -51,24 +51,24 @@
       "system": "baseline_random",
       "queries": 4,
       "pairs": 32,
-      "recall_at_5": 0.5,
-      "ndcg_at_10": 0.468152,
-      "mrr": 0.285714
+      "recall_at_5": 0.541667,
+      "ndcg_at_10": 0.523537,
+      "mrr": 0.3
     },
     {
       "system": "baseline_rules",
       "queries": 4,
       "pairs": 32,
-      "recall_at_5": 0.75,
-      "ndcg_at_10": 0.955387,
+      "recall_at_5": 0.916667,
+      "ndcg_at_10": 0.98178,
       "mrr": 1.0
     },
     {
       "system": "trained_logistic",
       "queries": 4,
       "pairs": 32,
-      "recall_at_5": 0.75,
-      "ndcg_at_10": 0.956961,
+      "recall_at_5": 0.916667,
+      "ndcg_at_10": 0.952469,
       "mrr": 1.0
     }
   ],

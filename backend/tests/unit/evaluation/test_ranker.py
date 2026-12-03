@@ -294,6 +294,42 @@ def test_the_fingerprint_changes_when_a_label_changes() -> None:
     assert dataset_fingerprint(pairs) == dataset_fingerprint(list(reversed(pairs)))
 
 
+def test_a_pair_labelled_twice_is_rejected(tmp_path: Path) -> None:
+    """The gold set must give one relevance per pair, not last-one-wins.
+
+    It used to overwrite silently, so a pair's label depended on the order the cases happened to
+    be read in. Three pairs in gold_set_v0 carry two different labels.
+    """
+    (tmp_path / "synthetic" / "v1").mkdir(parents=True)
+    (tmp_path / "evaluation").mkdir(parents=True)
+    candidates = [{"candidate_id": "c1", "skills": [], "years_experience": 1}]
+    vacancies = [
+        {
+            "vacancy_id": "v1",
+            "seniority": "junior",
+            "essential_skills": [],
+            "desirable_skills": [],
+        }
+    ]
+    gold = {
+        "version": "test",
+        "cases": [
+            {"case_id": "a", "query_id": "c1", "relevant": {"v1": 3}},
+            {"case_id": "b", "query_id": "c1", "relevant": {"v1": 0}},
+        ],
+    }
+    (tmp_path / "synthetic" / "v1" / "candidates.json").write_text(
+        json.dumps(candidates), encoding="utf-8"
+    )
+    (tmp_path / "synthetic" / "v1" / "vacancies.json").write_text(
+        json.dumps(vacancies), encoding="utf-8"
+    )
+    (tmp_path / "evaluation" / "gold_set_v0.json").write_text(json.dumps(gold), encoding="utf-8")
+
+    with pytest.raises(RankerError, match=r"labels the pair .* twice"):
+        build_vectors(tmp_path)
+
+
 def test_a_missing_data_file_is_reported(tmp_path: Path) -> None:
     with pytest.raises(RankerError, match="missing data file"):
         build_vectors(tmp_path)

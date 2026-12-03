@@ -387,59 +387,11 @@
       "uncertain": false
     },
     {
-      "case_id": "gs-033",
-      "query_id": "can-004",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-004": 3
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-034",
-      "query_id": "can-003",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-002": 1
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-035",
-      "query_id": "can-011",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-002": 1
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
       "case_id": "gs-036",
       "query_id": "can-010",
       "query_type": "candidate_to_vacancy",
       "relevant": {
         "vac-007": 1
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-037",
-      "query_id": "can-001",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-001": 3
       },
       "rationale": "synthetic starter fill",
       "annotator": "synthetic-v0",
@@ -507,18 +459,6 @@
       "uncertain": false
     },
     {
-      "case_id": "gs-043",
-      "query_id": "can-010",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-005": 2
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
       "case_id": "gs-044",
       "query_id": "can-013",
       "query_type": "candidate_to_vacancy",
@@ -536,18 +476,6 @@
       "query_type": "candidate_to_vacancy",
       "relevant": {
         "vac-003": 2
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-046",
-      "query_id": "can-012",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-007": 0
       },
       "rationale": "synthetic starter fill",
       "annotator": "synthetic-v0",
@@ -591,30 +519,6 @@
       "uncertain": false
     },
     {
-      "case_id": "gs-050",
-      "query_id": "can-002",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-002": 3
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-051",
-      "query_id": "can-007",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-002": 1
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
       "case_id": "gs-052",
       "query_id": "can-006",
       "query_type": "candidate_to_vacancy",
@@ -627,47 +531,11 @@
       "uncertain": false
     },
     {
-      "case_id": "gs-053",
-      "query_id": "can-010",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-005": 2
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-054",
-      "query_id": "can-013",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-001": 2
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
       "case_id": "gs-055",
       "query_id": "can-012",
       "query_type": "candidate_to_vacancy",
       "relevant": {
         "vac-008": 2
-      },
-      "rationale": "synthetic starter fill",
-      "annotator": "synthetic-v0",
-      "dataset_version": "synthetic-v1",
-      "uncertain": false
-    },
-    {
-      "case_id": "gs-056",
-      "query_id": "can-009",
-      "query_type": "candidate_to_vacancy",
-      "relevant": {
-        "vac-002": 2
       },
       "rationale": "synthetic starter fill",
       "annotator": "synthetic-v0",
@@ -718,6 +586,138 @@
         "vac-004": 1
       },
       "rationale": "synthetic starter fill",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-061",
+      "query_id": "can-001",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-008": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=1)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-062",
+      "query_id": "can-006",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-007": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=1)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-063",
+      "query_id": "can-007",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-008": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=1)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-064",
+      "query_id": "can-014",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-008": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=1)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-065",
+      "query_id": "can-003",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-008": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=0)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-066",
+      "query_id": "can-004",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-003": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=0)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-067",
+      "query_id": "can-005",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-004": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=0)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-068",
+      "query_id": "can-013",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-008": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.50, desirable_hits=0)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-069",
+      "query_id": "can-009",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-006": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.40, desirable_hits=1)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-070",
+      "query_id": "can-008",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-001": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.40, desirable_hits=0)",
+      "annotator": "synthetic-v0",
+      "dataset_version": "synthetic-v1",
+      "uncertain": false
+    },
+    {
+      "case_id": "gs-071",
+      "query_id": "can-010",
+      "query_type": "candidate_to_vacancy",
+      "relevant": {
+        "vac-006": 1
+      },
+      "rationale": "synthetic starter label based on essential/desirable overlap (ess_ratio=0.40, desirable_hits=0)",
       "annotator": "synthetic-v0",
       "dataset_version": "synthetic-v1",
       "uncertain": false

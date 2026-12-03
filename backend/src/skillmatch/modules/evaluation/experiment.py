@@ -108,7 +108,13 @@ def build_vectors(data_root: Path) -> ExperimentDataset:
     for case in gold.get("cases", []):
         query_id = str(case["query_id"])
         for item_id, relevance in case["relevant"].items():
-            labels[(query_id, str(item_id))] = float(relevance)
+            key = (query_id, str(item_id))
+            if key in labels:
+                raise RankerError(
+                    f"gold set labels the pair {key} twice ({labels[key]} and {relevance}): "
+                    "the experiment needs one relevance per pair"
+                )
+            labels[key] = float(relevance)
 
     vectors: list[FeatureVector] = []
     for vacancy in vacancies:

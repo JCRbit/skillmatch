@@ -7,7 +7,7 @@ Generado automáticamente desde una ejecución del experimento; no editar a mano
 ## Qué es
 
 - Modelo: regresión logística sobre 6 características del fit card, entrenada por descenso de gradiente. `e03-logistic-v1`.
-- Dataset: `gold-set-v0-draft` · huella de los pares etiquetados: `897174cdbf425f8c`.
+- Dataset: `gold-set-v0-draft` · huella de los pares etiquetados: `475a7fcae9ed131b`.
 - Semilla: `42` · `learning_rate`: `0.5` · `epochs`: `400`.
 
 ## Split
@@ -21,25 +21,25 @@ El split se hace **por consulta (candidato)**, no por par: ningún candidato apa
 
 | Sistema | Consultas | Pares | Recall@5 | NDCG@10 | MRR |
 |---|---|---|---|---|---|
-| `baseline_random` (azar) | 4 | 32 | 0.500 | 0.468 | 0.286 |
-| `baseline_rules` | 4 | 32 | 0.750 | 0.955 | 1.000 |
-| `trained_logistic` | 4 | 32 | 0.750 | 0.957 | 1.000 |
+| `baseline_random` (azar) | 4 | 32 | 0.542 | 0.524 | 0.300 |
+| `baseline_rules` | 4 | 32 | 0.917 | 0.982 | 1.000 |
+| `trained_logistic` | 4 | 32 | 0.917 | 0.952 | 1.000 |
 
-El azar está en la tabla a propósito: sin esa fila, un Recall@5 de 0.750 se leería como bueno cuando solo es mejor que no tener señal.
+El azar está en la tabla a propósito: sin esa fila, un Recall@5 de 0.917 se leería como bueno cuando solo es mejor que no tener señal.
 
-Diferencia del ranker entrenado frente al baseline: NDCG@10 +0.002, MRR +0.000, Recall@5 +0.000. Con cuatro consultas de test, ninguna de esas diferencias es una conclusión.
+Diferencia del ranker entrenado frente al baseline: NDCG@10 -0.029, MRR +0.000, Recall@5 +0.000. Con cuatro consultas de test, ninguna de esas diferencias es una conclusión.
 
 ## Pesos aprendidos
 
 | Característica | Peso |
 |---|---|
-| `essential_coverage` | +3.9133 |
-| `desirable_coverage` | +0.7864 |
-| `seniority_match` | -0.7037 |
-| `location_match` | -0.2019 |
-| `work_mode_match` | -0.1053 |
+| `essential_coverage` | +4.0888 |
+| `desirable_coverage` | +0.8637 |
+| `seniority_match` | -0.7561 |
+| `location_match` | -0.1084 |
+| `work_mode_match` | -0.1726 |
 | `contract_match` | +0.0035 |
-| `bias` | -2.4722 |
+| `bias` | -2.3444 |
 
 ## Limitaciones
 
