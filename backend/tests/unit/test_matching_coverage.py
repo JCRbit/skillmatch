@@ -120,3 +120,32 @@ def test_partial_coverage_counts_pending_requirement_separately() -> None:
     assert result.evidence_coverage.numerator == 1
     assert result.evidence_coverage.denominator == 2
     assert result.evidence_coverage.ratio == 0.5
+
+
+def test_no_evidence_counts_zero_of_two_requirements() -> None:
+    card = _fit_card(
+        essential=(
+            _skill_result(
+                "Python",
+                kind=RequirementKind.ESSENTIAL_SKILL,
+                source=EvidenceSource.NONE,
+                state=FitState.PENDING,
+            ),
+        ),
+        desirable=(
+            _skill_result(
+                "SQL",
+                kind=RequirementKind.DESIRABLE_SKILL,
+                source=EvidenceSource.NONE,
+                state=FitState.PENDING,
+            ),
+        ),
+    )
+
+    result = MatchFitCardRead.from_fit_card(card)
+
+    assert all(item.state == FitState.PENDING for item in result.essential_results)
+    assert all(item.state == FitState.PENDING for item in result.desirable_results)
+    assert result.evidence_coverage.numerator == 0
+    assert result.evidence_coverage.denominator == 2
+    assert result.evidence_coverage.ratio == 0.0
