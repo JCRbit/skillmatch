@@ -267,4 +267,6 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Acceso limitado a vacantes propias, perfiles propios o perfiles visibles con consentimiento; snapshot histórico marcado como obsoleto | `modules/{candidates,jobs,matching}/`, `api/matching.py` | `tests/api/test_matching_api.py` (acceso, consentimiento y obsolescencia) |
 | Dedupe de ejecuciones ordinarias incluso ante solicitudes concurrentes | `match_runs.idempotency_key`, índice único, manejo de conflicto en `modules/matching/service.py` | `tests/unit/test_matching_service.py::test_concurrent_idempotent_insert_returns_the_winning_run` |
 
+Decisión arquitectónica: [ADR-0005](decisions/ADR-0005-matching-explicabilidad.md) acepta la línea base determinista y documenta snapshots, cobertura, idempotencia y límites de uso.
+
 Validación local de esta tarea: `pytest tests/api/test_matching_api.py tests/architecture` (14 pruebas), Ruff y mypy sobre los módulos nuevos/modificados.
