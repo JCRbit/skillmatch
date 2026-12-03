@@ -526,3 +526,117 @@ h2 {
 .interaction-list__item .btn {
   margin-top: 0.75rem;
 }
+
+
+/* ---- Lote 1 UX: consistencia formularios / chips / switches ---- */
+.form-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin: 0 0 1rem;
+  background: #fff;
+}
+.form-section legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+  color: #0f172a;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.tag-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tag-input-row input {
+  flex: 1 1 220px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.tag-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+}
+.tag-chip button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #475569;
+  font: inherit;
+  line-height: 1;
+}
+.tag-essential { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
+.tag-desirable { border-color: #cbd5e1; background: #f8fafc; color: #334155; }
+.form-success {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.5rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 0.9rem;
+}
+/* Switch-style checkboxes */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.switch-row:last-child { border-bottom: none; }
+.switch-row label { font-weight: 500; font-size: 0.92rem; cursor: pointer; }
+.switch-row input[type="checkbox"] {
+  width: 2.5rem;
+  height: 1.4rem;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+
+/* ---- Tabs ---- */
+.tab-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+.tab-btn {
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+.tab-btn--active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
