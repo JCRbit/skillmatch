@@ -144,6 +144,11 @@ class MatchingService:
             idempotency_key=None if recompute else idempotency_key,
             result=fit_card.model_dump(mode="json"),
         )
+        if recompute:
+            self._session.add(run)
+            await self._session.flush()
+            return MatchRunRead.from_run(run, is_stale=False)
+
         self._session.add(run)
         await self._session.flush()
         return MatchRunRead.from_run(run, is_stale=False)
