@@ -88,12 +88,23 @@ async function createAccounts(request: APIRequestContext, testId: string) {
 }
 
 async function signIn(browser: Browser, email: string, roleLabel: string) {
-  const context = await browser.newContext()
+  const context = await browser.newContext({
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:5173',
+  })
   const page = await context.newPage()
   await page.goto('/login')
   await page.getByLabel('Correo electrónico').fill(email)
   await page.getByLabel('Contraseña').fill(password)
+  const loginResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/auth/login`,
+  )
   await page.getByRole('button', { name: 'Entrar' }).click()
+  const loginResponse = await loginResponsePromise
+  expect(
+    loginResponse.status(),
+    `Login de ${roleLabel} falló: ${await loginResponse.text()}`,
+  ).toBe(200)
   await expect(page.getByRole('heading', { name: roleLabel })).toBeVisible()
   return { context, page }
 }
@@ -182,7 +193,7 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)
     }
 
-    const candidate = await signIn(browser, candidateEmail, 'Panel del Talento')
+    const candidate = await signIn(browser, candidateEmail, 'Mi perfil')
     try {
       const candidateMatch = candidate.page
         .locator('.interaction-list__item')

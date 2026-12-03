@@ -172,6 +172,8 @@ def _chunks(record: dict[str, Any], context: str) -> tuple[RetrievedChunk, ...]:
                 source_id=_require_string(chunk, "source_id", where),
                 source_title=_require_string(chunk, "source_title", where),
                 text=_require_string(chunk, "text", where),
+                # Cases model chunks already returned by retrieval, so give them a relevant score.
+                similarity=1.0,
             )
         )
     return tuple(chunks)
@@ -287,7 +289,9 @@ class _FixedRetriever:
 
     chunks: tuple[RetrievedChunk, ...]
 
-    def retrieve(self, *, tenant_id: str, query: str, limit: int = 5) -> tuple[RetrievedChunk, ...]:
+    def retrieve_authorized(
+        self, *, tenant_id: str, query: str, limit: int
+    ) -> tuple[RetrievedChunk, ...]:
         _ = (tenant_id, query, limit)
         return self.chunks
 
