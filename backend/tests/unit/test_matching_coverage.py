@@ -149,3 +149,12 @@ def test_no_evidence_counts_zero_of_two_requirements() -> None:
     assert result.evidence_coverage.numerator == 0
     assert result.evidence_coverage.denominator == 2
     assert result.evidence_coverage.ratio == 0.0
+
+
+def test_zero_denominator_is_null_and_objectives_stay_separate() -> None:
+    result = MatchFitCardRead.from_fit_card(_fit_card(objectives=(_objective_result(),)))
+
+    assert len(result.objective_results) == 1
+    assert result.evidence_coverage.numerator == 0
+    assert result.evidence_coverage.denominator == 0
+    assert result.evidence_coverage.ratio is None
