@@ -44,6 +44,17 @@ def _render() -> tuple[str, str]:
     return report + "\n", card
 
 
+def _write_lf(path: Path, text: str) -> None:
+    """Write text with LF endings, whatever the platform.
+
+    ``Path.write_text`` on Windows turns every newline into CRLF, and ``--check`` compares bytes, so
+    a card generated here and a card generated in CI would never match. These artefacts are
+    committed, so they are written the way they are stored.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the experiment, or check that its artefacts are up to date."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -60,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         for path, expected in ((REPORT_PATH, report), (CARD_PATH, card)):
             if not path.exists():
                 problems.append(f"{path.relative_to(REPO_ROOT)}: missing")
-            elif path.read_text(encoding="utf-8") != expected:
+            elif path.read_bytes() != expected.encode("utf-8"):
                 problems.append(f"{path.relative_to(REPO_ROOT)}: out of date")
         if problems:
             for problem in problems:
@@ -70,10 +81,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("OK: the ranker report and model card match a fresh run\n")
         return 0
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(report, encoding="utf-8")
-    CARD_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CARD_PATH.write_text(card, encoding="utf-8")
+    _write_lf(REPORT_PATH, report)
+    _write_lf(CARD_PATH, card)
     sys.stdout.write(f"wrote {REPORT_PATH.relative_to(REPO_ROOT)}\n")
     sys.stdout.write(f"wrote {CARD_PATH.relative_to(REPO_ROOT)}\n")
     sys.stdout.write(f"{CARD_DISCLAIMER}\n")
