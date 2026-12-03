@@ -265,5 +265,6 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Historial persistido, reutilización de entradas idénticas y recálculo explícito | `modules/matching/models.py`, migración `d7e8f9a0b1c2`; parámetro `recompute` | `tests/api/test_matching_api.py::test_runs_are_reused_recomputed_and_marked_stale` |
 | Cobertura calculada sobre requisitos de skills; objetivos separados; ratio nulo si no hay requisitos | `modules/matching/schemas.py` | `tests/unit/test_matching_coverage.py`; `tests/api/test_matching_api.py` |
 | Acceso limitado a vacantes propias, perfiles propios o perfiles visibles con consentimiento; snapshot histórico marcado como obsoleto | `modules/{candidates,jobs,matching}/`, `api/matching.py` | `tests/api/test_matching_api.py` (acceso, consentimiento y obsolescencia) |
+| Dedupe de ejecuciones ordinarias incluso ante solicitudes concurrentes | `match_runs.idempotency_key`, índice único, manejo de conflicto en `modules/matching/service.py` | `tests/unit/test_matching_service.py::test_concurrent_idempotent_insert_returns_the_winning_run` |
 
 Validación local de esta tarea: `pytest tests/api/test_matching_api.py tests/architecture` (14 pruebas), Ruff y mypy sobre los módulos nuevos/modificados.
