@@ -100,7 +100,9 @@ def _vacancy(
         headers=headers,
     )
     assert response.status_code == 201, response.text
-    return response.json()["id"]
+    vacancy_id = response.json().get("id")
+    assert isinstance(vacancy_id, int)
+    return vacancy_id
 
 
 def _create_company_profile(client: TestClient, headers: Headers) -> None:
