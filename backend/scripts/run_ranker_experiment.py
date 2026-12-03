@@ -13,6 +13,7 @@ card nobody regenerates is a card that lies.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -42,6 +43,18 @@ def _render() -> tuple[str, str]:
     )
     card = render_model_card(result, fingerprint=fingerprint)
     return report + "\n", card
+
+
+def pathlib_newline() -> str:
+    """Return the newline ``Path.write_text`` would use here, for the check's context line."""
+    return "\r\n" if sys.platform == "win32" else "\n"
+
+
+def _fingerprint(path: Path) -> str:
+    """Return a short digest of a file, so two logs can be compared without copying the file."""
+    if not path.exists():
+        return "missing"
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
 def _first_difference(actual: str, expected: str) -> str:
@@ -97,6 +110,11 @@ def main(argv: list[str] | None = None) -> int:
 
     report, card = _render()
     if args.check:
+        sys.stdout.write(
+            f"context: python {sys.version.split()[0]} on {sys.platform}, "
+            f"newline {pathlib_newline()!r}, "
+            f"{REPORT_PATH.relative_to(REPO_ROOT)} {_fingerprint(REPORT_PATH)}\n"
+        )
         problems = []
         for path, expected in ((REPORT_PATH, report), (CARD_PATH, card)):
             if not path.exists():
