@@ -32,6 +32,7 @@ class MatchRun(Base):
             "rule_version",
             "input_fingerprint",
         ),
+        Index("uq_match_runs_idempotency_key", "idempotency_key", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
