@@ -6,7 +6,7 @@ Generado automáticamente desde una ejecución del experimento; no editar a mano
 
 ## Qué es
 
-- Modelo: regresión logística sobre 6 características del fit card, entrenada por descenso de gradiente. `e03-logistic-v1`.
+- Modelo: regresión logística sobre 4 características del fit card, entrenada por descenso de gradiente. `e03-logistic-v1`.
 - Dataset: `gold-set-v0-draft` · huella de los pares etiquetados: `475a7fcae9ed131b`.
 - Semilla: `42` · `learning_rate`: `0.5` · `epochs`: `400`.
 
@@ -33,13 +33,11 @@ Diferencia del ranker entrenado frente al baseline: NDCG@10 -0.029, MRR +0.000, 
 
 | Característica | Peso |
 |---|---|
-| `essential_coverage` | +4.0888 |
-| `desirable_coverage` | +0.8637 |
-| `seniority_match` | -0.7561 |
-| `location_match` | -0.1084 |
-| `work_mode_match` | -0.1726 |
-| `contract_match` | +0.0035 |
-| `bias` | -2.3444 |
+| `essential_coverage` | +4.0574 |
+| `desirable_coverage` | +0.8367 |
+| `location_match` | -0.1303 |
+| `work_mode_match` | -0.1081 |
+| `bias` | -2.9717 |
 
 ## Limitaciones
 
@@ -51,6 +49,13 @@ Diferencia del ranker entrenado frente al baseline: NDCG@10 -0.029, MRR +0.000, 
 - Con 15 candidatos y 60 pares, las métricas tienen un intervalo de confianza enorme: unas décimas de diferencia entre sistemas no son una conclusión.
 - No se ha hecho calibración, ni análisis de errores por categoría, ni validación externa.
 - No hay datos reales, ni se ha usado ningún dato personal: todo es sintético.
+
+## Características que el experimento no usa
+
+El fit card tiene condiciones objetivas que este experimento deja fuera a propósito:
+
+- **Seniority**: el perfil de candidato no declara seniority, y el motor de producción lo trata como `pending` en vez de deducirlo. SkillMatch existe para que los años de experiencia no filtren a los perfiles junior, así que un ranker que dedujera seniority a partir de `years_experience` reintroduciría justo el sesgo que el producto rechaza.
+- **Tipo de contrato**: ningún campo del candidato guarda su preferencia, así que la característica era constante y no aportaba información.
 
 ## Reproducir
 

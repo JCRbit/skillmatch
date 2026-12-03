@@ -53,22 +53,6 @@ def _binary(match: bool) -> float:
     return 1.0 if match else 0.0
 
 
-def _seniority_fit(candidate: dict[str, Any], vacancy: dict[str, Any]) -> float:
-    """Return how far the candidate's experience is from the vacancy's seniority, in [0, 1].
-
-    It is the distance between two ordinals on the same ladder (junior < mid < senior), not a
-    boolean, because "a senior applying to a junior role" and "a junior applying to a junior role"
-    are not the same pair and a ranker must be able to tell them apart.
-    """
-    ladder = {"intern": 0, "junior": 1, "mid": 2, "senior": 3}
-    vacancy_level = ladder.get(str(vacancy.get("seniority", "")).casefold(), 1)
-    years = candidate.get("years_experience", 0)
-    years_value = int(years) if isinstance(years, (int, float)) else 0
-    candidate_level = 0 if years_value <= 0 else min(3, years_value)
-    distance = abs(candidate_level - vacancy_level)
-    return 1.0 - min(distance, 3) / 3.0
-
-
 def _coverage(required: list[str], owned: set[str]) -> float:
     if not required:
         return 1.0
@@ -124,7 +108,6 @@ def build_vectors(data_root: Path) -> ExperimentDataset:
             values = (
                 _coverage([str(s) for s in vacancy.get("essential_skills", [])], owned),
                 _coverage([str(s) for s in vacancy.get("desirable_skills", [])], owned),
-                _seniority_fit(candidate, vacancy),
                 _binary(
                     str(vacancy.get("location", "")).casefold()
                     == str(candidate.get("location", "")).casefold()
@@ -132,10 +115,6 @@ def build_vectors(data_root: Path) -> ExperimentDataset:
                 _binary(
                     str(vacancy.get("modality", "")).casefold()
                     == str(candidate.get("modality_preference", "")).casefold()
-                ),
-                _binary(
-                    str(vacancy.get("contract_type", "")).casefold()
-                    == str(candidate.get("contract_type_preference", "")).casefold()
                 ),
             )
             vectors.append(

@@ -62,7 +62,7 @@ def _synthetic_vectors() -> tuple[FeatureVector, ...]:
                     query,
                     f"{query}-item-{index}",
                     label,
-                    (coverage, coverage, 1.0, 1.0, 1.0, 1.0),
+                    (coverage, coverage, 1.0, 1.0),
                 )
             )
     return tuple(vectors)
@@ -90,7 +90,7 @@ def test_the_split_is_reproducible_for_the_same_seed() -> None:
 
 def test_a_split_needs_at_least_two_queries() -> None:
     with pytest.raises(RankerError, match="at least two queries"):
-        split_by_query((_vector("q1", "i1", 3.0, (1.0,) * 6),))
+        split_by_query((_vector("q1", "i1", 3.0, (1.0,) * 4),))
 
 
 @pytest.mark.parametrize("fraction", [0.0, 1.0, -0.2, 1.5])
@@ -104,8 +104,8 @@ def test_training_learns_to_rank_coverage_above_no_coverage() -> None:
     model = train_ranker(_synthetic_vectors(), epochs=600)
 
     assert model.weights[0] > 0
-    high = model.score((1.0, 1.0, 1.0, 1.0, 1.0, 1.0))
-    low = model.score((0.0, 0.0, 1.0, 1.0, 1.0, 1.0))
+    high = model.score((1.0, 1.0, 1.0, 1.0))
+    low = model.score((0.0, 0.0, 1.0, 1.0))
     assert high > low
 
 
@@ -144,18 +144,18 @@ def test_a_score_outside_the_feature_shape_is_rejected() -> None:
 
 
 def test_a_vector_must_have_one_value_per_feature() -> None:
-    with pytest.raises(RankerError, match="expected 6 features"):
+    with pytest.raises(RankerError, match="expected 4 features"):
         _vector("q1", "i1", 1.0, (0.5, 0.5))
 
 
 def test_a_vector_rejects_a_value_outside_the_unit_interval() -> None:
     with pytest.raises(RankerError, match=r"in \[0, 1\]"):
-        _vector("q1", "i1", 1.0, (1.5, 0.0, 0.0, 0.0, 0.0, 0.0))
+        _vector("q1", "i1", 1.0, (1.5, 0.0, 0.0, 0.0))
 
 
 def test_a_vector_rejects_a_label_outside_the_gold_scale() -> None:
     with pytest.raises(RankerError, match=r"label must be in \[0, 3\]"):
-        _vector("q1", "i1", 4.0, (0.5,) * 6)
+        _vector("q1", "i1", 4.0, (0.5,) * 4)
 
 
 def test_the_model_serialises_its_weights_by_feature_name() -> None:

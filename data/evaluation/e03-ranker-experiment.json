@@ -4,20 +4,16 @@
     "features": [
       "essential_coverage",
       "desirable_coverage",
-      "seniority_match",
       "location_match",
-      "work_mode_match",
-      "contract_match"
+      "work_mode_match"
     ],
     "weights": {
-      "essential_coverage": 4.0887659044934335,
-      "desirable_coverage": 0.8636976928185356,
-      "seniority_match": -0.7560553422608092,
-      "location_match": -0.10839453149882156,
-      "work_mode_match": -0.17258863792789275,
-      "contract_match": 0.0035339897484582255
+      "essential_coverage": 4.0574189409746655,
+      "desirable_coverage": 0.8367192441406671,
+      "location_match": -0.1303141886474896,
+      "work_mode_match": -0.10811487070225857
     },
-    "bias": -2.344420306622516,
+    "bias": -2.971692543798495,
     "learning_rate": 0.5,
     "epochs": 400,
     "seed": 42

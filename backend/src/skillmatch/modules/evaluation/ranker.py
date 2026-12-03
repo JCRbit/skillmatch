@@ -40,16 +40,21 @@ from skillmatch.modules.evaluation.metrics import mrr, ndcg_at_k, recall_at_k
 FEATURE_NAMES: Final[tuple[str, ...]] = (
     "essential_coverage",
     "desirable_coverage",
-    "seniority_match",
     "location_match",
     "work_mode_match",
-    "contract_match",
 )
 """Features of one candidate/vacancy pair.
 
 They are the parts of the fit card a rules baseline already computes, deliberately: the experiment
 asks whether a *learned* weighting of the same evidence beats a hand-set one, not whether new
 evidence helps.
+
+Two features the fit card has are deliberately absent. ``seniority`` is not scored: the candidate
+profile declares no seniority, so the production engine leaves it ``pending`` instead of inferring
+it, and SkillMatch exists precisely to stop years of experience from filtering juniors out. A
+ranker that inferred seniority from ``years_experience`` would reintroduce the bias the product
+rejects. Contract preference is absent for a plainer reason: no candidate field holds it, so the
+feature was constant and carried no information.
 """
 
 MODEL_VERSION: Final = "e03-logistic-v1"
@@ -521,6 +526,17 @@ def render_model_card(result: ExperimentResult, *, fingerprint: str) -> str:
         "- No se ha hecho calibración, ni análisis de errores por categoría, ni validación "
         "externa.",
         "- No hay datos reales, ni se ha usado ningún dato personal: todo es sintético.",
+        "",
+        "## Características que el experimento no usa",
+        "",
+        "El fit card tiene condiciones objetivas que este experimento deja fuera a propósito:",
+        "",
+        "- **Seniority**: el perfil de candidato no declara seniority, y el motor de producción "
+        "lo trata como `pending` en vez de deducirlo. SkillMatch existe para que los años de "
+        "experiencia no filtren a los perfiles junior, así que un ranker que dedujera seniority "
+        "a partir de `years_experience` reintroduciría justo el sesgo que el producto rechaza.",
+        "- **Tipo de contrato**: ningún campo del candidato guarda su preferencia, así que la "
+        "característica era constante y no aportaba información.",
         "",
         "## Reproducir",
         "",
