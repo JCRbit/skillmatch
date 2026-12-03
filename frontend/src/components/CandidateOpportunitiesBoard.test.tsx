@@ -62,6 +62,17 @@ describe('CandidateOpportunitiesBoard', () => {
     expect(screen.queryByText('Backend Python Junior')).toBeNull()
   })
 
+  it('offers the RAG chat from each open vacancy card', async () => {
+    const fetcher = vi.fn().mockResolvedValue([sampleVacancies[0]])
+    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+
+    await screen.findByText('Backend Python Junior')
+    fireEvent.click(screen.getByText('Preguntar sobre esta vacante'))
+
+    expect(screen.getByLabelText('Tu pregunta')).toBeDefined()
+    expect(screen.getByText(/respuestas se basan en su descripción y requisitos publicados/i)).toBeDefined()
+  })
+
   it('toggles local interest state and updates aria-pressed and status feedback', async () => {
     const fetcher = vi.fn().mockResolvedValue([sampleVacancies[0]])
     render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
