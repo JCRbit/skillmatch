@@ -13,6 +13,47 @@ interface VacancyFormProps {
   isSubmitting?: boolean
 }
 
+const TEMPLATES = [
+  {
+    id: 'backend-jr',
+    label: 'Backend Developer Junior',
+    title: 'Backend Python Junior',
+    description: 'Desarrollo de APIs y servicios backend con buenas prácticas, pruebas y trabajo en equipo.',
+    seniority: 'junior' as SeniorityLevel,
+    essential: ['Python', 'SQL', 'Git'],
+    desirable: ['FastAPI', 'Docker', 'Testing'],
+  },
+  {
+    id: 'frontend-jr',
+    label: 'Frontend Developer Junior',
+    title: 'Frontend React Junior',
+    description: 'Construcción de interfaces accesibles y mantenibles con React y TypeScript.',
+    seniority: 'junior' as SeniorityLevel,
+    essential: ['JavaScript', 'React', 'HTML/CSS'],
+    desirable: ['TypeScript', 'Testing', 'Git'],
+  },
+  {
+    id: 'data-jr',
+    label: 'Data Analyst Junior',
+    title: 'Data Analyst Junior',
+    description: 'Análisis de datos, reporting y apoyo a decisiones con SQL y visualización.',
+    seniority: 'junior' as SeniorityLevel,
+    essential: ['SQL', 'Excel', 'Análisis de datos'],
+    desirable: ['Python', 'Power BI', 'Estadística'],
+  },
+  {
+    id: 'qa-jr',
+    label: 'QA Automation Junior',
+    title: 'QA Automation Junior',
+    description: 'Automatización de pruebas y aseguramiento de calidad en flujos web/API.',
+    seniority: 'junior' as SeniorityLevel,
+    essential: ['Testing', 'Git', 'SQL'],
+    desirable: ['Playwright', 'Python', 'CI/CD'],
+  },
+]
+
+const SUGGESTED_SKILLS = ['Python', 'SQL', 'Git', 'JavaScript', 'React', 'FastAPI', 'Docker', 'Testing', 'HTML/CSS', 'TypeScript']
+
 export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFormProps) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -35,8 +76,20 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  function addEssentialSkill() {
-    const trimmed = essentialInput.trim()
+  function applyTemplate(templateId: string) {
+    const t = TEMPLATES.find((x) => x.id === templateId)
+    if (!t) return
+    setTitle(t.title)
+    setDescription(t.description)
+    setSeniority(t.seniority)
+    setEssentialSkills(t.essential)
+    setDesirableSkills(t.desirable)
+    setErrorMessage(null)
+    setSuccessMessage(null)
+  }
+
+  function addEssentialSkill(value?: string) {
+    const trimmed = (value ?? essentialInput).trim()
     if (!trimmed) return
     if (!essentialSkills.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
       setEssentialSkills((prev) => [...prev, trimmed])
@@ -48,8 +101,8 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
     setEssentialSkills((prev) => prev.filter((item) => item !== target))
   }
 
-  function addDesirableSkill() {
-    const trimmed = desirableInput.trim()
+  function addDesirableSkill(value?: string) {
+    const trimmed = (value ?? desirableInput).trim()
     if (!trimmed) return
     if (!desirableSkills.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
       setDesirableSkills((prev) => [...prev, trimmed])
@@ -138,12 +191,24 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
   }
 
   return (
-    <form className="vacancy-form" onSubmit={handleSubmit} noValidate>
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+      <div className="field">
+        <span>Plantilla rápida (opcional)</span>
+        <div className="hero-actions">
+          {TEMPLATES.map((t) => (
+            <button key={t.id} type="button" className="btn btn--ghost" onClick={() => applyTemplate(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted">La plantilla precarga datos editables; no limita tus requisitos.</p>
+      </div>
+
       <fieldset className="form-section">
         <legend>1. Definición del puesto y seniority</legend>
 
         <div className="form-grid">
-          <label className="form-field">
+          <label className="field">
             <span>Título de la vacante *</span>
             <input
               type="text"
@@ -155,7 +220,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             />
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Nivel de seniority *</span>
             <select
               name="seniority"
@@ -169,7 +234,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           </label>
         </div>
 
-        <label className="form-field">
+        <label className="field">
           <span>Descripción y propósito del rol *</span>
           <textarea
             name="description"
@@ -184,15 +249,20 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
 
       <fieldset className="form-section" data-testid="essential-requirements-section">
         <legend>2. Requisitos esenciales (imprescindibles)</legend>
-        <p className="section-hint">
+        <p className="muted">
           Competencias indispensables para desempeñar el puesto. Se usan como criterios base explicables.
         </p>
 
+        <div className="hero-actions" aria-label="Sugerencias de requisitos esenciales">
+          {SUGGESTED_SKILLS.map((s) => (
+            <button key={s} type="button" className="btn btn--ghost" onClick={() => addEssentialSkill(s)} disabled={essentialSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
+          ))}
+        </div>
         <div className="tag-input-row">
           <input
             type="text"
             aria-label="Nuevo requisito esencial"
-            placeholder="Ej. Python 3.11+, SQL basico, Git"
+            placeholder="Ej. Python 3.11+, SQL básico, Git"
             value={essentialInput}
             onChange={(event) => setEssentialInput(event.target.value)}
             onKeyDown={(event) => {
@@ -202,7 +272,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               }
             }}
           />
-          <button type="button" className="btn-secondary" onClick={addEssentialSkill}>
+          <button type="button" className="btn btn--secondary" onClick={() => addEssentialSkill()}>
             Añadir esencial
           </button>
         </div>
@@ -223,16 +293,21 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="empty-hint">Aún no has añadido requisitos esenciales.</p>
+          <p className="muted">Aún no has añadido requisitos esenciales.</p>
         )}
       </fieldset>
 
       <fieldset className="form-section" data-testid="desirable-requirements-section">
         <legend>3. Requisitos deseables (valorables / no excluyentes)</legend>
-        <p className="section-hint">
+        <p className="muted">
           Conocimientos complementarios que suman afinidad pero no bloquean candidaturas junior.
         </p>
 
+        <div className="hero-actions" aria-label="Sugerencias de requisitos deseables">
+          {SUGGESTED_SKILLS.map((s) => (
+            <button key={s} type="button" className="btn btn--ghost" onClick={() => addDesirableSkill(s)} disabled={desirableSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
+          ))}
+        </div>
         <div className="tag-input-row">
           <input
             type="text"
@@ -247,7 +322,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               }
             }}
           />
-          <button type="button" className="btn-secondary" onClick={addDesirableSkill}>
+          <button type="button" className="btn btn--secondary" onClick={() => addDesirableSkill()}>
             Añadir deseable
           </button>
         </div>
@@ -268,7 +343,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="empty-hint">Sin requisitos deseables añadidos (opcional).</p>
+          <p className="muted">Sin requisitos deseables añadidos (opcional).</p>
         )}
       </fieldset>
 
@@ -276,7 +351,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         <legend>4. Condiciones objetivas de la oferta</legend>
 
         <div className="form-grid">
-          <label className="form-field">
+          <label className="field">
             <span>Modalidad de trabajo</span>
             <select
               name="work_mode"
@@ -289,7 +364,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             </select>
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Ubicación</span>
             <input
               type="text"
@@ -300,7 +375,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             />
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Tipo de contrato</span>
             <select
               name="contract_type"
@@ -314,7 +389,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             </select>
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Estado de publicacion</span>
             <select
               name="status"
@@ -329,7 +404,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         </div>
 
         <div className="form-grid salary-grid">
-          <label className="form-field">
+          <label className="field">
             <span>Salario mínimo anual bruto</span>
             <input
               type="number"
@@ -342,7 +417,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             />
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Salario máximo anual bruto</span>
             <input
               type="number"
@@ -355,7 +430,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             />
           </label>
 
-          <label className="form-field">
+          <label className="field">
             <span>Divisa</span>
             <select
               name="salary_currency"
@@ -371,18 +446,18 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       </fieldset>
 
       {errorMessage && (
-        <p role="alert" className="feedback-error">
+        <p role="alert" className="form-error">
           {errorMessage}
         </p>
       )}
       {successMessage && (
-        <p role="status" className="feedback-success">
+        <p role="status" className="form-success">
           {successMessage}
         </p>
       )}
 
-      <div className="form-actions">
-        <button type="submit" className="btn-primary" disabled={isSubmitting}>
+      <div className="hero-actions">
+        <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
           {isSubmitting ? 'Guardando vacante...' : 'Guardar vacante'}
         </button>
       </div>
