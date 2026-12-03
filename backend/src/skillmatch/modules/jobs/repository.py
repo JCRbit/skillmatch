@@ -22,6 +22,15 @@ class VacancyRepository:
         )
         return result.scalars().all()
 
+    async def list_open(self) -> Sequence[Vacancy]:
+        """List all open vacancies visible to candidates."""
+        result = await self._session.execute(
+            select(Vacancy)
+            .where(Vacancy.status == VacancyStatus.OPEN.value)
+            .order_by(Vacancy.id.desc())
+        )
+        return result.scalars().all()
+
     async def get_open_for_company(self, vacancy_id: int, company_id: int) -> Vacancy | None:
         """Return a vacancy of this company when it is open, or ``None``.
 

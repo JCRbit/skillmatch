@@ -54,6 +54,10 @@ class VacancyService:
         company = await self._require_company(user_id)
         return await self._repo.list_by_company(company.id)
 
+    async def list_open(self) -> Sequence[Vacancy]:
+        """List open vacancies available for candidate discovery."""
+        return await self._repo.list_open()
+
     async def create(self, user_id: int, data: VacancyCreate) -> Vacancy:
         """Create vacancy for user's company."""
         company = await self._require_company(user_id)

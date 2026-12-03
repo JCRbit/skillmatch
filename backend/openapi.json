@@ -3936,8 +3936,8 @@
         "tags": [
           "jobs"
         ],
-        "summary": "List my company vacancies",
-        "description": "List vacancies owned by authenticated company.",
+        "summary": "List vacancies for the authenticated user",
+        "description": "List vacancies visible to the current role.\n\nCompany users receive their own vacancies. Candidates receive open vacancies for discovery.",
         "operationId": "list_vacancies_api_v1_jobs_get",
         "responses": {
           "200": {
