@@ -300,12 +300,14 @@ def test_a_missing_data_file_is_reported(tmp_path: Path) -> None:
 
 
 def test_the_committed_report_and_card_match_a_fresh_run() -> None:
-    from scripts.run_ranker_experiment import _render
+    from scripts.run_ranker_experiment import _read_lf, _render
 
     report, card = _render()
 
-    assert REPORT_PATH.read_text(encoding="utf-8") == report
-    assert CARD_PATH.read_text(encoding="utf-8") == card
+    # Read through the script's own normaliser: the checkout may be CRLF (core.autocrlf=true) or
+    # LF (CI), and both must be accepted as up to date.
+    assert _read_lf(REPORT_PATH) == report
+    assert _read_lf(CARD_PATH) == card
 
 
 def test_the_committed_report_carries_the_disclaimer_and_the_metrics() -> None:
