@@ -165,3 +165,33 @@ def test_concurrent_idempotent_insert_returns_the_winning_run() -> None:
     assert result.run_id == winning_run.id
     assert result.is_stale is False
 
+def test_database_rejects_duplicate_non_null_idempotency_keys() -> None:
+    async def _verify_unique_index() -> None:
+        engine = create_async_engine("sqlite+aiosqlite://")
+        try:
+            async with engine.begin() as connection:
+                match_run_table = cast(Table, MatchRun.__table__)
+                await connection.run_sync(
+                    lambda sync_connection: match_run_table.create(sync_connection)
+                )
+            factory = async_sessionmaker(engine, expire_on_commit=False)
+            async with factory() as session:
+                values = {
+                    "candidate_id": 7,
+                    "vacancy_id": 11,
+                    "rule_version": RULE_VERSION,
+                    "input_fingerprint": "a" * 64,
+                    "idempotency_key": "b" * 64,
+                    "result": {"fit_card": "synthetic"},
+                }
+                session.add(MatchRun(**values))
+                await session.commit()
+                session.add(MatchRun(**values))
+                with pytest.raises(IntegrityError):
+                    await session.commit()
+                await session.rollback()
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_verify_unique_index())
+
