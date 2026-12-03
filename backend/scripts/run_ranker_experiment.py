@@ -53,15 +53,19 @@ def _read_lf(path: Path) -> str:
     return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
 
 
-def _write_lf(path: Path, text: str) -> None:
-    """Write text with LF endings, whatever the platform.
+def _write_matching_checkout(path: Path, text: str) -> None:
+    """Write text with the newlines the checkout of this file already uses.
 
-    ``Path.write_text`` on Windows turns every newline into CRLF, and ``--check`` compares bytes, so
-    a card generated here and a card generated in CI would never match. These artefacts are
-    committed, so they are written the way they are stored.
+    Two things are true at once and they pull in opposite directions: the artefacts are committed
+    with LF, and a developer with ``core.autocrlf=true`` gets them as CRLF in the working tree.
+    Writing always-LF made CI happy and left every Windows developer with two modified files after
+    a run, which is the noise this function exists to avoid. So the newline style of the existing
+    file wins, and a file that does not exist yet is written with LF.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+    normalised = text.replace("\r\n", "\n")
+    newline = "\r\n" if path.exists() and b"\r\n" in path.read_bytes() else "\n"
+    path.write_bytes(normalised.replace("\n", newline).encode("utf-8"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,8 +94,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("OK: the ranker report and model card match a fresh run\n")
         return 0
 
-    _write_lf(REPORT_PATH, report)
-    _write_lf(CARD_PATH, card)
+    _write_matching_checkout(REPORT_PATH, report)
+    _write_matching_checkout(CARD_PATH, card)
     sys.stdout.write(f"wrote {REPORT_PATH.relative_to(REPO_ROOT)}\n")
     sys.stdout.write(f"wrote {CARD_PATH.relative_to(REPO_ROOT)}\n")
     sys.stdout.write(f"{CARD_DISCLAIMER}\n")
