@@ -29,9 +29,15 @@ The guarantees the issue asks for
   tries to make the assistant decide, is recorded as an incident and never becomes a fact.
 """
 
-from skillmatch.modules.interview.feedback import Feedback, FeedbackItem
+from skillmatch.modules.interview.feedback import (
+    CLAIM_ATTRIBUTION,
+    CLAIM_VERIFICATION,
+    Feedback,
+    FeedbackItem,
+)
 from skillmatch.modules.interview.flow import (
     INTERVIEW_GRAPH,
+    MANIPULATION_MARKERS,
     InterviewError,
     InterviewFlow,
     InterviewState,
@@ -41,10 +47,13 @@ from skillmatch.modules.interview.flow import (
     ReviewPendingError,
     UnsupportedRoleError,
 )
-from skillmatch.modules.interview.questions import Question, QuestionSet
+from skillmatch.modules.interview.questions import Question, QuestionSet, prepare_questions
 
 __all__ = [
+    "CLAIM_ATTRIBUTION",
+    "CLAIM_VERIFICATION",
     "INTERVIEW_GRAPH",
+    "MANIPULATION_MARKERS",
     "Feedback",
     "FeedbackItem",
     "InterviewError",
@@ -57,4 +66,5 @@ __all__ = [
     "QuestionSet",
     "ReviewPendingError",
     "UnsupportedRoleError",
+    "prepare_questions",
 ]
