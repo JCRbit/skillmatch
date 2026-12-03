@@ -24,7 +24,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, status
 
-from skillmatch.api.deps import SessionDep, require_roles, verify_resource_ownership
+from skillmatch.api.deps import SessionDep, SettingsDep, require_roles, verify_resource_ownership
 from skillmatch.api.problems import problem_responses
 from skillmatch.modules.candidates.models import (
     CandidateProject,
@@ -116,6 +116,15 @@ def get_github_repository_connector() -> GitHubRepositoryConnector:
 
 GitHubConnectorDep = Annotated[GitHubRepositoryConnector, Depends(get_github_repository_connector)]
 """Read-only GitHub connector dependency."""
+
+
+def get_github_connector_enabled(settings: SettingsDep) -> bool:
+    """Return whether the optional GitHub preview is enabled for this deployment."""
+    return settings.github_connector_enabled
+
+
+GitHubConnectorEnabledDep = Annotated[bool, Depends(get_github_connector_enabled)]
+"""Whether repository preview requests may reach GitHub."""
 
 
 # --------------------------------------------------------------------------- profile
@@ -279,8 +288,19 @@ async def preview_github_project(
     body: GitHubRepositoryPreviewRequest,
     _current_user: TalentDep,
     connector: GitHubConnectorDep,
+    connector_enabled: GitHubConnectorEnabledDep,
 ) -> GitHubRepositoryPreviewRead:
     """Read public repository metadata without creating a project or evidence."""
+    if not connector_enabled:
+        return GitHubRepositoryPreviewRead(
+            repository_url=body.repository_url,
+            available=False,
+            error_kind="disabled",
+            manual_entry_message=(
+                "La vista previa de GitHub está desactivada. "
+                "Puedes completar el proyecto manualmente."
+            ),
+        )
     preview = await connector.preview(body.repository_url)
     return GitHubRepositoryPreviewRead.model_validate(preview)
 
