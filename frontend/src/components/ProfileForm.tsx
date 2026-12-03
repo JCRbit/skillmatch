@@ -26,10 +26,20 @@ const COMMON_LANGUAGES: { code: string; label: string }[] = [
   { code: 'it', label: 'Italiano' },
 ]
 
+const LANGUAGE_NAME_TO_CODE: Record<string, string> = {
+  español: 'es', ingles: 'en', inglés: 'en', frances: 'fr', francés: 'fr', portugues: 'pt', portugués: 'pt',
+  aleman: 'de', alemán: 'de', italiano: 'it', catalan: 'ca', catalán: 'ca', euskera: 'eu', gallego: 'gl', valenciano: 'ca',
+}
+
+function normalizeLanguage(value: string): string {
+  const v = value.trim().toLowerCase()
+  return LANGUAGE_NAME_TO_CODE[v] ?? v
+}
+
 function parseLanguages(value: string): string[] {
   return value
     .split(',')
-    .map((item) => item.trim().toLowerCase())
+    .map((item) => normalizeLanguage(item))
     .filter(Boolean)
 }
 
@@ -107,7 +117,7 @@ export function ProfileForm({
 
       <fieldset className="field">
         <legend>Idiomas</legend>
-        <p className="muted">Selecciona los idiomas que hablas. Guardamos códigos ISO internamente.</p>
+        <p className="muted">Selecciona los idiomas que hablas.</p>
         <div className="hero-actions" role="group" aria-label="Idiomas disponibles">
           {COMMON_LANGUAGES.map((lang) => {
             const checked = selected.includes(lang.code)
@@ -125,15 +135,15 @@ export function ProfileForm({
           })}
         </div>
         <label className="field">
-          Otros códigos ISO (opcional)
+          Otro idioma (opcional)
           <input
             type="text"
             value={customLanguages.join(', ')}
             onChange={(event) => handleCustomLanguagesChange(event.target.value)}
-            placeholder="ej. ca, eu"
+            placeholder="Ej. Catalán, Euskera"
           />
           <span className="muted">
-            Solo si necesitas un idioma no listado. Usa códigos ISO 639 separados por comas.
+            Si falta algún idioma, escríbelo separado por comas.
           </span>
         </label>
       </fieldset>
