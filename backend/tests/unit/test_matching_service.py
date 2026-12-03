@@ -77,3 +77,17 @@ def test_relevant_vacancy_changes_generate_a_new_key() -> None:
     assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
         candidate, changed_vacancy, _fingerprint(candidate, changed_vacancy)
     )
+
+
+def test_idempotency_key_is_scoped_to_candidate_and_vacancy() -> None:
+    candidate, vacancy = _inputs()
+    fingerprint = _fingerprint(candidate, vacancy)
+    other_candidate = replace(candidate, candidate_id=candidate.candidate_id + 1)
+    other_vacancy = replace(vacancy, id=vacancy.id + 1)
+
+    assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
+        other_candidate, vacancy, _fingerprint(other_candidate, vacancy)
+    )
+    assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
+        candidate, other_vacancy, _fingerprint(candidate, other_vacancy)
+    )
