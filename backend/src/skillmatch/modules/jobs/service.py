@@ -55,7 +55,7 @@ class VacancyService:
         return await self._repo.list_by_company(company.id)
 
     async def list_open(self) -> Sequence[Vacancy]:
-        """List only vacancies that companies have published."""
+        """List open vacancies available for candidate discovery."""
         return await self._repo.list_open()
 
     async def create(self, user_id: int, data: VacancyCreate) -> Vacancy:
