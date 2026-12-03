@@ -346,3 +346,65 @@ Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-repor
 | Acceso restringido y contexto acotado | Endpoint requiere rol talento, admite solo ofertas abiertas, recibe la consulta (no un tenant) y crea un índice temporal con datos publicados de esa vacante. | `backend/tests/api/test_vacancy_rag_chat.py` |
 
 **Límite:** el chat usa el generador extractivo determinista de A-01 y el documento de la vacante seleccionada; no consulta aún documentos corporativos ni usa un LLM. El índice es local y efímero por solicitud, apropiado para el corpus MVP actual; no se afirma rendimiento productivo ni recuperación de una base persistente.
+
+## F-07 — Ficha de encaje por requisito (US-07)
+
+| Elemento | Evidencia de implementación |
+|---|---|
+| Historia de usuario | US-07: mostrar el encaje entre candidato y vacante mediante resultados explicables por requisito. |
+| Dependencias | M-02 (#60): API de matching y persistencia de `match_runs`. C-01 (#45): contrato OpenAPI v1. |
+| Contrato utilizado | Se consumen los esquemas generados desde `frontend/src/api/schema.d.ts`. No se modifica el contrato OpenAPI ni se implementa un cálculo de matching en el cliente. |
+| Vista candidato | `CandidateOpportunitiesBoard` obtiene las oportunidades y sus resultados persistidos mediante `GET /matches/me/vacancies`. |
+| Vista empresa | `CompanyVacancyMatching` obtiene las vacantes propias y consulta los candidatos y sus resultados mediante `GET /matches/vacancies/{vacancy_id}/candidates`. |
+| Ficha compartida | `RequirementFitCard` presenta los resultados de encaje por requisito en ambas vistas. |
+| Tipos de requisito | Se muestran requisitos de habilidades esenciales, habilidades deseables y condiciones objetivas. |
+| Estados | Cada requisito presenta su estado: `covered`, `partial`, `pending` o `not_covered`. |
+| Fuente y explicación | Se muestra la fuente asociada al resultado, su explicación y, cuando existe, el detalle de las evidencias, su etiqueta y fecha de observación. |
+| Cobertura de evidencia | Se muestran numerador, denominador y proporción. Esta cobertura representa disponibilidad de evidencia para evaluar requisitos; no representa idoneidad, probabilidad de contratación ni una puntuación de selección. |
+| Resultados desactualizados | Se utiliza `is_stale` para advertir cuando una ficha histórica está desactualizada. |
+| Trazabilidad del resultado | Se muestran la versión de reglas, la fecha de ejecución y el identificador de la ejecución (`run_id`). |
+| Privacidad | La vista empresa utiliza la proyección pseudonimizada del candidato. La ficha no introduce datos de contacto ni identidad. |
+| Supervisión humana | La ficha no realiza descartes automáticos ni decisiones de contratación. Los resultados requieren revisión humana. |
+
+### Archivos de implementación
+
+- `frontend/src/api/matching.ts`: acceso a los endpoints de matching.
+- `frontend/src/api/vacancies.ts`: consulta de las vacantes de la empresa.
+- `frontend/src/components/RequirementFitCard.tsx`: componente compartido de ficha de encaje.
+- `frontend/src/components/CandidateOpportunitiesBoard.tsx`: integración en la vista candidato.
+- `frontend/src/components/CompanyVacancyMatching.tsx`: integración en la vista empresa.
+- `frontend/src/pages/CompanyDashboardPage.tsx`: integración en el panel de empresa.
+- `frontend/src/index.css`: estilos de la ficha.
+
+### Pruebas
+
+| Archivo | Cobertura |
+|---|---|
+| `frontend/src/components/RequirementFitCard.test.tsx` | Estados, fuentes, evidencias, cobertura, resultados desactualizados y metadatos de ejecución. |
+| `frontend/src/components/CandidateOpportunitiesBoard.test.tsx` | Presentación de oportunidades, fichas de encaje, filtros, estados vacíos y errores. |
+| `frontend/src/components/CompanyVacancyMatching.test.tsx` | Consulta de vacantes, candidatos y presentación de sus fichas de encaje. |
+
+### Validación registrada
+
+- Suite frontend: 189 pruebas superadas en 26 archivos.
+- Pruebas específicas de `RequirementFitCard`: 6 superadas.
+- Pruebas específicas de `CompanyVacancyMatching`: 8 superadas.
+- Build frontend con TypeScript (`tsc -b`) y Vite: correcto.
+- ESLint: correcto tras los últimos ajustes de los efectos de carga de la vista empresa.
+
+### Estado y pendientes
+
+| Criterio | Estado |
+|---|---|
+| Ficha de encaje por requisito en la vista candidato | IMPLEMENTADO |
+| Ficha de encaje por requisito en la vista empresa | IMPLEMENTADO |
+| Estado y fuente por requisito | IMPLEMENTADO |
+| Evidencias y explicaciones | IMPLEMENTADO |
+| Cobertura de evidencia y aviso de obsolescencia | IMPLEMENTADO |
+| Pruebas frontend | IMPLEMENTADAS |
+| Lint y build | VALIDACIÓN REGISTRADA |
+| Revisión humana de Vanessa | PENDIENTE |
+| Revisión final de documentación y trazabilidad | PENDIENTE |
+| Pull request con referencia `Closes #61` | PENDIENTE |
+
+**Limitaciones:** F-07 consume los resultados persistidos que proporciona M-02. No modifica el algoritmo de matching, no recalcula el encaje en el navegador y no altera el contrato OpenAPI. La cobertura de evidencia no debe interpretarse como una medida de idoneidad del candidato.
