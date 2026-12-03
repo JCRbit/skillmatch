@@ -178,11 +178,54 @@ h2 {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   padding: 0.65rem 0.8rem;
   border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.vacancy-chat-details {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #ffffff;
+}
+
+.vacancy-chat-details summary {
+  color: #1d4ed8;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vacancy-chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vacancy-chat__form .field {
+  flex: 1 1 18rem;
+}
+
+.vacancy-chat__messages {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.vacancy-chat__message {
+  border-left: 3px solid #93c5fd;
+  padding: 0.25rem 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .role-selector {

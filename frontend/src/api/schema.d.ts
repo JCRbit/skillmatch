@@ -814,6 +814,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List open vacancies for candidates
+         * @description List published vacancies without exposing drafts or closed offers.
+         */
+        get: operations["list_open_vacancies_api_v1_jobs_open_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{vacancy_id}": {
         parameters: {
             query?: never;
@@ -840,6 +860,26 @@ export interface paths {
          * @description Update an owned vacancy.
          */
         patch: operations["update_vacancy_api_v1_jobs__vacancy_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/jobs/{vacancy_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask a grounded question about an open vacancy
+         * @description Answer a candidate's question using only the selected open vacancy.
+         */
+        post: operations["chat_about_vacancy_api_v1_jobs__vacancy_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/matches/vacancies/{vacancy_id}/candidates": {
@@ -1238,6 +1278,18 @@ export interface components {
             languages?: string[] | null;
             /** Skills */
             skills?: components["schemas"]["ProjectedSkill"][] | null;
+        };
+        /**
+         * CitationRead
+         * @description A source shown alongside a grounded answer.
+         */
+        CitationRead: {
+            /** Source Id */
+            source_id: string;
+            /** Source Title */
+            source_title: string;
+            /** Chunk Id */
+            chunk_id: string;
         };
         /**
          * CompanyCreate
@@ -1939,6 +1991,26 @@ export interface components {
          * @enum {string}
          */
         PublicRole: "talento" | "empresa";
+        /**
+         * RagAnswerRead
+         * @description A grounded answer or explicit no-knowledge response.
+         */
+        RagAnswerRead: {
+            /** Answer */
+            answer: string;
+            /** Citations */
+            citations?: components["schemas"]["CitationRead"][];
+            /** Grounded */
+            grounded: boolean;
+        };
+        /**
+         * RagQuestion
+         * @description A bounded candidate question about one vacancy.
+         */
+        RagQuestion: {
+            /** Question */
+            question: string;
+        };
         /**
          * ReadinessCheck
          * @description Result of a single readiness check.
@@ -5427,6 +5499,53 @@ export interface operations {
             };
         };
     };
+    list_open_vacancies_api_v1_jobs_open_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     read_vacancy_api_v1_jobs__vacancy_id__get: {
         parameters: {
             query?: never;
@@ -5584,6 +5703,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    chat_about_vacancy_api_v1_jobs__vacancy_id__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of a vacancy. */
+                vacancy_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RagQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RagAnswerRead"];
                 };
             };
             /** @description Missing, invalid or expired credentials. */

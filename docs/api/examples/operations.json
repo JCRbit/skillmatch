@@ -1235,6 +1235,38 @@
         }
       }
     },
+    "GET /api/v1/jobs/open": {
+      "method": "GET",
+      "path": "/api/v1/jobs/open",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": [
+          {
+            "id": 1,
+            "company_id": 7,
+            "title": "Sample vacancy title",
+            "description": "Sample description for the contract example.",
+            "seniority": "junior",
+            "location": "Sample City",
+            "work_mode": "hybrid",
+            "contract_type": "full_time",
+            "salary_min": 24000,
+            "salary_max": 32000,
+            "salary_currency": "EUR",
+            "essential_skills": [
+              "sample"
+            ],
+            "desirable_skills": [
+              "sample"
+            ],
+            "status": "draft",
+            "created_at": "2026-01-15T09:30:00+00:00",
+            "updated_at": "2026-01-15T09:30:00+00:00"
+          }
+        ]
+      }
+    },
     "DELETE /api/v1/jobs/{vacancy_id}": {
       "method": "DELETE",
       "path": "/api/v1/jobs/{vacancy_id}"
@@ -1317,6 +1349,31 @@
           "status": "draft",
           "created_at": "2026-01-15T09:30:00+00:00",
           "updated_at": "2026-01-15T09:30:00+00:00"
+        }
+      }
+    },
+    "POST /api/v1/jobs/{vacancy_id}/chat": {
+      "method": "POST",
+      "path": "/api/v1/jobs/{vacancy_id}/chat",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "question": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "answer": "sample",
+          "citations": [
+            {
+              "source_id": "sample",
+              "source_title": "sample",
+              "chunk_id": "sample"
+            }
+          ],
+          "grounded": true
         }
       }
     },

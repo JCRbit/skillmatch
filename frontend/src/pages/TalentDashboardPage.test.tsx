@@ -74,7 +74,7 @@ vi.mock('../api/candidateMatching', () => ({
 }))
 
 vi.mock('../api/vacancies', () => ({
-  listCompanyVacancies: vi.fn().mockResolvedValue([]),
+  listOpenVacancies: vi.fn().mockResolvedValue([]),
 }))
 
 vi.mock('../context/useAuth', () => ({
