@@ -80,5 +80,21 @@ def test_candidate_can_ask_about_open_vacancy_and_sees_cited_source(
         }
     ]
     assert "Python" in answer["answer"]
+def test_chat_hides_closed_vacancies_and_rejects_non_candidate_roles(
+    account_client: TestClient,
+) -> None:
+    company, vacancy_id = _create_company_and_vacancy(account_client, status="closed")
+    candidate = _create_account(account_client, "candidate-closed@rag.test", "talento")
+
+    assert account_client.get(f"{JOBS}/open", headers=candidate).json() == []
+    hidden = account_client.post(
+        f"{JOBS}/{vacancy_id}/chat", json={"question": "Python"}, headers=candidate
+    )
+    denied = account_client.post(
+        f"{JOBS}/{vacancy_id}/chat", json={"question": "Python"}, headers=company
+    )
+
+    assert hidden.status_code == 404
+    assert denied.status_code == 403
 
 
