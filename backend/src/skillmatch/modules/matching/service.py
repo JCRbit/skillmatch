@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.core.errors import NotFoundError
@@ -149,9 +150,20 @@ class MatchingService:
             await self._session.flush()
             return MatchRunRead.from_run(run, is_stale=False)
 
-        async with self._session.begin_nested():
-            self._session.add(run)
-            await self._session.flush()
+        try:
+            async with self._session.begin_nested():
+                self._session.add(run)
+                await self._session.flush()
+        except IntegrityError:
+            # A concurrent request may have inserted this key after our lookup. The unique
+            # database index makes one request the winner; return its committed run instead.
+            result = await self._session.execute(
+                select(MatchRun).where(MatchRun.idempotency_key == idempotency_key).limit(1)
+            )
+            existing = result.scalar_one_or_none()
+            if existing is None:
+                raise
+            return MatchRunRead.from_run(existing, is_stale=False)
         return MatchRunRead.from_run(run, is_stale=False)
 
     async def run_for_candidate(
