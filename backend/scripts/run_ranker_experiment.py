@@ -44,6 +44,15 @@ def _render() -> tuple[str, str]:
     return report + "\n", card
 
 
+def _read_lf(path: Path) -> str:
+    """Read a text file with its newlines normalised to LF.
+
+    The comparison must survive the checkout: a developer with ``core.autocrlf=true`` gets CRLF in
+    the working tree and LF in the repository, and both must be accepted as "up to date".
+    """
+    return path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+
+
 def _write_lf(path: Path, text: str) -> None:
     """Write text with LF endings, whatever the platform.
 
@@ -71,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         for path, expected in ((REPORT_PATH, report), (CARD_PATH, card)):
             if not path.exists():
                 problems.append(f"{path.relative_to(REPO_ROOT)}: missing")
-            elif path.read_bytes() != expected.encode("utf-8"):
+            elif _read_lf(path) != expected:
                 problems.append(f"{path.relative_to(REPO_ROOT)}: out of date")
         if problems:
             for problem in problems:
