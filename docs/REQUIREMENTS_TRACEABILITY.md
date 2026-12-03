@@ -334,3 +334,15 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 Decisión arquitectónica: [ADR-0005](decisions/ADR-0005-matching-explicabilidad.md) acepta la línea base determinista y documenta snapshots, cobertura, idempotencia y límites de uso.
 
 Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-report=term-missing` (1.124 pruebas, cobertura 86,37 %); `ruff check`, `ruff format --check` y `mypy` sobre todo el backend. También pasan las comprobaciones OpenAPI, ejemplos, compatibilidad del contrato y actualización de la model card. Las migraciones pasan `upgrade head`, `downgrade base`, `upgrade head` y `alembic check` en SQLite; la validación PostgreSQL de CI requiere Docker, no disponible en este entorno.
+
+## A-02 — Chat RAG en la ficha de vacante (FR-014)
+
+**Issue:** [A-02 — UI de chat RAG en la ficha de vacante](https://github.com/JCRbit/skillmatch/issues/76). Depende del servicio y las barreras de A-01 (#70).
+
+| Criterio | Implementación | Verificación |
+|---|---|---|
+| Preguntar desde una vacante abierta en el panel de talento | `CandidateOpportunitiesBoard` muestra el chat plegable; `GET /api/v1/jobs/open` alimenta la lista publicada. | `frontend/src/components/CandidateOpportunitiesBoard.test.tsx`; `backend/tests/api/test_vacancy_rag_chat.py` |
+| Respuesta con fuentes visibles y desconocimiento explícito | `POST /api/v1/jobs/{vacancy_id}/chat` reutiliza `RagService`; el panel renderiza la fuente citada o la abstención sin citas. | `frontend/src/components/VacancyRagChat.test.tsx`; `backend/tests/api/test_vacancy_rag_chat.py` |
+| Acceso restringido y contexto acotado | Endpoint requiere rol talento, admite solo ofertas abiertas, recibe la consulta (no un tenant) y crea un índice temporal con datos publicados de esa vacante. | `backend/tests/api/test_vacancy_rag_chat.py` |
+
+**Límite:** el chat usa el generador extractivo determinista de A-01 y el documento de la vacante seleccionada; no consulta aún documentos corporativos ni usa un LLM. El índice es local y efímero por solicitud, apropiado para el corpus MVP actual; no se afirma rendimiento productivo ni recuperación de una base persistente.
