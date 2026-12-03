@@ -204,8 +204,8 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         <p className="muted">La plantilla precarga datos editables; no limita tus requisitos.</p>
       </div>
 
-      <fieldset className="form-section">
-        <legend>1. Definición del puesto y seniority</legend>
+      <details open className="form-section">
+        <summary><strong>1. Definición del puesto y seniority</strong></summary>
 
         <div className="form-grid">
           <label className="field">
@@ -245,10 +245,10 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             required
           />
         </label>
-      </fieldset>
+      </details>
 
-      <fieldset className="form-section" data-testid="essential-requirements-section">
-        <legend>2. Requisitos esenciales (imprescindibles)</legend>
+      <details open className="form-section" data-testid="essential-requirements-section">
+        <summary><strong>2. Requisitos esenciales (imprescindibles)</strong></summary>
         <p className="muted">
           Competencias indispensables para desempeñar el puesto. Se usan como criterios base explicables.
         </p>
@@ -295,10 +295,10 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         ) : (
           <p className="muted">Aún no has añadido requisitos esenciales.</p>
         )}
-      </fieldset>
+      </details>
 
-      <fieldset className="form-section" data-testid="desirable-requirements-section">
-        <legend>3. Requisitos deseables (valorables / no excluyentes)</legend>
+      <details open className="form-section" data-testid="desirable-requirements-section">
+        <summary><strong>3. Requisitos deseables (valorables / no excluyentes)</strong></summary>
         <p className="muted">
           Conocimientos complementarios que suman afinidad pero no bloquean candidaturas junior.
         </p>
@@ -345,10 +345,10 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         ) : (
           <p className="muted">Sin requisitos deseables añadidos (opcional).</p>
         )}
-      </fieldset>
+      </details>
 
-      <fieldset className="form-section" data-testid="objective-conditions-section">
-        <legend>4. Condiciones objetivas de la oferta</legend>
+      <details open className="form-section" data-testid="objective-conditions-section">
+        <summary><strong>4. Condiciones objetivas de la oferta</strong></summary>
 
         <div className="form-grid">
           <label className="field">
@@ -443,7 +443,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             </select>
           </label>
         </div>
-      </fieldset>
+      </details>
 
       {errorMessage && (
         <p role="alert" className="form-error">
