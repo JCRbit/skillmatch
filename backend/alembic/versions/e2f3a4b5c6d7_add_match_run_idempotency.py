@@ -20,8 +20,15 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     """Add a nullable idempotency key and enforce uniqueness across ordinary runs."""
     op.add_column("match_runs", sa.Column("idempotency_key", sa.String(length=64), nullable=True))
+    op.create_index(
+        "uq_match_runs_idempotency_key",
+        "match_runs",
+        ["idempotency_key"],
+        unique=True,
+    )
 
 
 def downgrade() -> None:
     """Remove the idempotency uniqueness constraint and column."""
+    op.drop_index("uq_match_runs_idempotency_key", table_name="match_runs")
     op.drop_column("match_runs", "idempotency_key")
