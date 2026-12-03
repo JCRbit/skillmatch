@@ -66,3 +66,14 @@ def test_same_matching_inputs_produce_the_same_fingerprint_and_key() -> None:
     assert _idempotency_key(candidate, vacancy, fingerprint) == _idempotency_key(
         same_candidate, same_vacancy, _fingerprint(same_candidate, same_vacancy)
     )
+
+
+def test_relevant_vacancy_changes_generate_a_new_key() -> None:
+    candidate, vacancy = _inputs()
+    changed_vacancy = replace(vacancy, essential_skills=["Rust"])
+    fingerprint = _fingerprint(candidate, vacancy)
+
+    assert fingerprint != _fingerprint(candidate, changed_vacancy)
+    assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
+        candidate, changed_vacancy, _fingerprint(candidate, changed_vacancy)
+    )
