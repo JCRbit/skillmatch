@@ -1,6 +1,6 @@
 # ADR-0005 — Matching explicable y entrenamiento responsable
 
-- Estado: Propuesto
+- Estado: Aceptado para la línea base determinista M-01/M-02; la evolución semántica y cualquier modelo entrenado siguen sujetas a evaluación.
 
 Construir primero una línea base reproducible que combina filtros legítimos, similitud semántica y evidencia de competencias/proyectos. La explicación se genera a partir de datos estructurados y factores efectivamente usados, no de una justificación libre inventada por un LLM.
 
