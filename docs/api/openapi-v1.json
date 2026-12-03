@@ -2291,6 +2291,98 @@
         }
       }
     },
+    "/api/v1/candidates/me/vacancies/{vacancy_id}/next-steps": {
+      "get": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Build my next steps for an open vacancy",
+        "description": "Build a vacancy-specific plan from the authenticated candidate's fit-card gaps.",
+        "operationId": "get_my_vacancy_next_steps_api_v1_candidates_me_vacancies__vacancy_id__next_steps_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "Id of the open vacancy.",
+              "title": "Vacancy Id"
+            },
+            "description": "Id of the open vacancy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextStepsPlanRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/candidates/me/consents": {
       "get": {
         "tags": [
@@ -5791,6 +5883,17 @@
         "title": "EvidenceStatus",
         "description": "Review state of a project evidence signal."
       },
+      "FitState": {
+        "type": "string",
+        "enum": [
+          "covered",
+          "partial",
+          "pending",
+          "not_covered"
+        ],
+        "title": "FitState",
+        "description": "Requirement fit state.\n\nNo automatic rejection: missing evidence is PENDING."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -6047,6 +6150,90 @@
         ],
         "title": "MatchState",
         "description": "Lifecycle of the match created by two interests."
+      },
+      "NextStepRead": {
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "title": "Step Id"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "requirement_kind": {
+            "$ref": "#/components/schemas/RequirementKind"
+          },
+          "previous_state": {
+            "$ref": "#/components/schemas/FitState"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "evidence_to_generate": {
+            "type": "string",
+            "title": "Evidence To Generate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_id",
+          "requirement",
+          "requirement_kind",
+          "previous_state",
+          "action",
+          "rationale",
+          "evidence_to_generate"
+        ],
+        "title": "NextStepRead",
+        "description": "One actionable next step linked to a vacancy requirement."
+      },
+      "NextStepsPlanRead": {
+        "properties": {
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "fit_card_rule_version": {
+            "type": "string",
+            "title": "Fit Card Rule Version"
+          },
+          "requested_step_count": {
+            "type": "integer",
+            "title": "Requested Step Count"
+          },
+          "is_complete": {
+            "type": "boolean",
+            "title": "Is Complete"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/NextStepRead"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy_id",
+          "rule_version",
+          "fit_card_rule_version",
+          "requested_step_count",
+          "is_complete",
+          "steps"
+        ],
+        "title": "NextStepsPlanRead",
+        "description": "Public representation of a candidate's next-steps plan."
       },
       "PreferencesRead": {
         "properties": {
@@ -6306,6 +6493,16 @@
         ],
         "title": "RegisterRequest",
         "description": "Body of ``POST /auth/register``."
+      },
+      "RequirementKind": {
+        "type": "string",
+        "enum": [
+          "essential_skill",
+          "desirable_skill",
+          "objective_condition"
+        ],
+        "title": "RequirementKind",
+        "description": "Kind of requirement being evaluated."
       },
       "Seniority": {
         "type": "string",

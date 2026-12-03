@@ -478,6 +478,11 @@ class CandidateService:
         await self._require_owned_project(project_id, user_id)
         return list(await self._repository.list_evidences(project_id))
 
+    async def list_candidate_evidences(self, user_id: int) -> list[CandidateProjectEvidence]:
+        """Return all evidences belonging to the authenticated candidate."""
+        profile = await self.get_profile(user_id)
+        return list(await self._repository.list_evidences_for_candidate(profile.id))
+
     async def get_evidence_owner_id(self, evidence_id: int) -> int:
         """Return owner user_id for an evidence."""
         owner_id = await self._repository.get_evidence_owner_id(evidence_id)

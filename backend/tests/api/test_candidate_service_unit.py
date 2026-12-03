@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from datetime import date
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -23,6 +24,7 @@ from skillmatch.modules.candidates.models import (
 from skillmatch.modules.candidates.schemas import (
     CandidateProfileCreate,
     CandidateProfileUpdate,
+    CandidateProjectCreate,
     PreferencesUpdate,
     SkillCreate,
     SkillUpdate,
@@ -362,5 +364,61 @@ def test_delete_skill_rejects_missing_or_foreign_skill(
 
         with pytest.raises(NotFoundError):
             await service.delete_skill(999, user.id)
+
+    run_with_session(account_db, scenario)
+
+
+def test_list_candidate_evidences_is_scoped_to_authenticated_candidate(
+    account_db: async_sessionmaker[AsyncSession],
+) -> None:
+    async def scenario(session: AsyncSession) -> None:
+        user_a, service_a, profile_a = await create_candidate(session)
+
+        user_b = User(
+            email="another-candidate@example.test",
+            role=UserRole.TALENTO,
+            status=ACTIVE_ACCOUNT_STATUS,
+            password_hash=None,
+        )
+        session.add(user_b)
+        await session.commit()
+
+        service_b = CandidateService(session)
+        await service_b.create_profile(
+            user_b.id,
+            CandidateProfileCreate(display_name="Another candidate"),
+        )
+
+        project_a, _ = await service_a.create_project(
+            user_a.id,
+            CandidateProjectCreate(
+                name="Python project",
+                description="A project using Python",
+                role="Backend developer",
+                stack=["Python"],
+                project_date=date(2026, 12, 2),
+            ),
+        )
+        project_b, _ = await service_b.create_project(
+            user_b.id,
+            CandidateProjectCreate(
+                name="FastAPI project",
+                description="A project using FastAPI",
+                role="Backend developer",
+                stack=["FastAPI"],
+                project_date=date(2026, 12, 2),
+            ),
+        )
+
+        evidences_a = await service_a.list_candidate_evidences(user_a.id)
+        evidences_b = await service_b.list_candidate_evidences(user_b.id)
+
+        assert evidences_a
+        assert evidences_b
+        assert all(evidence.candidate_id == profile_a.id for evidence in evidences_a)
+        assert all(evidence.candidate_id != profile_a.id for evidence in evidences_b)
+
+        assert {evidence.project_id for evidence in evidences_a} == {project_a.id}
+        assert {evidence.project_id for evidence in evidences_b} == {project_b.id}
 
     run_with_session(account_db, scenario)
