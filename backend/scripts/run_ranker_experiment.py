@@ -44,6 +44,23 @@ def _render() -> tuple[str, str]:
     return report + "\n", card
 
 
+def _first_difference(actual: str, expected: str) -> str:
+    """Describe where two texts stop matching, so CI says what is wrong and not just that it is.
+
+    A bare "out of date" cost four pushes on the branch that introduced this script: the local run
+    and the runner disagreed and the message pointed at neither.
+    """
+    for index, (left, right) in enumerate(zip(actual, expected, strict=False)):
+        if left != right:
+            start = max(0, index - 60)
+            return (
+                f"at character {index}\n"
+                f"    on disk: {actual[start : index + 60]!r}\n"
+                f"    expected: {expected[start : index + 60]!r}"
+            )
+    return f"length differs: on disk {len(actual)}, expected {len(expected)}"
+
+
 def _read_lf(path: Path) -> str:
     """Read a text file with its newlines normalised to LF.
 
@@ -85,7 +102,10 @@ def main(argv: list[str] | None = None) -> int:
             if not path.exists():
                 problems.append(f"{path.relative_to(REPO_ROOT)}: missing")
             elif _read_lf(path) != expected:
-                problems.append(f"{path.relative_to(REPO_ROOT)}: out of date")
+                problems.append(
+                    f"{path.relative_to(REPO_ROOT)}: out of date\n"
+                    f"  first difference: {_first_difference(_read_lf(path), expected)}"
+                )
         if problems:
             for problem in problems:
                 sys.stderr.write(f"ERROR: {problem}\n")
