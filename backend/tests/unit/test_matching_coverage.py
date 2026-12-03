@@ -2,8 +2,6 @@
 
 from datetime import UTC, datetime
 
-import pytest
-
 from skillmatch.modules.matching.schemas import MatchFitCardRead
 from skillmatch.modules.matching.types import (
     RULE_VERSION,
@@ -65,6 +63,7 @@ def _fit_card(
         coverage_numerator=0,
         coverage_denominator=0,
     )
+
 
 def test_complete_coverage_counts_both_evaluable_requirements() -> None:
     card = _fit_card(

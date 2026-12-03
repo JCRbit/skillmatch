@@ -56,6 +56,7 @@ def _inputs() -> tuple[CandidateMatchData, VacancyMatchData]:
     )
     return candidate, vacancy
 
+
 def test_same_matching_inputs_produce_the_same_fingerprint_and_key() -> None:
     candidate, vacancy = _inputs()
     same_candidate, same_vacancy = _inputs()
@@ -91,6 +92,8 @@ def test_idempotency_key_is_scoped_to_candidate_and_vacancy() -> None:
     assert _idempotency_key(candidate, vacancy, fingerprint) != _idempotency_key(
         candidate, other_vacancy, _fingerprint(candidate, other_vacancy)
     )
+
+
 class _Result:
     def __init__(self, value: MatchRun | None) -> None:
         self.value = value
@@ -165,6 +168,7 @@ def test_concurrent_idempotent_insert_returns_the_winning_run() -> None:
     assert result.run_id == winning_run.id
     assert result.is_stale is False
 
+
 def test_database_rejects_duplicate_non_null_idempotency_keys() -> None:
     async def _verify_unique_index() -> None:
         engine = create_async_engine("sqlite+aiosqlite://")
@@ -194,4 +198,3 @@ def test_database_rejects_duplicate_non_null_idempotency_keys() -> None:
             await engine.dispose()
 
     asyncio.run(_verify_unique_index())
-
