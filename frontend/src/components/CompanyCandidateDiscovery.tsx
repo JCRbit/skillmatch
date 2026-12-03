@@ -111,7 +111,7 @@ export function CompanyCandidateDiscovery({
       </p>
       <form className="auth-form" onSubmit={handleSearchSubmit}>
         <label className="field">
-          <span>IDs de candidato a consultar (separados por coma)</span>
+          <span>Buscar candidatos por ID (separados por coma)</span>
           <input
             type="text"
             aria-label="ID de candidato"

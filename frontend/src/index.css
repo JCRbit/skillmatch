@@ -643,3 +643,12 @@ h2 {
 
 details.form-section > summary { cursor: pointer; margin-bottom: 0.75rem; }
 details.form-section:not([open]) > summary { margin-bottom: 0; }
+
+/* ---- Responsive polish ---- */
+@media (max-width: 720px) {
+  .app-main { margin: 1rem auto; padding: 0 0.75rem; }
+  .hero-card, .auth-card, .dashboard-card { padding: 1.25rem; }
+  .tab-nav { gap: 0.35rem; }
+  .tab-btn { flex: 1 1 auto; text-align: center; padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+  .form-grid { grid-template-columns: 1fr; }
+}
