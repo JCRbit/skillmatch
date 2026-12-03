@@ -82,6 +82,20 @@ def _fingerprint(candidate: CandidateMatchData, vacancy: VacancyMatchData) -> st
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+
+
+def _idempotency_key(
+    candidate: CandidateMatchData, vacancy: VacancyMatchData, fingerprint: str
+) -> str:
+    """Key one ordinary run by the candidate, vacancy and matching input version."""
+    payload = {
+        "candidate_id": candidate.candidate_id,
+        "vacancy_id": vacancy.id,
+        "fingerprint": fingerprint,
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
 def _candidate_snapshot(candidate: CandidateMatchData) -> CandidateSnapshot:
     """Adapt the candidates module's safe match data to the M-01 engine input."""
     return CandidateSnapshot(
