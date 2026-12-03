@@ -27,3 +27,13 @@ La cobertura informa de disponibilidad de evidencia, nunca de idoneidad general.
 evidencia conserva el estado `pending`; no se rechaza automáticamente a ninguna persona. La
 decisión de selección permanece bajo supervisión humana.
 
+## Consecuencias y límites
+
+- `RULE_VERSION` debe cambiar cuando cambie el comportamiento de evaluación para que los
+  resultados anteriores se distingan de los nuevos.
+- La unicidad de la clave de idempotencia es una garantía de base de datos; la aplicación vuelve
+  a leer y devolver la ejecución ganadora cuando una inserción concurrente pierde la carrera.
+- Los estados por requisito son información de apoyo y no deben convertirse en umbrales de
+  rechazo automático.
+- La implementación no valida calidad predictiva, equidad estadística ni impacto laboral. Eso
+  requerirá datos etiquetados con derechos conocidos, evaluación documentada y revisión humana.
