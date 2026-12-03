@@ -38,10 +38,7 @@ class EmbeddedTenantChunkRetriever:
         )
         chunks: list[RetrievedChunk] = []
         for result in results:
-            if (
-                not -1.0 <= result.score <= 1.0
-                or result.score < MIN_RETRIEVAL_SIMILARITY
-            ):
+            if not -1.0 <= result.score <= 1.0 or result.score < MIN_RETRIEVAL_SIMILARITY:
                 continue
             metadata = result.metadata
             source_id = metadata.get("source_id")

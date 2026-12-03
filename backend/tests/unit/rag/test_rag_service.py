@@ -51,7 +51,7 @@ def test_rag_returns_only_citations_used_by_the_extractive_answer() -> None:
     retriever = FakeRetriever(
         [
             RetrievedChunk("c1", "t1", "s1", "Vacante Backend", "Python y FastAPI", 0.9),
-            RetrievedChunk("c2", "t1", "s2", "Empresa", "Trabajo remoto", 0.9),
+            RetrievedChunk("c2", "t1", "s2", "Empresa", "Trabajo remoto", 0.1),
         ]
     )
     svc = RagService(retriever)
@@ -67,7 +67,9 @@ def test_rag_returns_only_citations_used_by_the_extractive_answer() -> None:
 
 def test_rag_abstains_when_retrieved_chunks_do_not_match_the_query() -> None:
     svc = RagService(
-        FakeRetriever([RetrievedChunk("c1", "t1", "s1", "Vacante Backend", "Python y FastAPI", 0.1)])
+        FakeRetriever(
+            [RetrievedChunk("c1", "t1", "s1", "Vacante Backend", "Python y FastAPI", 0.1)]
+        )
     )
 
     res = svc.answer(tenant_id="t1", query="¿Cuál es la oficina de Londres?")
