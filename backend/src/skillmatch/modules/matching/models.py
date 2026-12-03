@@ -43,5 +43,6 @@ class MatchRun(Base):
     )
     rule_version: Mapped[str] = mapped_column(String(80), nullable=False)
     input_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     result: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     run_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
