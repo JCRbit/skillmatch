@@ -71,15 +71,15 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
     const cleanLocation = location.trim()
 
     if (cleanTitle.length < 3) {
-      setErrorMessage('El titulo de la vacante debe tener al menos 3 caracteres.')
+      setErrorMessage('El título de la vacante debe tener al menos 3 caracteres.')
       return
     }
     if (cleanDescription.length < 15) {
-      setErrorMessage('La descripcion del puesto debe detallar responsabilidades (minimo 15 caracteres).')
+      setErrorMessage('La descripción del puesto debe detallar responsabilidades (mínimo 15 caracteres).')
       return
     }
     if (essentialSkills.length === 0) {
-      setErrorMessage('Anade al menos un requisito esencial para poder evaluar el encaje con evidencia.')
+      setErrorMessage('Añade al menos un requisito esencial para poder evaluar el encaje con evidencia.')
       return
     }
 
@@ -90,19 +90,19 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       (parsedMin !== null && (!Number.isFinite(parsedMin) || !Number.isInteger(parsedMin))) ||
       (parsedMax !== null && (!Number.isFinite(parsedMax) || !Number.isInteger(parsedMax)))
     ) {
-      setErrorMessage('El rango salarial debe contener importes enteros validos.')
+      setErrorMessage('El rango salarial debe contener importes enteros válidos.')
       return
     }
     if (parsedMin !== null && parsedMin < 0) {
-      setErrorMessage('El salario minimo no puede ser negativo.')
+      setErrorMessage('El salario mínimo no puede ser negativo.')
       return
     }
     if (parsedMax !== null && parsedMax < 0) {
-      setErrorMessage('El salario maximo no puede ser negativo.')
+      setErrorMessage('El salario máximo no puede ser negativo.')
       return
     }
     if (parsedMin !== null && parsedMax !== null && parsedMin > parsedMax) {
-      setErrorMessage('El salario minimo no puede superar al salario maximo.')
+      setErrorMessage('El salario mínimo no puede superar al salario máximo.')
       return
     }
 
@@ -140,11 +140,11 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
   return (
     <form className="vacancy-form" onSubmit={handleSubmit} noValidate>
       <fieldset className="form-section">
-        <legend>1. Definicion del puesto y seniority</legend>
+        <legend>1. Definición del puesto y seniority</legend>
 
         <div className="form-grid">
           <label className="form-field">
-            <span>Titulo de la vacante *</span>
+            <span>Título de la vacante *</span>
             <input
               type="text"
               name="title"
@@ -162,15 +162,15 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               value={seniority}
               onChange={(event) => setSeniority(event.target.value as SeniorityLevel)}
             >
-              <option value="junior">Junior (0-2 anos / portfolio verificable)</option>
-              <option value="mid">Mid (2-5 anos)</option>
-              <option value="senior">Senior (+5 anos)</option>
+              <option value="junior">Junior (0-2 años / portfolio verificable)</option>
+              <option value="mid">Mid (2-5 años)</option>
+              <option value="senior">Senior (+5 años)</option>
             </select>
           </label>
         </div>
 
         <label className="form-field">
-          <span>Descripcion y proposito del rol *</span>
+          <span>Descripción y propósito del rol *</span>
           <textarea
             name="description"
             rows={4}
@@ -185,7 +185,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       <fieldset className="form-section" data-testid="essential-requirements-section">
         <legend>2. Requisitos esenciales (imprescindibles)</legend>
         <p className="section-hint">
-          Competencias indispensables para desempenar el puesto. Se usan como criterios base explicables.
+          Competencias indispensables para desempeñar el puesto. Se usan como criterios base explicables.
         </p>
 
         <div className="tag-input-row">
@@ -203,7 +203,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             }}
           />
           <button type="button" className="btn-secondary" onClick={addEssentialSkill}>
-            Anadir esencial
+            Añadir esencial
           </button>
         </div>
 
@@ -223,7 +223,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="empty-hint">Aun no has anadido requisitos esenciales.</p>
+          <p className="empty-hint">Aún no has añadido requisitos esenciales.</p>
         )}
       </fieldset>
 
@@ -248,7 +248,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             }}
           />
           <button type="button" className="btn-secondary" onClick={addDesirableSkill}>
-            Anadir deseable
+            Añadir deseable
           </button>
         </div>
 
@@ -268,7 +268,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="empty-hint">Sin requisitos deseables anadidos (opcional).</p>
+          <p className="empty-hint">Sin requisitos deseables añadidos (opcional).</p>
         )}
       </fieldset>
 
@@ -284,17 +284,17 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
               onChange={(event) => setWorkMode(event.target.value as WorkMode)}
             >
               <option value="remote">Remoto</option>
-              <option value="hybrid">Hibrido</option>
+              <option value="hybrid">Híbrido</option>
               <option value="onsite">Presencial</option>
             </select>
           </label>
 
           <label className="form-field">
-            <span>Ubicacion</span>
+            <span>Ubicación</span>
             <input
               type="text"
               name="location"
-              placeholder="Ej. Madrid / Remoto Espana"
+              placeholder="Ej. Madrid / Remoto España"
               value={location}
               onChange={(event) => setLocation(event.target.value)}
             />
@@ -309,7 +309,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             >
               <option value="full_time">Tiempo completo</option>
               <option value="part_time">Tiempo parcial</option>
-              <option value="internship">Practicas / Formacion</option>
+              <option value="internship">Prácticas / Formación</option>
               <option value="freelance">Freelance / Mercantil</option>
             </select>
           </label>
@@ -330,7 +330,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
 
         <div className="form-grid salary-grid">
           <label className="form-field">
-            <span>Salario minimo anual bruto</span>
+            <span>Salario mínimo anual bruto</span>
             <input
               type="number"
               name="salary_min"
@@ -343,7 +343,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           </label>
 
           <label className="form-field">
-            <span>Salario maximo anual bruto</span>
+            <span>Salario máximo anual bruto</span>
             <input
               type="number"
               name="salary_max"

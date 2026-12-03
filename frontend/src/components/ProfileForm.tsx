@@ -17,6 +17,22 @@ interface ProfileFormProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
+const COMMON_LANGUAGES: { code: string; label: string }[] = [
+  { code: 'es', label: 'Español' },
+  { code: 'en', label: 'Inglés' },
+  { code: 'fr', label: 'Francés' },
+  { code: 'pt', label: 'Portugués' },
+  { code: 'de', label: 'Alemán' },
+  { code: 'it', label: 'Italiano' },
+]
+
+function parseLanguages(value: string): string[] {
+  return value
+    .split(',')
+    .map((item) => item.trim().toLower())
+    .filter(Boolean)
+}
+
 export function ProfileForm({
   profile,
   displayName,
@@ -32,6 +48,26 @@ export function ProfileForm({
   onLanguagesChange,
   onSubmit,
 }: ProfileFormProps) {
+  const selected = parseLanguages(languages)
+  const customLanguages = selected.filter(
+    (code) => !COMMON_LANGUAGES.some((lang) => lang.code === code),
+  )
+
+  function toggleLanguage(code: string) {
+    const next = selected.includes(code)
+      ? selected.filter((item) => item !== code)
+      : [...selected, code]
+    onLanguagesChange(next.join(', '))
+  }
+
+  function handleCustomLanguagesChange(value: string) {
+    const custom = parseLanguages(value)
+    const commonSelected = selected.filter((code) =>
+      COMMON_LANGUAGES.some((lang) => lang.code === code),
+    )
+    onLanguagesChange([...commonSelected, ...custom].join(', '))
+  }
+
   return (
     <form className="auth-form" onSubmit={onSubmit}>
       <label className="field">
@@ -69,32 +105,48 @@ export function ProfileForm({
         />
       </label>
 
-      <label className="field">
-        Idiomas
-        <input
-          type="text"
-          value={languages}
-          onChange={(event) => onLanguagesChange(event.target.value)}
-          placeholder="es, en"
-        />
-        <span className="muted">
-          Introduce códigos ISO 639 separados por comas (por ejemplo, es, en).
-        </span>
-      </label>
+      <fieldset className="field">
+        <legend>Idiomas</legend>
+        <p className="muted">Selecciona los idiomas que hablas. Guardamos códigos ISO internamente.</p>
+        <div className="hero-actions" role="group" aria-label="Idiomas disponibles">
+          {COMMON_LANGUAGES.map((lang) => {
+            const checked = selected.includes(lang.code)
+            return (
+              <label key={lang.code} className="btn btn--ghost" style={{ cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleLanguage(lang.code)}
+                  style={{ marginRight: '0.4rem' }}
+                />
+                {lang.label}
+              </label>
+            )
+          })}
+        </div>
+        <label className="field">
+          Otros códigos ISO (opcional)
+          <input
+            type="text"
+            value={customLanguages.join(', ')}
+            onChange={(event) => handleCustomLanguagesChange(event.target.value)}
+            placeholder="ej. ca, eu"
+          />
+          <span className="muted">
+            Solo si necesitas un idioma no listado. Usa códigos ISO 639 separados por comas.
+          </span>
+        </label>
+      </fieldset>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {success && <p role="status">{success}</p>}
 
-      <button
-        className="btn btn--primary"
-        type="submit"
-        disabled={isSaving}
-      >
-        {isSaving
-          ? 'Guardando...'
-          : profile
-            ? 'Guardar cambios'
-            : 'Crear perfil'}
+      <button className="btn btn--primary" type="submit" disabled={isSaving}>
+        {isSaving ? 'Guardando...' : profile ? 'Guardar cambios' : 'Crear perfil'}
       </button>
     </form>
   )

@@ -55,8 +55,7 @@ describe('CandidateOpportunitiesBoard', () => {
     expect(await screen.findByText('Backend Python Junior')).toBeDefined()
     expect(screen.getByText('Frontend React Junior')).toBeDefined()
 
-    const select = screen.getByLabelText('Filtrar por modalidad')
-    fireEvent.change(select, { target: { value: 'remote' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Remoto' }))
 
     expect(screen.getByText('Frontend React Junior')).toBeDefined()
     expect(screen.queryByText('Backend Python Junior')).toBeNull()
@@ -84,12 +83,10 @@ describe('CandidateOpportunitiesBoard', () => {
     render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
 
     await screen.findByText('Backend Python Junior')
-    fireEvent.change(screen.getByLabelText('Filtrar por modalidad'), {
-      target: { value: 'onsite' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Presencial' }))
 
     expect(
-      screen.getByText('No hay oportunidades disponibles con el filtro seleccionado.'),
+      screen.getByText('No hay oportunidades con la modalidad seleccionada. Prueba otro filtro.'),
     ).toBeDefined()
   })
 
@@ -99,5 +96,6 @@ describe('CandidateOpportunitiesBoard', () => {
 
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByText('Error de red al cargar vacantes')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeDefined()
   })
 })
