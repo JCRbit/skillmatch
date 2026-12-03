@@ -427,6 +427,20 @@ export function TalentDashboardPage() {
       {activeTab === 'perfil' && (
         <div role="tabpanel">
           <h2>{profile ? 'Mi perfil' : 'Crear perfil'}</h2>
+          {(() => {
+            const checks = [Boolean(profile?.display_name), Boolean(profile?.summary), Boolean(profile?.city), (profile?.languages?.length ?? 0) > 0, skills.length > 0, profile?.visibility?.discoverable !== undefined]
+            const done = checks.filter(Boolean).length
+            const pct = Math.round((done / checks.length) * 100)
+            return (
+              <div className="info-card" aria-label="Progreso del perfil">
+                <p><strong>Completitud del perfil:</strong> {pct}%</p>
+                <div style={{ background: '#e2e8f0', borderRadius: 999, height: 8, overflow: 'hidden' }}>
+                  <div style={{ width: `${pct}%`, background: '#1d4ed8', height: '100%' }} />
+                </div>
+                <p className="muted">Completa nombre, descripción, ciudad, idiomas, skills y visibilidad.</p>
+              </div>
+            )
+          })()}
           <ProfileForm
             profile={profile}
             displayName={displayName}
