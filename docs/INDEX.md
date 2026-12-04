@@ -28,6 +28,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 - [INTERVIEW_AGENT_FLOW.md](INTERVIEW_AGENT_FLOW.md) — Flujo de entrevista inicial (A-03, FR-015): los seis nodos y el de error, hechos frente a sugerencias, la revisión humana que bloquea el guardado, casos de error y manipulación, y por qué el ejecutor es propio de momento.
 - [ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) — Pruebas adversariales de las rutas de IA (A-06, FR-015): inyección de prompt, fuga cross-tenant y grounding, con el corpus versionado que ejecuta CI, los cinco resultados posibles y los límites de la verificación.
 - [RATE_LIMITING.md](RATE_LIMITING.md) — Limitación de peticiones (B-09, NFR-005): qué rutas se limitan, ajustes y valores por defecto, forma del `429` con `Retry-After`, de dónde sale la identidad del cliente, por qué es por proceso y qué no se guarda.
+- [SECURITY_TEST_REPORT.md](SECURITY_TEST_REPORT.md) — Informe de pruebas de seguridad (E-05, NFR-005): cada familia de ataque con el fichero de tests que la cubre y el job de CI que la ejecuta, y lo que el informe no demuestra.
 - [CANDIDATE_PROFILE.md](CANDIDATE_PROFILE.md) — Perfil de candidato (B-03, FR-002): endpoints, decisiones, esquema físico y criterios de aceptación con sus pruebas.
 
 - [api/README.md](api/README.md) — Contrato de la API v1 congelado (C-01): documento publicado, ejemplos/mocks y política de freeze; qué es un cambio incompatible (parámetros, cuerpos, tipos, enums, `$ref`) y cómo se abre la v2.

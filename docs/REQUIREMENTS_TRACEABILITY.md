@@ -359,3 +359,20 @@ Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-repor
 | Acceso restringido y contexto acotado | Endpoint requiere rol talento, admite solo ofertas abiertas, recibe la consulta (no un tenant) y crea un índice temporal con datos publicados de esa vacante. | `backend/tests/api/test_vacancy_rag_chat.py` |
 
 **Límite:** el chat usa el generador extractivo determinista de A-01 y el documento de la vacante seleccionada; no consulta aún documentos corporativos ni usa un LLM. El índice es local y efímero por solicitud, apropiado para el corpus MVP actual; no se afirma rendimiento productivo ni recuperación de una base persistente.
+
+## Trazabilidad de implementación — E-05: informe de pruebas de seguridad (NFR-005)
+
+**Issue:** [E-05 — Informe de pruebas de seguridad (inyección, IDOR, fuga)](https://github.com/JCRbit/skillmatch/issues/86)
+**Requisitos:** NFR-005 · **Dependencias:** B-09 (#67) y A-06 (#72), ya en `main`.
+**Informe:** [SECURITY_TEST_REPORT.md](SECURITY_TEST_REPORT.md)
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Convertir en un informe trazable las pruebas de seguridad que ya existen, sin duplicarlas: cada familia de ataque con el fichero de tests que la cubre y el job de CI que la ejecuta. |
+| Criterio de aceptación — resultados enlazados a tests en CI | Los ocho ficheros del informe corren dentro del paso `Backend · tests with coverage` del job `Code · lint y tests` (`uv run pytest --cov --cov-report=term-missing`), y su resultado condiciona `CI · gate`. No hay un job de seguridad aparte y opcional. |
+| Familias cubiertas | IDOR/cross-tenant (`backend/tests/api/test_idor_sweep.py`, 3); autenticación y autorización (`backend/tests/api/test_cross_account_access.py`, 20); rate limiting (`backend/tests/api/test_rate_limiting.py`, 12); inyección, fuga cross-tenant y grounding (`backend/tests/unit/adversarial/test_adversarial_cases.py`, 23); errores que no filtran (`backend/tests/api/test_error_responses.py`, 5); registros sin datos personales (`backend/tests/unit/test_logging.py`, 37); secretos y arranque seguro (`backend/tests/unit/test_auth_secret_settings.py`, 10); proyección seudonimizada (`backend/tests/unit/test_candidate_projection.py`, 8). |
+| Alcance de la batería IDOR | El barrido se genera desde el documento OpenAPI y recorre hoy 27 operaciones sobre seis parámetros de recurso (`vacancy_id`, `match_id`, `skill_id`, `project_id`, `candidate_id`, `evidence_id`), comparando la respuesta ante un identificador existente y uno inexistente, en anónimo y autenticado. |
+| Escaneos fuera de pytest | Jobs `Security · escaneo heurístico de secretos` y `Security · gitleaks` (árbol de trabajo e historia completa). |
+| Verificación local | Las 118 pruebas de los ocho ficheros pasan en un solo comando; resultado recogido en el informe. `ruff check`, `ruff format --check`, `mypy` y la suite completa en verde. |
+| Estado de implementación | `VERIFIED` para lo que el informe afirma: las pruebas existen, pasan y corren en CI. |
+| Pendiente de DoD | Revisión cruzada de Javi y PR. El informe declara explícitamente lo que no demuestra (sin LLM generativo, sin SAST ni CVE, rate limiting por proceso, sin carga, sin despliegue real), en lugar de presentarlo como cubierto. |
