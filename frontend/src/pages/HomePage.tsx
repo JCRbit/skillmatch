@@ -9,7 +9,7 @@ export function HomePage() {
       <section className="landing-hero">
         <div className="landing-hero__content">
           <p className="eyebrow">Matching auditable por competencias</p>
-          <h1>Conecta talento junior con oportunidades reales</h1>
+          <h1>Conecta talento junior con <span className="text-accent">oportunidades reales</span></h1>
           <p className="lead">
             Habilidades demostradas, explicaciones claras y privacidad por defecto.
           </p>

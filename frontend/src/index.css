@@ -574,6 +574,15 @@ h2 {
   padding: 1rem;
   box-sizing: border-box;
 }
+.landing-hero__visual::before {
+  content: "";
+  position: absolute;
+  width: min(80%, 420px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, rgba(159, 216, 196, 0.55), rgba(147, 197, 253, 0.25) 60%, rgba(255,255,255,0) 72%);
+  filter: blur(2px);
+}
 .landing-hero__image {
   width: min(100%, 520px);
   height: auto;
@@ -772,3 +781,5 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
 .landing-card:nth-child(1) .eyebrow { color: #1f7a67; }
 .landing-card:nth-child(2) .eyebrow { color: #2b5c8a; }
 .landing-card p { color: #475569; margin: 0; }
+
+.text-accent { color: #2b7a78; }
