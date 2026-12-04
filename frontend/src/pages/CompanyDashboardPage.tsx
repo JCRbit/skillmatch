@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   createMyCompany,
   getMyCompany,
@@ -35,52 +35,63 @@ export function CompanyDashboardPage() {
   const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const [interests, setInterests] = useState<InterestRecord[]>([])
-  const [isLoadingRequests, setIsLoadingRequests] = useState(true)
+  const [isLoadingRequests, setIsLoadingRequests] = useState(false)
   const [matchesError, setMatchesError] = useState<string | null>(null)
 
-  const loadCompany = useCallback(async () => {
-    if (!session?.accessToken) return
-    setIsLoadingCompany(true)
-    setCompanyError(null)
-    try {
-      const result = await getMyCompany(session.accessToken)
-      setCompany(result)
-    } catch (err) {
-      setCompanyError(err instanceof Error ? err.message : 'No se pudo cargar el perfil de empresa.')
-    } finally {
-      setIsLoadingCompany(false)
-    }
-  }, [session?.accessToken])
-
-  const loadRequests = useCallback(async () => {
-    if (!session?.accessToken) return
-    setIsLoadingRequests(true)
-    setMatchesError(null)
-    try {
-      const [companyMatches, companyInterests] = await Promise.all([
-        listCompanyMatches(session.accessToken),
-        listCompanyInterests(session.accessToken),
-      ])
-      setMatches(companyMatches)
-      setInterests(companyInterests)
-    } catch {
-      setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
-    } finally {
-      setIsLoadingRequests(false)
-    }
-  }, [session?.accessToken])
+  const accessToken = session?.accessToken
+  const [requestsRefreshKey, setRequestsRefreshKey] = useState(0)
 
   useEffect(() => {
+    if (!accessToken) return
+    let active = true
+    async function loadCompany() {
+      try {
+        const result = await getMyCompany(accessToken)
+        if (active) {
+          setCompany(result)
+          setCompanyError(null)
+        }
+      } catch (err) {
+        if (active) {
+          setCompanyError(err instanceof Error ? err.message : 'No se pudo cargar el perfil de empresa.')
+        }
+      } finally {
+        if (active) setIsLoadingCompany(false)
+      }
+    }
     void loadCompany()
-  }, [loadCompany])
+    return () => {
+      active = false
+    }
+  }, [accessToken])
 
   useEffect(() => {
-    if (company) {
-      void loadRequests()
-    } else {
-      setIsLoadingRequests(false)
+    if (!company || !accessToken) {
+      return
     }
-  }, [company, loadRequests])
+    let active = true
+    async function loadRequests() {
+      try {
+        const [companyMatches, companyInterests] = await Promise.all([
+          listCompanyMatches(accessToken),
+          listCompanyInterests(accessToken),
+        ])
+        if (active) {
+          setMatches(companyMatches)
+          setInterests(companyInterests)
+          setMatchesError(null)
+        }
+      } catch {
+        if (active) setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
+      } finally {
+        if (active) setIsLoadingRequests(false)
+      }
+    }
+    void loadRequests()
+    return () => {
+      active = false
+    }
+  }, [company, accessToken, requestsRefreshKey])
 
   async function handleCreateCompany(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -222,7 +233,7 @@ export function CompanyDashboardPage() {
         {company && matchesError && (
           <div role="alert" className="form-error">
             <p>{matchesError}</p>
-            <button type="button" className="btn btn--secondary" onClick={() => void loadRequests()}>
+            <button type="button" className="btn btn--secondary" onClick={() => { setIsLoadingRequests(true); setRequestsRefreshKey((k) => k + 1) }}>
               Reintentar
             </button>
           </div>

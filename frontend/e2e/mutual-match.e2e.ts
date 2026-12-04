@@ -137,13 +137,13 @@ test('candidate authorizes contact after mutual interest and company sees it', a
           response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/jobs`,
       )
       await company.page
-        .getByLabel('Titulo de la vacante *')
+        .getByLabel('Título de la vacante *')
         .fill(`Junior E2E Engineer ${runId.slice(0, 8)}`)
       await company.page
-        .getByLabel('Descripcion y proposito del rol *')
+        .getByLabel('Descripción y propósito del rol *')
         .fill('Synthetic role for verifying the candidate and company happy path.')
       await company.page.getByLabel('Nuevo requisito esencial').fill('Python')
-      await company.page.getByRole('button', { name: 'Anadir esencial' }).click()
+      await company.page.getByRole('button', { name: 'Añadir esencial' }).click()
       await company.page.getByRole('button', { name: 'Guardar vacante' }).click()
       const vacancyResponse = await vacancyResponsePromise
       expect(vacancyResponse.status()).toBe(201)
