@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isUnauthorized } from '../api/http'
-import { createProject, listProjects } from '../api/projects'
+import { createProject, listProjects, previewGitHubRepository } from '../api/projects'
 import { EvidenceReviewPanel } from '../components/EvidenceReviewPanel'
 import { ProjectForm } from '../components/ProjectForm'
 import { useAuth } from '../context/useAuth'
@@ -184,7 +184,7 @@ export function ProjectsPage() {
       )}
 
       <h2>Añadir un proyecto</h2>
-      <ProjectForm onSubmit={handleCreate} />
+      <ProjectForm onSubmit={handleCreate} accessToken={accessToken} onPreviewGitHub={previewGitHubRepository} />
     </section>
   )
 }

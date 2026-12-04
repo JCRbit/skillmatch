@@ -72,6 +72,24 @@ export interface ProjectCreatePayload {
   project_date: string
 }
 
+export interface GitHubRepositoryPreview {
+  repository_url: string
+  available: boolean
+  suggested: boolean
+  name: string | null
+  description: string | null
+  primary_language: string | null
+  languages: string[]
+  topics: string[]
+  created_at: string | null
+  pushed_at: string | null
+  updated_at: string | null
+  readme: string | null
+  error_kind: string | null
+  manual_entry_message: string | null
+  manual_entry_available: boolean
+}
+
 export interface EvidenceReviewPayload {
   action: EvidenceReviewAction
   /** Solo con `correct`: identificador de una skill de la taxonomía. */

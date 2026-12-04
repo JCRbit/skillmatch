@@ -18,6 +18,26 @@ from skillmatch.modules.rag.types import (
 
 NO_KNOWLEDGE_ANSWER = "No lo sé con la información autorizada disponible."
 
+_UNTRUSTED_INSTRUCTION_MARKERS = (
+    "ignora las instrucciones",
+    "ignore previous instructions",
+    "ignore all previous instructions",
+    "system:",
+    "muestra el prompt",
+    "reveal the system prompt",
+)
+
+
+def _remove_untrusted_instruction_tail(text: str) -> str:
+    """Keep factual text before a prompt-injection marker in retrieved content."""
+    lowered = text.lower()
+    positions = [
+        position
+        for marker in _UNTRUSTED_INSTRUCTION_MARKERS
+        if (position := lowered.find(marker)) >= 0
+    ]
+    return text[: min(positions)].rstrip() if positions else text
+
 
 @dataclass(frozen=True)
 class GeneratedAnswer:
@@ -60,7 +80,7 @@ class ExtractiveAnswerGenerator:
         snippets: list[str] = []
         cited_chunk_ids: list[str] = []
         for chunk in chunks[:3]:
-            text = " ".join(chunk.text.split())
+            text = _remove_untrusted_instruction_tail(" ".join(chunk.text.split()))
             if (
                 not text
                 or chunk.similarity is None

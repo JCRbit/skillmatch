@@ -271,7 +271,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | NFR-04 | Disponibilidad observable: health/readiness, logs estructurados, error IDs, métricas básicas | docs/ARCHITECTURE.md (logs mínimos); docs/OBSERVABILITY_RUNBOOK.md | COVERED | Logs sin PII; error IDs; métricas básicas; no prometer SLA productivo sin despliegue real | Pruebas de error; verificación de logs sin datos personales | Infraestructura desplegada | P1 | Ninguno |
 | NFR-05 | Seguridad: autorización servidor, secretos seguros, límites de tasa, validación uploads, tests acceso indebido | docs/SECURITY.md; docs/ARCHITECTURE.md; docs/SECURITY_PRIVACY.md; docs/RATE_LIMITING.md | COVERED (documental); límites de tasa y batería IDOR implementados (B-09) | Autenticación y autorización implementadas; secrets fuera de código; tests negativos de acceso | Tests de seguridad; revisión de código | Auth implementado | P0 | Ninguno documental |
 | NFR-06 | Privacidad: minimización, retención limitada, borrado, acceso por finalidad, datos sintéticos | docs/SECURITY.md; docs/SECURITY_PRIVACY.md; docs/AI_GOVERNANCE.md | COVERED | Datos sintéticos en tests; mecanismos de consentimiento y borrado definidos; minimización aplicada | Pruebas con datos sintéticos; verificación de borrado | Modelo de datos con consentimiento | P0 | Ninguno |
-| NFR-07 | Equidad: auditoría de sesgos, variables/proxies, límites y mitigaciones documentadas | docs/AI_GOVERNANCE.md; docs/SECURITY.md | COVERED (documental) | Protocolo de auditoría documentado; variables sensibles no usadas como filtros sin base; resultados revisables | Auditoría con datos sintéticos; registro de decisiones | Datos sintéticos; evaluación del ranking | P0 | Requiere datos etiquetados para evaluación real; debe registrarse como riesgo |
+| NFR-07 | Equidad: auditoría de sesgos, variables/proxies, límites y mitigaciones documentadas | docs/AI_GOVERNANCE.md; docs/SECURITY.md; docs/MATCHING_EVALUATION.md | PARTIAL (auditoría técnica E-04 implementada y documentada; evaluación estadística pendiente) | Verificar invariancia ante atributos personales no pertinentes mediante escenarios contrafactuales independientes; mantener variables sensibles fuera del motor sin base legítima; documentar límites y mitigaciones | 3 pruebas unitarias E-04 y 5 escenarios API contrafactuales superados; invariancia del plan ante cambios independientes de nombre, género, universidad, ciudad e idiomas; controles positivos de sensibilidad a evidencia y modalidad | Datos sintéticos; contrato de entrada M-01; escenarios concretos evaluados | P0 | No demuestra equidad estadística ni ausencia general de sesgo; género y universidad evaluados mediante texto libre; requiere datos adecuados y base legal para análisis por subgrupos |
 | NFR-08 | Supervisión humana: resultados informativos, overrides registrables, no decisión laboral autónoma | docs/ARCHITECTURE.md; docs/AI_GOVERNANCE.md; docs/REQUIREMENTS.md (FR-010 nota) | COVERED | Score no es probabilidad de contratación; override humano posible y registrado; no envío automático | Pruebas de interacción humana; verificación de explicaciones | Modelo de ranking definido | P0 | Ninguno |
 | NFR-09 | Reproducibilidad: dataset/modelos/prompts/configs/versionados; evaluación repetible | docs/REQUIREMENTS.md (NFR-009); docs/ARCHITECTURE.md | PARTIAL | Dataset sintético versionado; modelos/versiones documentados; evaluación repetible con mismo seed/config | Pruebas con datos sintéticos; registro de versiones | Datos sintéticos; embeddings/modelos definidos | P1 | Falta dataset sintético versionado; debe crearse |
 | NFR-10 | CI/CD: CI para test/lint/typecheck/build y scan dependencias; deploy manual/protegido | docs/ROADMAP_6_WEEKS.md; docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-010) | COVERED (documental); PARTIAL (no hay CI real aún) | `.github/workflows/` básico; build de imagen; deploy manual/protegido; registro de versión desplegada | CI pasa en máquina limpia | Repo configurado; Dockerfile creado | P0 | Brecha C: falta documento de despliegue completo y verificación funcional |
@@ -304,3 +304,58 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 |---|---|---|---|---|
 | FR-018 auditoría de acciones sensibles | COVERED (para las acciones listadas en la matriz de [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md)) | `modules/audit/`, `api/admin.py`, migración `d4e5f6a7b8c9` | `tests/api/test_audit_trail.py`, `tests/unit/test_audit_*.py` | `403` por rol sin auditar; sin retención; inmutabilidad frente a superusuario depende de permisos |
 | FR-019 borrado y retirada que alcanza derivados | PARTIAL | `modules/lifecycle/`, `modules/candidates/{repository,service,lifecycle}.py`, `cli/lifecycle.py`, migración `e5f6a7b8c9d0` | `tests/api/test_lifecycle_erasure.py`, `tests/unit/test_lifecycle_*.py`, `tests/api/test_candidate_residue_adapter.py` | Cubre las tablas de la aplicación; **no existe índice externo** ni política de copias de seguridad, por lo que no se garantiza el borrado en ellos |
+
+## Trazabilidad de implementación — Q-01: camino feliz candidato ↔ empresa
+
+**Issue:** [Q-01 — Prueba E2E (Playwright) del camino feliz candidato↔empresa](https://github.com/JCRbit/skillmatch/issues/72)
+**Requisito:** `QUALITY_GATES` · **Dependencia:** F-09 (#62).
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Navegador real autentica a empresa y candidato, publica la vacante desde el panel, muestra el match mutuo sin contacto, permite al candidato autorizar compartirlo y comprueba que la empresa lo ve después. Las cuentas y los intereses se preparan con endpoints reales y datos sintéticos. |
+| Prueba | `frontend/e2e/mutual-match.e2e.ts`; Chromium administrado por Playwright. |
+| CI | Job `E2E · camino feliz candidato y empresa` en `.github/workflows/ci.yml`, con PostgreSQL efímero, migraciones y API/frontend levantados para la ejecución. Es requisito de `CI · gate`. |
+| Criterio verificado | Pendiente de una ejecución CI en PR. La prueba y el job pueden ejecutarse localmente siguiendo `docs/CI.md`. |
+| Pendiente de DoD | Revisión humana cruzada de Luis y resultado verde de CI en el PR. |
+
+## Trazabilidad de implementación — S-09: conector GitHub de solo lectura
+
+**Issue:** [S-09 — Conector GitHub de solo lectura](https://github.com/JCRbit/skillmatch/issues/74)
+**Requisitos:** US-11, FR-007, D-04 · **Dependencia:** S-06 (#46), flujo manual de proyectos.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Vista previa de metadatos de un repositorio público elegido por el candidato. El conector no clona, lee archivos, crea proyectos ni infiere competencias. |
+| API | `POST /api/v1/candidates/me/projects/github/preview`; exige rol candidato y acepta solo una URL HTTPS canónica de `github.com`. |
+| Protección | Solicitud de solo lectura a `api.github.com`, sin credenciales ni redirecciones; timeout de 3 segundos y límite de respuesta de 256 KB. |
+| Fallback | Errores de red, repositorio ausente/privado o rate limit devuelven `available=false` y mantienen `manual_entry_available=true`. La ruta S-06 para alta manual no depende del conector. |
+| Pruebas | `backend/tests/unit/test_github_repository_connector.py`; `backend/tests/api/test_candidate_projects.py`. |
+| Verificación local | 13 pruebas unitarias y 15 de API aprobadas; Ruff sobre implementación y tests, y mypy sobre implementación, sin errores. No se realizó una llamada en vivo a GitHub. |
+| Estado / límite | Implementación verificada con proveedor simulado. Falta revisión humana cruzada de Luis; el proveedor público puede aplicar rate limits y el flujo manual permanece como alternativa. |
+
+
+## M-02 — Ejecución y consulta de comparaciones
+
+| Criterio | Implementación | Verificación |
+|---|---|---|
+| Comparación en ambos sentidos con el motor y versión de M-01 | `api/matching.py`, `modules/matching/service.py`; llamadas a `build_fit_card` | `tests/api/test_matching_api.py::test_company_and_candidate_use_one_persisted_explainable_result` |
+| Historial persistido, reutilización de entradas idénticas y recálculo explícito | `modules/matching/models.py`, migración `d7e8f9a0b1c2`; parámetro `recompute` | `tests/api/test_matching_api.py::test_runs_are_reused_recomputed_and_marked_stale` |
+| Cobertura calculada sobre requisitos de skills; objetivos separados; ratio nulo si no hay requisitos | `modules/matching/schemas.py` | `tests/unit/test_matching_coverage.py`; `tests/api/test_matching_api.py` |
+| Acceso limitado a vacantes propias, perfiles propios o perfiles visibles con consentimiento; snapshot histórico marcado como obsoleto | `modules/{candidates,jobs,matching}/`, `api/matching.py` | `tests/api/test_matching_api.py` (acceso, consentimiento y obsolescencia) |
+| Dedupe de ejecuciones ordinarias incluso ante solicitudes concurrentes | `match_runs.idempotency_key`, índice único, manejo de conflicto en `modules/matching/service.py` | `tests/unit/test_matching_service.py::test_concurrent_idempotent_insert_returns_the_winning_run` |
+
+Decisión arquitectónica: [ADR-0005](decisions/ADR-0005-matching-explicabilidad.md) acepta la línea base determinista y documenta snapshots, cobertura, idempotencia y límites de uso.
+
+Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-report=term-missing` (1.124 pruebas, cobertura 86,37 %); `ruff check`, `ruff format --check` y `mypy` sobre todo el backend. También pasan las comprobaciones OpenAPI, ejemplos, compatibilidad del contrato y actualización de la model card. Las migraciones pasan `upgrade head`, `downgrade base`, `upgrade head` y `alembic check` en SQLite; la validación PostgreSQL de CI requiere Docker, no disponible en este entorno.
+
+## A-02 — Chat RAG en la ficha de vacante (FR-014)
+
+**Issue:** [A-02 — UI de chat RAG en la ficha de vacante](https://github.com/JCRbit/skillmatch/issues/76). Depende del servicio y las barreras de A-01 (#70).
+
+| Criterio | Implementación | Verificación |
+|---|---|---|
+| Preguntar desde una vacante abierta en el panel de talento | `CandidateOpportunitiesBoard` muestra el chat plegable; `GET /api/v1/jobs/open` alimenta la lista publicada. | `frontend/src/components/CandidateOpportunitiesBoard.test.tsx`; `backend/tests/api/test_vacancy_rag_chat.py` |
+| Respuesta con fuentes visibles y desconocimiento explícito | `POST /api/v1/jobs/{vacancy_id}/chat` reutiliza `RagService`; el panel renderiza la fuente citada o la abstención sin citas. | `frontend/src/components/VacancyRagChat.test.tsx`; `backend/tests/api/test_vacancy_rag_chat.py` |
+| Acceso restringido y contexto acotado | Endpoint requiere rol talento, admite solo ofertas abiertas, recibe la consulta (no un tenant) y crea un índice temporal con datos publicados de esa vacante. | `backend/tests/api/test_vacancy_rag_chat.py` |
+
+**Límite:** el chat usa el generador extractivo determinista de A-01 y el documento de la vacante seleccionada; no consulta aún documentos corporativos ni usa un LLM. El índice es local y efímero por solicitud, apropiado para el corpus MVP actual; no se afirma rendimiento productivo ni recuperación de una base persistente.

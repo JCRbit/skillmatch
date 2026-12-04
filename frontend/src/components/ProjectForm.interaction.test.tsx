@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ProjectCreatePayload } from '../types/projects'
+import type { GitHubRepositoryPreview, ProjectCreatePayload } from '../types/projects'
 import { ProjectForm } from './ProjectForm'
 
 afterEach(() => {
@@ -151,5 +151,51 @@ describe('ProjectForm interactions', () => {
     for (const id of controlIds) {
       expect((container.querySelector(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).disabled).toBe(false)
     }
+  })
+
+  it('aplica datos GitHub como sugerencias editables y conserva lo que ya escribió la persona', async () => {
+    const preview: GitHubRepositoryPreview = {
+      repository_url: 'https://github.com/example/demo', available: true, suggested: true,
+      name: 'Demo API', description: 'API pública', primary_language: 'Python',
+      languages: ['Python', 'TypeScript'], topics: ['api'], created_at: '2026-01-02T00:00:00Z',
+      pushed_at: '2026-11-30T00:00:00Z', updated_at: '2026-11-30T00:00:00Z',
+      readme: '# Demo', error_kind: null, manual_entry_message: null, manual_entry_available: true,
+    }
+    const onPreviewGitHub = vi.fn().mockResolvedValue(preview)
+    const { container } = render(
+      <ProjectForm onSubmit={vi.fn().mockResolvedValue(undefined)} accessToken="token" onPreviewGitHub={onPreviewGitHub} />,
+    )
+    fireEvent.change(container.querySelector('#project-name')!, { target: { value: 'Nombre escrito' } })
+    fireEvent.change(container.querySelector('#github-repository-url')!, {
+      target: { value: 'https://www.github.com/example/demo.git' },
+    })
+    fireEvent.click(within(container).getByRole('button', { name: 'Obtener sugerencias' }))
+
+    expect(await screen.findByText(/Los datos importados son sugerencias editables/)).toBeTruthy()
+    expect(container.querySelector<HTMLInputElement>('#project-name')?.value).toBe('Nombre escrito')
+    expect(container.querySelector<HTMLTextAreaElement>('#project-description')?.value)
+      .toBe('API pública\n\n# Demo\n\nGitHub topics: api')
+    expect(container.querySelector<HTMLInputElement>('#project-stack')?.value).toBe('Python, TypeScript')
+    expect(container.querySelector<HTMLSelectElement>('#project-source-type')?.value).toBe('github')
+    expect(container.querySelector<HTMLInputElement>('#project-source-url')?.value).toBe(preview.repository_url)
+    expect(container.querySelector<HTMLInputElement>('#project-date')?.value).toBe('2026-11-30')
+    expect(onPreviewGitHub).toHaveBeenCalledWith('token', 'https://www.github.com/example/demo.git')
+  })
+
+  it('mantiene el formulario manual intacto cuando falla la vista previa GitHub', async () => {
+    const onPreviewGitHub = vi.fn().mockRejectedValue(new Error('offline'))
+    const { container } = render(
+      <ProjectForm onSubmit={vi.fn().mockResolvedValue(undefined)} accessToken="token" onPreviewGitHub={onPreviewGitHub} />,
+    )
+    fillValidForm(container)
+    fireEvent.change(container.querySelector('#github-repository-url')!, {
+      target: { value: 'https://github.com/example/demo' },
+    })
+    fireEvent.click(within(container).getByRole('button', { name: 'Obtener sugerencias' }))
+
+    expect(await screen.findByText(/Puedes continuar con el alta manual/)).toBeTruthy()
+    expect(container.querySelector<HTMLInputElement>('#project-name')?.value).toContain('Proyecto')
+    expect(container.querySelector<HTMLTextAreaElement>('#project-description')?.value).toContain('Construcción')
+    expect(container.querySelector<HTMLSelectElement>('#project-source-type')?.value).toBe('manual')
   })
 })

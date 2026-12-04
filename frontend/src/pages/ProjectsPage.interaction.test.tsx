@@ -11,6 +11,7 @@ import { ProjectsPage } from './ProjectsPage'
 vi.mock('../api/projects', () => ({
   createProject: vi.fn(),
   listProjects: vi.fn(),
+  previewGitHubRepository: vi.fn(),
 }))
 
 vi.mock('../components/EvidenceReviewPanel', () => ({
