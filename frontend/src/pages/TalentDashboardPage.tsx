@@ -51,6 +51,7 @@ export function TalentDashboardPage() {
 
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [profileLoadError, setProfileLoadError] = useState(false)
   const [skillError, setSkillError] = useState<string | null>(null)
   const [skillSuccess, setSkillSuccess] = useState<string | null>(null)
 
@@ -73,6 +74,7 @@ export function TalentDashboardPage() {
         if (cancelled) return
 
         setProfile(result)
+        setProfileLoadError(false)
         setDisplayName(result.display_name)
         setSummary(result.summary ?? '')
         setCity(result.city ?? '')
@@ -103,6 +105,7 @@ export function TalentDashboardPage() {
         if (cancelled) return
 
         if (err instanceof CandidateApiError && err.status === 404) {
+          setProfileLoadError(false)
           setProfile(null)
           setSkills([])
           setDisplayName('')
@@ -114,6 +117,7 @@ export function TalentDashboardPage() {
           setSkillError(null)
           setSkillSuccess(null)
         } else {
+          setProfileLoadError(true)
           setError(
             err instanceof Error
               ? err.message
@@ -364,6 +368,7 @@ export function TalentDashboardPage() {
   }, [session?.accessToken])
 
   const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
+  const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil'>('oportunidades')
 
   async function handleReleaseContact(matchId: number) {
     if (!session?.accessToken) return
@@ -393,122 +398,168 @@ export function TalentDashboardPage() {
     )
   }
 
-  if (error && !profile && displayName === '') {
-    return (
-      <section className="dashboard-card">
-        <p className="eyebrow">Espacio protegido • Rol Talento</p>
-        <h1>Panel del Talento</h1>
-        <p className="form-error" role="alert">{error}</p>
-      </section>
-    )
-  }
+  const tabs = [
+    { id: 'oportunidades', label: 'Oportunidades' },
+    { id: 'role-cards', label: 'Role Cards' },
+    { id: 'matches', label: 'Matches y solicitudes' },
+    { id: 'perfil', label: 'Mi perfil' },
+  ] as const
 
   return (
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Talento</p>
-      <h1>{profile ? 'Mi perfil' : 'Crear perfil'}</h1>
+      <h1>Panel del Talento</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Completa tu perfil
-        profesional, gestiona tus habilidades y privacidad, y explora
-        oportunidades alineadas con tus competencias.
+        Sesión activa como <strong>{session?.email}</strong>. Gestiona tu perfil, compara tus competencias y explora oportunidades.
       </p>
 
-      <ProfileForm
-        profile={profile}
-        displayName={displayName}
-        summary={summary}
-        city={city}
-        languages={languages}
-        error={error}
-        success={success}
-        isSaving={isSaving}
-        onDisplayNameChange={setDisplayName}
-        onSummaryChange={setSummary}
-        onCityChange={setCity}
-        onLanguagesChange={setLanguages}
-        onSubmit={handleSubmit}
-      />
+      <nav className="tab-nav" aria-label="Secciones del panel de talento">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className={activeTab === tab.id ? 'tab-btn tab-btn--active' : 'tab-btn'}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-      {profile && (
-        <VisibilitySection
-          discoverable={discoverable}
-          showLocation={showLocation}
-          isSaving={isSavingVisibility}
-          error={visibilityError}
-          success={visibilitySuccess}
-          onDiscoverableChange={setDiscoverable}
-          onShowLocationChange={setShowLocation}
-          onSubmit={handleVisibilitySubmit}
-        />
+      {activeTab === 'perfil' && (
+        <div role="tabpanel">
+          <h2>{profile ? 'Mi perfil' : profileLoadError ? 'Mi perfil' : 'Crear perfil'}</h2>
+          {(() => {
+            const checks = [Boolean(profile?.display_name), Boolean(profile?.summary), Boolean(profile?.city), (profile?.languages?.length ?? 0) > 0, skills.length > 0, profile?.visibility?.discoverable !== undefined]
+            const done = checks.filter(Boolean).length
+            const pct = Math.round((done / checks.length) * 100)
+            return (
+              <div className="info-card" aria-label="Progreso del perfil">
+                <p><strong>Completitud del perfil:</strong> {pct}%</p>
+                <div style={{ background: '#e2e8f0', borderRadius: 999, height: 8, overflow: 'hidden' }}>
+                  <div style={{ width: `${pct}%`, background: '#1d4ed8', height: '100%' }} />
+                </div>
+                <p className="muted">Completa nombre, descripción, ciudad, idiomas, skills y visibilidad.</p>
+              </div>
+            )
+          })()}
+          {profileLoadError ? (
+            <div role="alert" className="form-error"><p>{error}</p></div>
+          ) : (
+          <ProfileForm
+            profile={profile}
+            displayName={displayName}
+            summary={summary}
+            city={city}
+            languages={languages}
+            error={error}
+            success={success}
+            isSaving={isSaving}
+            onDisplayNameChange={setDisplayName}
+            onSummaryChange={setSummary}
+            onCityChange={setCity}
+            onLanguagesChange={setLanguages}
+            onSubmit={handleSubmit}
+          />
+          )}
+
+          {profile && (
+            <VisibilitySection
+              discoverable={discoverable}
+              showLocation={showLocation}
+              isSaving={isSavingVisibility}
+              error={visibilityError}
+              success={visibilitySuccess}
+              onDiscoverableChange={setDiscoverable}
+              onShowLocationChange={setShowLocation}
+              onSubmit={handleVisibilitySubmit}
+            />
+          )}
+
+          {profile && (
+            <SkillsSection
+              skills={skills}
+              isLoadingSkills={isLoadingSkills}
+              skillName={skillName}
+              skillLevel={skillLevel}
+              editingSkillId={editingSkillId}
+              isSavingSkill={isSavingSkill}
+              deletingSkillId={deletingSkillId}
+              skillError={skillError}
+              skillSuccess={skillSuccess}
+              onSkillNameChange={setSkillName}
+              onSkillLevelChange={setSkillLevel}
+              onEditSkill={handleEditSkill}
+              onDeleteSkill={(skillId) => void handleDeleteSkill(skillId)}
+              onSubmit={handleSkillSubmit}
+              onCancelSkillEdit={handleCancelSkillEdit}
+            />
+          )}
+          <p>
+            <Link to="/talento/proyectos" className="btn btn--primary">
+              Mis proyectos y evidencias
+            </Link>
+          </p>
+        </div>
       )}
 
-      {profile && (
-        <SkillsSection
-          skills={skills}
-          isLoadingSkills={isLoadingSkills}
-          skillName={skillName}
-          skillLevel={skillLevel}
-          editingSkillId={editingSkillId}
-          isSavingSkill={isSavingSkill}
-          deletingSkillId={deletingSkillId}
-          skillError={skillError}
-          skillSuccess={skillSuccess}
-          onSkillNameChange={setSkillName}
-          onSkillLevelChange={setSkillLevel}
-          onEditSkill={handleEditSkill}
-          onDeleteSkill={(skillId) => void handleDeleteSkill(skillId)}
-          onSubmit={handleSkillSubmit}
-          onCancelSkillEdit={handleCancelSkillEdit}
-        />
+      {activeTab === 'matches' && (
+        <div role="tabpanel">
+          <section className="interaction-panel" aria-labelledby="candidate-matches-heading">
+            <h2 id="candidate-matches-heading">Matches y solicitudes</h2>
+            <p>El contacto de la empresa solo se comparte cuando tú lo autorizas para ese match.</p>
+            {isLoadingMatches && <p role="status">Cargando matches...</p>}
+            {loadingError && <p role="alert" className="form-error">{loadingError}</p>}
+            {actionError && <p role="alert" className="form-error">{actionError}</p>}
+            {!isLoadingMatches && !loadingError && matches.length === 0 && (
+              <p className="muted">Aún no tienes matches mutuos. Cuando una empresa también muestre interés, aparecerán aquí.</p>
+            )}
+            {matches.length > 0 && (
+              <ul className="interaction-list">
+                {matches.map((match) => (
+                  <li key={match.id} className="interaction-list__item">
+                    <strong>Oportunidad #{match.vacancy_id}</strong>
+                    {match.state === 'closed' ? (
+                      <p>Match cerrado. El contacto ya no está disponible.</p>
+                    ) : match.contact_released && match.contact ? (
+                      <p>
+                        Contacto autorizado: {match.contact.name} ·{' '}
+                        <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
+                      </p>
+                    ) : (
+                      <div>
+                        <p>Hay interés mutuo. La empresa aún no puede ver tus datos de contacto.</p>
+                        <button
+                          className="btn btn--primary"
+                          type="button"
+                          disabled={savingMatchId === match.id}
+                          onClick={() => void handleReleaseContact(match.id)}
+                        >
+                          {savingMatchId === match.id ? 'Guardando...' : 'Autorizar compartir mi contacto'}
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       )}
-      <p>
-        <Link to="/talento/proyectos" className="btn btn--primary">
-          Mis proyectos y evidencias
-        </Link>
-      </p>
-      <section className="interaction-panel" aria-labelledby="candidate-matches-heading">
-        <h2 id="candidate-matches-heading">Matches y solicitudes</h2>
-        <p>El contacto de la empresa solo se comparte cuando tú lo autorizas para ese match.</p>
-        {isLoadingMatches && <p role="status">Cargando matches…</p>}
-        {loadingError && <p role="alert">{loadingError}</p>}
-        {actionError && <p role="alert">{actionError}</p>}
-        {!isLoadingMatches && !loadingError && matches.length === 0 && (
-          <p>Aún no tienes matches mutuos. Cuando una empresa también muestre interés, aparecerán aquí.</p>
-        )}
-        {matches.length > 0 && (
-          <ul className="interaction-list">
-            {matches.map((match) => (
-              <li key={match.id} className="interaction-list__item">
-                <strong>Oportunidad #{match.vacancy_id}</strong>
-                {match.state === 'closed' ? (
-                  <p>Match cerrado. El contacto ya no está disponible.</p>
-                ) : match.contact_released && match.contact ? (
-                  <p>
-                    Contacto autorizado: {match.contact.name} ·{' '}
-                    <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
-                  </p>
-                ) : (
-                  <div>
-                    <p>Hay interés mutuo. La empresa aún no puede ver tus datos de contacto.</p>
-                    <button
-                      className="btn btn--primary"
-                      type="button"
-                      disabled={savingMatchId === match.id}
-                      onClick={() => void handleReleaseContact(match.id)}
-                    >
-                      {savingMatchId === match.id
-                        ? 'Guardando…'
-                        : 'Autorizar compartir mi contacto'}
-                    </button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <RoleCardsComparison accessToken={session?.accessToken} />
-      <CandidateOpportunitiesBoard accessToken={session?.accessToken} />
+
+      {activeTab === 'role-cards' && (
+        <div role="tabpanel">
+          <RoleCardsComparison accessToken={session?.accessToken} />
+        </div>
+      )}
+
+      {activeTab === 'oportunidades' && (
+        <div role="tabpanel">
+          <CandidateOpportunitiesBoard accessToken={session?.accessToken} />
+        </div>
+      )}
     </section>
   )
 }
