@@ -143,7 +143,7 @@ export function CompanyDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido ? Rol Empresa</p>
+      <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Crea tu perfil de empresa, publica vacantes y gestiona solicitudes con control de privacidad.
@@ -216,7 +216,7 @@ export function CompanyDashboardPage() {
           <ul>
             {createdVacancies.map((vacancy) => (
               <li key={vacancy.id}>
-                <strong>{vacancy.title}</strong> ({vacancy.seniority} ? {vacancy.work_mode} ? {vacancy.status})
+                <strong>{vacancy.title}</strong> ({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})
               </li>
             ))}
           </ul>
@@ -261,7 +261,7 @@ export function CompanyDashboardPage() {
                   <p>Match cerrado.</p>
                 ) : match.contact_released && match.contact ? (
                   <p>
-                    Contacto autorizado: {match.contact.name} ? {' '}
+                    Contacto autorizado: {match.contact.name} · {' '}
                     <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
                   </p>
                 ) : (

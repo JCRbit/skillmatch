@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import {
+  createCandidateInterest,
+  listCandidateInterests,
+  withdrawCandidateInterest,
+} from '../api/interactions'
 import { listVacanciesForCandidate } from '../api/matching'
 import type { VacancyMatchRead } from '../api/matching'
 import type { WorkMode } from '../types/vacancy'
@@ -22,6 +27,7 @@ export function CandidateOpportunitiesBoard({
   const [workModeFilter, setWorkModeFilter] = useState<'all' | WorkMode>('all')
   const [interestedIds, setInterestedIds] = useState<number[]>([])
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null)
+  const [savingInterestId, setSavingInterestId] = useState<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -40,10 +46,18 @@ export function CandidateOpportunitiesBoard({
       }
 
       try {
-        const items = await fetcher({ accessToken })
+        const [items, interests] = await Promise.all([
+          fetcher({ accessToken }),
+          listCandidateInterests(accessToken).catch(() => []),
+        ])
         if (!active) return
 
         setMatches(items)
+        setInterestedIds(
+          interests
+            .filter((interest) => interest.state === 'active')
+            .map((interest) => interest.vacancy_id),
+        )
       } catch (err: unknown) {
         if (active) {
           setError(
@@ -74,21 +88,35 @@ export function CandidateOpportunitiesBoard({
     [matches, workModeFilter],
   )
 
-  function toggleInterest(vacancyId: number, vacancyTitle: string) {
+  async function toggleInterest(vacancyId: number, vacancyTitle: string) {
+    if (!accessToken || savingInterestId !== null) return
     const isInterested = interestedIds.includes(vacancyId)
 
-    if (isInterested) {
-      setInterestedIds((previous) =>
-        previous.filter((id) => id !== vacancyId),
-      )
+    setSavingInterestId(vacancyId)
+    setStatusFeedback(null)
+
+    try {
+      if (isInterested) {
+        await withdrawCandidateInterest(accessToken, vacancyId)
+        setInterestedIds((previous) => previous.filter((id) => id !== vacancyId))
+        setStatusFeedback(`Has retirado tu interés en ${vacancyTitle}.`)
+      } else {
+        await createCandidateInterest(accessToken, vacancyId)
+        setInterestedIds((previous) =>
+          previous.includes(vacancyId) ? previous : [...previous, vacancyId],
+        )
+        setStatusFeedback(
+          `Has expresado interés en ${vacancyTitle}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.`,
+        )
+      }
+    } catch (err: unknown) {
       setStatusFeedback(
-        `Has retirado tu marca de interés local en ${vacancyTitle}.`,
+        err instanceof Error
+          ? err.message
+          : 'No se pudo actualizar tu interés. Inténtalo de nuevo.',
       )
-    } else {
-      setInterestedIds((previous) => [...previous, vacancyId])
-      setStatusFeedback(
-        `Has marcado interés local en ${vacancyTitle}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.`,
-      )
+    } finally {
+      setSavingInterestId(null)
     }
   }
 
@@ -199,9 +227,14 @@ export function CandidateOpportunitiesBoard({
                       isInterested ? 'btn btn--ghost' : 'btn btn--primary'
                     }
                     aria-pressed={isInterested}
-                    onClick={() => toggleInterest(vacancyId, vacancy.title)}
+                    disabled={savingInterestId === vacancyId}
+                    onClick={() => void toggleInterest(vacancyId, vacancy.title)}
                   >
-                    {isInterested ? 'Retirar interés' : 'Expresar interés'}
+                    {savingInterestId === vacancyId
+                      ? 'Guardando...'
+                      : isInterested
+                        ? 'Retirar interés'
+                        : 'Expresar interés'}
                   </button>
                 </div>
               </article>
@@ -211,5 +244,4 @@ export function CandidateOpportunitiesBoard({
       )}
     </div>
   )
-
 }

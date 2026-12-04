@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { VacancyMatchRead } from '../api/matching'
 import { CandidateOpportunitiesBoard } from './CandidateOpportunitiesBoard'
+
+vi.mock('../api/interactions', () => ({
+  listCandidateInterests: vi.fn().mockResolvedValue([]),
+  createCandidateInterest: vi.fn().mockResolvedValue({ interest: { vacancy_id: 101, state: 'active' }, match: null }),
+  withdrawCandidateInterest: vi.fn().mockResolvedValue({ vacancy_id: 101, state: 'withdrawn' }),
+}))
 
 const sampleMatches: VacancyMatchRead[] = [
   {
@@ -142,22 +148,25 @@ describe('CandidateOpportunitiesBoard', () => {
     ).toBeDefined()
   })
 
-  it('toggles local interest state and updates aria-pressed and status feedback', async () => {
+  it('toggles interest state via API and updates aria-pressed and status feedback', async () => {
     const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
+    const { createCandidateInterest, withdrawCandidateInterest } = await import('../api/interactions')
 
     render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
 
-    const button = await screen.findByRole('button', { name: /Expresar inter/i })
+    const button = await screen.findByRole('button', { name: /Expresar interés/i })
     expect(button.getAttribute('aria-pressed')).toBe('false')
 
     fireEvent.click(button)
-    expect(button.getAttribute('aria-pressed')).toBe('true')
+    await waitFor(() => expect(createCandidateInterest).toHaveBeenCalledWith('token-1', 101))
+    await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe('true'))
     expect(
-      screen.getByText(/Has marcado interés local en Backend Python Junior/i),
+      screen.getByText(/Has expresado interés en Backend Python Junior/i),
     ).toBeDefined()
 
-    fireEvent.click(button)
-    expect(button.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: /Retirar interés/i }))
+    await waitFor(() => expect(withdrawCandidateInterest).toHaveBeenCalledWith('token-1', 101))
+    await waitFor(() => expect(button.getAttribute('aria-pressed')).toBe('false'))
   })
 
   it('renders empty state when no vacancies match the filter', async () => {
