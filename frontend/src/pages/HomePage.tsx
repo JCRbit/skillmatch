@@ -31,7 +31,7 @@ export function HomePage() {
                 <Link to="/register?role=empresa" className="btn btn--secondary">
                   Soy empresa
                 </Link>
-                <Link to="/login" className="btn btn--ghost" style={{ color: '#bfdbfe' }}>
+                <Link to="/login" className="btn btn--ghost">
                   Ya tengo cuenta
                 </Link>
               </>
