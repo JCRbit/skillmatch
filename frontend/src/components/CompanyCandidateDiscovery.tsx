@@ -111,7 +111,7 @@ export function CompanyCandidateDiscovery({
       </p>
       <form className="auth-form" onSubmit={handleSearchSubmit}>
         <label className="field">
-          <span>IDs de candidato a consultar (separados por coma)</span>
+          <span>Buscar candidatos por ID (separados por coma)</span>
           <input
             type="text"
             aria-label="ID de candidato"
@@ -134,6 +134,12 @@ export function CompanyCandidateDiscovery({
       {!loading && error && (
         <div role="alert" className="form-error">
           <p>{error}</p>
+          <button type="button" className="btn btn--secondary" onClick={() => {
+            const parsedIds = idInput.split(',').map((part) => Number(part.trim())).filter((n) => Number.isInteger(n) && n > 0)
+            if (parsedIds.length === 0) return
+            setLoading(true); setError(null)
+            void batchFetcher(parsedIds, accessToken).then(setProfiles).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Error al buscar perfiles seudonimizados')).finally(() => setLoading(false))
+          }}>Reintentar</button>
         </div>
       )}
       {!loading && !error && profiles.length === 0 && (
