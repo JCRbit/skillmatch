@@ -20,6 +20,7 @@ export function CompanyVacancyMatching({
   const [loadingVacancies, setLoadingVacancies] = useState(true)
   const [loadingCandidates, setLoadingCandidates] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -141,11 +142,12 @@ export function CompanyVacancyMatching({
             <select
               aria-label="Seleccionar vacante para consultar encajes"
               value={selectedVacancyId ?? ''}
-              onChange={(event) =>
+              onChange={(event) => {
                 setSelectedVacancyId(
                   event.target.value ? Number(event.target.value) : null,
                 )
-              }
+                setSelectedCandidateId(null)
+              }}
             >
               <option value="">Selecciona una vacante abierta</option>
               {openVacancies.map((vacancy) => (
@@ -174,49 +176,69 @@ export function CompanyVacancyMatching({
         </div>
       )}
 
-      {!loadingCandidates && !error && candidates.length > 0 && (
+      {!loadingCandidates && !error && candidates.length > 0 && selectedCandidateId === null && (
         <div className="role-grid">
-          {candidates.map(({ candidate_id, profile, match }) => (
-            <article key={candidate_id} className="info-card">
-              <p className="eyebrow">
-                Perfil seudonimizado #{candidate_id}
-              </p>
-              <h3>{profile.display_name}</h3>
-
-              {profile.summary && <p className="muted">{profile.summary}</p>}
-
-              {profile.city && (
-                <p className="muted">
-                  <strong>Ubicación:</strong> {profile.city}
-                </p>
-              )}
-
-              {profile.languages && profile.languages.length > 0 && (
-                <p className="muted">
-                  <strong>Idiomas:</strong> {profile.languages.join(', ')}
-                </p>
-              )}
-
-              <div>
-                <strong>Competencias compartidas:</strong>
-                {profile.skills && profile.skills.length > 0 ? (
-                  <ul>
-                    {profile.skills.map((skill) => (
-                      <li key={`${skill.name}-${skill.level}`}>
-                        {skill.name} · {skill.level}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">Sin competencias compartidas.</p>
-                )}
-              </div>
-
-              <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
-            </article>
-          ))}
+          {candidates.map(({ candidate_id, profile, match }) => {
+            const coverage = match.fit_card?.evidence_coverage
+            return (
+              <article key={candidate_id} className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
+                    <h3 style={{ marginBottom: '0.25rem' }}>{profile.display_name}</h3>
+                    <p className="muted" style={{ margin: 0 }}>
+                      {profile.city ? `${profile.city} · ` : ''}
+                      {coverage
+                        ? `Evidencia: ${coverage.numerator}/${coverage.denominator} requisitos con evidencia`
+                        : 'Encaje disponible'}
+                    </p>
+                  </div>
+                  <div className="hero-actions" style={{ margin: 0 }}>
+                    <button type="button" className="btn btn--secondary" onClick={() => setSelectedCandidateId(candidate_id)}>
+                      Ver detalle
+                    </button>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
+
+      {!loadingCandidates && !error && candidates.length > 0 && selectedCandidateId !== null && (() => {
+        const selected = candidates.find((c) => c.candidate_id === selectedCandidateId)
+        if (!selected) return null
+        const { candidate_id, profile, match } = selected
+        return (
+          <div className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+            <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
+              <button type="button" className="btn btn--ghost" onClick={() => setSelectedCandidateId(null)}>
+                ← Volver a candidatos
+              </button>
+            </div>
+            <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
+            <h3>{profile.display_name}</h3>
+            {profile.summary && <p className="muted">{profile.summary}</p>}
+            {profile.city && <p className="muted"><strong>Ubicación:</strong> {profile.city}</p>}
+            {profile.languages && profile.languages.length > 0 && (
+              <p className="muted"><strong>Idiomas:</strong> {profile.languages.join(', ')}</p>
+            )}
+            <div>
+              <strong>Competencias compartidas:</strong>
+              {profile.skills && profile.skills.length > 0 ? (
+                <ul>
+                  {profile.skills.map((skill) => (
+                    <li key={`${skill.name}-${skill.level}`}>{skill.name} · {skill.level}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">Sin competencias compartidas.</p>
+              )}
+            </div>
+            <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
+          </div>
+        )
+      })()}
 
       <p className="muted">
         Se muestran como máximo 20 candidatos por consulta. La cobertura de

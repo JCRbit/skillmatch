@@ -129,6 +129,7 @@ describe('CandidateOpportunitiesBoard', () => {
 
     render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
 
+    fireEvent.click(await screen.findByRole('button', { name: /Ver detalle/i }))
     expect(await screen.findByText('Ficha de encaje por requisito')).toBeDefined()
     expect(screen.getByText('Proyecto API REST')).toBeDefined()
     expect(screen.getByText('La competencia está respaldada por un proyecto.')).toBeDefined()
@@ -140,6 +141,7 @@ describe('CandidateOpportunitiesBoard', () => {
     render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
 
     await screen.findByText('Backend Python Junior')
+    fireEvent.click(screen.getByRole('button', { name: /Ver detalle/i }))
     fireEvent.click(screen.getByText('Preguntar sobre esta vacante'))
 
     expect(screen.getByLabelText('Tu pregunta')).toBeDefined()
@@ -191,5 +193,21 @@ describe('CandidateOpportunitiesBoard', () => {
 
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByText('Error de red al cargar vacantes')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeDefined()
+  })
+
+  it('retries loading after an error', async () => {
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Error de red al cargar vacantes'))
+      .mockResolvedValueOnce([sampleMatches[0]])
+
+    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+
+    expect(await screen.findByRole('alert')).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText('Backend Python Junior')).toBeDefined()
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 })
