@@ -18,7 +18,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, #dcecf8 0%, #e7f3ee 40%, #f4f7fb 100%);
+  background: linear-gradient(180deg, #cfe3f7 0%, #d9eee7 45%, #eef4fb 100%);
 }
 
 h1,
@@ -34,8 +34,8 @@ h2 {
 }
 
 .app-header {
-  background: rgba(255,255,255,0.92);
-  border-bottom: 1px solid #dbe7f2;
+  background: rgba(246,251,255,0.92);
+  border-bottom: 1px solid #c9dced;
   backdrop-filter: blur(8px);
 }
 
@@ -541,12 +541,12 @@ h2 {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
   align-items: center;
-  background: linear-gradient(135deg, #f3f9ff 0%, #eef8f4 100%);
+  background: linear-gradient(135deg, #e8f3ff 0%, #e6f6ef 100%);
   color: #0f172a;
   border-radius: 1.25rem;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(43, 92, 138, 0.10);
-  border: 1px solid #cfe0ef;
+  box-shadow: 0 14px 36px rgba(43, 92, 138, 0.12);
+  border: 1px solid #bcd5ea;
 }
 .landing-hero > * { min-width: 0; max-width: 100%; }
 .landing-hero__content { padding: 3rem; display: flex; flex-direction: column; justify-content: center; }
@@ -561,7 +561,7 @@ h2 {
 .landing-hero .btn--ghost:hover { background: #eef2f7; color: #234e74; }
 
 .landing-trust { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; font-size: 0.9rem; color: #35506b; }
-.landing-trust span { background: #dff1ea; border: 1px solid #b9dace; padding: 0.35rem 0.75rem; border-radius: 999px; color: #1f6b5a; font-weight: 500; }
+.landing-trust span { background: #cfece2; border: 1px solid #9fceb8; padding: 0.35rem 0.75rem; border-radius: 999px; color: #176554; font-weight: 600; }
 
 .landing-hero__visual {
   position: relative;
@@ -596,8 +596,8 @@ h2 {
 
 .landing-card { text-align: left; padding: 2rem; border: 1px solid #dbe7f2; box-shadow: 0 4px 14px rgba(15,23,42,0.04); transition: box-shadow .2s ease; background: #fbfdff; }
 .landing-card:hover { box-shadow: 0 8px 24px rgba(43,92,138,0.09); }
-.landing-card:nth-child(1) { background: linear-gradient(180deg, #ecf8f3 0%, #f7fcfa 100%); border-color: #bfe0d1; }
-.landing-card:nth-child(2) { background: linear-gradient(180deg, #edf4fd 0%, #f7faff 100%); border-color: #c9daee; }
+.landing-card:nth-child(1) { background: linear-gradient(180deg, #dff3ea 0%, #f2fbf7 100%); border-color: #9fd0bb; }
+.landing-card:nth-child(2) { background: linear-gradient(180deg, #deebfb 0%, #f3f8ff 100%); border-color: #aecaeb; }
 .landing-card__icon { display: none; }
 
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
