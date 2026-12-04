@@ -78,6 +78,8 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) — Entorno local reproducible.
 - [HARNESS_AND_AGENT_WORKFLOW.md](HARNESS_AND_AGENT_WORKFLOW.md) — Flujo de trabajo con agentes y reglas de coordinación.
 - [LEGACY_AUDIT_RUNBOOK.md](LEGACY_AUDIT_RUNBOOK.md) — Procedimiento reproducible de auditoría.
+- [REUSE_REPORT.md](REUSE_REPORT.md) - Informe final de reutilizaci?n legacy (R-02) con evidencia y decisiones.
+- [REUSE_REGISTER.csv](REUSE_REGISTER.csv) - Registro de reutilizaci?n (estado por componente/fuente).
 - [REFERENCES.md](REFERENCES.md) — Referencias externas y fuentes normativas citadas.
 - [AUDIT_FIRST_PROMPT.md](../AUDIT_FIRST_PROMPT.md) — Prompt de arranque de la auditoría (fase 0).
 - [CLAUDE.md](../CLAUDE.md) — Adaptador de instrucciones para Claude Code.
