@@ -577,11 +577,11 @@ h2 {
 .landing-hero__visual::before {
   content: "";
   position: absolute;
-  width: min(80%, 420px);
+  width: min(75%, 380px);
   aspect-ratio: 1;
   border-radius: 999px;
-  background: radial-gradient(circle at 30% 30%, rgba(159, 216, 196, 0.55), rgba(147, 197, 253, 0.25) 60%, rgba(255,255,255,0) 72%);
-  filter: blur(2px);
+  background: radial-gradient(circle at 35% 35%, rgba(159, 216, 196, 0.28), rgba(147, 197, 253, 0.12) 58%, rgba(255,255,255,0) 74%);
+  filter: blur(1px);
 }
 .landing-hero__image {
   width: min(100%, 520px);
