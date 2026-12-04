@@ -215,9 +215,7 @@ def test_vacancy_patch_rejects_null_required_fields(
         assert_problem(response, status=422, code="validation_error"), field
 
 
-def test_talento_can_list_open_vacancies(
-    account_client: TestClient, account: Account
-) -> None:
+def test_talento_can_list_open_vacancies(account_client: TestClient, account: Account) -> None:
     company_headers = account("hr@acme.test", "empresa")
     assert (
         account_client.post(COMPANIES_ME, json=_company_body(), headers=company_headers).status_code
