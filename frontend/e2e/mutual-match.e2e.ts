@@ -132,6 +132,10 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       (item) => item.title === `Junior E2E Engineer ${runId.slice(0, 8)}`,
     )
     if (!vacancy) {
+      const vacanciesTab = company.page.getByRole('tab', { name: /Vacantes/i })
+      if (await vacanciesTab.isVisible().catch(() => false)) {
+        await vacanciesTab.click()
+      }
       const vacancyResponsePromise = company.page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/jobs`,
@@ -180,6 +184,10 @@ test('candidate authorizes contact after mutual interest and company sees it', a
     expect(match.state).toBe('active')
 
     await company.page.reload()
+    const solicitudesTab = company.page.getByRole('tab', { name: /Solicitudes/i })
+    if (await solicitudesTab.isVisible().catch(() => false)) {
+      await solicitudesTab.click()
+    }
     const companyMatch = company.page
       .locator('.interaction-list__item')
       .filter({ hasText: `Solicitud para vacante #${vacancyId}` })
@@ -211,6 +219,10 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       await expect(candidateMatch.getByRole('link', { name: companyEmail })).toBeVisible()
 
       await company.page.reload()
+      const solicitudesTabAfter = company.page.getByRole('tab', { name: /Solicitudes/i })
+      if (await solicitudesTabAfter.isVisible().catch(() => false)) {
+        await solicitudesTabAfter.click()
+      }
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toBeVisible()
     } finally {
       await candidate.context.close()
