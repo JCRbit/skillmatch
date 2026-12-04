@@ -11,7 +11,6 @@ import {
   type MatchRecord,
 } from '../api/interactions'
 import { createCompanyVacancy } from '../api/vacancies'
-import { CompanyCandidateDiscovery } from '../components/CompanyCandidateDiscovery'
 import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { CompanyVacancyMatching } from '../components/CompanyVacancyMatching'
 import { VacancyForm } from '../components/VacancyForm'
@@ -138,12 +137,6 @@ export function CompanyDashboardPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  function handleToggleInterest(candidateId: number) {
-    setInterestedCandidateIds((prev) =>
-      prev.includes(candidateId) ? prev.filter((id) => id !== candidateId) : [...prev, candidateId],
-    )
   }
 
   function handleWithdrawInterest(candidateId: number) {
@@ -281,11 +274,7 @@ export function CompanyDashboardPage() {
                 accessToken={accessToken}
                 refreshKey={createdVacancies.length}
               />
-              <CompanyCandidateDiscovery
-                accessToken={session?.accessToken}
-                interestedIds={interestedCandidateIds}
-                onToggleInterest={handleToggleInterest}
-              />
+
             </>
           )}
         </section>
