@@ -46,7 +46,7 @@ export function HomePage() {
         </div>
 
         <div className="landing-hero__visual" aria-hidden="true">
-          <img src="/banner-hero.jpg" alt="" className="landing-hero__image" />
+          <img src="/hero-illustration.jpg" alt="" className="landing-hero__image" />
           <div className="landing-hero__overlay" />
         </div>
       </section>
