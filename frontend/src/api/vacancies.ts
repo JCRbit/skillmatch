@@ -1,4 +1,4 @@
-﻿import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
+import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
 import { apiRequest } from './http'
 import type { components } from './schema'
 
@@ -24,14 +24,10 @@ export async function listOpenVacancies(accessToken?: string | null): Promise<Va
   return (await response.json()) as VacancyRecord[]
 }
 
-export async function listCompanyVacancies(accessToken?: string | null): Promise<VacancyRecord[]> {
-  const headers: Record<string, string> = {}
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
-  const response = await fetch(`${API_V1_URL}/jobs`, { method: 'GET', headers })
-  if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudieron cargar las vacantes'))
-  return (await response.json()) as VacancyRecord[]
-}
-export async function createCompanyVacancy(payload: VacancyCreatePayload, accessToken?: string | null): Promise<VacancyRecord> {
+export async function createCompanyVacancy(
+  payload: VacancyCreatePayload,
+  accessToken?: string | null,
+): Promise<VacancyRecord> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   const response = await fetch(`${API_V1_URL}/jobs`, { method: 'POST', headers, body: JSON.stringify(payload) })
