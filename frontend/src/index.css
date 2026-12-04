@@ -578,6 +578,9 @@ h2 {
   object-position: center;
   display: block;
 }
+.landing-hero__image--logo {
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.25));
+}
 .landing-hero__overlay { display: none; }
 
 .landing-section { padding: 1rem 0; }
