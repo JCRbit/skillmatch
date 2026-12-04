@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import {
+  createMyCompany,
+  getMyCompany,
+  type CompanyRecord,
+} from '../api/companies'
 import {
   listCompanyInterests,
   listCompanyMatches,
@@ -14,6 +19,16 @@ import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
 
 export function CompanyDashboardPage() {
   const { session } = useAuth()
+  const [company, setCompany] = useState<CompanyRecord | null>(null)
+  const [isLoadingCompany, setIsLoadingCompany] = useState(true)
+  const [companyError, setCompanyError] = useState<string | null>(null)
+  const [companySuccess, setCompanySuccess] = useState<string | null>(null)
+  const [isSavingCompany, setIsSavingCompany] = useState(false)
+  const [companyName, setCompanyName] = useState('')
+  const [companyDescription, setCompanyDescription] = useState('')
+  const [companyWebsite, setCompanyWebsite] = useState('')
+  const [companyLocation, setCompanyLocation] = useState('')
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
   const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
@@ -21,6 +36,20 @@ export function CompanyDashboardPage() {
   const [interests, setInterests] = useState<InterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(true)
   const [matchesError, setMatchesError] = useState<string | null>(null)
+
+  const loadCompany = useCallback(async () => {
+    if (!session?.accessToken) return
+    setIsLoadingCompany(true)
+    setCompanyError(null)
+    try {
+      const result = await getMyCompany(session.accessToken)
+      setCompany(result)
+    } catch (err) {
+      setCompanyError(err instanceof Error ? err.message : 'No se pudo cargar el perfil de empresa.')
+    } finally {
+      setIsLoadingCompany(false)
+    }
+  }, [session?.accessToken])
 
   const loadRequests = useCallback(async () => {
     if (!session?.accessToken) return
@@ -41,10 +70,42 @@ export function CompanyDashboardPage() {
   }, [session?.accessToken])
 
   useEffect(() => {
+    void loadCompany()
+  }, [loadCompany])
+
+  useEffect(() => {
     void loadRequests()
   }, [loadRequests])
 
+  async function handleCreateCompany(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setCompanyError(null)
+    setCompanySuccess(null)
+    if (!companyName.trim()) {
+      setCompanyError('El nombre de la empresa es obligatorio.')
+      return
+    }
+    setIsSavingCompany(true)
+    try {
+      const created = await createMyCompany({
+        name: companyName.trim(),
+        description: companyDescription.trim() || null,
+        website: companyWebsite.trim() || null,
+        location: companyLocation.trim() || null,
+      }, session?.accessToken)
+      setCompany(created)
+      setCompanySuccess('Perfil de empresa creado correctamente.')
+    } catch (err) {
+      setCompanyError(err instanceof Error ? err.message : 'No se pudo crear el perfil de empresa.')
+    } finally {
+      setIsSavingCompany(false)
+    }
+  }
+
   async function handleCreateVacancy(payload: VacancyCreatePayload) {
+    if (!company) {
+      throw new Error('Crea primero el perfil de empresa antes de publicar una vacante.')
+    }
     setIsSubmitting(true)
     try {
       const created = await createCompanyVacancy(payload, session?.accessToken)
@@ -69,11 +130,56 @@ export function CompanyDashboardPage() {
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Publica vacantes, consulta perfiles seudonimizados bajo blind hiring y gestiona solicitudes con control de privacidad.
+        Sesión activa como <strong>{session?.email}</strong>. Crea tu perfil de empresa, publica vacantes y gestiona solicitudes con control de privacidad.
       </p>
 
+      <section className="info-card" aria-labelledby="company-profile-heading">
+        <h2 id="company-profile-heading">Perfil de empresa</h2>
+        {isLoadingCompany && <p className="muted">Cargando perfil de empresa...</p>}
+        {!isLoadingCompany && companyError && (
+          <div role="alert" className="form-error"><p>{companyError}</p></div>
+        )}
+        {companySuccess && <p role="status" className="form-success">{companySuccess}</p>}
+        {!isLoadingCompany && company && (
+          <div>
+            <p><strong>{company.name}</strong></p>
+            {company.description && <p className="muted">{company.description}</p>}
+            {company.location && <p className="muted">Ubicación: {company.location}</p>}
+            {company.website && <p className="muted">Web: {company.website}</p>}
+          </div>
+        )}
+        {!isLoadingCompany && !company && (
+          <form onSubmit={handleCreateCompany} className="auth-form" noValidate>
+            <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>
+            <label className="field">
+              <span>Nombre de la empresa</span>
+              <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
+            </label>
+            <label className="field">
+              <span>Descripción (opcional)</span>
+              <textarea value={companyDescription} onChange={(e) => setCompanyDescription(e.target.value)} rows={3} />
+            </label>
+            <label className="field">
+              <span>Web (opcional)</span>
+              <input value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://..." />
+            </label>
+            <label className="field">
+              <span>Ubicación (opcional)</span>
+              <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
+            </label>
+            <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
+              {isSavingCompany ? 'Guardando...' : 'Crear perfil de empresa'}
+            </button>
+          </form>
+        )}
+      </section>
+
       <h2>Publicar nueva vacante</h2>
-      <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+      {!company && !isLoadingCompany ? (
+        <div className="info-card"><p className="muted">Crea primero el perfil de empresa para poder publicar vacantes.</p></div>
+      ) : (
+        <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+      )}
 
       {createdVacancies.length > 0 && (
         <div className="info-card" aria-label="Vacantes publicadas en esta sesión">
