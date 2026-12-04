@@ -188,6 +188,32 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (169 ficheros), `pytest` (978 pruebas, cobertura 87 %). |
 | Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo, la recuperación de contexto con su regla de acceso, el aislamiento por tenant y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
 
+## Trazabilidad de implementación — A-05: UI de entrevista (FR-015, Brecha A)
+
+**Issue:** [A-05 — UI de entrevista (preguntas, respuestas, feedback, revisión humana)](https://github.com/JCRbit/skillmatch/issues/83)
+**Requisito:** FR-015 · NFR-008 (supervisión humana) · NFR-009 (reproducibilidad).
+**Dependencias:** A-03 (#71), A-04 (#51), S-03 (#32) y autenticación existente.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Interfaz para seleccionar un perfil profesional, preparar preguntas, recoger respuestas, mostrar feedback y registrar una aprobación o rechazo explícitos durante la demostración. |
+| Frontend | `frontend/src/pages/InterviewPage.tsx`: selección de Backend, Frontend o QA Automation Junior; preguntas y respuestas; afirmaciones, sugerencias, cobertura de competencias y revisión humana. |
+| Navegación | Ruta `/talento/entrevista`, protegida mediante `ProtectedRoute` para el rol `talento`; acceso desde `TalentDashboardPage.tsx`. |
+| Cliente API | `frontend/src/api/interviews.ts`: operaciones tipadas de preparación, generación de feedback y revisión. Tipos generados desde el contrato OpenAPI. |
+| API | `backend/src/skillmatch/api/interviews.py`: endpoints `POST /interviews/prepare`, `POST /interviews/feedback` y `POST /interviews/review`, protegidos para usuarios con rol `talento`. |
+| Servicio y contratos | `backend/src/skillmatch/modules/interview/service.py` y `schemas.py`: validación de identificadores de preguntas y transformación a esquemas de respuesta tipados. |
+| Supervisión humana | La interfaz permite aprobar o rechazar el feedback. La aprobación no implica una decisión de contratación. |
+| Privacidad y límites | La API obtiene la identidad desde la sesión autenticada. No incorpora datos de contacto ni decisiones automáticas. No hay generación mediante LLM ni persistencia del resultado. La revisión vuelve a ejecutar el flujo con la señal de aprobación; no constituye un registro durable ni una auditoría de un borrador persistido. |
+| Fallback | Preparación de preguntas y feedback deterministas, sin depender de un proveedor LLM ni de credenciales externas. |
+| Pruebas backend | `backend/tests/api/test_interviews_api.py`: 6 pruebas de API para preparación, feedback, revisión, identificadores inválidos, autenticación y autorización por rol. |
+| Pruebas frontend | `frontend/src/pages/InterviewPage.test.tsx`: 5 pruebas de renderizado, preparación, generación de feedback, aprobación y rechazo. |
+| Evidencia de ejecución | Backend: suite completa, 1143 pruebas aprobadas. Frontend: suite completa, 194 pruebas aprobadas (incluidas las 5 específicas de A-05); build de producción y ESLint correctos. |
+| Contrato | OpenAPI regenerado en `backend/openapi.json` y `docs/api/openapi-v1.json`; ejemplos de operaciones actualizados y tipos TypeScript regenerados. |
+| Estado de implementación | Implementación funcional y validada localmente. FR-015 continúa `PARTIAL`: la interfaz y el flujo determinista están disponibles, pero no hay generación LLM, recuperación de contexto autorizado ni persistencia. |
+| Pendiente de DoD | Revisión humana de Vanessa, PR con `Closes #83` y cierre de la issue. |
+
+> **Límite de la verificación:** A-05 acredita la integración de la interfaz con la API y el flujo determinista existente. No acredita persistencia de entrevistas, revisión durable y auditable, generación con LLM ni recuperación de contexto autorizado.
+
 ## Trazabilidad de implementación — A-04: banco de preguntas, rúbrica y prompts versionados
 
 **Issue:** [A-04 — Banco de preguntas por perfil de rol + rúbrica de feedback + prompts versionados](https://github.com/JCRbit/skillmatch/issues/51)
@@ -244,7 +270,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 - Estado actual en docs/REQUIREMENTS.md: FR-015 (asistente preparación entrevista, P1); FR-016 (sugerencias perfil/carta, P1).
 - **Falta**: flujo específico de entrevista inicial con LangGraph que contemple: contexto autorizado, preparación de preguntas, recogida de respuestas, generación de feedback personalizado con fortalezas/mejoras/recomendaciones, distinción entre lo que afirma el candidato y las sugerencias, revisión humana, registro versión/fuentes/evaluación, casos de error/manipulación.
 - **Corrección necesaria**: actualizar `docs/REQUIREMENTS.md` para incluir `FR-021` (o extender `FR-015`) con criterios de flujo LangGraph; crear documento `docs/INTERVIEW_AGENT_FLOW.md`; actualizar `docs/ARCHITECTURE.md` para incluir nodo `interview_agent` en módulo `agent_assist` con restricciones claras (no decisión automática).
-- **Estado tras A-03**: `docs/INTERVIEW_AGENT_FLOW.md` creado; el flujo de seis nodos más `error_handling` implementado en `modules/interview/` con hechos/sugerencias separados, versión y fuentes registradas y guardado bloqueado sin revisión humana. Queda pendiente la generación con modelo y la persistencia (ver sección A-03).
+- **Estado tras A-05**: `docs/INTERVIEW_AGENT_FLOW.md` documenta el flujo LangGraph de seis nodos más `error_handling`. A-05 añade una API autenticada para el rol `talento` y una interfaz protegida para preparar preguntas, recoger respuestas, mostrar feedback y registrar una aprobación o rechazo durante la demo. El flujo y el feedback son deterministas y no requieren LLM. La revisión no es persistente ni constituye una auditoría durable: el endpoint vuelve a ejecutar el flujo con la señal de aprobación. Siguen pendientes la generación con modelo, la recuperación de contexto autorizado, el aislamiento efectivo por tenant y la persistencia del resultado.
 
 ### Brecha B — Modelo de ranking entrenado
 - Requisito oficial: "Motor de matching con embeddings semánticos y un modelo de ranking entrenado, que muestra el porcentaje de afinidad y los motivos del match."

@@ -1152,6 +1152,158 @@
         }
       }
     },
+    "POST /api/v1/interviews/feedback": {
+      "method": "POST",
+      "path": "/api/v1/interviews/feedback",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample",
+          "answers": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample",
+          "profile_version": 1,
+          "taxonomy_version": 1,
+          "questions": [
+            {
+              "question_id": "sample",
+              "text": "sample",
+              "skill": "sample",
+              "source": "sample"
+            }
+          ],
+          "feedback": {
+            "claims": [
+              {
+                "kind": null,
+                "text": null,
+                "skill": null,
+                "evidence": null,
+                "verified": null
+              }
+            ],
+            "suggestions": [
+              {
+                "kind": null,
+                "text": null,
+                "skill": null,
+                "evidence": null,
+                "verified": null
+              }
+            ],
+            "covered_skills": [
+              "sample"
+            ],
+            "uncovered_skills": [
+              "sample"
+            ],
+            "sources": [
+              "sample"
+            ]
+          },
+          "reviewed": true,
+          "result_accepted": true,
+          "incidents": [
+            "sample"
+          ]
+        }
+      }
+    },
+    "POST /api/v1/interviews/prepare": {
+      "method": "POST",
+      "path": "/api/v1/interviews/prepare",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample",
+          "profile_version": 1,
+          "taxonomy_version": 1,
+          "questions": [
+            {
+              "question_id": "sample",
+              "text": "sample",
+              "skill": "sample",
+              "source": "sample"
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/v1/interviews/review": {
+      "method": "POST",
+      "path": "/api/v1/interviews/review",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample",
+          "answers": {},
+          "approved": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "role_id": "sample",
+          "profile_version": 1,
+          "taxonomy_version": 1,
+          "questions": [
+            {
+              "question_id": "sample",
+              "text": "sample",
+              "skill": "sample",
+              "source": "sample"
+            }
+          ],
+          "feedback": {
+            "claims": [
+              {
+                "kind": null,
+                "text": null,
+                "skill": null,
+                "evidence": null,
+                "verified": null
+              }
+            ],
+            "suggestions": [
+              {
+                "kind": null,
+                "text": null,
+                "skill": null,
+                "evidence": null,
+                "verified": null
+              }
+            ],
+            "covered_skills": [
+              "sample"
+            ],
+            "uncovered_skills": [
+              "sample"
+            ],
+            "sources": [
+              "sample"
+            ]
+          },
+          "reviewed": true,
+          "result_accepted": true,
+          "incidents": [
+            "sample"
+          ]
+        }
+      }
+    },
     "GET /api/v1/jobs": {
       "method": "GET",
       "path": "/api/v1/jobs",

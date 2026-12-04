@@ -465,6 +465,9 @@ export function TalentDashboardPage() {
         <Link to="/talento/proyectos" className="btn btn--primary">
           Mis proyectos y evidencias
         </Link>
+        <Link to="/talento/entrevista" className="btn btn--secondary">
+          Practicar entrevista
+        </Link>
       </p>
       <section className="interaction-panel" aria-labelledby="candidate-matches-heading">
         <h2 id="candidate-matches-heading">Matches y solicitudes</h2>

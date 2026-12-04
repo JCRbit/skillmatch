@@ -5131,6 +5131,257 @@
           }
         }
       }
+    },
+    "/api/v1/interviews/prepare": {
+      "post": {
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Prepare interview questions for a candidate",
+        "description": "Prepare questions from the selected versioned role profile.",
+        "operationId": "prepare_interview_api_v1_interviews_prepare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewPreparedRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/interviews/feedback": {
+      "post": {
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Generate interview feedback from candidate answers",
+        "description": "Generate an unreviewed feedback draft; no result is persisted.",
+        "operationId": "generate_interview_feedback_api_v1_interviews_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewAnswersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewResultRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service cannot fulfil the request right now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/interviews/review": {
+      "post": {
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Review and explicitly approve interview feedback",
+        "description": "Record the candidate's explicit approval in the in-memory flow result.",
+        "operationId": "review_interview_feedback_api_v1_interviews_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewResultRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The service cannot fulfil the request right now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -7008,6 +7259,292 @@
         ],
         "title": "InterestState",
         "description": "Lifecycle of one declared interest."
+      },
+      "InterviewAnswersRequest": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Role Id"
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 5,
+            "title": "Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role_id"
+        ],
+        "title": "InterviewAnswersRequest",
+        "description": "Answers submitted for the questions prepared for a role."
+      },
+      "InterviewFeedbackItemRead": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "claim",
+              "suggestion"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "skill",
+          "evidence",
+          "verified"
+        ],
+        "title": "InterviewFeedbackItemRead",
+        "description": "An attributed claim or an actionable suggestion."
+      },
+      "InterviewFeedbackRead": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewFeedbackItemRead"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewFeedbackItemRead"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "covered_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered Skills"
+          },
+          "uncovered_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Uncovered Skills"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claims",
+          "suggestions",
+          "covered_skills",
+          "uncovered_skills",
+          "sources"
+        ],
+        "title": "InterviewFeedbackRead",
+        "description": "Structured feedback; claims are not verified facts."
+      },
+      "InterviewPreparedRead": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "title": "Role Id"
+          },
+          "profile_version": {
+            "type": "integer",
+            "title": "Profile Version"
+          },
+          "taxonomy_version": {
+            "type": "integer",
+            "title": "Taxonomy Version"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewQuestionRead"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role_id",
+          "profile_version",
+          "taxonomy_version",
+          "questions"
+        ],
+        "title": "InterviewPreparedRead",
+        "description": "Questions and version metadata returned before answer collection."
+      },
+      "InterviewQuestionRead": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "title": "Question Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_id",
+          "text",
+          "skill",
+          "source"
+        ],
+        "title": "InterviewQuestionRead",
+        "description": "A question prepared from a versioned role profile."
+      },
+      "InterviewRequest": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Role Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role_id"
+        ],
+        "title": "InterviewRequest",
+        "description": "Candidate input used to prepare or run an interview."
+      },
+      "InterviewResultRead": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "title": "Role Id"
+          },
+          "profile_version": {
+            "type": "integer",
+            "title": "Profile Version"
+          },
+          "taxonomy_version": {
+            "type": "integer",
+            "title": "Taxonomy Version"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewQuestionRead"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/InterviewFeedbackRead"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          },
+          "result_accepted": {
+            "type": "boolean",
+            "title": "Result Accepted"
+          },
+          "incidents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Incidents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role_id",
+          "profile_version",
+          "taxonomy_version",
+          "questions",
+          "feedback",
+          "reviewed",
+          "result_accepted",
+          "incidents"
+        ],
+        "title": "InterviewResultRead",
+        "description": "Feedback and review state returned by the interview flow."
+      },
+      "InterviewReviewRequest": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Role Id"
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 5,
+            "title": "Answers"
+          },
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role_id",
+          "approved"
+        ],
+        "title": "InterviewReviewRequest",
+        "description": "Explicit human review action by the candidate."
       },
       "JobState": {
         "type": "string",
