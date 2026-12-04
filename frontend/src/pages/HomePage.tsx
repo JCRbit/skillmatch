@@ -25,10 +25,13 @@ export function HomePage() {
               </Link>
             ) : (
               <>
-                <Link to="/register" className="btn btn--primary">
-                  Comenzar ahora
+                <Link to="/register?role=talento" className="btn btn--primary">
+                  Soy talento
                 </Link>
-                <Link to="/login" className="btn btn--secondary">
+                <Link to="/register?role=empresa" className="btn btn--secondary">
+                  Soy empresa
+                </Link>
+                <Link to="/login" className="btn btn--ghost" style={{ color: '#bfdbfe' }}>
                   Ya tengo cuenta
                 </Link>
               </>
