@@ -1,6 +1,11 @@
-import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
+﻿import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
+import { apiRequest } from './http'
+import type { components } from './schema'
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000'
 const API_V1_URL = `${API_BASE_URL}/api/v1`
+
+export type CompanyVacancyRead = components['schemas']['VacancyRead']
 
 async function readProblemDetail(response: Response, fallback: string): Promise<string> {
   try {
@@ -32,4 +37,18 @@ export async function createCompanyVacancy(payload: VacancyCreatePayload, access
   const response = await fetch(`${API_V1_URL}/jobs`, { method: 'POST', headers, body: JSON.stringify(payload) })
   if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudo publicar la vacante'))
   return (await response.json()) as VacancyRecord
+}
+
+/** Lista las vacantes propias de la empresa autenticada. */
+export function listCompanyVacancies(
+  accessToken?: string | null,
+): Promise<CompanyVacancyRead[]> {
+  if (!accessToken) {
+    throw new Error('Necesitas iniciar sesión para consultar tus vacantes.')
+  }
+
+  return apiRequest('/jobs', {
+    method: 'GET',
+    accessToken,
+  })
 }

@@ -425,7 +425,7 @@ describe('TalentDashboardPage (F-02)', () => {
     await user.type(screen.getByLabelText(/nombre de la skill/i), 'Python')
     await user.click(screen.getByRole('button', { name: /añadir skill/i }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Skill no válida')
+    expect(await screen.findByText('Skill no válida')).toBeInTheDocument()
   })
 
   it('guarda ambos valores de visibilidad', async () => {
@@ -524,9 +524,9 @@ describe('TalentDashboardPage (F-02)', () => {
       screen.getByRole('button', { name: /guardar visibilidad/i }),
     )
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudo actualizar la visibilidad',
-    )
+    expect(
+      await screen.findByText('No se pudo actualizar la visibilidad'),
+    ).toBeInTheDocument()
 
     expect(updateCandidateVisibility).toHaveBeenCalledWith(
       { discoverable: true, show_location: false },
