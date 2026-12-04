@@ -18,6 +18,8 @@ ANA = "interview-ana@skillmatch.test"
 COMPANY = "interview-company@skillmatch.test"
 
 Headers = dict[str, str]
+
+
 class Account(Protocol):
     def __call__(self, email: str, role: str = "talento") -> Headers: ...
 
