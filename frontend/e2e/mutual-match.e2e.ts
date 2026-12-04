@@ -87,7 +87,7 @@ async function createAccounts(request: APIRequestContext, testId: string) {
   return { candidateEmail, candidateToken, candidateName, companyEmail, companyToken, companyName, runId }
 }
 
-async function signIn(browser: Browser, email: string, roleLabel: string) {
+async function signIn(browser: Browser, email: string, roleLabel: string | RegExp) {
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:5173',
   })
@@ -103,7 +103,7 @@ async function signIn(browser: Browser, email: string, roleLabel: string) {
   const loginResponse = await loginResponsePromise
   expect(
     loginResponse.status(),
-    `Login de ${roleLabel} falló: ${await loginResponse.text()}`,
+    `Login de ${String(roleLabel)} fall?: ${await loginResponse.text()}`,
   ).toBe(200)
   await expect(page.getByRole('heading', { name: roleLabel })).toBeVisible()
   return { context, page }
@@ -137,13 +137,13 @@ test('candidate authorizes contact after mutual interest and company sees it', a
           response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/jobs`,
       )
       await company.page
-        .getByLabel('Titulo de la vacante *')
+        .getByLabel('Título de la vacante *')
         .fill(`Junior E2E Engineer ${runId.slice(0, 8)}`)
       await company.page
-        .getByLabel('Descripcion y proposito del rol *')
+        .getByLabel('Descripción y propósito del rol *')
         .fill('Synthetic role for verifying the candidate and company happy path.')
       await company.page.getByLabel('Nuevo requisito esencial').fill('Python')
-      await company.page.getByRole('button', { name: 'Anadir esencial' }).click()
+      await company.page.getByRole('button', { name: 'Añadir esencial' }).click()
       await company.page.getByRole('button', { name: 'Guardar vacante' }).click()
       const vacancyResponse = await vacancyResponsePromise
       expect(vacancyResponse.status()).toBe(201)
@@ -193,8 +193,12 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)
     }
 
-    const candidate = await signIn(browser, candidateEmail, 'Mi perfil')
+    const candidate = await signIn(browser, candidateEmail, /Mi perfil|Crear perfil|Panel del Talento/)
     try {
+      const matchesTab = candidate.page.getByRole('tab', { name: /Matches y solicitudes/i })
+      if (await matchesTab.isVisible().catch(() => false)) {
+        await matchesTab.click()
+      }
       const candidateMatch = candidate.page
         .locator('.interaction-list__item')
         .filter({ hasText: `Oportunidad #${vacancyId}` })
