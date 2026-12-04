@@ -1,6 +1,6 @@
 """Candidate interview API: preparation, feedback and explicit human review (A-05)."""
 
-from typing import Protocol
+from typing import Any, Protocol, cast
 
 import pytest
 from fastapi.testclient import TestClient
@@ -49,10 +49,10 @@ def ana(account: Account) -> Headers:
     return account(ANA)
 
 
-def prepare_questions(account_client: TestClient, headers: Headers) -> dict:
+def prepare_questions(account_client: TestClient, headers: Headers) -> dict[str, Any]:
     response = account_client.post(PREPARE, json={"role_id": "backend"}, headers=headers)
     assert response.status_code == 200, response.text
-    return response.json()
+    return cast(dict[str, Any], response.json())
 
 
 def test_prepare_interview_returns_versioned_questions(
