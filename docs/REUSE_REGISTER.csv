@@ -1,6 +1,6 @@
 component,source_repo_or_path,status,evidence_required,license_or_data_rights,decision_owner,tests_required,notes
-Legacy offer scraper,TinderJob_Fork,UNKNOWN,entrypoint + source + output + tests,code and source terms to verify,Vanessa,fixture/replay tests,Do not copy before audit
-Cleaning/normalization,TinderJob_Fork,UNKNOWN,transformation functions + data-quality tests,code/data licenses to verify,Vanessa,unit tests + before/after fixtures,Potentially useful if deterministic
+Legacy offer scraper,TinderJob_Fork,REFERENCE_ONLY,entrypoint + source + output + tests (R01 audit),code and source terms to verify; no scraping no autorizado,Vanessa,fixture/replay tests,Auditado (R01). No copiar; solo referencia/adaptación controlada con permisos y tests.
+Cleaning/normalization,TinderJob_Fork,ADAPT,transformation functions + data-quality tests (R02 audit),code/data licenses to verify,Vanessa,unit tests + before/after fixtures,Auditado (R02). Lógica útil como referencia; reimplementar con esquema/validación/tests sintéticos.
 Streamlit dashboard,TinderJob_Fork,REFERENCE_ONLY provisional,verified routes/views and data dependencies,code license to verify,Vanessa,manual UX review,Keep separate from new React UI unless PO chooses otherwise
 Offer ingestion patterns,datascry/openroles,REFERENCE_ONLY,read exact implementation and source list,code MIT per repo; data CC BY-SA 4.0 per README,Vanessa,source adapter tests,Do not assume data license applies to code or vice versa
 Semantic matching/RAG,CoderSATTY/Jobs-Tinder,REFERENCE_ONLY,inspect source and verify features,MIT per repo metadata,Vanessa,evaluation + grounding tests,README architecture is not proof of production behavior
