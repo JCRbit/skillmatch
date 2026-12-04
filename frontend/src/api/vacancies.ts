@@ -7,11 +7,20 @@ const API_V1_URL = `${API_BASE_URL}/api/v1`
 
 export type CompanyVacancyRead = components['schemas']['VacancyRead']
 
+async function readProblemDetail(response: Response, fallback: string): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: string; title?: string }
+    return body.detail || body.title || fallback
+  } catch {
+    return fallback
+  }
+}
+
 export async function listOpenVacancies(accessToken?: string | null): Promise<VacancyRecord[]> {
   const headers: Record<string, string> = {}
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   const response = await fetch(`${API_V1_URL}/jobs/open`, { method: 'GET', headers })
-  if (!response.ok) throw new Error('No se pudieron cargar las vacantes')
+  if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudieron cargar las vacantes'))
   return (await response.json()) as VacancyRecord[]
 }
 
@@ -21,12 +30,8 @@ export async function createCompanyVacancy(
 ): Promise<VacancyRecord> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
-  const response = await fetch(`${API_V1_URL}/jobs`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) throw new Error('No se pudo publicar la vacante')
+  const response = await fetch(`${API_V1_URL}/jobs`, { method: 'POST', headers, body: JSON.stringify(payload) })
+  if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudo publicar la vacante'))
   return (await response.json()) as VacancyRecord
 }
 

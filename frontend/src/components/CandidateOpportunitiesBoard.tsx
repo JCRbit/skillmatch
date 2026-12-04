@@ -211,4 +211,5 @@ export function CandidateOpportunitiesBoard({
       )}
     </div>
   )
+
 }

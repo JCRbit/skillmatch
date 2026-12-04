@@ -213,3 +213,29 @@ def test_vacancy_patch_rejects_null_required_fields(
     ]:
         response = account_client.patch(f"{JOBS}/{vacancy_id}", json={field: None}, headers=headers)
         assert_problem(response, status=422, code="validation_error"), field
+
+
+def test_talento_can_list_open_vacancies(account_client: TestClient, account: Account) -> None:
+    company_headers = account("hr@acme.test", "empresa")
+    assert (
+        account_client.post(COMPANIES_ME, json=_company_body(), headers=company_headers).status_code
+        == 201
+    )
+    open_body = _vacancy_body()
+    open_body["status"] = "open"
+    created_open = account_client.post(JOBS, json=open_body, headers=company_headers)
+    assert created_open.status_code == 201
+
+    draft_body = _vacancy_body()
+    draft_body["title"] = "Draft role"
+    draft_body["status"] = "draft"
+    created_draft = account_client.post(JOBS, json=draft_body, headers=company_headers)
+    assert created_draft.status_code == 201
+
+    talento_headers = account("talent@skillmatch.test", "talento")
+    res = account_client.get(JOBS, headers=talento_headers)
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 1
+    assert items[0]["id"] == created_open.json()["id"]
+    assert items[0]["status"] == "open"
