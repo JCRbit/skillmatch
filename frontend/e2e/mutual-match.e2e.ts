@@ -193,8 +193,12 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)
     }
 
-    const candidate = await signIn(browser, candidateEmail, /Mi perfil|Crear perfil/)
+    const candidate = await signIn(browser, candidateEmail, /Mi perfil|Crear perfil|Panel del Talento/)
     try {
+      const matchesTab = candidate.page.getByRole('tab', { name: /Matches y solicitudes/i })
+      if (await matchesTab.isVisible().catch(() => false)) {
+        await matchesTab.click()
+      }
       const candidateMatch = candidate.page
         .locator('.interaction-list__item')
         .filter({ hasText: `Oportunidad #${vacancyId}` })
