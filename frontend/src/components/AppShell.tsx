@@ -15,7 +15,7 @@ export function AppShell() {
       <header className="app-header">
         <div className="app-header__inner">
           <Link to="/" className="brand">
-            <span className="brand__badge">SM</span>
+            <img src="/skillmatch-logo.png" alt="SkillMatch" className="brand__logo" />
             <span>SkillMatch</span>
           </Link>
 
