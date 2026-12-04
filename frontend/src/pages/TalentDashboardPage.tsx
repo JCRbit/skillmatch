@@ -51,6 +51,7 @@ export function TalentDashboardPage() {
 
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [profileLoadError, setProfileLoadError] = useState(false)
   const [skillError, setSkillError] = useState<string | null>(null)
   const [skillSuccess, setSkillSuccess] = useState<string | null>(null)
 
@@ -73,6 +74,7 @@ export function TalentDashboardPage() {
         if (cancelled) return
 
         setProfile(result)
+        setProfileLoadError(false)
         setDisplayName(result.display_name)
         setSummary(result.summary ?? '')
         setCity(result.city ?? '')
@@ -103,6 +105,7 @@ export function TalentDashboardPage() {
         if (cancelled) return
 
         if (err instanceof CandidateApiError && err.status === 404) {
+          setProfileLoadError(false)
           setProfile(null)
           setSkills([])
           setDisplayName('')
@@ -114,6 +117,7 @@ export function TalentDashboardPage() {
           setSkillError(null)
           setSkillSuccess(null)
         } else {
+          setProfileLoadError(true)
           setError(
             err instanceof Error
               ? err.message
@@ -426,7 +430,7 @@ export function TalentDashboardPage() {
 
       {activeTab === 'perfil' && (
         <div role="tabpanel">
-          <h2>{profile ? 'Mi perfil' : 'Crear perfil'}</h2>
+          <h2>{profile ? 'Mi perfil' : profileLoadError ? 'Mi perfil' : 'Crear perfil'}</h2>
           {(() => {
             const checks = [Boolean(profile?.display_name), Boolean(profile?.summary), Boolean(profile?.city), (profile?.languages?.length ?? 0) > 0, skills.length > 0, profile?.visibility?.discoverable !== undefined]
             const done = checks.filter(Boolean).length
@@ -441,6 +445,9 @@ export function TalentDashboardPage() {
               </div>
             )
           })()}
+          {profileLoadError ? (
+            <div role="alert" className="form-error"><p>{error}</p></div>
+          ) : (
           <ProfileForm
             profile={profile}
             displayName={displayName}
@@ -456,6 +463,7 @@ export function TalentDashboardPage() {
             onLanguagesChange={setLanguages}
             onSubmit={handleSubmit}
           />
+          )}
 
           {profile && (
             <VisibilitySection

@@ -118,7 +118,7 @@ export function ProfileForm({
       <fieldset className="field">
         <legend>Idiomas</legend>
         <p className="muted">Selecciona los idiomas que hablas.</p>
-        <div className="hero-actions" role="group" aria-label="Idiomas disponibles">
+        <div className="hero-actions" role="group" aria-label="Opciones de idioma">
           {COMMON_LANGUAGES.map((lang) => {
             const checked = selected.includes(lang.code)
             return (
@@ -138,6 +138,7 @@ export function ProfileForm({
           Otro idioma (opcional)
           <input
             type="text"
+            aria-label="Idiomas"
             value={customLanguages.join(', ')}
             onChange={(event) => handleCustomLanguagesChange(event.target.value)}
             placeholder="Ej. Catalán, Euskera"
