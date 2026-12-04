@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import {
+  createMyCompany,
+  getMyCompany,
+  type CompanyRecord,
+} from '../api/companies'
 import {
   listCompanyInterests,
   listCompanyMatches,
@@ -15,6 +20,16 @@ import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
 
 export function CompanyDashboardPage() {
   const { session } = useAuth()
+  const [company, setCompany] = useState<CompanyRecord | null>(null)
+  const [isLoadingCompany, setIsLoadingCompany] = useState(true)
+  const [companyError, setCompanyError] = useState<string | null>(null)
+  const [companySuccess, setCompanySuccess] = useState<string | null>(null)
+  const [isSavingCompany, setIsSavingCompany] = useState(false)
+  const [companyName, setCompanyName] = useState('')
+  const [companyDescription, setCompanyDescription] = useState('')
+  const [companyWebsite, setCompanyWebsite] = useState('')
+  const [companyLocation, setCompanyLocation] = useState('')
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
   const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
@@ -23,31 +38,79 @@ export function CompanyDashboardPage() {
   const [isLoadingRequests, setIsLoadingRequests] = useState(true)
   const [matchesError, setMatchesError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const loadCompany = useCallback(async () => {
     if (!session?.accessToken) return
-    let active = true
-    Promise.all([
-      listCompanyMatches(session.accessToken),
-      listCompanyInterests(session.accessToken),
-    ])
-      .then(([companyMatches, companyInterests]) => {
-        if (active) {
-          setMatches(companyMatches)
-          setInterests(companyInterests)
-        }
-      })
-      .catch(() => {
-        if (active) setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
-      })
-      .finally(() => {
-        if (active) setIsLoadingRequests(false)
-      })
-    return () => {
-      active = false
+    setIsLoadingCompany(true)
+    setCompanyError(null)
+    try {
+      const result = await getMyCompany(session.accessToken)
+      setCompany(result)
+    } catch (err) {
+      setCompanyError(err instanceof Error ? err.message : 'No se pudo cargar el perfil de empresa.')
+    } finally {
+      setIsLoadingCompany(false)
     }
   }, [session?.accessToken])
 
+  const loadRequests = useCallback(async () => {
+    if (!session?.accessToken) return
+    setIsLoadingRequests(true)
+    setMatchesError(null)
+    try {
+      const [companyMatches, companyInterests] = await Promise.all([
+        listCompanyMatches(session.accessToken),
+        listCompanyInterests(session.accessToken),
+      ])
+      setMatches(companyMatches)
+      setInterests(companyInterests)
+    } catch {
+      setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
+    } finally {
+      setIsLoadingRequests(false)
+    }
+  }, [session?.accessToken])
+
+  useEffect(() => {
+    void loadCompany()
+  }, [loadCompany])
+
+  useEffect(() => {
+    if (company) {
+      void loadRequests()
+    } else {
+      setIsLoadingRequests(false)
+    }
+  }, [company, loadRequests])
+
+  async function handleCreateCompany(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setCompanyError(null)
+    setCompanySuccess(null)
+    if (!companyName.trim()) {
+      setCompanyError('El nombre de la empresa es obligatorio.')
+      return
+    }
+    setIsSavingCompany(true)
+    try {
+      const created = await createMyCompany({
+        name: companyName.trim(),
+        description: companyDescription.trim() || null,
+        website: companyWebsite.trim() || null,
+        location: companyLocation.trim() || null,
+      }, session?.accessToken)
+      setCompany(created)
+      setCompanySuccess('Perfil de empresa creado correctamente.')
+    } catch (err) {
+      setCompanyError(err instanceof Error ? err.message : 'No se pudo crear el perfil de empresa.')
+    } finally {
+      setIsSavingCompany(false)
+    }
+  }
+
   async function handleCreateVacancy(payload: VacancyCreatePayload) {
+    if (!company) {
+      throw new Error('Crea primero el perfil de empresa antes de publicar una vacante.')
+    }
     setIsSubmitting(true)
     try {
       const created = await createCompanyVacancy(payload, session?.accessToken)
@@ -72,13 +135,56 @@ export function CompanyDashboardPage() {
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Desde aquí
-        publicarás vacantes, consultarás perfiles seudonimizados bajo blind hiring
-        y seguirás solicitudes y matches con control de privacidad.
+        Sesión activa como <strong>{session?.email}</strong>. Crea tu perfil de empresa, publica vacantes y gestiona solicitudes con control de privacidad.
       </p>
 
+      <section className="info-card" aria-labelledby="company-profile-heading">
+        <h2 id="company-profile-heading">Perfil de empresa</h2>
+        {isLoadingCompany && <p className="muted">Cargando perfil de empresa...</p>}
+        {!isLoadingCompany && companyError && (
+          <div role="alert" className="form-error"><p>{companyError}</p></div>
+        )}
+        {companySuccess && <p role="status" className="form-success">{companySuccess}</p>}
+        {!isLoadingCompany && company && (
+          <div>
+            <p><strong>{company.name}</strong></p>
+            {company.description && <p className="muted">{company.description}</p>}
+            {company.location && <p className="muted">Ubicación: {company.location}</p>}
+            {company.website && <p className="muted">Web: {company.website}</p>}
+          </div>
+        )}
+        {!isLoadingCompany && !company && (
+          <form onSubmit={handleCreateCompany} className="auth-form" noValidate>
+            <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>
+            <label className="field">
+              <span>Nombre de la empresa</span>
+              <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
+            </label>
+            <label className="field">
+              <span>Descripción (opcional)</span>
+              <textarea value={companyDescription} onChange={(e) => setCompanyDescription(e.target.value)} rows={3} />
+            </label>
+            <label className="field">
+              <span>Web (opcional)</span>
+              <input value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://..." />
+            </label>
+            <label className="field">
+              <span>Ubicación (opcional)</span>
+              <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
+            </label>
+            <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
+              {isSavingCompany ? 'Guardando...' : 'Crear perfil de empresa'}
+            </button>
+          </form>
+        )}
+      </section>
+
       <h2>Publicar nueva vacante</h2>
-      <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+      {!company && !isLoadingCompany ? (
+        <div className="info-card"><p className="muted">Crea primero el perfil de empresa para poder publicar vacantes.</p></div>
+      ) : (
+        <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+      )}
 
       <CompanyVacancyMatching
         accessToken={session?.accessToken}
@@ -86,13 +192,12 @@ export function CompanyDashboardPage() {
       />
 
       {createdVacancies.length > 0 && (
-        <div className="created-vacancies-list" aria-label="Vacantes publicadas en esta sesión">
+        <div className="info-card" aria-label="Vacantes publicadas en esta sesión">
           <h3>Vacantes creadas ({createdVacancies.length})</h3>
           <ul>
             {createdVacancies.map((vacancy) => (
               <li key={vacancy.id}>
-                <strong>{vacancy.title}</strong> ({vacancy.seniority} · {vacancy.work_mode} ·{' '}
-                {vacancy.status})
+                <strong>{vacancy.title}</strong> ({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})
               </li>
             ))}
           </ul>
@@ -112,13 +217,23 @@ export function CompanyDashboardPage() {
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>
         <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
-        {isLoadingRequests && <p role="status">Cargando solicitudes…</p>}
-        {!isLoadingRequests && !matchesError && (
+        {!company && !isLoadingCompany && <p className="muted">Crea el perfil de empresa para ver solicitudes y matches.</p>}
+        {company && isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
+        {company && matchesError && (
+          <div role="alert" className="form-error">
+            <p>{matchesError}</p>
+            <button type="button" className="btn btn--secondary" onClick={() => void loadRequests()}>
+              Reintentar
+            </button>
+          </div>
+        )}
+        {company && !isLoadingRequests && !matchesError && (
           <p>Intereses expresados: {interests.filter((interest) => interest.state === 'active').length}</p>
         )}
-        {matchesError && <p role="alert">{matchesError}</p>}
-        {!isLoadingRequests && !matchesError && matches.length === 0 && <p>Aún no hay matches mutuos.</p>}
-        {matches.length > 0 && (
+        {company && !isLoadingRequests && !matchesError && matches.length === 0 && (
+          <p className="muted">Aún no hay matches mutuos.</p>
+        )}
+        {company && matches.length > 0 && (
           <ul className="interaction-list">
             {matches.map((match) => (
               <li key={match.id} className="interaction-list__item">

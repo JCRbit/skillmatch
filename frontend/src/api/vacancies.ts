@@ -1,4 +1,4 @@
-﻿import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
+import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
 import { apiRequest } from './http'
 import type { components } from './schema'
 
