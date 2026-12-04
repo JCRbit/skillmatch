@@ -23,7 +23,7 @@ class VacancyRepository:
         return result.scalars().all()
 
     async def list_open(self) -> Sequence[Vacancy]:
-        """List published vacancies available to candidates."""
+        """List open vacancies visible to candidates."""
         result = await self._session.execute(
             select(Vacancy)
             .where(Vacancy.status == VacancyStatus.OPEN.value)

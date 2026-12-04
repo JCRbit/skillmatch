@@ -17,6 +17,7 @@ from skillmatch.modules.rag.vacancy import answer_vacancy_question
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 CompanyUserDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA))]
 CandidateUserDep = Annotated[User, Depends(require_roles(UserRole.TALENTO))]
+JobViewerDep = Annotated[User, Depends(require_roles(UserRole.EMPRESA, UserRole.TALENTO))]
 _MAX_DB_INTEGER = 2_147_483_647
 VacancyIdPath = Annotated[int, Path(ge=1, le=_MAX_DB_INTEGER, description="Id of a vacancy.")]
 
@@ -31,14 +32,20 @@ VacancyServiceDep = Annotated[VacancyService, Depends(get_vacancy_service)]
 
 @router.get(
     "",
-    summary="List my company vacancies",
+    summary="List vacancies for the authenticated user",
     responses=problem_responses(401, 403, 404, 429),
 )
 async def list_vacancies(
-    current_user: CompanyUserDep, service: VacancyServiceDep
+    current_user: JobViewerDep, service: VacancyServiceDep
 ) -> list[VacancyRead]:
-    """List vacancies owned by authenticated company."""
-    vacancies = await service.list_mine(current_user.id)
+    """List vacancies visible to the current role.
+
+    Company users receive their own vacancies. Candidates receive open vacancies for discovery.
+    """
+    if current_user.role == UserRole.EMPRESA:
+        vacancies = await service.list_mine(current_user.id)
+    else:
+        vacancies = await service.list_open()
     return [VacancyRead.from_vacancy(v) for v in vacancies]
 
 

@@ -798,8 +798,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List my company vacancies
-         * @description List vacancies owned by authenticated company.
+         * List vacancies for the authenticated user
+         * @description List vacancies visible to the current role.
+         *
+         *     Company users receive their own vacancies. Candidates receive open vacancies for discovery.
          */
         get: operations["list_vacancies_api_v1_jobs_get"];
         put?: never;
