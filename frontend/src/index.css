@@ -574,6 +574,15 @@ h2 {
   padding: 1rem;
   box-sizing: border-box;
 }
+.landing-hero__visual::before {
+  content: "";
+  position: absolute;
+  width: min(78%, 400px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, rgba(187, 247, 208, 0.30), rgba(147, 197, 253, 0.18) 45%, rgba(253, 230, 138, 0.10) 65%, rgba(255,255,255,0) 78%);
+  filter: blur(6px);
+}
 
 .landing-hero__image {
   width: min(100%, 520px);
@@ -585,7 +594,7 @@ h2 {
   display: block;
 }
 .landing-hero__image--logo {
-  filter: drop-shadow(0 10px 18px rgba(30, 41, 59, 0.18)) drop-shadow(0 2px 4px rgba(30, 41, 59, 0.10));
+  filter: drop-shadow(0 8px 16px rgba(30, 41, 59, 0.12));
 }
 .landing-hero__overlay { display: none; }
 
