@@ -74,8 +74,12 @@ export function CompanyDashboardPage() {
   }, [loadCompany])
 
   useEffect(() => {
-    void loadRequests()
-  }, [loadRequests])
+    if (company) {
+      void loadRequests()
+    } else {
+      setIsLoadingRequests(false)
+    }
+  }, [company, loadRequests])
 
   async function handleCreateCompany(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -207,8 +211,9 @@ export function CompanyDashboardPage() {
       <section className="interaction-panel" aria-labelledby="company-requests-heading">
         <h2 id="company-requests-heading">Solicitudes y matches</h2>
         <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
-        {isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
-        {matchesError && (
+        {!company && !isLoadingCompany && <p className="muted">Crea el perfil de empresa para ver solicitudes y matches.</p>}
+        {company && isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
+        {company && matchesError && (
           <div role="alert" className="form-error">
             <p>{matchesError}</p>
             <button type="button" className="btn btn--secondary" onClick={() => void loadRequests()}>
@@ -216,13 +221,13 @@ export function CompanyDashboardPage() {
             </button>
           </div>
         )}
-        {!isLoadingRequests && !matchesError && (
+        {company && !isLoadingRequests && !matchesError && (
           <p>Intereses expresados: {interests.filter((interest) => interest.state === 'active').length}</p>
         )}
-        {!isLoadingRequests && !matchesError && matches.length === 0 && (
+        {company && !isLoadingRequests && !matchesError && matches.length === 0 && (
           <p className="muted">Aún no hay matches mutuos.</p>
         )}
-        {matches.length > 0 && (
+        {company && matches.length > 0 && (
           <ul className="interaction-list">
             {matches.map((match) => (
               <li key={match.id} className="interaction-list__item">
