@@ -8,6 +8,7 @@ import {
 import { createCompanyVacancy } from '../api/vacancies'
 import { CompanyCandidateDiscovery } from '../components/CompanyCandidateDiscovery'
 import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
+import { CompanyVacancyMatching } from '../components/CompanyVacancyMatching'
 import { VacancyForm } from '../components/VacancyForm'
 import { useAuth } from '../context/useAuth'
 import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
@@ -78,6 +79,11 @@ export function CompanyDashboardPage() {
 
       <h2>Publicar nueva vacante</h2>
       <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+
+      <CompanyVacancyMatching
+        accessToken={session?.accessToken}
+        refreshKey={createdVacancies.length}
+      />
 
       {createdVacancies.length > 0 && (
         <div className="created-vacancies-list" aria-label="Vacantes publicadas en esta sesión">
