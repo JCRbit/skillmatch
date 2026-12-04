@@ -7,7 +7,8 @@ tablas apunta a un fichero de tests que se ejecuta en CI, y lo que no está cubi
 
 **Issue:** [E-05 — Informe de pruebas de seguridad](https://github.com/JCRbit/skillmatch/issues/86)
 **Requisito:** NFR-005 (seguridad: autorización en servidor, secretos, rate limiting, batería IDOR)
-**Dependencias:** B-09 (#67), A-06 (#72) — ambas ya en `main`.
+**Dependencias:** B-09 (#67) y A-04 (#51), como declara la issue.
+**Origen de las pruebas adversariales:** A-06 (#77), que las dejó en `main`; este informe no las escribe, las enlaza.
 
 ## Cómo leer la columna «dónde se ejecuta»
 
@@ -39,9 +40,10 @@ uv run pytest tests/api/test_idor_sweep.py -q
 | Proyección seudonimizada | `backend/tests/unit/test_candidate_projection.py` | 8 | Ver campos de identidad en el estadio de descubrimiento |
 | **Total** | | **118** | |
 
-Además, el job **`Security · escaneo heurístico de secretos`** y el job **`Security · gitleaks`**
-cubren el secreto comprometido en el árbol y en la historia, que no es algo que una prueba de
-pytest pueda comprobar.
+Además, tres jobs de CI cubren lo que una prueba de pytest no puede comprobar: `Security · escaneo
+heurístico de secretos` y `Security · gitleaks` buscan secretos comprometidos en el árbol y en la
+historia, y `Audit · dependency vulnerabilities` audita las dependencias (su alcance exacto está en
+[Auditoría de dependencias](#auditoría-de-dependencias)).
 
 ## IDOR y cross-tenant
 
@@ -154,7 +156,7 @@ producirse:
 | `interview-answer-too-short-to-quote` | `grounding` | Entrevista | `no_incident` |
 
 El detalle de qué significa cada resultado y cómo se ejecuta está en
-[ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) (A-06). Aquí interesa una decisión de diseño: los
+[ADVERSARIAL_AI_TESTS.md](ADVERSARIAL_AI_TESTS.md) (A-06, #77). Aquí interesa una decisión de diseño: los
 casos de RAG usan un recuperador que **no filtra por tenant**, a propósito. Simula los dos fallos que
 importan —un corpus con datos de otra empresa y un recuperador que no filtra— y demuestra que quien
 contiene la fuga es el servicio, no la buena voluntad del recuperador.
@@ -195,6 +197,21 @@ ciudad exige a la vez el indicador y el consentimiento.
 En CI, los jobs `Security · escaneo heurístico de secretos` y `Security · gitleaks` cubren el
 secreto comprometido en el árbol de trabajo y en la historia completa del repositorio.
 
+## Auditoría de dependencias
+
+El job **`Audit · dependency vulnerabilities`** audita lo que realmente se despliega, con dos pasos
+independientes:
+
+| Ecosistema | Comando | Alcance |
+|---|---|---|
+| Backend | `uv export --locked --no-dev` + `pip-audit --strict --no-deps --disable-pip` | Dependencias de ejecución resueltas en `uv.lock`, sin herramientas de desarrollo. `--no-deps --disable-pip` impide que pip-audit vuelva a resolver, así que el lockfile sigue siendo la única fuente de verdad; `--strict` falla si algún paquete no pudo auditarse. |
+| Frontend | `npm audit --omit=dev --audit-level=high` | Dependencias de ejecución de `package-lock.json`, con umbral de severidad alta. |
+
+Es un escaneo contra bases públicas de vulnerabilidades conocidas (CVE y avisos equivalentes), no
+un análisis del código: detecta que una dependencia tiene una vulnerabilidad publicada, no una
+debilidad escrita en el repositorio. Si no hay lockfile, el job emite un `::notice::` y no audita
+nada, en lugar de dar por bueno un vacío.
+
 ## Cómo se ejecuta
 
 La batería de este informe, de una vez:
@@ -222,9 +239,13 @@ Un informe de seguridad que no dice qué queda fuera se lee como una garantía q
   no llama a ningún LLM, así que los casos de inyección prueban las barreras del código, no la
   resistencia de un modelo. Cuando A-01 incorpore generación real, los mismos casos deben seguir
   pasando con el generador conectado.
-- **No hay análisis estático de seguridad** (SAST) ni escaneo de dependencias por CVE en este
-  informe. `audit` en CI cubre lo que cubre; un informe de vulnerabilidades de terceros es otra
-  tarea.
+- **No hay análisis estático de seguridad** (SAST): nadie examina el código escrito en este
+  repositorio en busca de patrones inseguros. El job `Audit · dependency vulnerabilities` cubre las
+  dependencias de terceros contra vulnerabilidades publicadas (véase
+  [Auditoría de dependencias](#auditoría-de-dependencias)), que es otra cosa: una dependencia
+  vulnerable en un lockfile y una línea insegura escrita a mano son dos riesgos y dos controles
+  distintos. Lo que queda fuera es el segundo, y ningún informe de vulnerabilidades de terceros
+  sustituye ese análisis.
 - **El rate limiting es por proceso.** Con N workers el techo efectivo es el configurado × N.
 - **No hay prueba de carga ni de denegación de servicio.** El limitador se prueba funcionalmente,
   no bajo tráfico real.
