@@ -466,6 +466,7 @@ class LangGraphInterviewFlow(InterviewFlow):
             {
                 NodeName.ERROR_HANDLING.value: NodeName.ERROR_HANDLING.value,
                 following.value: following.value,
+                END: END,
             },
         )
 
@@ -478,6 +479,10 @@ class LangGraphInterviewFlow(InterviewFlow):
         """
         if state.node is NodeName.ERROR_HANDLING:
             return NodeName.ERROR_HANDLING.value
+
+        if state.node is NodeName.HUMAN_REVIEW and not state.reviewed:
+            return END
+
         return (_next_node(state.node) or state.node).value
 
     def _step(self, node: NodeName, outcome: str) -> None:
