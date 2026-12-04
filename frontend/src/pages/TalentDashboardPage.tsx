@@ -500,6 +500,9 @@ export function TalentDashboardPage() {
           <p>
             <Link to="/talento/proyectos" className="btn btn--primary">
               Mis proyectos y evidencias
+            </Link>{' '}
+            <Link to="/talento/entrevista" className="btn btn--secondary">
+              Practicar entrevista
             </Link>
           </p>
         </div>

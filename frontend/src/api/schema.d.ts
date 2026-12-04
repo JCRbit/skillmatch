@@ -984,6 +984,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/interviews/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare interview questions for a candidate
+         * @description Prepare questions from the selected versioned role profile.
+         */
+        post: operations["prepare_interview_api_v1_interviews_prepare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interviews/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate interview feedback from candidate answers
+         * @description Generate an unreviewed feedback draft; no result is persisted.
+         */
+        post: operations["generate_interview_feedback_api_v1_interviews_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interviews/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review and explicitly approve interview feedback
+         * @description Record the candidate's explicit approval in the in-memory flow result.
+         */
+        post: operations["review_interview_feedback_api_v1_interviews_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1715,6 +1775,124 @@ export interface components {
          * @enum {string}
          */
         InterestState: "active" | "withdrawn";
+        /**
+         * InterviewAnswersRequest
+         * @description Answers submitted for the questions prepared for a role.
+         */
+        InterviewAnswersRequest: {
+            /** Role Id */
+            role_id: string;
+            /** Answers */
+            answers?: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * InterviewFeedbackItemRead
+         * @description An attributed claim or an actionable suggestion.
+         */
+        InterviewFeedbackItemRead: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "claim" | "suggestion";
+            /** Text */
+            text: string;
+            /** Skill */
+            skill: string | null;
+            /** Evidence */
+            evidence: string;
+            /** Verified */
+            verified: boolean;
+        };
+        /**
+         * InterviewFeedbackRead
+         * @description Structured feedback; claims are not verified facts.
+         */
+        InterviewFeedbackRead: {
+            /** Claims */
+            claims: components["schemas"]["InterviewFeedbackItemRead"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["InterviewFeedbackItemRead"][];
+            /** Covered Skills */
+            covered_skills: string[];
+            /** Uncovered Skills */
+            uncovered_skills: string[];
+            /** Sources */
+            sources: string[];
+        };
+        /**
+         * InterviewPreparedRead
+         * @description Questions and version metadata returned before answer collection.
+         */
+        InterviewPreparedRead: {
+            /** Role Id */
+            role_id: string;
+            /** Profile Version */
+            profile_version: number;
+            /** Taxonomy Version */
+            taxonomy_version: number;
+            /** Questions */
+            questions: components["schemas"]["InterviewQuestionRead"][];
+        };
+        /**
+         * InterviewQuestionRead
+         * @description A question prepared from a versioned role profile.
+         */
+        InterviewQuestionRead: {
+            /** Question Id */
+            question_id: string;
+            /** Text */
+            text: string;
+            /** Skill */
+            skill: string;
+            /** Source */
+            source: string;
+        };
+        /**
+         * InterviewRequest
+         * @description Candidate input used to prepare or run an interview.
+         */
+        InterviewRequest: {
+            /** Role Id */
+            role_id: string;
+        };
+        /**
+         * InterviewResultRead
+         * @description Feedback and review state returned by the interview flow.
+         */
+        InterviewResultRead: {
+            /** Role Id */
+            role_id: string;
+            /** Profile Version */
+            profile_version: number;
+            /** Taxonomy Version */
+            taxonomy_version: number;
+            /** Questions */
+            questions: components["schemas"]["InterviewQuestionRead"][];
+            feedback: components["schemas"]["InterviewFeedbackRead"];
+            /** Reviewed */
+            reviewed: boolean;
+            /** Result Accepted */
+            result_accepted: boolean;
+            /** Incidents */
+            incidents: string[];
+        };
+        /**
+         * InterviewReviewRequest
+         * @description Explicit human review action by the candidate.
+         */
+        InterviewReviewRequest: {
+            /** Role Id */
+            role_id: string;
+            /** Answers */
+            answers?: {
+                [key: string]: string;
+            };
+            /** Approved */
+            approved: boolean;
+        };
         /**
          * JobState
          * @description Lifecycle of a job: ``pending -> processing -> completed`` (or ``dead``).
@@ -6163,6 +6341,204 @@ export interface operations {
             };
             /** @description Too many requests in the current window. The response carries `Retry-After`. */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    prepare_interview_api_v1_interviews_prepare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewPreparedRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    generate_interview_feedback_api_v1_interviews_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewAnswersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewResultRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The service cannot fulfil the request right now. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    review_interview_feedback_api_v1_interviews_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewResultRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The service cannot fulfil the request right now. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
