@@ -560,20 +560,20 @@ h2 {
 
 .landing-hero__visual {
   position: relative;
-  min-height: 320px;
+  min-height: 380px;
   overflow: hidden;
   background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 2rem;
   box-sizing: border-box;
 }
 .landing-hero__image {
-  width: auto;
+  width: min(100%, 460px);
   height: auto;
   max-width: 100%;
-  max-height: min(100%, 340px);
+  max-height: 420px;
   object-fit: contain;
   object-position: center;
   display: block;
@@ -601,7 +601,8 @@ h2 {
 
 @media (max-width: 860px) {
   .landing-hero { grid-template-columns: 1fr; }
-  .landing-hero__visual { min-height: 240px; max-height: 340px; order: -1; padding: 1rem; }
+  .landing-hero__visual { min-height: 260px; max-height: 360px; order: -1; padding: 1.25rem; }
+  .landing-hero__image { width: min(100%, 320px); max-height: 300px; }
   .landing-hero__overlay { background: linear-gradient(180deg, rgba(15,23,42,0.05) 0%, rgba(15,23,42,0.45) 100%); }
   .steps-grid { grid-template-columns: 1fr; }
 
