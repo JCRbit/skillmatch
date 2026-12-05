@@ -32,8 +32,7 @@ trap cleanup EXIT INT TERM
 
 wait_for_url() {
     local url="$1"
-    local attempt
-    for attempt in $(seq 1 60); do
+    for _ in $(seq 1 60); do
         if curl --fail --silent --show-error "$url" >/dev/null 2>&1; then
             return 0
         fi
