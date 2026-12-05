@@ -53,7 +53,7 @@ FROM base AS development
 
 # 1) Dependencies only: this layer is rebuilt only when pyproject.toml or uv.lock change.
 COPY --chown=app:app pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/afbbbad3-850b-485e-8d09-74bdc20c43bb-dev-deps,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-install-project
 
 # 2) Project sources, installed in editable mode so bind-mounted code is picked up.
@@ -62,7 +62,7 @@ COPY --chown=app:app alembic.ini ./alembic.ini
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app src ./src
 COPY --chown=app:app tests ./tests
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/afbbbad3-850b-485e-8d09-74bdc20c43bb-dev-project,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked
 
 EXPOSE 8000
@@ -79,14 +79,14 @@ FROM base AS builder
 # 1) Locked runtime dependencies only (`--no-dev`): rebuilt only when pyproject.toml or uv.lock
 #    change. `--locked` fails if uv.lock is stale, so the image never resolves new versions.
 COPY --chown=app:app pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/afbbbad3-850b-485e-8d09-74bdc20c43bb-prod-deps,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-dev --no-install-project
 
 # 2) The project itself, installed as a regular (non-editable) package inside the virtualenv, so
 #    the final image does not need the sources, uv or a build toolchain.
 COPY --chown=app:app README.md ./
 COPY --chown=app:app src ./src
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/afbbbad3-850b-485e-8d09-74bdc20c43bb-prod-project,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-dev --no-editable
 
 FROM python:${PYTHON_VERSION}-slim AS production
