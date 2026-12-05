@@ -4,10 +4,11 @@ Deleting a profile or withdrawing a consent queues a *deletion job* in the reque
 This command is what actually works the queue: it claims due jobs, makes every registered
 destination purge and verify, and marks a job completed only when all of them confirm.
 
-Run it as its own long-lived process (``compose.yaml`` defines the ``lifecycle`` service)::
+The API normally runs one pass after a deletion/withdrawal and at startup. This command remains
+available for manual recovery or an explicitly operated continuous processor::
 
-    skillmatch-lifecycle              # loop forever, polling every few seconds
-    skillmatch-lifecycle --once       # one pass, then exit (cron, tests, manual recovery)
+    skillmatch-lifecycle --once       # one pass, then exit (manual recovery)
+    skillmatch-lifecycle              # optional loop, polling every few seconds
 
 Several instances may run at once: the claim is atomic and every step is idempotent. A crashed
 instance loses its lease and its job is claimed again.
