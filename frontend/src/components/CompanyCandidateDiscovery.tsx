@@ -109,9 +109,12 @@ export function CompanyCandidateDiscovery({
         compartidos sin identidad, contacto ni enlaces externos. Sin decisión
         automática.
       </p>
+      <details className="vacancy-chat-details">
+        <summary>Búsqueda avanzada por ID (demo técnico)</summary>
+        <p className="muted">En el flujo real la empresa no debería introducir IDs manualmente. Este acceso queda como herramienta técnica/demo.</p>
       <form className="auth-form" onSubmit={handleSearchSubmit}>
         <label className="field">
-          <span>Buscar candidatos por ID (separados por coma)</span>
+          <span>IDs de candidato (separados por coma)</span>
           <input
             type="text"
             aria-label="ID de candidato"
@@ -125,6 +128,7 @@ export function CompanyCandidateDiscovery({
           </button>
         </div>
       </form>
+      </details>
       {statusMessage && (
         <p role="status" className="info-card">
           {statusMessage}
