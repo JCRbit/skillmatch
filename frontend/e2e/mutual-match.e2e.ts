@@ -133,9 +133,8 @@ test('candidate authorizes contact after mutual interest and company sees it', a
     )
     if (!vacancy) {
       const vacanciesTab = company.page.getByRole('tab', { name: /Vacantes/i })
-      if (await vacanciesTab.isVisible().catch(() => false)) {
-        await vacanciesTab.click()
-      }
+      await expect(vacanciesTab).toBeVisible()
+      await vacanciesTab.click()
       const vacancyResponsePromise = company.page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/jobs`,
@@ -185,44 +184,38 @@ test('candidate authorizes contact after mutual interest and company sees it', a
 
     await company.page.reload()
     const solicitudesTab = company.page.getByRole('tab', { name: /Solicitudes/i })
-    if (await solicitudesTab.isVisible().catch(() => false)) {
-      await solicitudesTab.click()
-    }
+    await expect(solicitudesTab).toBeVisible()
+    await solicitudesTab.click()
     const companyMatch = company.page
       .locator('.interaction-list__item')
       .filter({ hasText: `Solicitud para vacante #${vacancyId}` })
-    if (!match.contact_released) {
-      expect(match.contact).toBeNull()
-      await expect(
-        companyMatch.getByText(
-          /Interés mutuo.*esperando autorización del candidato para compartir sus datos\./,
-        ),
-      ).toBeVisible()
-      await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)
-    }
+    expect(match.contact_released).toBe(false)
+    expect(match.contact).toBeNull()
+    await expect(
+      companyMatch.getByText(
+        /Interés mutuo.*esperando autorización del candidato para compartir sus datos\./,
+      ),
+    ).toBeVisible()
+    await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)
 
     const candidate = await signIn(browser, candidateEmail, /Mi perfil|Crear perfil|Panel del Talento/)
     try {
       const matchesTab = candidate.page.getByRole('tab', { name: /Matches y solicitudes/i })
-      if (await matchesTab.isVisible().catch(() => false)) {
-        await matchesTab.click()
-      }
+      await expect(matchesTab).toBeVisible()
+      await matchesTab.click()
       const candidateMatch = candidate.page
         .locator('.interaction-list__item')
         .filter({ hasText: `Oportunidad #${vacancyId}` })
-      if (!match.contact_released) {
-        await expect(candidateMatch.getByRole('link', { name: companyEmail })).toHaveCount(0)
-        await candidateMatch
-          .getByRole('button', { name: 'Autorizar compartir mi contacto' })
-          .click()
-      }
+      await expect(candidateMatch.getByRole('link', { name: companyEmail })).toHaveCount(0)
+      await candidateMatch
+        .getByRole('button', { name: 'Autorizar compartir mi contacto' })
+        .click()
       await expect(candidateMatch.getByRole('link', { name: companyEmail })).toBeVisible()
 
       await company.page.reload()
       const solicitudesTabAfter = company.page.getByRole('tab', { name: /Solicitudes/i })
-      if (await solicitudesTabAfter.isVisible().catch(() => false)) {
-        await solicitudesTabAfter.click()
-      }
+      await expect(solicitudesTabAfter).toBeVisible()
+      await solicitudesTabAfter.click()
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toBeVisible()
     } finally {
       await candidate.context.close()
