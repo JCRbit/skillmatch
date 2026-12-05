@@ -152,7 +152,7 @@ export function CandidateOpportunitiesBoard({
       </div>
 
       {statusFeedback && (
-        <p role="status" className="info-card">
+        <p role="status" aria-live="polite" className="info-card">
           {statusFeedback}
         </p>
       )}
