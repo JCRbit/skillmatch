@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from datetime import date
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from skillmatch.core.errors import NotFoundError
@@ -17,6 +18,7 @@ from skillmatch.modules.candidates.errors import (
 from skillmatch.modules.candidates.models import (
     CandidateProfile,
     CandidateSkill,
+    ConsentPurpose,
     ContractType,
     SkillLevel,
     WorkMode,
@@ -25,6 +27,7 @@ from skillmatch.modules.candidates.schemas import (
     CandidateProfileCreate,
     CandidateProfileUpdate,
     CandidateProjectCreate,
+    ConsentUpdate,
     PreferencesUpdate,
     SkillCreate,
     SkillUpdate,
@@ -36,6 +39,7 @@ from skillmatch.modules.identity.models import (
     User,
     UserRole,
 )
+from skillmatch.modules.lifecycle import DeletionJob, JobState
 
 
 def run_with_session(
@@ -364,6 +368,64 @@ def test_delete_skill_rejects_missing_or_foreign_skill(
 
         with pytest.raises(NotFoundError):
             await service.delete_skill(999, user.id)
+
+    run_with_session(account_db, scenario)
+
+
+def test_profile_erasure_notifies_processor_only_after_outbox_commit(
+    account_db: async_sessionmaker[AsyncSession],
+) -> None:
+    async def scenario(session: AsyncSession) -> None:
+        user, _, _ = await create_candidate(session)
+        callback_observations: list[bool] = []
+        service = CandidateService(
+            session,
+            on_lifecycle_job_queued=lambda: callback_observations.append(session.in_transaction()),
+        )
+
+        await service.delete_profile(user.id)
+
+        assert callback_observations == [False]
+        jobs = (await session.scalars(select(DeletionJob))).all()
+        assert len(jobs) == 1
+        assert jobs[0].state == JobState.PENDING.value
+
+    run_with_session(account_db, scenario)
+
+
+def test_consent_withdrawal_notifies_once_after_commit_but_grant_does_not(
+    account_db: async_sessionmaker[AsyncSession],
+) -> None:
+    async def scenario(session: AsyncSession) -> None:
+        user, _, _ = await create_candidate(session)
+        callback_observations: list[bool] = []
+        service = CandidateService(
+            session,
+            on_lifecycle_job_queued=lambda: callback_observations.append(session.in_transaction()),
+        )
+
+        await service.set_consent(
+            user.id,
+            ConsentPurpose.DISCOVERY,
+            ConsentUpdate(granted=True),
+        )
+        assert callback_observations == []
+
+        await service.set_consent(
+            user.id,
+            ConsentPurpose.DISCOVERY,
+            ConsentUpdate(granted=False),
+        )
+        await service.set_consent(
+            user.id,
+            ConsentPurpose.DISCOVERY,
+            ConsentUpdate(granted=False),
+        )
+
+        assert callback_observations == [False]
+        jobs = (await session.scalars(select(DeletionJob))).all()
+        assert len(jobs) == 1
+        assert jobs[0].state == JobState.PENDING.value
 
     run_with_session(account_db, scenario)
 

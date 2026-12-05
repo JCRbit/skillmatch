@@ -7,7 +7,7 @@ with the dependencies of :mod:`skillmatch.api.deps`; the scoping here is a secon
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any, Final, NoReturn
 
@@ -179,12 +179,18 @@ def _talent(user_id: int) -> AuditActor:
 class CandidateService:
     """Creates, reads, updates and deletes the candidate's own data."""
 
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        *,
+        on_lifecycle_job_queued: Callable[[], None] | None = None,
+    ) -> None:
         """Wire the service to the database session of the current request."""
         self._session = session
         self._repository = CandidateRepository(session)
         self._audit = AuditRecorder(session)
         self._outbox = LifecycleOutbox(session)
+        self._on_lifecycle_job_queued = on_lifecycle_job_queued
 
     # ------------------------------------------------------------------ profile
     async def create_profile(self, user_id: int, data: CandidateProfileCreate) -> CandidateProfile:
@@ -263,6 +269,7 @@ class CandidateService:
         self._outbox.enqueue(JobKind.PROFILE_ERASURE, candidate_id, PurgeScope.ALL)
         self._audit.record(ProfileDeleted(), actor=_talent(user_id), resource_id=candidate_id)
         await self._session.commit()
+        self._notify_lifecycle_processor()
 
     # ------------------------------------------------- preferences and visibility
     async def replace_preferences(self, user_id: int, data: PreferencesUpdate) -> CandidateProfile:
@@ -712,6 +719,7 @@ class CandidateService:
                 policy_version=policy_version,
             )
             self._repository.add_consent(consent)
+        withdrawal_queued = consent.granted != data.granted and not data.granted
         if consent.granted != data.granted:
             consent.granted = data.granted
             consent.policy_version = policy_version
@@ -729,8 +737,15 @@ class CandidateService:
         if purpose is ConsentPurpose.DISCOVERY:
             profile.discoverable = data.granted
         await self._session.commit()
+        if withdrawal_queued:
+            self._notify_lifecycle_processor()
         await self._session.refresh(consent)
         return consent
+
+    def _notify_lifecycle_processor(self) -> None:
+        """Schedule an outbox pass after the request transaction has committed."""
+        if self._on_lifecycle_job_queued is not None:
+            self._on_lifecycle_job_queued()
 
     def _record_consent_change(
         self,
