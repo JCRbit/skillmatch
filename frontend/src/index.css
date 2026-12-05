@@ -141,9 +141,9 @@ h2 {
 }
 
 .role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .info-card {
@@ -855,30 +855,16 @@ h2 {
 
 
 /* ---- Tabs ---- */
-.tab-nav {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin: 1.5rem 0;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 0.5rem;
-}
-.tab-btn {
-  padding: 0.55rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: #475569;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tab-btn:hover { background: #f1f5f9; color: #0f172a; }
-.tab-btn--active {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
-}
+.tab-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem; }
+.tab-btn { padding: 0.7rem 1.1rem; border: 1px solid #dbe3ee; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.tab-btn:hover { background: #f8fafc; border-color: #93c5fd; color: #1d4ed8; }
+.tab-btn--active { background: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
+
+/* Alias for company panel tabs */
+.match-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem; }
+.match-tab { padding: 0.7rem 1.1rem; border: 1px solid #dbe3ee; border-radius: 999px; background: #ffffff; color: #475569; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.match-tab:hover { background: #f8fafc; border-color: #93c5fd; color: #1d4ed8; }
+.match-tab--active { background: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
 
 details.form-section > summary { cursor: pointer; margin-bottom: 0.75rem; }
 details.form-section:not([open]) > summary { margin-bottom: 0; }

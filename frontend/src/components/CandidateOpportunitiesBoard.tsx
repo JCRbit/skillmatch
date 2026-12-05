@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import {
+  createCandidateInterest,
+  listCandidateInterests,
+  withdrawCandidateInterest,
+} from '../api/interactions'
 import { listVacanciesForCandidate } from '../api/matching'
 import type { VacancyMatchRead } from '../api/matching'
 import type { WorkMode } from '../types/vacancy'
@@ -22,6 +27,9 @@ export function CandidateOpportunitiesBoard({
   const [workModeFilter, setWorkModeFilter] = useState<'all' | WorkMode>('all')
   const [interestedIds, setInterestedIds] = useState<number[]>([])
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null)
+  const [savingInterestId, setSavingInterestId] = useState<number | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [expandedId, setExpandedId] = useState<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -40,10 +48,18 @@ export function CandidateOpportunitiesBoard({
       }
 
       try {
-        const items = await fetcher({ accessToken })
+        const [items, interests] = await Promise.all([
+          fetcher({ accessToken }),
+          listCandidateInterests(accessToken).catch(() => []),
+        ])
         if (!active) return
 
         setMatches(items)
+        setInterestedIds(
+          interests
+            .filter((interest) => interest.state === 'active')
+            .map((interest) => interest.vacancy_id),
+        )
       } catch (err: unknown) {
         if (active) {
           setError(
@@ -62,7 +78,7 @@ export function CandidateOpportunitiesBoard({
     return () => {
       active = false
     }
-  }, [accessToken, fetcher])
+  }, [accessToken, fetcher, reloadKey])
 
   const filteredMatches = useMemo(
     () =>
@@ -74,21 +90,35 @@ export function CandidateOpportunitiesBoard({
     [matches, workModeFilter],
   )
 
-  function toggleInterest(vacancyId: number, vacancyTitle: string) {
+  async function toggleInterest(vacancyId: number, vacancyTitle: string) {
+    if (!accessToken || savingInterestId !== null) return
     const isInterested = interestedIds.includes(vacancyId)
 
-    if (isInterested) {
-      setInterestedIds((previous) =>
-        previous.filter((id) => id !== vacancyId),
-      )
+    setSavingInterestId(vacancyId)
+    setStatusFeedback(null)
+
+    try {
+      if (isInterested) {
+        await withdrawCandidateInterest(accessToken, vacancyId)
+        setInterestedIds((previous) => previous.filter((id) => id !== vacancyId))
+        setStatusFeedback(`Has retirado tu interés en ${vacancyTitle}.`)
+      } else {
+        await createCandidateInterest(accessToken, vacancyId)
+        setInterestedIds((previous) =>
+          previous.includes(vacancyId) ? previous : [...previous, vacancyId],
+        )
+        setStatusFeedback(
+          `Has expresado interés en ${vacancyTitle}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.`,
+        )
+      }
+    } catch (err: unknown) {
       setStatusFeedback(
-        `Has retirado tu marca de interés local en ${vacancyTitle}.`,
+        err instanceof Error
+          ? err.message
+          : 'No se pudo actualizar tu interés. Inténtalo de nuevo.',
       )
-    } else {
-      setInterestedIds((previous) => [...previous, vacancyId])
-      setStatusFeedback(
-        `Has marcado interés local en ${vacancyTitle}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.`,
-      )
+    } finally {
+      setSavingInterestId(null)
     }
   }
 
@@ -132,6 +162,13 @@ export function CandidateOpportunitiesBoard({
       {!loading && error && (
         <div role="alert" className="form-error">
           <p>{error}</p>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Reintentar
+          </button>
         </div>
       )}
 
@@ -143,73 +180,128 @@ export function CandidateOpportunitiesBoard({
         </div>
       )}
 
-      {!loading && !error && filteredMatches.length > 0 && (
-        <div className="role-grid">
+      {!loading && !error && filteredMatches.length > 0 && !expandedId && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {filteredMatches.map(({ vacancy, match }) => {
             const vacancyId = vacancy.vacancy_id
             const isInterested = interestedIds.includes(vacancyId)
+            const coverage = match.fit_card?.evidence_coverage
 
             return (
-              <article key={vacancyId} className="info-card">
-                <p className="eyebrow">
-                  {vacancy.seniority} · {vacancy.work_mode} ·{' '}
-                  {vacancy.contract_type}
-                </p>
-
-                <h3>{vacancy.title}</h3>
-                <p className="muted">{vacancy.description}</p>
-
-                {vacancy.location && (
-                  <p className="muted">
-                    <strong>Ubicación:</strong> {vacancy.location}
-                  </p>
-                )}
-
-                <p className="muted">
-                  <strong>Requisitos esenciales:</strong>{' '}
-                  {vacancy.essential_skills.length > 0
-                    ? vacancy.essential_skills.join(', ')
-                    : 'No especificados'}
-                </p>
-
-                {vacancy.desirable_skills.length > 0 && (
-                  <p className="muted">
-                    <strong>Deseables:</strong>{' '}
-                    {vacancy.desirable_skills.join(', ')}
-                  </p>
-                )}
-
-                <RequirementFitCard
-                  fitCard={match.fit_card}
-                  matchRun={match}
-                />
-
-                <details className="vacancy-chat-details">
-                  <summary>Preguntar sobre esta vacante</summary>
-                  <VacancyRagChat
-                    vacancyId={vacancyId}
-                    accessToken={accessToken}
-                  />
-                </details>
-
-                <div className="hero-actions">
-                  <button
-                    type="button"
-                    className={
-                      isInterested ? 'btn btn--ghost' : 'btn btn--primary'
-                    }
-                    aria-pressed={isInterested}
-                    onClick={() => toggleInterest(vacancyId, vacancy.title)}
-                  >
-                    {isInterested ? 'Retirar interés' : 'Expresar interés'}
-                  </button>
+              <article
+                key={vacancyId}
+                className="info-card"
+                style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p className="eyebrow">
+                      {vacancy.seniority} · {vacancy.work_mode} · {vacancy.contract_type}
+                    </p>
+                    <h3 style={{ marginBottom: '0.25rem' }}>{vacancy.title}</h3>
+                    <p className="muted" style={{ margin: 0 }}>
+                      {vacancy.location ? `${vacancy.location} · ` : ''}
+                      {coverage
+                        ? `Evidencia: ${coverage.numerator}/${coverage.denominator} requisitos con evidencia`
+                        : 'Encaje disponible'}
+                    </p>
+                  </div>
+                  <div className="hero-actions" style={{ margin: 0 }}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => setExpandedId(vacancyId)}
+                    >
+                      Ver detalle
+                    </button>
+                    <button
+                      type="button"
+                      className={isInterested ? 'btn btn--ghost' : 'btn btn--primary'}
+                      aria-pressed={isInterested}
+                      disabled={savingInterestId === vacancyId}
+                      onClick={() => void toggleInterest(vacancyId, vacancy.title)}
+                    >
+                      {savingInterestId === vacancyId
+                        ? 'Guardando...'
+                        : isInterested
+                          ? 'Retirar interés'
+                          : 'Expresar interés'}
+                    </button>
+                  </div>
                 </div>
               </article>
             )
           })}
         </div>
       )}
+
+      {!loading && !error && expandedId !== null && (() => {
+        const selected = filteredMatches.find(({ vacancy }) => vacancy.vacancy_id === expandedId)
+        if (!selected) {
+          return (
+            <div className="info-card">
+              <p className="muted">La oferta seleccionada ya no está disponible.</p>
+              <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>← Volver a ofertas</button>
+            </div>
+          )
+        }
+        const { vacancy, match } = selected
+        const vacancyId = vacancy.vacancy_id
+        const isInterested = interestedIds.includes(vacancyId)
+        return (
+          <div className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+            <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
+              <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>
+                ← Volver a ofertas
+              </button>
+            </div>
+
+            <p className="eyebrow">
+              {vacancy.seniority} · {vacancy.work_mode} · {vacancy.contract_type}
+            </p>
+            <h3>{vacancy.title}</h3>
+            <p className="muted">{vacancy.description}</p>
+
+            {vacancy.location && (
+              <p className="muted"><strong>Ubicación:</strong> {vacancy.location}</p>
+            )}
+
+            <p className="muted">
+              <strong>Requisitos esenciales:</strong>{' '}
+              {vacancy.essential_skills.length > 0 ? vacancy.essential_skills.join(', ') : 'No especificados'}
+            </p>
+
+            {vacancy.desirable_skills.length > 0 && (
+              <p className="muted">
+                <strong>Deseables:</strong> {vacancy.desirable_skills.join(', ')}
+              </p>
+            )}
+
+            <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
+
+            <details className="vacancy-chat-details">
+              <summary>Preguntar sobre esta vacante</summary>
+              <VacancyRagChat vacancyId={vacancyId} accessToken={accessToken} />
+            </details>
+
+            <div className="hero-actions">
+              <button
+                type="button"
+                className={isInterested ? 'btn btn--ghost' : 'btn btn--primary'}
+                aria-pressed={isInterested}
+                disabled={savingInterestId === vacancyId}
+                onClick={() => void toggleInterest(vacancyId, vacancy.title)}
+              >
+                {savingInterestId === vacancyId
+                  ? 'Guardando...'
+                  : isInterested
+                    ? 'Retirar interés'
+                    : 'Expresar interés'}
+              </button>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
-
 }

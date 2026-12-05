@@ -61,6 +61,9 @@ vi.mock('../api/candidates', async (importOriginal) => {
 vi.mock('../api/interactions', () => ({
   listCandidateMatches: vi.fn(),
   releaseMatchContact: vi.fn(),
+  listCandidateInterests: vi.fn().mockResolvedValue([]),
+  createCandidateInterest: vi.fn(),
+  withdrawCandidateInterest: vi.fn(),
 }))
 
 vi.mock('../api/candidateMatching', () => ({
