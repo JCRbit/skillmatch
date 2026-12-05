@@ -22,6 +22,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Propuesta (`PROPOSED`): FastAPI + React + PostgreSQL + Qdrant + Docker Compose; módulos; flujo de matching (6 pasos); RAG; rendimiento (<300 ms); límites (monolito modular, datos sintéticos, blind hiring, sin datos reales sin base).
 - [DEPLOYMENT.md](DEPLOYMENT.md) — 3 niveles: local reproducible (`docker-compose`); CI/GitHub Actions (build + tests + scan); despliegue funcional (tag inmutable, rollback, health checks, registro de versión, sin datos reales ni secretos).
+- [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) — Prueba de instalación limpia, seed idempotente y pasos/límites del preview en Render.
 - [TECH_STACK.md](TECH_STACK.md) — Stack técnica propuesta y dependencias.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
@@ -44,6 +45,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md](decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md) — Interés mutuo: dos filas por par, match explícito y contacto liberado como hecho registrado.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
 - [decisions/ADR-0009-demo-deployment.md](decisions/ADR-0009-demo-deployment.md) — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA y rollback (propuesto).
+- [decisions/ADR-0010-render-demo-preview.md](decisions/ADR-0010-render-demo-preview.md) — Blueprint Render opcional para el preview de demo, migraciones y límites del plan gratuito.
 
 ## 4. Evaluación y gobernanza de IA
 
@@ -100,7 +102,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - **Alcance P-07**: despliegue de demostración con Docker Compose y Caddy, scripts de despliegue, comprobaciones de salud, smoke tests y rollback.
 - **Validación backend anterior a S-03/S-08**: 837 tests superados, cobertura total de ramas del 88,11 %, Ruff y mypy sin errores. Estos resultados corresponden al árbol que ya integraba B-08, pero preceden a la incorporación de S-03/S-08; no deben interpretarse como validación final del merge actual.
 - **Validación P-07 anterior a la integración más reciente**: `scripts/test_deploy.sh` superó 102/102 comprobaciones; también pasaron las comprobaciones de sintaxis Bash, ShellCheck, YAML y smoke tests de imágenes.
-- **Integración Docker Compose**: la prueba local con servicios se superó antes de incorporar B-08. Debe repetirse sobre el árbol combinado actual, incluido el servicio `lifecycle`.
+- **Integración Docker Compose**: la prueba local con servicios se superó antes de incorporar B-08. La instalación limpia automatizada repite migraciones, seed idempotente y comprobaciones de API/web en CI; la API ejecuta el outbox sin servicio `lifecycle` separado.
 - **Pendiente de validar tras esta integración**: pruebas específicas de S-03/S-08, validación completa de configuración y servicios Compose, y comprobaciones finales de documentación y estado Git.
 - **CI y publicación de imágenes**: no se consideran verificadas por la mera existencia de workflows; la ejecución de GitHub Actions y la publicación en el registry siguen pendientes.
 - **Límites del despliegue**: no se ha validado un host real, TLS público ni un despliegue de producción. La integración local no equivale a producción validada.
