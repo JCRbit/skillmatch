@@ -111,6 +111,7 @@ WORKDIR /app
 # command (`alembic upgrade head`) before the new version starts serving traffic.
 COPY --chown=root:root alembic.ini ./
 COPY --chown=root:root alembic ./alembic
+COPY --chown=root:root start_render.sh ./start_render.sh
 
 # Build metadata comes last so that a new commit does not invalidate the layers above.
 ARG GIT_SHA=unknown
