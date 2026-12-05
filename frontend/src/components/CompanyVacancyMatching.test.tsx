@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createCompanyInterest } from '../api/interactions'
 import { listCandidatesForVacancy } from '../api/matching'
 import type { CandidateMatchRead } from '../api/matching'
 import { listCompanyVacancies } from '../api/vacancies'
 import type { CompanyVacancyRead } from '../api/vacancies'
 import { CompanyVacancyMatching } from './CompanyVacancyMatching'
+
+vi.mock('../api/interactions', () => ({
+  createCompanyInterest: vi.fn(),
+}))
 
 vi.mock('../api/matching', () => ({
   listCandidatesForVacancy: vi.fn(),
@@ -233,5 +238,54 @@ describe('CompanyVacancyMatching', () => {
 
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByText('Error al cargar candidatos')).toBeDefined()
+  })
+  it('expresses company interest through the API and confirms it in the current session', async () => {
+    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
+    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
+    vi.mocked(createCompanyInterest).mockResolvedValue({
+      interest: {
+        vacancy_id: 101,
+        state: 'active',
+        created_at: '2026-12-05T10:00:00Z',
+        updated_at: '2026-12-05T10:00:00Z',
+      },
+      match: null,
+    })
+
+    const onInterestChange = vi.fn()
+
+    render(
+      <CompanyVacancyMatching
+        accessToken="token-1"
+        onInterestChange={onInterestChange}
+      />,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Expresar interés' }))
+
+    await waitFor(() => {
+      expect(createCompanyInterest).toHaveBeenCalledWith('token-1', 101, 12)
+    })
+
+    expect(await screen.findByRole('button', { name: 'Interés expresado' })).toBeDefined()
+    expect(onInterestChange).toHaveBeenCalledTimes(1)
+    expect(createCompanyInterest).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the interest action available and displays an error when the API call fails', async () => {
+    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
+    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
+    vi.mocked(createCompanyInterest).mockRejectedValue(
+      new Error('No se pudo guardar el interés'),
+    )
+
+    render(<CompanyVacancyMatching accessToken="token-1" />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Expresar interés' }))
+
+    expect(await screen.findByRole('alert')).toBeDefined()
+    expect(screen.getByText('No se pudo guardar el interés')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Expresar interés' })).toBeDefined()
+    expect(createCompanyInterest).toHaveBeenCalledTimes(1)
   })
 })

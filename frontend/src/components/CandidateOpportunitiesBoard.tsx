@@ -26,6 +26,8 @@ export function CandidateOpportunitiesBoard({
   const [error, setError] = useState<string | null>(null)
   const [workModeFilter, setWorkModeFilter] = useState<'all' | WorkMode>('all')
   const [interestedIds, setInterestedIds] = useState<number[]>([])
+  const [interestsError, setInterestsError] = useState<string | null>(null)
+  const [interestsLoaded, setInterestsLoaded] = useState(false)
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null)
   const [savingInterestId, setSavingInterestId] = useState<number | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -40,6 +42,8 @@ export function CandidateOpportunitiesBoard({
 
       setLoading(true)
       setError(null)
+      setInterestsLoaded(false)
+      setInterestsError(null)
 
       if (!accessToken) {
         setError('Necesitas iniciar sesión para consultar tus vacantes.')
@@ -48,18 +52,37 @@ export function CandidateOpportunitiesBoard({
       }
 
       try {
-        const [items, interests] = await Promise.all([
+        const [itemsResult, interestsResult] = await Promise.allSettled([
           fetcher({ accessToken }),
-          listCandidateInterests(accessToken).catch(() => []),
+          listCandidateInterests(accessToken),
         ])
         if (!active) return
 
-        setMatches(items)
-        setInterestedIds(
-          interests
-            .filter((interest) => interest.state === 'active')
-            .map((interest) => interest.vacancy_id),
-        )
+        if (itemsResult.status === 'fulfilled') {
+          setMatches(itemsResult.value)
+        } else {
+          setError(
+            itemsResult.reason instanceof Error
+              ? itemsResult.reason.message
+              : 'No se pudieron cargar las oportunidades',
+          )
+        }
+
+        if (interestsResult.status === 'fulfilled') {
+          setInterestedIds(
+            interestsResult.value
+              .filter((interest) => interest.state === 'active')
+              .map((interest) => interest.vacancy_id),
+          )
+          setInterestsLoaded(true)
+          setInterestsError(null)
+        } else {
+          setInterestsError(
+            interestsResult.reason instanceof Error
+              ? interestsResult.reason.message
+              : 'No se pudo consultar el estado de tus intereses. Inténtalo de nuevo.',
+          )
+        }
       } catch (err: unknown) {
         if (active) {
           setError(
@@ -91,7 +114,7 @@ export function CandidateOpportunitiesBoard({
   )
 
   async function toggleInterest(vacancyId: number, vacancyTitle: string) {
-    if (!accessToken || savingInterestId !== null) return
+    if (!accessToken || !interestsLoaded || savingInterestId !== null || interestsError !== null) return
     const isInterested = interestedIds.includes(vacancyId)
 
     setSavingInterestId(vacancyId)
@@ -157,6 +180,21 @@ export function CandidateOpportunitiesBoard({
         </p>
       )}
 
+      {interestsError && (
+        <div role="alert" className="form-error">
+          <p>
+            No se ha podido verificar el estado de tus intereses: {interestsError}
+          </p>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+
       {loading && <p className="muted">Cargando oportunidades...</p>}
 
       {!loading && error && (
@@ -218,7 +256,7 @@ export function CandidateOpportunitiesBoard({
                       type="button"
                       className={isInterested ? 'btn btn--ghost' : 'btn btn--primary'}
                       aria-pressed={isInterested}
-                      disabled={savingInterestId === vacancyId}
+                      disabled={!interestsLoaded || savingInterestId !== null}
                       onClick={() => void toggleInterest(vacancyId, vacancy.title)}
                     >
                       {savingInterestId === vacancyId
@@ -289,7 +327,7 @@ export function CandidateOpportunitiesBoard({
                 type="button"
                 className={isInterested ? 'btn btn--ghost' : 'btn btn--primary'}
                 aria-pressed={isInterested}
-                disabled={savingInterestId === vacancyId}
+                disabled={!interestsLoaded || savingInterestId !== null}
                 onClick={() => void toggleInterest(vacancyId, vacancy.title)}
               >
                 {savingInterestId === vacancyId

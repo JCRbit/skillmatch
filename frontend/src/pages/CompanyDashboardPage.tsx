@@ -11,7 +11,6 @@ import {
   type MatchRecord,
 } from '../api/interactions'
 import { createCompanyVacancy } from '../api/vacancies'
-import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { CompanyVacancyMatching } from '../components/CompanyVacancyMatching'
 import { VacancyForm } from '../components/VacancyForm'
 import { useAuth } from '../context/useAuth'
@@ -35,7 +34,6 @@ export function CompanyDashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
   const [vacancyNotice, setVacancyNotice] = useState<string | null>(null)
-  const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const [interests, setInterests] = useState<InterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(false)
@@ -137,10 +135,6 @@ export function CompanyDashboardPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  function handleWithdrawInterest(candidateId: number) {
-    setInterestedCandidateIds((prev) => prev.filter((id) => id !== candidateId))
   }
 
   function openTab(tab: CompanyTab) {
@@ -273,6 +267,7 @@ export function CompanyDashboardPage() {
               <CompanyVacancyMatching
                 accessToken={accessToken}
                 refreshKey={createdVacancies.length}
+                onInterestChange={() => setRequestsRefreshKey((k) => k + 1)}
               />
 
             </>
@@ -321,11 +316,6 @@ export function CompanyDashboardPage() {
               ))}
             </ul>
           )}
-
-          <CompanyMatchStatusPanel
-            interestedCandidateIds={interestedCandidateIds}
-            onWithdraw={handleWithdrawInterest}
-          />
         </section>
       )}
     </section>

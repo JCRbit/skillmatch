@@ -210,4 +210,32 @@ describe('CandidateOpportunitiesBoard', () => {
     expect(await screen.findByText('Backend Python Junior')).toBeDefined()
     expect(fetcher).toHaveBeenCalledTimes(2)
   })
+
+  it('keeps vacancies visible when interest loading fails and recovers on retry', async () => {
+    const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
+    const { listCandidateInterests } = await import('../api/interactions')
+
+    vi.mocked(listCandidateInterests)
+      .mockRejectedValueOnce(new Error('Error al consultar intereses'))
+      .mockResolvedValueOnce([])
+
+    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+
+    expect(await screen.findByText('Backend Python Junior')).toBeDefined()
+    expect(await screen.findByText(/Error al consultar intereses/)).toBeDefined()
+
+    const interestButton = screen.getByRole('button', { name: /Expresar interés/i })
+    expect(interestButton.getAttribute('disabled')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(interestButton.getAttribute('disabled')).toBeNull()
+    })
+
+    expect(screen.getByText('Backend Python Junior')).toBeDefined()
+    expect(listCandidateInterests).toHaveBeenCalledTimes(2)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
 })

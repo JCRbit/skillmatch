@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createCompanyInterest } from '../api/interactions'
 import { listCandidatesForVacancy } from '../api/matching'
 import type { CandidateMatchRead } from '../api/matching'
 import { listCompanyVacancies } from '../api/vacancies'
@@ -8,11 +9,13 @@ import { RequirementFitCard } from './RequirementFitCard'
 interface CompanyVacancyMatchingProps {
   accessToken?: string | null
   refreshKey?: number
+  onInterestChange?: () => void
 }
 
 export function CompanyVacancyMatching({
   accessToken,
   refreshKey = 0,
+  onInterestChange,
 }: CompanyVacancyMatchingProps) {
   const [vacancies, setVacancies] = useState<CompanyVacancyRead[]>([])
   const [selectedVacancyId, setSelectedVacancyId] = useState<number | null>(null)
@@ -21,6 +24,9 @@ export function CompanyVacancyMatching({
   const [loadingCandidates, setLoadingCandidates] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null)
+  const [interestStates, setInterestStates] = useState<Record<number, 'active'>>({})
+  const [pendingCandidateId, setPendingCandidateId] = useState<number | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -108,6 +114,38 @@ export function CompanyVacancyMatching({
     }
   }, [selectedVacancyId, accessToken])
 
+  async function handleInterest(candidateId: number) {
+    if (
+      !accessToken ||
+      selectedVacancyId === null ||
+      pendingCandidateId !== null ||
+      interestStates[candidateId] === 'active'
+    ) {
+      return
+    }
+
+    setPendingCandidateId(candidateId)
+    setActionError(null)
+
+    try {
+      await createCompanyInterest(accessToken, selectedVacancyId, candidateId)
+
+      setInterestStates((previous) => ({
+        ...previous,
+        [candidateId]: 'active',
+      }))
+      onInterestChange?.()
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo expresar el interés. Inténtalo de nuevo.',
+      )
+    } finally {
+      setPendingCandidateId(null)
+    }
+  }
+
   const openVacancies = vacancies.filter((vacancy) => vacancy.status === 'open')
 
   return (
@@ -141,12 +179,15 @@ export function CompanyVacancyMatching({
             <span>Seleccionar vacante</span>
             <select
               aria-label="Seleccionar vacante para consultar encajes"
+              disabled={pendingCandidateId !== null}
               value={selectedVacancyId ?? ''}
               onChange={(event) => {
                 setSelectedVacancyId(
                   event.target.value ? Number(event.target.value) : null,
                 )
                 setSelectedCandidateId(null)
+                setInterestStates({})
+                setActionError(null)
               }}
             >
               <option value="">Selecciona una vacante abierta</option>
@@ -164,6 +205,12 @@ export function CompanyVacancyMatching({
             </p>
           )}
         </>
+      )}
+
+      {actionError && (
+        <div role="alert" className="form-error">
+          <p>{actionError}</p>
+        </div>
       )}
 
       {loadingCandidates && <p role="status">Calculando y recuperando fichas de encaje...</p>}
@@ -197,6 +244,18 @@ export function CompanyVacancyMatching({
                     <button type="button" className="btn btn--secondary" onClick={() => setSelectedCandidateId(candidate_id)}>
                       Ver detalle
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      disabled={pendingCandidateId !== null || interestStates[candidate_id] === 'active'}
+                      onClick={() => void handleInterest(candidate_id)}
+                    >
+                      {pendingCandidateId === candidate_id
+                        ? 'Guardando...'
+                        : interestStates[candidate_id] === 'active'
+                          ? 'Interés expresado'
+                          : 'Expresar interés'}
+                    </button>
                   </div>
                 </div>
               </article>
@@ -214,6 +273,18 @@ export function CompanyVacancyMatching({
             <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
               <button type="button" className="btn btn--ghost" onClick={() => setSelectedCandidateId(null)}>
                 ← Volver a candidatos
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                disabled={pendingCandidateId !== null || interestStates[candidate_id] === 'active'}
+                onClick={() => void handleInterest(candidate_id)}
+              >
+                {pendingCandidateId === candidate_id
+                  ? 'Guardando...'
+                  : interestStates[candidate_id] === 'active'
+                    ? 'Interés expresado'
+                    : 'Expresar interés'}
               </button>
             </div>
             <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>

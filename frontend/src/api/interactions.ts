@@ -23,6 +23,21 @@ export function listCompanyInterests(accessToken: string): Promise<InterestRecor
   return apiRequest<InterestRecord[]>('/companies/me/interests', { method: 'GET', accessToken })
 }
 
+export type InterestResponse = components['schemas']['InterestResponse']
+
+export function createCompanyInterest(
+  accessToken: string,
+  vacancyId: number,
+  candidateId: number,
+): Promise<InterestResponse> {
+  return apiRequest<InterestResponse>('/companies/me/interests', {
+    method: 'POST',
+    accessToken,
+    body: { vacancy_id: vacancyId, candidate_id: candidateId },
+  })
+}
+
+
 export function listCandidateInterests(accessToken: string): Promise<InterestRecord[]> {
   return apiRequest<InterestRecord[]>('/candidates/me/interests', { method: 'GET', accessToken })
 }
