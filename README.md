@@ -189,7 +189,8 @@ cp .env.example .env
 
 ### 2) Levantar stack
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec api alembic upgrade head
 ```
 
 | Servicio | URL |
@@ -211,12 +212,18 @@ uv run mypy
 uv run pytest -q
 ```
 
-### 4) Seed sintético (opcional)
+### 3) Seed sintético (opcional)
 ```bash
-cd backend
-uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1 --dry-run
-uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1 --dry-run
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1
 ```
+
+### 4) Comprobar la instalación desde cero
+
+Desde una máquina limpia, ejecuta `bash scripts/verify_clean_install.sh`. El script utiliza un
+proyecto Compose aislado, aplica las migraciones, carga el dataset sintético dos veces, verifica
+que la segunda carga no cree filas y comprueba la API y el frontend. Al terminar elimina solo los
+contenedores y el volumen de ese proyecto temporal.
 
 ---
 
@@ -239,6 +246,7 @@ uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 | Arquitectura / decisiones | `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md`, `docs/decisions/` |
 | Datos / seguridad / IA | `docs/DATA_MODEL.md`, `docs/SECURITY_PRIVACY.md`, `docs/AI_GOVERNANCE.md` |
 | Local dev / CI / deploy | `docs/LOCAL_DEVELOPMENT.md`, `docs/CI.md`, `docs/DEPLOYMENT.md` |
+| Guion de demo / Render | `docs/DEMO_RUNBOOK.md`, `render.yaml` |
 | Calidad / DoD | `docs/QUALITY_GATES.md`, `docs/DEFINITION_OF_DONE.md` |
 | Roadmap / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
 

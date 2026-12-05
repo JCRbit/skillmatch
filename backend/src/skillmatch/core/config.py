@@ -9,7 +9,7 @@ from enum import StrEnum
 from functools import lru_cache
 from typing import Final, Self
 
-from pydantic import AliasChoices, Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AUTH_SECRET_MIN_LENGTH: Final = 32
@@ -70,6 +70,16 @@ class Settings(BaseSettings):
             "DATABASE_URL",
         ),
     )
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_postgres_url(cls, value: str) -> str:
+        """Use asyncpg when a platform supplies a driver-neutral PostgreSQL URL."""
+        if value.startswith("postgres://"):
+            return f"postgresql+asyncpg://{value.removeprefix('postgres://')}"
+        if value.startswith("postgresql://"):
+            return f"postgresql+asyncpg://{value.removeprefix('postgresql://')}"
+        return value
 
     # --- Authentication boundary -------------------------------------------------------
     # The API never trusts a client-supplied identifier: callers present a bearer token that

@@ -31,14 +31,15 @@ These commands match `compose.yaml`, `backend/` and `frontend/`.
 ```bash
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 # edit .env: replace the local-only passwords (URL-safe characters only)
-docker compose up --build
+docker compose up --build -d
+docker compose exec api alembic upgrade head
 ```
 
 First start builds the API image and initialises the database; later starts take seconds.
 
 | Service | URL / port | Notes |
 |---|---|---|
-| API | <http://localhost:8000> | `GET /health`, interactive docs at `/docs` |
+| API | <http://localhost:8000> | `GET /health`, `GET /ready`, interactive docs at `/docs` |
 | Database | `localhost:5432` | PostgreSQL 16, data in the `postgres_data` volume |
 | Web | <http://localhost:5173> | Vite dev server with hot reload (`frontend/`) |
 
@@ -75,6 +76,26 @@ Source code under `backend/src`, `backend/tests` and `frontend/` is bind-mounted
 reload the API and the Vite dev server automatically. Changing `backend/pyproject.toml` or
 `backend/uv.lock` requires a rebuild (`docker compose up --build`); changing `frontend/package.json`
 or `frontend/package-lock.json` requires `docker compose restart web`.
+
+### Load synthetic demo data
+
+The dataset is mounted read-only at `/app/data`; the CLI only writes to PostgreSQL.
+
+```bash
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1 --dry-run
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1
+```
+
+The second applied run must report zero newly created rows. Today the loader persists synthetic
+candidate accounts, profiles and skills; it validates companies, vacancies and projects but reports
+them as pending because the loader has not yet been extended to persist those entities. Seeded
+candidate accounts have no password and cannot sign in. Use the normal registration flow to create
+accounts for a live walkthrough. Never use real candidate data in this demo.
+
+For a disposable, isolated clean-install check, run `bash scripts/verify_clean_install.sh` from the
+repository root. It uses a unique Compose project and removes only that project's containers and
+volume on exit; it does not touch the normal `skillmatch` database volume.
 
 ### Build and test the production image
 

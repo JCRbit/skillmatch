@@ -19,6 +19,7 @@ from skillmatch.core.config import Settings, get_settings
 from skillmatch.core.errors import register_exception_handlers
 from skillmatch.core.logging import configure_logging
 from skillmatch.core.rate_limit import RateLimiter
+from skillmatch.lifecycle_runtime import process_pending_deletions
 
 
 @asynccontextmanager
@@ -28,6 +29,10 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     Database engines, HTTP clients and similar resources are opened before ``yield`` and closed
     after it by the tasks that introduce them.
     """
+    # Test apps use isolated in-memory databases; production/local apps recover committed outbox
+    # jobs before accepting requests. The processor logs failures and leaves jobs retryable.
+    if _app.state.run_lifecycle_on_startup:
+        await process_pending_deletions()
     yield
 
 
@@ -35,18 +40,26 @@ def create_app(
     settings: Settings | None = None,
     *,
     rate_limiter: RateLimiter | None = None,
+    run_lifecycle_on_startup: bool | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application.
 
     Args:
         settings: Configuration to use. Defaults to the settings read from the environment.
         rate_limiter: Optional limiter instance. Defaults to the process-wide limiter.
+        run_lifecycle_on_startup: Run one durable outbox pass before serving requests. Defaults to
+            enabled outside the test environment.
 
     Returns:
         A ready-to-serve application.
     """
     resolved = settings or get_settings()
     docs_enabled = resolved.docs_enabled
+    process_lifecycle_at_startup = (
+        resolved.environment.value != "test"
+        if run_lifecycle_on_startup is None
+        else run_lifecycle_on_startup
+    )
 
     # Logs are JSON from the first line, so start-up problems are machine-readable too.
     configure_logging(resolved.log_level)
@@ -59,6 +72,7 @@ def create_app(
         openapi_url="/openapi.json" if docs_enabled else None,
         lifespan=_lifespan,
     )
+    app.state.run_lifecycle_on_startup = process_lifecycle_at_startup
     # Make every `SettingsDep` resolve to the configuration this app was built with.
     app.dependency_overrides[get_settings] = lambda: resolved
 

@@ -1,6 +1,6 @@
 # Estrategia de despliegue — SkillMatch (3 niveles)
-Estado: `PROPOSED` (Nivel 1 pendiente); Nivel 2 implementado en `[P-06]` y Nivel 3 implementado en `[P-07]` a falta de elegir el alojamiento y de la primera ejecución real en el host. No publicar sin autorización y verificación de ausencia de secretos.
-Fecha: 27/10/2026
+Estado: Compose local y CI implementados; Nivel 3 de host Docker preparado en `[P-07]`; preview en Render definido en `[P-08]`. No se ha ejecutado un despliegue real en Render ni en el host.
+Fecha: 05/12/2026
 
 ## Nivel 1 — Entorno local reproducible
 - `docker-compose.yml` con servicios: app (FastAPI + React build servido estáticamente o vía proxy), PostgreSQL, Qdrant, Redis (opcional), worker (cuando se requiera).
@@ -28,6 +28,10 @@ Fecha: 27/10/2026
 - Incluye `alembic.ini` y `alembic/` para ejecutar las migraciones desde la misma imagen: `docker run --rm --env-file <env> <imagen> alembic upgrade head` (el servicio `migrate` de `deploy/compose.demo.yaml` lo hace en cada despliegue, antes de arrancar la API).
 
 ## Nivel 3 — Publicación y despliegue funcional (`[P-07]`, issue #82)
+
+El Blueprint opcional de Render para el preview de demo está en [`render.yaml`](../render.yaml),
+con instrucciones y límites en [`DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md). El despliegue inicial y la
+operación real del workspace siguen pendientes.
 
 Decisión de diseño: [ADR-0009](decisions/ADR-0009-demo-deployment.md). Archivos: `deploy/` (compose, plantilla de entorno y `deploy.sh`), `frontend/Dockerfile` y `frontend/Caddyfile` (imagen web), `scripts/smoke_test_deployment.sh`, `scripts/smoke_test_web_image.sh` y `scripts/test_deploy.sh`.
 
@@ -90,7 +94,10 @@ deploy/deploy.sh rollback --restore-db    # sí lo cambió; se restaura la copia
 
 ### Datos sintéticos
 
-El conjunto de `data/synthetic/v1/` (`DATA_SPEC.md`) es la única fuente de datos de la demo: sin datos reales ni personales. **La carga la hace la tarea `[S-05]`/`[P-08]` (seed idempotente), no `[P-07]`**: `deploy.sh seed` ejecuta `SKILLMATCH_SEED_COMMAND` (por defecto `python -m skillmatch.seed`) **dentro de la imagen desplegada**, con el conjunto montado en solo lectura, y si la imagen aún no trae ese módulo lo dice y sale con estado 3. Hasta entonces la demo arranca, se puede registrar y entrar, pero sin datos precargados. Las cuentas sintéticas de la demo se crean con una contraseña generada para esa demo; nunca se comitea.
+El conjunto de `data/synthetic/v1/` es sintético. El loader actual persiste candidatos, perfiles y
+skills, y valida pero aún no persiste empresas, vacantes ni proyectos. Sus cuentas no tienen
+contraseña y no pueden iniciar sesión. Render no ejecuta este seed automáticamente; el runbook
+describe los comandos locales y limita la preview en Render a registros de prueba.
 
 ### Comprobaciones
 
@@ -108,7 +115,7 @@ Antes de integrar B-08, S-03 y S-08 se levantó un stack desechable con las imá
 
 En esa misma ejecución, `scripts/smoke_test_deployment.sh` pasó las comprobaciones HTTP de SPA, `/health`, `/ready`, `/version`, SHA de ambas imágenes, documentación desactivada, cabeceras de seguridad, autenticación, CORS y bundle. La prueba de login sintético se omitió porque no se configuraron credenciales de prueba. Después se eliminaron los contenedores, volúmenes y red del proyecto desechable.
 
-Esta evidencia corresponde al estado anterior a la integración de B-08, S-03 y S-08. **No valida el estado integrado actual**: la cadena de migraciones llega ahora a `e5f6a7b8c9d0` y Compose incorpora el servicio `lifecycle`. La repetición de la integración local y de las pruebas de humo con ese estado queda pendiente.
+Esta evidencia corresponde al estado anterior a la integración de B-08, S-03 y S-08. **No valida el estado integrado actual**: la cadena de migraciones llega ahora a `e5f6a7b8c9d0`; la prueba de instalación limpia de CI debe ejecutarse sobre el árbol integrado actual.
 
 La prueba anterior tampoco equivale a un despliegue en un host real: no valida el proveedor de alojamiento, el DNS, los certificados TLS, la publicación en Docker Hub ni el procedimiento completo de `deploy.sh` contra infraestructura real.
 

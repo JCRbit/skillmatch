@@ -9,7 +9,7 @@ Este documento describe lo que el código **hace hoy**, no lo que se pretende. L
 - Cada acción sensible escribe un **evento de auditoría** persistente, en la **misma transacción** que la operación.
 - Los eventos no contienen identidades ni texto del cliente: solo **seudónimos** y valores de **vocabularios cerrados**.
 - El borrado de un perfil y la retirada de un consentimiento actúan **de inmediato** sobre las tablas de la aplicación y encolan un **trabajo de borrado** (outbox transaccional) para los datos derivados.
-- Un proceso continuo (`skillmatch-lifecycle`) ejecuta los trabajos y los marca `completed` **solo cuando cada destino registrado verifica, inspeccionando, que no queda nada**.
+- La API ejecuta una pasada tras cada borrado/retirada confirmada y al arrancar; marca los trabajos `completed` **solo cuando cada destino registrado verifica, inspeccionando, que no queda nada**.
 - Hoy el único destino real es la propia base de datos de candidatos. **No existe ningún índice externo** (Qdrant, búsqueda): no se promete nada sobre ellos.
 
 ## 2. Eventos y matriz de cobertura
@@ -31,8 +31,8 @@ Prefijo de rutas: `/api/v1`. Las pruebas están en `backend/tests/` (`api/test_a
 | A-11 | Empresa: crear / editar / borrar | `POST`, `PATCH`, `DELETE /companies/me` | `CompanyService` | `company.created` / `.updated` / `.deleted` | empresa | `company` | success | `test_company_operations_are_audited` |
 | A-12 | Oferta: crear / editar / borrar | `POST /jobs`, `PATCH`, `DELETE /jobs/{id}` | `VacancyService` | `vacancy.created` / `.updated` / `.deleted` | empresa | `vacancy` | success | `test_vacancy_operations_are_audited` |
 | A-13 | Leer la auditoría | `GET /admin/audit-events` | `AuditQueryService.read_page` | `audit.read` | admin | `audit_log` | success | `test_reading_the_trail_is_itself_audited` |
-| L-01 | Trabajo de borrado completado | CLI `skillmatch-lifecycle` | `DeletionProcessor` | `deletion.completed` | sistema | `deletion_job` | success | `unit/test_lifecycle_processor.py::test_completion_is_audited_in_the_same_transaction` |
-| L-02 | Trabajo de borrado agotado | CLI | `DeletionProcessor` | `deletion.failed` | sistema | `deletion_job` | failed | `unit/test_lifecycle_processor.py::test_a_job_out_of_attempts_is_dead_audited_and_never_completed` |
+| L-01 | Trabajo de borrado completado | API / CLI opcional | `DeletionProcessor` | `deletion.completed` | sistema | `deletion_job` | success | `unit/test_lifecycle_processor.py::test_completion_is_audited_in_the_same_transaction` |
+| L-02 | Trabajo de borrado agotado | API / CLI opcional | `DeletionProcessor` | `deletion.failed` | sistema | `deletion_job` | failed | `unit/test_lifecycle_processor.py::test_a_job_out_of_attempts_is_dead_audited_and_never_completed` |
 | L-03 | Reintento manual | `POST /admin/lifecycle/jobs/{id}/retry` | `LifecycleAdminService.retry` | `deletion.retried` | admin | `deletion_job` | success | `test_admin_lifecycle_api.py::test_a_dead_job_can_be_retried_and_the_retry_is_audited` |
 
 ### Operaciones sensibles que **no** se auditan, y por qué
@@ -129,11 +129,10 @@ No se declara ninguna garantía de borrado en un índice externo.
 
 ## 10. Operación, monitorización y recuperación
 
-- **Procesamiento continuo**: `skillmatch-lifecycle` (bucle) como servicio `lifecycle` en `compose.yaml`; `--once` para cron o recuperación manual. Varias instancias son seguras.
-- **Un endpoint administrativo no sustituye al proceso**: no hay ningún endpoint que ejecute el procesamiento.
-- **Monitorización**: `GET /admin/lifecycle/summary` (`pending`, `processing`, `completed`, `dead`, `stuck`, `oldest_pending_at`). `stuck > 0` sostenido ⇒ no hay procesador en marcha. `dead > 0` ⇒ intervención humana. `GET /admin/lifecycle/jobs` muestra cada trabajo con el estado de cada destino y sin el candidato.
-- **Recuperación**: `POST /admin/lifecycle/jobs/{job_id}/retry` devuelve un trabajo `dead` a `pending` (conserva los destinos ya confirmados).
-- **Configuración**: `SKILLMATCH_AUDIT_PSEUDONYM_KEY` (≥ 32 caracteres) es obligatoria en staging y producción; sin ella la auditoría se niega a escribir y el comando `skillmatch-lifecycle` no arranca. En local se usa una clave pública de desarrollo: ahí los seudónimos **no** están protegidos. Rotar la clave rompe el vínculo entre referencias antiguas y nuevas.
+- **Disparos automáticos**: la API programa una pasada con `BackgroundTasks` después del commit de cada borrado/retirada, y otra al iniciar la aplicación. No hay un servicio worker obligatorio ni sondeos periódicos. Si falla el proceso, el trabajo duradero se recogerá en el siguiente disparo. `skillmatch-lifecycle --once` sigue disponible para recuperación manual.
+- **Monitorización**: `GET /admin/lifecycle/summary` (`pending`, `processing`, `completed`, `dead`, `stuck`, `oldest_pending_at`). Un `pending` antiguo puede indicar que la API está dormida o que las pasadas fallan; `dead > 0` requiere intervención humana. `GET /admin/lifecycle/jobs` muestra cada trabajo con el estado de cada destino y sin el candidato.
+- **Recuperación**: `POST /admin/lifecycle/jobs/{job_id}/retry` devuelve un trabajo `dead` a `pending` (conserva los destinos ya confirmados); el siguiente arranque o disparo lo procesa.
+- **Configuración**: `SKILLMATCH_AUDIT_PSEUDONYM_KEY` (≥ 32 caracteres) es obligatoria en staging y producción; sin ella el procesador no puede auditar y deja los trabajos pendientes para reintento. En local se usa una clave pública de desarrollo: ahí los seudónimos **no** están protegidos. Rotar la clave rompe el vínculo entre referencias antiguas y nuevas.
 
 ## 11. Garantías y límites
 
