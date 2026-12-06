@@ -24,11 +24,13 @@
 ## 3. Preparación y guion de la demo del Release Candidate (30–45 min)
 
 ### Qué se presenta en `M4`
+
 1. **Recorrido E2E del Release Candidate:** registro/acceso, perfil y dashboard de empresa por pestañas (`Perfil`, `Vacantes`, `Encaje`, `Solicitudes`), vacantes y encaje explicable, entrevista estructurada, persistencia real del interés del candidato en API (`#92` / `Q-04`) y *mutual match* con liberación de contacto consentida.
 2. **Disponibilidad, despliegue y respaldo (`P-07` / `#82`):** comprobación de salud (`/health`), versión, configuración de despliegue/preview (`render.yaml`, `ADR-0010`) y operativa reproducible en `docs/DEMO_RUNBOOK.md`.
 3. **Auditoría, calidad y documentación (`R-02`, `R-04`, `G-08`):** cierre documental de reutilización legacy (`#88`), mazo base de presentación (`#89`) y acuerdos de retrospectiva del Sprint C (`#93`) para los ensayos del 7–9 de diciembre.
 
 ### Límites honestos y regla tras el feedback
+
 - **Límites honestos declarados:** los componentes de IA/asistencia/entrevista se presentan con supervisión humana, trazabilidad y garantías de privacidad sin presentar métricas de producción no declaradas ni automatización ciega.
 - **Regla post-feedback (alcance estricto):** tras la Sprint Review C, **solo se abordan incidencias clasificadas como P0** (bloqueantes del flujo de demo o disponibilidad) y **mejoras de documentación/presentación** de cara a los ensayos del 7–9 de diciembre.
 
@@ -43,19 +45,23 @@
 
 ---
 
-## 4. Clasificación del feedback y Acta de Sprint Review C
+## 4. Feedback y Acta de Sprint Review C
 
-### Tabla de clasificación de feedback (Criterio de aceptación)
+### Resultado del feedback
 
-| ID | Categoría (`P0` / `no-P0` / `backlog futuro`) | Observación / Feedback del stakeholder | Acción acordada y alcance (solo P0 o documentación tras el feedback) | Issue / Ref |
-| :--- | :--- | :--- | :--- | :--- |
-| `FB-01` | `P0` | *(Registrar aquí cualquier incidencia crítica detectada en flujo E2E, persistencia o acceso a demo)* | Corregir antes/durante los ensayos del 7–9 dic y revalidar E2E. | `#92` / `#82` |
-| `FB-02` | `no-P0` | *(Registrar aquí ajustes menores no bloqueantes de copy, orden visual o detalle secundario)* | Documentar/afinar en documentación o presentación si aplica; no desviar foco de P0. | `#89` / `#94` |
-| `FB-03` | `backlog futuro` | *(Registrar aquí nuevas funcionalidades o ampliaciones solicitadas para etapas posteriores)* | Registrar en *backlog futuro* sin incorporar al alcance del *Release Candidate* ni a los ensayos del 7–9 dic. | Backlog |
+No se registraron observaciones ni comentarios de los stakeholders durante la Sprint Review C. Por tanto, no hay elementos que clasificar o incorporar como P0, no-P0 o tareas futuras del backlog.
 
 ### Acta y acuerdos de cierre
-- **Fecha de sesión / registro:** 2026-12-04 / 2026-12-05
-- **Estado de dependencia `#82` (`[P-07]`):** Verificar y anotar el enlace/comprobación de `/health`, versión y rollback o fallback documentado en `docs/DEMO_RUNBOOK.md` y `ADR-0010`.
-- **Regla confirmada:** Tras este feedback, **solo se ejecutan cambios P0 y actualizaciones de documentación/presentación** durante los ensayos del 7 al 9 de diciembre, desbloqueando el seguimiento de `#93` (`[G-08]`).
 
-_Nota: este documento no contiene datos personales ni secretos._
+- **Fecha de sesión / registro:** 2026-12-04 / 2026-12-05
+- **Estado de dependencia `#82` (`[P-07]`):**
+  - **Frontend:** desplegado en Railway — `https://skillmatch-web.up.railway.app`.
+  - **Backend:** desplegado en Railway — `https://api-skillmatch.up.railway.app`.
+  - **Health check:** verificado correctamente — el endpoint `/ready` devuelve `status: ok`.
+  - **Base de datos:** incluida en la comprobación de readiness.
+  - **Commit desplegado en Railway:** `344d890098132ebca531d5703ff357fba4b9fe0a`.
+  - **Rollback/fallback:** procedimiento pendiente de documentar y verificar.
+- **Regla confirmada:** Tras la revisión, el alcance queda limitado a incidencias P0 y actualizaciones de documentación y presentación.
+- **Seguimiento:** No se identificaron acciones adicionales derivadas del feedback de los stakeholders.
+
+_Nota: Este documento no contiene credenciales, tokens de acceso ni secretos de despliegue._
