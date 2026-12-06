@@ -251,9 +251,17 @@ cuenta (cabeceras, ids, roles en el cuerpo) se usa como identidad ni como permis
 ### Roles
 
 Los nombres del modelo de datos son el vocabulario público: **Candidate = `talento`, Company = `empresa`,
-Admin = `admin`**. Cada rol ve y modifica solo lo suyo: el talento gestiona su perfil, sus skills, sus
-proyectos y sus matches; la empresa gestiona su perfil, sus vacantes y los matches de sus vacantes. El
-acceso a un recurso ajeno se comprueba en servidor, no en el cliente.
+Admin = `admin`**.
+
+- **`talento`:** gestiona su propio perfil, skills, proyectos y matches.
+- **`empresa`:** gestiona su propio perfil, sus vacantes y los matches asociados a sus vacantes.
+- **`admin`:** rol reservado que no puede crearse mediante el registro público. Tiene acceso a las rutas
+  administrativas protegidas para consultar la auditoría y supervisar o recuperar la cola de eliminación.
+  Además, las comprobaciones de propiedad de recursos permiten el acceso administrativo cuando se aplica
+  `verify_resource_ownership`.
+
+Cada endpoint aplica sus propias restricciones de rol y autorización. La identidad y el rol se obtienen
+de la cuenta almacenada en la base de datos; nunca se confía en los valores enviados por el cliente.
 
 Los errores son documentos RFC 9457 (`application/problem+json`), con un identificador de correlación
 pero sin detalles internos. Detalle completo en [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md).
