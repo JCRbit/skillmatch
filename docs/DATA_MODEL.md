@@ -11,6 +11,7 @@ No es un esquema SQL definitivo; el esquema físico debe seguir a la auditoría 
 - `candidate_skills`: candidate_id, skill canonical, nivel auto-declarado/evaluado, source/evidence refs, confidence, updated_at.
   - **Implementado en B-03**: skills **declaradas** (`name`, `name_key` único por candidato, `level` autodeclarado).
   - **Evolución prevista**: integración con la taxonomía canónica de S-01 mediante `skill_canonical_id`, `observed_raw_term` y `taxonomy_version`, además de referencias a evidencias y `confidence`. Estos campos no forman parte todavía de la migración B-03.
+- `candidate_cross_functional_declarations` (**S-10**, migración `8ba2f83be565`): `id`, `candidate_id` (único, FK a `candidate_profiles.id`), `situation_response`, `collaboration_response`, `created_at` y `updated_at`. Almacena las dos respuestas guiadas aportadas por la persona candidata como declaraciones independientes. Se pueden consultar y actualizar desde la API autenticada. No se asocian automáticamente a la taxonomía S-01, no constituyen evidencia observada y quedan excluidas de `CandidateMatchData`, `CandidateSnapshot` y `evidence_coverage`. Se eliminan al borrar el perfil.
 - `candidate_documents`: owner_id, private storage key, MIME, hash, state, retention deadline, extracted text ref (si se guarda), parser version, deleted_at.
 - `projects`: owner_id, URL GitHub/portfolio, repo ID, description, evidence refs, ingestion time, consent/source, repo visibility.
 - `companies`: id, name, approved domains/verification state, public facts source.

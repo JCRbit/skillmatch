@@ -45,6 +45,7 @@ from skillmatch.modules.candidates.errors import (
 )
 from skillmatch.modules.candidates.models import (
     CandidateConsent,
+    CandidateCrossFunctionalDeclaration,
     CandidateProfile,
     CandidateProject,
     CandidateProjectEvidence,
@@ -61,6 +62,8 @@ from skillmatch.modules.candidates.schemas import (
     CandidateProjectCreate,
     CandidateProjectUpdate,
     ConsentUpdate,
+    CrossFunctionalDeclarationRead,
+    CrossFunctionalDeclarationUpdate,
     EvidenceReviewRequest,
     PreferencesUpdate,
     SkillCreate,
@@ -302,6 +305,40 @@ class CandidateService:
         await self._session.commit()
         await self._session.refresh(profile)
         return profile
+
+    async def get_cross_functional_declaration(
+        self, user_id: int
+    ) -> CrossFunctionalDeclarationRead | None:
+        """Return the caller's declaration, without treating it as observed evidence."""
+        profile = await self.get_profile(user_id)
+        declaration = await self._repository.get_cross_functional_declaration(profile.id)
+        if declaration is None:
+            return None
+        return CrossFunctionalDeclarationRead.model_validate(declaration, from_attributes=True)
+
+    async def replace_cross_functional_declaration(
+        self, user_id: int, data: CrossFunctionalDeclarationUpdate
+    ) -> CrossFunctionalDeclarationRead:
+        """Create or replace the caller's two independent declaration responses."""
+        profile = await self._repository.get_profile_by_user_for_update(user_id)
+        if profile is None:
+            raise CandidateProfileNotFoundError
+
+        declaration = await self._repository.get_cross_functional_declaration(profile.id)
+        if declaration is None:
+            declaration = CandidateCrossFunctionalDeclaration(
+                candidate_id=profile.id,
+                situation_response=data.situation_response,
+                collaboration_response=data.collaboration_response,
+            )
+            self._repository.add_cross_functional_declaration(declaration)
+        else:
+            declaration.situation_response = data.situation_response
+            declaration.collaboration_response = data.collaboration_response
+
+        await self._session.commit()
+        await self._session.refresh(declaration)
+        return CrossFunctionalDeclarationRead.model_validate(declaration, from_attributes=True)
 
     # ------------------------------------------------------------------- skills
     async def list_skills(self, user_id: int) -> Sequence[CandidateSkill]:

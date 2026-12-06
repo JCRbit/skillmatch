@@ -5,15 +5,20 @@ import {
   createCandidateProfile,
   createCandidateSkill,
   deleteCandidateSkill,
+  getCandidateCrossFunctionalDeclaration,
   getCandidateProfile,
   listCandidateSkills,
+  saveCandidateCrossFunctionalDeclaration,
   updateCandidateProfile,
   updateCandidateSkill,
   updateCandidateVisibility,
+  type CandidateCrossFunctionalDeclaration,
+  type CandidateCrossFunctionalDeclarationUpdate,
   type CandidateProfile,
   type CandidateSkill,
 } from '../api/candidates'
 import { listCandidateMatches, releaseMatchContact, type MatchRecord } from '../api/interactions'
+import { CrossFunctionalDeclarationSection } from '../components/CrossFunctionalDeclarationSection'
 import { ProfileForm } from '../components/ProfileForm'
 import { SkillsSection } from '../components/SkillsSection'
 import { VisibilitySection } from '../components/VisibilitySection'
@@ -27,6 +32,15 @@ export function TalentDashboardPage() {
 
   const [profile, setProfile] = useState<CandidateProfile | null>(null)
   const [skills, setSkills] = useState<CandidateSkill[]>([])
+
+  const [declaration, setDeclaration] =
+  useState<CandidateCrossFunctionalDeclaration | null>(null)
+  const [situationResponse, setSituationResponse] = useState('')
+  const [collaborationResponse, setCollaborationResponse] = useState('')
+  const [isLoadingDeclaration, setIsLoadingDeclaration] = useState(false)
+  const [isSavingDeclaration, setIsSavingDeclaration] = useState(false)
+  const [declarationError, setDeclarationError] = useState<string | null>(null)
+  const [declarationSuccess, setDeclarationSuccess] = useState<string | null>(null)
 
   const [displayName, setDisplayName] = useState('')
   const [summary, setSummary] = useState('')
@@ -132,6 +146,48 @@ export function TalentDashboardPage() {
     }
   }, [accessToken])
 
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadDeclaration() {
+      if (!accessToken || !profile) {
+        setDeclaration(null)
+        setSituationResponse('')
+        setCollaborationResponse('')
+        return
+      }
+
+      setIsLoadingDeclaration(true)
+      setDeclarationError(null)
+
+      try {
+        const result = await getCandidateCrossFunctionalDeclaration(accessToken)
+
+        if (cancelled) return
+
+        setDeclaration(result)
+        setSituationResponse(result?.situation_response ?? '')
+        setCollaborationResponse(result?.collaboration_response ?? '')
+      } catch (err) {
+        if (!cancelled) {
+          setDeclarationError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudo cargar la declaración.',
+          )
+        }
+      } finally {
+        if (!cancelled) setIsLoadingDeclaration(false)
+      }
+    }
+
+    void loadDeclaration()
+
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, profile])
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -178,6 +234,43 @@ export function TalentDashboardPage() {
       )
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  async function handleDeclarationSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (!accessToken) return
+
+    setIsSavingDeclaration(true)
+    setDeclarationError(null)
+    setDeclarationSuccess(null)
+
+    const payload: CandidateCrossFunctionalDeclarationUpdate = {
+      situation_response: situationResponse,
+      collaboration_response: collaborationResponse,
+    }
+
+    try {
+      const result = await saveCandidateCrossFunctionalDeclaration(
+        payload,
+        accessToken,
+      )
+
+      setDeclaration(result)
+      setSituationResponse(result.situation_response)
+      setCollaborationResponse(result.collaboration_response)
+      setDeclarationSuccess('Declaración guardada correctamente.')
+    } catch (err) {
+      setDeclarationError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo guardar la declaración.',
+      )
+    } finally {
+      setIsSavingDeclaration(false)
     }
   }
 
@@ -443,23 +536,38 @@ export function TalentDashboardPage() {
       )}
 
       {profile && (
-        <SkillsSection
-          skills={skills}
-          isLoadingSkills={isLoadingSkills}
-          skillName={skillName}
-          skillLevel={skillLevel}
-          editingSkillId={editingSkillId}
-          isSavingSkill={isSavingSkill}
-          deletingSkillId={deletingSkillId}
-          skillError={skillError}
-          skillSuccess={skillSuccess}
-          onSkillNameChange={setSkillName}
-          onSkillLevelChange={setSkillLevel}
-          onEditSkill={handleEditSkill}
-          onDeleteSkill={(skillId) => void handleDeleteSkill(skillId)}
-          onSubmit={handleSkillSubmit}
-          onCancelSkillEdit={handleCancelSkillEdit}
-        />
+        <>
+          <SkillsSection
+            skills={skills}
+            isLoadingSkills={isLoadingSkills}
+            skillName={skillName}
+            skillLevel={skillLevel}
+            editingSkillId={editingSkillId}
+            isSavingSkill={isSavingSkill}
+            deletingSkillId={deletingSkillId}
+            skillError={skillError}
+            skillSuccess={skillSuccess}
+            onSkillNameChange={setSkillName}
+            onSkillLevelChange={setSkillLevel}
+            onEditSkill={handleEditSkill}
+            onDeleteSkill={(skillId) => void handleDeleteSkill(skillId)}
+            onSubmit={handleSkillSubmit}
+            onCancelSkillEdit={handleCancelSkillEdit}
+          />
+
+          <CrossFunctionalDeclarationSection
+            declaration={declaration}
+            situationResponse={situationResponse}
+            collaborationResponse={collaborationResponse}
+            isLoading={isLoadingDeclaration}
+            isSaving={isSavingDeclaration}
+            error={declarationError}
+            success={declarationSuccess}
+            onSituationResponseChange={setSituationResponse}
+            onCollaborationResponseChange={setCollaborationResponse}
+            onSubmit={handleDeclarationSubmit}
+          />
+        </>
       )}
       <p>
         <Link to="/talento/proyectos" className="btn btn--primary">

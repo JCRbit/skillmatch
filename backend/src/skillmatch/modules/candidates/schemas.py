@@ -584,6 +584,34 @@ class CandidateProjectWithProposalsRead(CandidateProjectRead):
     evidences: list[EvidenceRead] = Field(default_factory=list)
 
 
+# Cross-functional declaration
+# --------------------------------------------------------------------------- #
+CROSS_FUNCTIONAL_RESPONSE_MAX_LENGTH: Final = 3000
+
+CrossFunctionalResponse = Annotated[
+    str,
+    BeforeValidator(_strip),
+    StringConstraints(min_length=1, max_length=CROSS_FUNCTIONAL_RESPONSE_MAX_LENGTH),
+]
+
+
+class CrossFunctionalDeclarationUpdate(_Request):
+    """Two independent candidate-declared cross-functional experience responses."""
+
+    situation_response: CrossFunctionalResponse
+    collaboration_response: CrossFunctionalResponse
+
+
+class CrossFunctionalDeclarationRead(BaseModel):
+    """Stored declaration, explicitly separate from observed evidence."""
+
+    id: int
+    situation_response: str
+    collaboration_response: str
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+
+
 # Consent
 # --------------------------------------------------------------------------- #
 class ConsentUpdate(_Request):

@@ -36,6 +36,8 @@ from skillmatch.modules.candidates.schemas import (
     ConsentRead,
     ConsentsRead,
     ConsentUpdate,
+    CrossFunctionalDeclarationRead,
+    CrossFunctionalDeclarationUpdate,
     EvidenceAuditRead,
     EvidenceProposalRead,
     EvidenceRead,
@@ -215,6 +217,33 @@ async def replace_visibility(
     """Set whether the profile is discoverable and whether the city may be shown."""
     profile = await service.replace_visibility(current_user.id, body)
     return VisibilityRead.model_validate(profile)
+
+
+# ------------------------------------------------ cross-functional declaration
+@router.get(
+    "/me/cross-functional-declaration",
+    summary="Read my cross-functional declaration",
+    responses=problem_responses(401, 403, 404, 429),
+)
+async def read_cross_functional_declaration(
+    current_user: TalentDep, service: CandidateServiceDep
+) -> CrossFunctionalDeclarationRead | None:
+    """Return the caller's declaration, separate from observed evidence."""
+    return await service.get_cross_functional_declaration(current_user.id)
+
+
+@router.put(
+    "/me/cross-functional-declaration",
+    summary="Create or update my cross-functional declaration",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def replace_cross_functional_declaration(
+    body: CrossFunctionalDeclarationUpdate,
+    current_user: TalentDep,
+    service: CandidateServiceDep,
+) -> CrossFunctionalDeclarationRead:
+    """Save the caller's two guided responses as a declaration."""
+    return await service.replace_cross_functional_declaration(current_user.id, body)
 
 
 # ------------------------------------------------------------------------- skills
