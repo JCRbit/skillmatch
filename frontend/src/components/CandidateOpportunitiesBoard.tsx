@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   createCandidateInterest,
   listCandidateInterests,
@@ -22,6 +23,7 @@ export function CandidateOpportunitiesBoard({
   accessToken,
   fetcher = listVacanciesForCandidate,
 }: CandidateOpportunitiesBoardProps) {
+  const { t } = useTranslation(['candidate', 'common'])
   const [matches, setMatches] = useState<VacancyMatchRead[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -43,7 +45,7 @@ export function CandidateOpportunitiesBoard({
       setError(null)
 
       if (!accessToken) {
-        setError('Necesitas iniciar sesión para consultar tus vacantes.')
+        setError(t('candidate:opportunities.loginRequired'))
         setLoading(false)
         return
       }
@@ -66,7 +68,7 @@ export function CandidateOpportunitiesBoard({
           setError(
             err instanceof Error
               ? err.message
-              : 'No se pudieron cargar las oportunidades',
+              : t('candidate:opportunities.loadError'),
           )
         }
       } finally {
@@ -144,10 +146,10 @@ export function CandidateOpportunitiesBoard({
               setWorkModeFilter(event.target.value as 'all' | WorkMode)
             }
           >
-            <option value="all">Todas</option>
-            <option value="remote">Remoto</option>
+            <option value="all">{t('candidate:opportunities.filterAll')}</option>
+            <option value="remote">{t('candidate:opportunities.filterRemote')}</option>
             <option value="hybrid">Híbrido</option>
-            <option value="onsite">Presencial</option>
+            <option value="onsite">{t('candidate:opportunities.filterOnsite')}</option>
           </select>
         </label>
       </div>
@@ -158,7 +160,7 @@ export function CandidateOpportunitiesBoard({
         </p>
       )}
 
-      {loading && <p className="muted">Cargando oportunidades...</p>}
+      {loading && <p className="muted">{t('candidate:opportunities.loading')}</p>}
 
       {!loading && error && (
         <div role="alert" className="form-error">
@@ -176,7 +178,7 @@ export function CandidateOpportunitiesBoard({
       {!loading && !error && filteredMatches.length === 0 && (
         <div className="info-card">
           <p className="muted">
-            No hay oportunidades disponibles con el filtro seleccionado.
+            {t('candidate:opportunities.empty')}
           </p>
         </div>
       )}
