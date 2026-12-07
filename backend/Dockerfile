@@ -53,7 +53,7 @@ FROM base AS development
 
 # 1) Dependencies only: this layer is rebuilt only when pyproject.toml or uv.lock change.
 COPY --chown=app:app pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/92dd9623-c8b6-4c30-a626-1668e9dfa325-dev-deps,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-install-project
 
 # 2) Project sources, installed in editable mode so bind-mounted code is picked up.
@@ -62,7 +62,7 @@ COPY --chown=app:app alembic.ini ./alembic.ini
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app src ./src
 COPY --chown=app:app tests ./tests
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/92dd9623-c8b6-4c30-a626-1668e9dfa325-dev-project,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked
 
 EXPOSE 8000
@@ -79,14 +79,14 @@ FROM base AS builder
 # 1) Locked runtime dependencies only (`--no-dev`): rebuilt only when pyproject.toml or uv.lock
 #    change. `--locked` fails if uv.lock is stale, so the image never resolves new versions.
 COPY --chown=app:app pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/92dd9623-c8b6-4c30-a626-1668e9dfa325-prod-deps,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-dev --no-install-project
 
 # 2) The project itself, installed as a regular (non-editable) package inside the virtualenv, so
 #    the final image does not need the sources, uv or a build toolchain.
 COPY --chown=app:app README.md ./
 COPY --chown=app:app src ./src
-RUN --mount=type=cache,target=/home/app/.cache/uv,uid=10001,gid=10001 \
+RUN --mount=type=cache,id=s/92dd9623-c8b6-4c30-a626-1668e9dfa325-prod-project,target=/home/app/.cache/uv,uid=10001,gid=10001 \
     uv sync --locked --no-dev --no-editable
 
 FROM python:${PYTHON_VERSION}-slim AS production
@@ -111,9 +111,11 @@ WORKDIR /app
 # command (`alembic upgrade head`) before the new version starts serving traffic.
 COPY --chown=root:root alembic.ini ./
 COPY --chown=root:root alembic ./alembic
+COPY --chown=root:root start_render.sh ./start_render.sh
 
 # Build metadata comes last so that a new commit does not invalidate the layers above.
-ARG GIT_SHA=unknown
+ARG RAILWAY_GIT_COMMIT_SHA
+ARG GIT_SHA=${RAILWAY_GIT_COMMIT_SHA:-unknown}
 ARG BUILD_DATE=unknown
 ARG SOURCE_URL=
 ENV SKILLMATCH_GIT_SHA=${GIT_SHA}

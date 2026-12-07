@@ -1,15 +1,17 @@
 ﻿import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import type { UserRole } from '../types/auth'
 
 export function RegisterPage() {
   const { register, isLoading, error, clearError } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const initialRole = searchParams.get('role') === 'empresa' ? 'empresa' : 'talento'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState<UserRole>('talento')
+  const [role, setRole] = useState<UserRole>(initialRole)
   const [validationError, setValidationError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

@@ -5,50 +5,62 @@ export function HomePage() {
   const { isAuthenticated, session } = useAuth()
 
   return (
-    <section className="hero-card">
-      <p className="eyebrow">Matching auditable por competencias verificables</p>
-      <h1>Conecta talento junior con oportunidades reales</h1>
-      <p className="lead">
-        SkillMatch vincula habilidades demostradamente verificadas con vacantes
-        de empresas mediante explicaciones claras y trazables.
-      </p>
-
-      <div className="hero-actions">
-        {isAuthenticated && session ? (
-          <Link
-            to={session.role === 'empresa' ? '/empresa' : '/talento'}
-            className="btn btn--primary"
-          >
-            Ir a mi panel ({session.role})
-          </Link>
-        ) : (
-          <>
-            <Link to="/register" className="btn btn--primary">
-              Comenzar ahora
-            </Link>
-            <Link to="/login" className="btn btn--secondary">
-              Ya tengo cuenta
-            </Link>
-          </>
-        )}
-      </div>
-
-      <div className="role-grid">
-        <article className="info-card">
-          <h2>Para Talento</h2>
-          <p>
-            Registra tus competencias con evidencias verificables y accede a
-            ofertas alineadas con tu perfil real.
+    <div className="landing">
+      <section className="landing-hero">
+        <div className="landing-hero__content">
+          <p className="eyebrow">Matching auditable por competencias</p>
+          <h1>Conecta talento junior con <span className="text-accent">oportunidades reales</span></h1>
+          <p className="lead">
+            Habilidades demostradas, explicaciones claras y privacidad por defecto.
           </p>
-        </article>
-        <article className="info-card">
-          <h2>Para Empresas</h2>
-          <p>
-            Publica vacantes basadas en competencias concretas y evalúa
-            candidaturas con criterios transparentes.
-          </p>
-        </article>
-      </div>
-    </section>
+
+          <div className="hero-actions">
+            {isAuthenticated && session ? (
+              <Link
+                to={session.role === 'empresa' ? '/empresa' : '/talento'}
+                className="btn btn--primary"
+              >
+                Ir a mi panel
+              </Link>
+            ) : (
+              <>
+                <Link to="/register?role=talento" className="btn btn--primary">
+                  Soy talento
+                </Link>
+                <Link to="/register?role=empresa" className="btn btn--secondary">
+                  Soy empresa
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="landing-trust">
+            <span>Sin decisiones automáticas</span>
+            <span>Evidencia verificable</span>
+            <span>Privacidad por defecto</span>
+          </div>
+        </div>
+
+        <div className="landing-hero__visual" aria-hidden="true">
+          <img src="/hero-illustration.png" alt="" className="landing-hero__image landing-hero__image--logo" />
+          <div className="landing-hero__overlay" />
+        </div>
+      </section>
+
+      <section className="landing-section">
+        <div className="role-grid">
+          <article className="info-card landing-card">
+            <p className="eyebrow">Talento</p>
+            <h2>Muestra lo que sabes hacer</h2>
+            <p>Perfil por competencias y evidencias. Descubre vacantes alineadas con tu perfil real.</p>
+          </article>
+          <article className="info-card landing-card">
+            <p className="eyebrow">Empresas</p>
+            <h2>Contrata con criterios claros</h2>
+            <p>Vacantes por requisitos concretos y evaluación transparente, explicable y trazable.</p>
+          </article>
+        </div>
+      </section>
+    </div>
   )
 }

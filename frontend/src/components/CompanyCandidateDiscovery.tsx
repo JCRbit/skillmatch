@@ -109,9 +109,12 @@ export function CompanyCandidateDiscovery({
         compartidos sin identidad, contacto ni enlaces externos. Sin decisión
         automática.
       </p>
+      <details className="vacancy-chat-details">
+        <summary>Búsqueda avanzada por ID (demo técnico)</summary>
+        <p className="muted">En el flujo real la empresa no debería introducir IDs manualmente. Este acceso queda como herramienta técnica/demo.</p>
       <form className="auth-form" onSubmit={handleSearchSubmit}>
         <label className="field">
-          <span>IDs de candidato a consultar (separados por coma)</span>
+          <span>IDs de candidato (separados por coma)</span>
           <input
             type="text"
             aria-label="ID de candidato"
@@ -125,6 +128,7 @@ export function CompanyCandidateDiscovery({
           </button>
         </div>
       </form>
+      </details>
       {statusMessage && (
         <p role="status" className="info-card">
           {statusMessage}
@@ -134,6 +138,12 @@ export function CompanyCandidateDiscovery({
       {!loading && error && (
         <div role="alert" className="form-error">
           <p>{error}</p>
+          <button type="button" className="btn btn--secondary" onClick={() => {
+            const parsedIds = idInput.split(',').map((part) => Number(part.trim())).filter((n) => Number.isInteger(n) && n > 0)
+            if (parsedIds.length === 0) return
+            setLoading(true); setError(null)
+            void batchFetcher(parsedIds, accessToken).then(setProfiles).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Error al buscar perfiles seudonimizados')).finally(() => setLoading(false))
+          }}>Reintentar</button>
         </div>
       )}
       {!loading && !error && profiles.length === 0 && (

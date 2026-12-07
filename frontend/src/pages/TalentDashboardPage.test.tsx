@@ -67,6 +67,9 @@ vi.mock('../api/candidates', async (importOriginal) => {
 vi.mock('../api/interactions', () => ({
   listCandidateMatches: vi.fn(),
   releaseMatchContact: vi.fn(),
+  listCandidateInterests: vi.fn().mockResolvedValue([]),
+  createCandidateInterest: vi.fn(),
+  withdrawCandidateInterest: vi.fn(),
 }))
 
 vi.mock('../api/candidateMatching', () => ({
@@ -178,6 +181,7 @@ describe('TalentDashboardPage (F-02)', () => {
     )
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect(
       await screen.findByRole('heading', { name: /crear perfil/i }),
@@ -190,6 +194,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(getCandidateProfile).mockResolvedValue(profile)
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect(
       await screen.findByDisplayValue('Ana Developer'),
@@ -210,6 +215,8 @@ describe('TalentDashboardPage (F-02)', () => {
     )
 
     renderTalentDashboard()
+
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect(
       await screen.findByDisplayValue(declaration.situation_response),
@@ -240,6 +247,8 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+
+    await user.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     const situation = await screen.findByDisplayValue(
       declaration.situation_response,
@@ -287,6 +296,8 @@ describe('TalentDashboardPage (F-02)', () => {
 
     renderTalentDashboard()
 
+    await user.click(await screen.findByRole('tab', { name: /mi perfil/i }))
+
     await user.type(
       await screen.findByLabelText(/piensa en una situación fuera de un empleo tecnológico/i),
       payload.situation_response,
@@ -318,6 +329,7 @@ describe('TalentDashboardPage (F-02)', () => {
     )
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('No autorizado')
@@ -337,6 +349,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(createCandidateProfile).mockResolvedValue(profile)
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     await user.type(
       await screen.findByLabelText(/nombre público/i),
@@ -391,6 +404,7 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     const nameInput = await screen.findByLabelText(/nombre público/i)
     const cityInput = screen.getByLabelText(/ciudad/i)
@@ -435,8 +449,9 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(listCandidateSkills).mockResolvedValue([skill])
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
-    expect(await screen.findByText('Python')).toBeInTheDocument()
+    expect((await screen.findAllByText('Python')).length).toBeGreaterThan(0)
     expect(screen.getByText('Intermedio')).toBeInTheDocument()
   })
 
@@ -447,6 +462,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(createCandidateSkill).mockResolvedValue(skill)
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     await screen.findByRole('heading', { name: /mis skills/i })
 
@@ -465,7 +481,7 @@ describe('TalentDashboardPage (F-02)', () => {
       )
     })
 
-    expect(await screen.findByText('Python')).toBeInTheDocument()
+    expect((await screen.findAllByText('Python')).length).toBeGreaterThan(0)
     expect(await screen.findByText('Skill añadida correctamente.')).toBeInTheDocument()
   })
 
@@ -481,8 +497,9 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
-    await screen.findByText('Python')
+    await screen.findAllByText('Python')
     await user.click(screen.getByRole('button', { name: 'Editar' }))
 
     const nameInput = screen.getByLabelText(/nombre de la skill/i)
@@ -518,16 +535,17 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
-    await screen.findByText('Python')
+    await screen.findAllByText('Python')
     await user.click(screen.getByRole('button', { name: /eliminar/i }))
 
     await waitFor(() => {
       expect(deleteCandidateSkill).toHaveBeenCalledWith(1, accessToken)
     })
 
-    expect(screen.queryByText('Python')).not.toBeInTheDocument()
     expect(await screen.findByText('Skill eliminada correctamente.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
   })
 
   it('muestra un error si falla la creación de una skill', async () => {
@@ -539,6 +557,7 @@ describe('TalentDashboardPage (F-02)', () => {
     )
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     await screen.findByRole('heading', { name: /mis skills/i })
 
@@ -558,6 +577,7 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -596,6 +616,7 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -631,6 +652,7 @@ describe('TalentDashboardPage (F-02)', () => {
     )
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     const discoverable = await screen.findByRole('checkbox', {
       name: /permitir que las empresas descubran mi perfil/i,
@@ -655,6 +677,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(getCandidateProfile).mockResolvedValue(profile)
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect(
       await screen.findByRole('link', { name: /mis proyectos y evidencias/i }),
@@ -678,6 +701,7 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /matches/i }))
 
     await user.click(
       await screen.findByRole('button', {
@@ -702,6 +726,7 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(listCandidateMatches).mockResolvedValue([pendingMatch])
 
     renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /matches/i }))
 
     expect(
       await screen.findByText(/Hay interés mutuo/),

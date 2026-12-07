@@ -89,5 +89,5 @@ Monolito modular FastAPI + frontend React, PostgreSQL, Qdrant y worker cuando se
 Dirección de dependencias: `audit` ← `lifecycle` ← `candidates` (y `identity`, `companies`, `jobs` → `audit`). Un test de arquitectura la fija.
 
 - Las operaciones sensibles escriben su evento de auditoría en la misma transacción que el cambio de negocio.
-- El borrado de perfil y la retirada de consentimiento cambian las tablas de la aplicación y encolan un trabajo en la misma transacción; el proceso `skillmatch-lifecycle` (servicio `lifecycle` de `compose.yaml`) lo ejecuta y solo lo marca completado cuando cada destino registrado verifica la ausencia del dato.
+- El borrado de perfil y la retirada de consentimiento cambian las tablas de la aplicación y encolan un trabajo en la misma transacción; la API ejecuta una pasada del procesador tras la respuesta y al arrancar. La fila persistente permite retomar trabajos si el proceso se duerme o falla. `skillmatch-lifecycle --once` queda como recuperación manual opcional.
 - Hoy no hay índice derivado externo; el único destino real es la base de datos de candidatos. Qdrant (ADR-0003) se integrará añadiendo un adaptador, sin cambiar el contrato.

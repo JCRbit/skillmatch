@@ -87,6 +87,33 @@ export function SkillsSection({
 
       <h3>{editingSkillId !== null ? 'Editar skill' : 'Añadir skill'}</h3>
 
+      {editingSkillId === null && (
+        <div className="field">
+          <span className="muted">Sugerencias rápidas</span>
+          <div className="hero-actions" aria-label="Sugerencias de skills">
+            {['Python', 'SQL', 'Git', 'JavaScript', 'HTML/CSS', 'FastAPI', 'Docker', 'Testing'].map(
+              (suggestion) => {
+                const alreadyAdded = skills.some(
+                  (s) => s.name.toLowerCase() === suggestion.toLowerCase(),
+                )
+                return (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    className={alreadyAdded ? 'btn btn--ghost' : 'btn btn--secondary'}
+                    onClick={() => onSkillNameChange(suggestion)}
+                    disabled={alreadyAdded || isSavingSkill}
+                    aria-pressed={skillName.toLowerCase() === suggestion.toLowerCase()}
+                  >
+                    {suggestion}
+                  </button>
+                )
+              },
+            )}
+          </div>
+        </div>
+      )}
+
       <form className="auth-form" onSubmit={onSubmit}>
         <label className="field">
           Nombre de la skill

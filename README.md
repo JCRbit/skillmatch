@@ -189,7 +189,8 @@ cp .env.example .env
 
 ### 2) Levantar stack
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec api alembic upgrade head
 ```
 
 | Servicio | URL |
@@ -211,12 +212,145 @@ uv run mypy
 uv run pytest -q
 ```
 
-### 4) Seed sintético (opcional)
+### 3) Seed sintético (opcional)
 ```bash
-cd backend
-uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1 --dry-run
-uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1 --dry-run
+docker compose exec api python -m skillmatch.cli.seed --dataset /app/data/synthetic/v1
 ```
+
+### 4) Comprobar la instalación desde cero
+
+Desde una máquina limpia, ejecuta `bash scripts/verify_clean_install.sh`. El script utiliza un
+proyecto Compose aislado, aplica las migraciones, carga el dataset sintético dos veces, verifica
+que la segunda carga no cree filas y comprueba la API y el frontend. Al terminar elimina solo los
+contenedores y el volumen de ese proyecto temporal.
+
+---
+
+## Backend, autenticación y roles / Backend, Authentication & Roles
+
+**Stack:** FastAPI sobre Python 3.12, SQLAlchemy async con PostgreSQL 16 (SQLite en pruebas), migraciones
+Alembic, contrato OpenAPI versionado en `backend/openapi.json`. El backend vive en `backend/`, con la
+lógica de dominio separada en `backend/src/skillmatch/modules/` (identidad, candidatos, empresas,
+vacantes, matching, interacciones, entrevista, adversarial) y la capa HTTP en `backend/src/skillmatch/api/`.
+
+### Endpoints de autenticación
+
+| Endpoint | Acceso | Qué hace |
+|---|---|---|
+| `POST /api/v1/auth/register` | público | Crea una cuenta `talento` (candidato) o `empresa` |
+| `POST /api/v1/auth/login` | público | Cambia email y contraseña por un token, la identidad y el rol |
+| `GET /api/v1/auth/me` | cualquier cuenta con sesión | La cuenta detrás del token, leída de la base de datos |
+
+Las contraseñas se guardan como hash y el token se firma con `SKILLMATCH_AUTH_SERVICE_SECRET`. En cada
+petición protegida se verifica firma y caducidad y **se recarga la cuenta desde la base de datos**: tiene
+que existir y estar `active`. La autorización usa el **rol guardado en la base de datos**, así que un rol
+falseado en el token, aunque la firma sea válida, no escala permisos. Nada que el cliente envíe por su
+cuenta (cabeceras, ids, roles en el cuerpo) se usa como identidad ni como permiso.
+
+### Roles
+
+Los nombres del modelo de datos son el vocabulario público: **Candidate = `talento`, Company = `empresa`,
+Admin = `admin`**.
+
+- **`talento`:** gestiona su propio perfil, skills, proyectos y matches.
+- **`empresa`:** gestiona su propio perfil, sus vacantes y los matches asociados a sus vacantes.
+- **`admin`:** rol reservado que no puede crearse mediante el registro público. Tiene acceso a las rutas
+  administrativas protegidas para consultar la auditoría y supervisar o recuperar la cola de eliminación.
+  Además, las comprobaciones de propiedad de recursos permiten el acceso administrativo cuando se aplica
+  `verify_resource_ownership`.
+
+Cada endpoint aplica sus propias restricciones de rol y autorización. La identidad y el rol se obtienen
+de la cuenta almacenada en la base de datos; nunca se confía en los valores enviados por el cliente.
+
+Los errores son documentos RFC 9457 (`application/problem+json`), con un identificador de correlación
+pero sin detalles internos. Detalle completo en [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md).
+
+---
+
+## Privacidad / Privacy
+
+- **Vista seudonimizada:** en el estadio de descubrimiento la empresa ve un perfil sin identidad,
+  contacto ni enlaces externos. Es *blind hiring* por diseño, no una opción del cliente.
+- **Consentimiento explícito para el contacto:** el contacto de la empresa solo se comparte cuando el
+  candidato lo autoriza para ese match concreto. Sin esa autorización, el campo no se sirve.
+- **Visibilidad bajo control del candidato:** el perfil nace privado; el candidato decide si las empresas
+  pueden descubrirlo y si se muestra su ubicación.
+- **Recursos ajenos y recursos inexistentes responden igual:** así una respuesta no sirve para averiguar
+  qué identificadores existen.
+- **Minimización y borrado:** solo se recoge lo necesario para la finalidad, y la eliminación de cuenta
+  pasa por un outbox con confirmaciones por destino (`docs/AUDIT_AND_LIFECYCLE.md`).
+
+### Límites que conviene decir en voz alta
+
+- La primera capa RGPD en el registro y la trazabilidad de consentimiento están documentadas como
+  **pendiente post-MVP** en [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md), no implementadas.
+- El rate limiting es **por proceso**, no distribuido ([`docs/RATE_LIMITING.md`](docs/RATE_LIMITING.md)).
+- El conjunto de pruebas mide lo que el código hace, no lo que un despliegue real haría bajo carga.
+
+---
+
+## Pruebas de seguridad / Security Tests
+
+La suite ejecuta **118 pruebas de seguridad** agrupadas en ocho familias, cada una dentro del job
+`Code · lint y tests` de CI, de modo que no pueden quedarse pendientes y olvidarse:
+
+| Familia | Qué ataque cubre |
+|---|---|
+| IDOR / cross-tenant | Enumerar recursos ajenos por su identificador |
+| Autenticación y autorización | Suplantar identidad, escalar rol, leer lo ajeno |
+| Rate limiting | Fuerza bruta de credenciales y agotamiento del servicio |
+| Inyección y fuga en RAG y entrevista | Cambiar la política con texto inyectado; citar datos de otro tenant |
+| Errores que no filtran | Extraer información interna por los mensajes de error |
+| Registros sin datos personales | Filtrar PII o secretos a los logs |
+| Secretos y arranque seguro | Arrancar sin secreto de firma o con uno débil |
+| Proyección seudonimizada | Ver campos de identidad en el estadio de descubrimiento |
+
+El barrido de IDOR se **genera a partir del documento OpenAPI** y recorre 27 operaciones sobre seis
+parámetros de recurso: si mañana se añade una ruta con un id, el barrido la incluye sin que nadie se
+acuerde de añadirla a mano. Tres jobs de CI cubren lo que pytest no puede comprobar: escaneo heurístico
+de secretos, `gitleaks` sobre el árbol y la historia, y auditoría de dependencias con `pip-audit` y
+`npm audit`.
+
+El informe completo, con cada familia enlazada a su fichero y al job que la ejecuta, y con lo que el
+informe **no** demuestra, está en [`docs/SECURITY_TEST_REPORT.md`](docs/SECURITY_TEST_REPORT.md).
+
+---
+
+## Flujo de entrevista en LangGraph / Interview Flow on LangGraph
+
+El flujo de entrevista inicial está implementado como un grafo de LangGraph en
+`backend/src/skillmatch/modules/interview/`. El orden de los nodos es un dato del código
+(`INTERVIEW_GRAPH`), y los tests lo comparan nodo a nodo: añadir o reordenar un paso rompe la suite en
+lugar de colarse.
+
+```
+get_context ──▶ prepare_questions ──▶ collect_answers ──▶ generate_feedback
+                                                              │
+                                                              ▼
+                                                          human_review
+                                                              │
+                                                              ▼
+                                                          save_result
+
+     (cualquier nodo que falle) ──▶ error_handling  [terminal]
+```
+
+- `get_context` etiqueta las fuentes que el resultado va a citar: perfiles de rol versionados y
+  taxonomía de skills. No recupera documentos ni autoriza nada.
+- `prepare_questions` construye las preguntas a partir de las skills esenciales del perfil de rol pedido.
+- `collect_answers` guarda las respuestas y detecta las que intentan que el asistente decida por una
+  persona.
+- `generate_feedback` separa lo que el candidato **afirma** de sí mismo (afirmaciones sin verificar) de
+  lo que conviene **preparar** (sugerencias).
+- `human_review` registra la decisión de una persona sobre el borrador. Sin aprobación, el flujo se
+  detiene aquí.
+- `save_result` acepta el resultado y se niega si no hubo revisión humana.
+- `error_handling` anota el fallo sin descartar lo recogido hasta ese momento.
+
+Tres garantías del criterio de aceptación: las afirmaciones del candidato van marcadas como no
+verificadas, la versión y las fuentes quedan registradas, y **ningún nodo decide por una persona**. Lo que
+el flujo todavía no hace, y por qué, está en [`docs/INTERVIEW_AGENT_FLOW.md`](docs/INTERVIEW_AGENT_FLOW.md).
 
 ---
 
@@ -238,7 +372,11 @@ uv run python -m skillmatch.cli.seed --dataset ../data/synthetic/v1
 | Requisitos / trazabilidad | `docs/REQUIREMENTS.md`, `docs/REQUIREMENTS_TRACEABILITY.md` |
 | Arquitectura / decisiones | `docs/ARCHITECTURE.md`, `docs/DECISION_LOG.md`, `docs/decisions/` |
 | Datos / seguridad / IA | `docs/DATA_MODEL.md`, `docs/SECURITY_PRIVACY.md`, `docs/AI_GOVERNANCE.md` |
+| Backend / autenticación / roles | `docs/AUTHENTICATION.md`, `backend/openapi.json` |
+| Pruebas de seguridad | `docs/SECURITY_TEST_REPORT.md`, `docs/RATE_LIMITING.md`, `docs/ADVERSARIAL_AI_TESTS.md` |
+| Entrevista (LangGraph) | `docs/INTERVIEW_AGENT_FLOW.md` |
 | Local dev / CI / deploy | `docs/LOCAL_DEVELOPMENT.md`, `docs/CI.md`, `docs/DEPLOYMENT.md` |
+| Guion de demo / Render | `docs/DEMO_RUNBOOK.md`, `render.yaml` |
 | Calidad / DoD | `docs/QUALITY_GATES.md`, `docs/DEFINITION_OF_DONE.md` |
 | Roadmap / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
 

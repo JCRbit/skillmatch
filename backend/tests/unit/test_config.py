@@ -26,6 +26,28 @@ def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch
     assert settings.cors_allowed_origins == ["http://localhost:5173"]
 
 
+@pytest.mark.parametrize(
+    ("database_url", "expected"),
+    [
+        (
+            "postgres://user:pass@db.example:5432/skillmatch",
+            "postgresql+asyncpg://user:pass@db.example:5432/skillmatch",
+        ),
+        (
+            "postgresql://user:pass@db.example:5432/skillmatch",
+            "postgresql+asyncpg://user:pass@db.example:5432/skillmatch",
+        ),
+        (
+            "postgresql+asyncpg://user:pass@db.example:5432/skillmatch",
+            "postgresql+asyncpg://user:pass@db.example:5432/skillmatch",
+        ),
+        ("sqlite+aiosqlite:///test.db", "sqlite+aiosqlite:///test.db"),
+    ],
+)
+def test_database_url_uses_async_postgresql_driver(database_url: str, expected: str) -> None:
+    assert Settings(database_url=database_url).database_url == expected
+
+
 def test_values_are_read_from_a_dotenv_file(tmp_path: Path) -> None:
     (tmp_path / ".env").write_text("SKILLMATCH_APP_NAME=From dotenv\n", encoding="utf-8")
 

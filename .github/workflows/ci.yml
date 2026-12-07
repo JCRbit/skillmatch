@@ -351,7 +351,7 @@ jobs:
   infra:
     name: Infra · compose config and API/web image build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -368,6 +368,10 @@ jobs:
         run: |
           cp .env.example .env
           docker compose config --quiet
+
+      - name: Verify clean install, migrations and seed idempotence
+        if: ${{ hashFiles('scripts/verify_clean_install.sh') != '' }}
+        run: bash scripts/verify_clean_install.sh
 
       - name: Build the API development image
         if: ${{ hashFiles('compose.yaml') != '' }}
@@ -433,7 +437,8 @@ jobs:
         if: ${{ hashFiles('deploy/deploy.sh') != '' }}
         run: |
           shellcheck --severity=warning deploy/deploy.sh scripts/smoke_test_deployment.sh \
-            scripts/smoke_test_web_image.sh scripts/test_deploy.sh
+            scripts/smoke_test_web_image.sh scripts/test_deploy.sh \
+            scripts/verify_clean_install.sh backend/start_render.sh
 
       - name: Test the deployment scripts
         if: ${{ hashFiles('deploy/deploy.sh') != '' }}

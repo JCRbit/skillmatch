@@ -116,7 +116,8 @@ describe('CompanyVacancyMatching', () => {
 
     render(<CompanyVacancyMatching accessToken="token-1" />)
 
-    expect(await screen.findByText('Candidato #12')).toBeDefined()
+    expect(await screen.findByText(/Perfil seudonimizado #12/)).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }))
     expect(listCompanyVacancies).toHaveBeenCalledWith('token-1')
     expect(listCandidatesForVacancy).toHaveBeenCalledWith(
       101,
@@ -173,8 +174,9 @@ describe('CompanyVacancyMatching', () => {
 
     render(<CompanyVacancyMatching accessToken="token-1" />)
 
-    expect(await screen.findByText('Candidato #12')).toBeDefined()
-    expect(screen.getByText('Perfil junior especializado en desarrollo backend.')).toBeDefined()
+    expect(await screen.findByText(/Perfil seudonimizado #12/)).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }))
+    expect(await screen.findByText('Perfil junior especializado en desarrollo backend.')).toBeDefined()
     expect(screen.getByText('Madrid')).toBeDefined()
     expect(screen.getByText('Español, Inglés')).toBeDefined()
     expect(screen.getByText('Python · intermediate')).toBeDefined()

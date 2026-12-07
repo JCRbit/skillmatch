@@ -13,12 +13,14 @@ one of the authenticated user (:data:`TalentDep`). Client-supplied resource ids 
 against the authenticated user's ownership or visibility before use.
 """
 
+from collections.abc import Callable
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Path, status
 
 from skillmatch.api.deps import SessionDep, SettingsDep, require_roles, verify_resource_ownership
 from skillmatch.api.problems import problem_responses
+from skillmatch.lifecycle_runtime import process_pending_deletions
 from skillmatch.modules.candidates.models import (
     CandidateProject,
     CandidateProjectEvidence,
@@ -97,9 +99,20 @@ CandidateIdPath = Annotated[
 ConsentPurposePath = Annotated[ConsentPurpose, Path(description="Purpose the decision applies to.")]
 
 
-def get_candidate_service(session: SessionDep) -> CandidateService:
+def get_candidate_service(
+    session: SessionDep,
+    background_tasks: BackgroundTasks,
+    settings: SettingsDep,
+) -> CandidateService:
     """Build the :class:`CandidateService` for one request."""
-    return CandidateService(session)
+    schedule: Callable[[], None] | None = None
+    if settings.environment.value != "test":
+
+        def schedule_lifecycle_work() -> None:
+            background_tasks.add_task(process_pending_deletions)
+
+        schedule = schedule_lifecycle_work
+    return CandidateService(session, on_lifecycle_job_queued=schedule)
 
 
 CandidateServiceDep = Annotated[CandidateService, Depends(get_candidate_service)]
