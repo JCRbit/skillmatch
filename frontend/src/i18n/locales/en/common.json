@@ -1,0 +1,85 @@
+{
+  "appName": "SkillMatch",
+  "brandKicker": "Talent platform",
+  "brandRole": {
+    "talent": "Talent space",
+    "company": "Company space",
+    "public": "Professional space"
+  },
+  "loading": "Loading...",
+  "retry": "Retry",
+  "back": "Back",
+  "save": "Save",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "delete": "Delete",
+  "close": "Close",
+  "or": "or",
+  "nav": {
+    "home": "Home",
+    "howItWorks": "How it works",
+    "dashboard": "Dashboard",
+    "opportunities": "Opportunities",
+    "login": "Log in",
+    "register": "Create account",
+    "logout": "Log out",
+    "account": "Account",
+    "language": "Language",
+    "mainLabel": "Main navigation"
+  },
+  "language": {
+    "es": "ES",
+    "en": "EN",
+    "label": "Language",
+    "switchToEs": "Cambiar a español",
+    "switchToEn": "Switch to English"
+  },
+  "footer": {
+    "note": "SkillMatch connects talent and companies with clear, verifiable criteria."
+  },
+  "states": {
+    "error": "Something went wrong.",
+    "empty": "No information available."
+  },
+  "visibility": {
+    "public": "Public",
+    "private": "Private"
+  },
+  "home": {
+    "eyebrow": "Auditable skills-based matching",
+    "title": "Connect junior talent with",
+    "titleAccent": "real opportunities",
+    "lead": "Demonstrated skills, clear explanations, and privacy by default.",
+    "goToDashboard": "Go to my dashboard",
+    "ctaTalent": "I'm a candidate",
+    "ctaCompany": "I'm a company",
+    "trust1": "No automated decisions",
+    "trust2": "Verifiable evidence",
+    "trust3": "Privacy by default",
+    "talentEyebrow": "Talent",
+    "talentTitle": "Show what you can do",
+    "talentText": "A skills-and-evidence profile. Discover roles aligned with your real profile.",
+    "companyEyebrow": "Companies",
+    "companyTitle": "Hire with clear criteria",
+    "companyText": "Roles defined by concrete requirements and transparent, explainable, traceable evaluation."
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Explainable matching, step by step",
+    "lead": "SkillMatch connects demonstrated skills with real roles. No automated decisions: the system explains, people decide.",
+    "s1t": "Profile with evidence",
+    "s1d": "Candidates register skills and projects. Each skill can be backed by verifiable evidence.",
+    "s2t": "Requirements-based roles",
+    "s2d": "Companies define essential requirements, desirable ones, and objective conditions.",
+    "s3t": "Transparent fit",
+    "s3d": "The system shows fit by requirement with clear explanations. The final decision is always human.",
+    "principles": "Principles",
+    "trustTitle": "Built for trust",
+    "p1t": "No automated decisions",
+    "p1d": "The compatibility indicator guides; it does not decide. Human review is required.",
+    "p2t": "Privacy by default",
+    "p2d": "Contact is shared only after mutual interest and explicit consent.",
+    "p3t": "Verifiable evidence",
+    "p3d": "Skills are backed by projects and evidence, not just keywords."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "dashboardTitle": "Talent Dashboard",
+  "greeting": "Hi, {{name}}",
+  "profile": "Professional profile",
+  "opportunities": "Opportunities",
+  "skills": "Skills",
+  "projects": "Projects and evidence",
+  "loadingProfile": "Loading profile...",
+  "loadingOpportunities": "Loading opportunities...",
+  "noOpportunities": "No opportunities available yet.",
+  "openProfile": "View profile",
+  "saveProfile": "Save profile",
+  "editProfile": "Edit profile",
+  "nextSteps": {
+    "eyebrow": "Guidance",
+    "title": "My next professional step",
+    "subtitle": "Concrete recommendations to improve your fit for this role.",
+    "disclaimer": "Guidance suggestions based on the evidence in your profile for this vacancy. They are not an automatic hiring decision. A lack of evidence does not mean you don't have the skill.",
+    "addEvidence": "Add evidence",
+    "loading": "Loading next steps...",
+    "empty": "No suggested steps for this vacancy right now.",
+    "actionLabel": "Action",
+    "suggestedEvidence": "Suggested evidence",
+    "projectSuggestion": "Suggested project: {{name}}",
+    "noEvidenceYet": "No evidence yet",
+    "reviewPanel": "Review my dashboard",
+    "kindEssential": "Essential",
+    "kindDesirable": "Desirable",
+    "stateLabel": "Status",
+    "requirement": "Requirement",
+    "why": "Why",
+    "evidenceToGenerate": "Evidence you can generate",
+    "state": {
+      "covered": "covered",
+      "partial": "partial",
+      "pending": "pending",
+      "notCovered": "no evidence"
+    },
+    "errors": {
+      "generic": "Recommendations could not be loaded.",
+      "forbidden": "Go back to My dashboard to recalculate this fit.",
+      "notFound": "This vacancy is no longer available. Go back to the opportunities list.",
+      "loginRequired": "You need to sign in to see your next steps.",
+      "loadPlan": "The next steps plan could not be loaded."
+    }
+  }
+}

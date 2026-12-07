@@ -1,0 +1,14 @@
+{
+  "fit": "Encaje",
+  "fitHigh": "Encaje alto",
+  "fitMedium": "Encaje medio",
+  "fitLow": "Encaje inicial",
+  "matchScore": "Match",
+  "reasons": "Por qué encajas",
+  "gaps": "Qué te falta",
+  "evidence": "Evidencias",
+  "nextAction": "Siguiente acción",
+  "noMatches": "Aún no hay coincidencias.",
+  "loadingMatches": "Cargando coincidencias...",
+  "compare": "Comparar"
+}

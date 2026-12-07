@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { getMyVacancyNextSteps, type NextStepsPlanRead, type FitState, type RequirementKind } from '../api/matching'
 
 interface CandidateNextStepsPanelProps {
@@ -7,20 +8,20 @@ interface CandidateNextStepsPanelProps {
   accessToken?: string | null
 }
 
-function kindLabel(kind: RequirementKind): string {
-  return kind === 'essential_skill' ? 'Esencial' : 'Deseable'
+function kindLabel(kind: RequirementKind, t: (key: string) => string): string {
+  return kind === 'essential_skill' ? t('candidate:nextSteps.kindEssential') : t('candidate:nextSteps.kindDesirable')
 }
 
-function stateLabel(state: FitState): string {
+function stateLabel(state: FitState, t: (key: string) => string): string {
   switch (state) {
     case 'covered':
-      return 'cubierto'
+      return t('candidate:nextSteps.state.covered')
     case 'partial':
-      return 'parcial'
+      return t('candidate:nextSteps.state.partial')
     case 'pending':
-      return 'pendiente'
+      return t('candidate:nextSteps.state.pending')
     case 'not_covered':
-      return 'sin evidencia'
+      return t('candidate:nextSteps.state.notCovered')
   }
 }
 
@@ -29,6 +30,7 @@ function isAbortError(err: unknown): boolean {
 }
 
 export function CandidateNextStepsPanel({ vacancyId, accessToken }: CandidateNextStepsPanelProps) {
+  const { t } = useTranslation(['candidate', 'common'])
   const [plan, setPlan] = useState<NextStepsPlanRead | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export function CandidateNextStepsPanel({ vacancyId, accessToken }: CandidateNex
     async function load() {
       if (!accessToken) {
         setPlan(null)
-        setError('Necesitas iniciar sesión para ver tus siguientes pasos.')
+        setError(t('candidate:nextSteps.errors.loginRequired'))
         setLoading(false)
         return
       }
@@ -56,7 +58,7 @@ export function CandidateNextStepsPanel({ vacancyId, accessToken }: CandidateNex
         }
       } catch (err) {
         if (isAbortError(err) || controller.signal.aborted) return
-        setError(err instanceof Error ? err.message : 'No se pudo cargar el plan de siguientes pasos.')
+        setError(err instanceof Error ? err.message : t('candidate:nextSteps.errors.loadPlan'))
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -66,37 +68,35 @@ export function CandidateNextStepsPanel({ vacancyId, accessToken }: CandidateNex
     return () => {
       controller.abort()
     }
-  }, [vacancyId, accessToken, reloadKey])
+  }, [vacancyId, accessToken, reloadKey, t])
 
   return (
     <section className="info-card" aria-labelledby={`next-steps-title-${vacancyId}`} aria-busy={loading}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div>
-          <h3 id={`next-steps-title-${vacancyId}`}>Mi siguiente paso profesional</h3>
+          <h3 id={`next-steps-title-${vacancyId}`}>{t('candidate:nextSteps.title')}</h3>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Sugerencias orientativas basadas en la evidencia de tu perfil para esta vacante. No son una
-            decisión automática de contratación. Que no haya evidencia suficiente no significa que no
-            tengas la competencia.
+            {t('candidate:nextSteps.disclaimer')}
           </p>
         </div>
         <Link to="/talento/proyectos" className="btn btn--secondary">
-          Añadir evidencia
+          {t('candidate:nextSteps.addEvidence')}
         </Link>
       </div>
 
-      {loading && <p className="muted" role="status">Cargando siguientes pasos...</p>}
+      {loading && <p className="muted" role="status">{t('candidate:nextSteps.loading')}</p>}
 
       {!loading && error && (
         <div role="alert" className="form-error">
           <p>{error}</p>
           <button type="button" className="btn btn--secondary" onClick={() => setReloadKey((k) => k + 1)}>
-            Reintentar
+            {t('common:retry')}
           </button>
         </div>
       )}
 
       {!loading && !error && (!plan || plan.steps.length === 0) && (
-        <p className="muted">No hay pasos sugeridos para esta vacante ahora mismo.</p>
+        <p className="muted">{t('candidate:nextSteps.empty')}</p>
       )}
 
       {!loading && !error && plan && plan.steps.length > 0 && (
@@ -117,23 +117,23 @@ export function CandidateNextStepsPanel({ vacancyId, accessToken }: CandidateNex
                       border: `1px solid ${essential ? '#93c5fd' : '#d1d5db'}`,
                     }}
                   >
-                    {kindLabel(step.requirement_kind)}
+                    {kindLabel(step.requirement_kind, t)}
                   </span>
                   <span className="muted" style={{ fontSize: '0.85rem' }}>
-                    Estado: {stateLabel(step.previous_state)}
+                    {t('candidate:nextSteps.stateLabel')}: {stateLabel(step.previous_state, t)}
                   </span>
                 </div>
                 <p style={{ margin: 0 }}>
                   <strong>{step.action}</strong>
                 </p>
                 <p className="muted" style={{ margin: '0.25rem 0 0' }}>
-                  <strong>Requisito:</strong> {step.requirement}
+                  <strong>{t('candidate:nextSteps.requirement')}:</strong> {step.requirement}
                 </p>
                 <p className="muted" style={{ margin: '0.25rem 0 0' }}>
-                  <strong>Por qué:</strong> {step.rationale}
+                  <strong>{t('candidate:nextSteps.why')}:</strong> {step.rationale}
                 </p>
                 <p className="muted" style={{ margin: '0.25rem 0 0' }}>
-                  <strong>Evidencia que puedes generar:</strong> {step.evidence_to_generate}
+                  <strong>{t('candidate:nextSteps.evidenceToGenerate')}:</strong> {step.evidence_to_generate}
                 </p>
               </li>
             )

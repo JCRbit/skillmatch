@@ -1,18 +1,18 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 
 export function HomePage() {
   const { isAuthenticated, session } = useAuth()
+  const { t } = useTranslation()
 
   return (
     <div className="landing">
       <section className="landing-hero">
         <div className="landing-hero__content">
-          <p className="eyebrow">Matching auditable por competencias</p>
-          <h1>Conecta talento junior con <span className="text-accent">oportunidades reales</span></h1>
-          <p className="lead">
-            Habilidades demostradas, explicaciones claras y privacidad por defecto.
-          </p>
+          <p className="eyebrow">{t('home.eyebrow')}</p>
+          <h1>{t('home.title')} <span className="text-accent">{t('home.titleAccent')}</span></h1>
+          <p className="lead">{t('home.lead')}</p>
 
           <div className="hero-actions">
             {isAuthenticated && session ? (
@@ -20,24 +20,24 @@ export function HomePage() {
                 to={session.role === 'empresa' ? '/empresa' : '/talento'}
                 className="btn btn--primary"
               >
-                Ir a mi panel
+                {t('home.goToDashboard')}
               </Link>
             ) : (
               <>
                 <Link to="/register?role=talento" className="btn btn--primary">
-                  Soy talento
+                  {t('home.ctaTalent')}
                 </Link>
                 <Link to="/register?role=empresa" className="btn btn--secondary">
-                  Soy empresa
+                  {t('home.ctaCompany')}
                 </Link>
               </>
             )}
           </div>
 
           <div className="landing-trust">
-            <span>Sin decisiones automáticas</span>
-            <span>Evidencia verificable</span>
-            <span>Privacidad por defecto</span>
+            <span>{t('home.trust1')}</span>
+            <span>{t('home.trust2')}</span>
+            <span>{t('home.trust3')}</span>
           </div>
         </div>
 
@@ -50,14 +50,14 @@ export function HomePage() {
       <section className="landing-section">
         <div className="role-grid">
           <article className="info-card landing-card">
-            <p className="eyebrow">Talento</p>
-            <h2>Muestra lo que sabes hacer</h2>
-            <p>Perfil por competencias y evidencias. Descubre vacantes alineadas con tu perfil real.</p>
+            <p className="eyebrow">{t('home.talentEyebrow')}</p>
+            <h2>{t('home.talentTitle')}</h2>
+            <p>{t('home.talentText')}</p>
           </article>
           <article className="info-card landing-card">
-            <p className="eyebrow">Empresas</p>
-            <h2>Contrata con criterios claros</h2>
-            <p>Vacantes por requisitos concretos y evaluación transparente, explicable y trazable.</p>
+            <p className="eyebrow">{t('home.companyEyebrow')}</p>
+            <h2>{t('home.companyTitle')}</h2>
+            <p>{t('home.companyText')}</p>
           </article>
         </div>
       </section>

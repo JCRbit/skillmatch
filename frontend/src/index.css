@@ -914,3 +914,5 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
 .landing-card p { color: #475569; margin: 0; }
 
 .text-accent { color: #2b7a78; }
+
+.lang-switch{display:flex;gap:.25rem;align-items:center;margin-left:.5rem}.btn--active{font-weight:700;text-decoration:underline}

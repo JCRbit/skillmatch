@@ -1,0 +1,85 @@
+{
+  "appName": "SkillMatch",
+  "brandKicker": "Plataforma de talento",
+  "brandRole": {
+    "talent": "Espacio talento",
+    "company": "Espacio empresa",
+    "public": "Espacio profesional"
+  },
+  "loading": "Cargando...",
+  "retry": "Reintentar",
+  "back": "Volver",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "edit": "Editar",
+  "delete": "Eliminar",
+  "close": "Cerrar",
+  "or": "o",
+  "nav": {
+    "home": "Inicio",
+    "howItWorks": "Cómo funciona",
+    "dashboard": "Panel",
+    "opportunities": "Oportunidades",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "logout": "Cerrar sesión",
+    "account": "Cuenta",
+    "language": "Idioma",
+    "mainLabel": "Navegación principal"
+  },
+  "language": {
+    "es": "ES",
+    "en": "EN",
+    "label": "Idioma",
+    "switchToEs": "Cambiar a español",
+    "switchToEn": "Switch to English"
+  },
+  "footer": {
+    "note": "SkillMatch conecta talento y empresas con criterios claros y verificables."
+  },
+  "states": {
+    "error": "Ha ocurrido un error.",
+    "empty": "No hay información disponible."
+  },
+  "visibility": {
+    "public": "Público",
+    "private": "Privado"
+  },
+  "home": {
+    "eyebrow": "Matching auditable por competencias",
+    "title": "Conecta talento junior con",
+    "titleAccent": "oportunidades reales",
+    "lead": "Habilidades demostradas, explicaciones claras y privacidad por defecto.",
+    "goToDashboard": "Ir a mi panel",
+    "ctaTalent": "Soy talento",
+    "ctaCompany": "Soy empresa",
+    "trust1": "Sin decisiones automáticas",
+    "trust2": "Evidencia verificable",
+    "trust3": "Privacidad por defecto",
+    "talentEyebrow": "Talento",
+    "talentTitle": "Muestra lo que sabes hacer",
+    "talentText": "Perfil por competencias y evidencias. Descubre vacantes alineadas con tu perfil real.",
+    "companyEyebrow": "Empresas",
+    "companyTitle": "Contrata con criterios claros",
+    "companyText": "Vacantes por requisitos concretos y evaluación transparente, explicable y trazable."
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "Matching explicable, paso a paso",
+    "lead": "SkillMatch conecta competencias demostradas con vacantes reales. Sin decisiones automáticas: el sistema explica, las personas deciden.",
+    "s1t": "Perfil con evidencia",
+    "s1d": "El talento registra skills y proyectos. Cada competencia puede respaldarse con evidencia verificable.",
+    "s2t": "Vacantes por requisitos",
+    "s2d": "Las empresas definen requisitos esenciales, deseables y condiciones objetivas.",
+    "s3t": "Encaje transparente",
+    "s3d": "El sistema muestra el encaje por requisito con explicaciones claras. La decisión final siempre es humana.",
+    "principles": "Principios",
+    "trustTitle": "Diseñado para confianza",
+    "p1t": "Sin decisiones automáticas",
+    "p1d": "El indicador de compatibilidad orienta; no decide. La revisión humana es obligatoria.",
+    "p2t": "Privacidad por defecto",
+    "p2d": "El contacto solo se comparte tras interés mutuo y consentimiento explícito.",
+    "p3t": "Evidencia verificable",
+    "p3d": "Las competencias se respaldan con proyectos y evidencias, no solo con palabras clave."
+  }
+}

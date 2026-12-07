@@ -1,0 +1,47 @@
+{
+  "dashboardTitle": "Panel Talento",
+  "greeting": "Hola, {{name}}",
+  "profile": "Perfil profesional",
+  "opportunities": "Oportunidades",
+  "skills": "Competencias",
+  "projects": "Proyectos y evidencias",
+  "loadingProfile": "Cargando perfil...",
+  "loadingOpportunities": "Cargando oportunidades...",
+  "noOpportunities": "Aún no hay oportunidades disponibles.",
+  "openProfile": "Ver perfil",
+  "saveProfile": "Guardar perfil",
+  "editProfile": "Editar perfil",
+  "nextSteps": {
+    "eyebrow": "Orientación",
+    "title": "Mi siguiente paso profesional",
+    "subtitle": "Recomendaciones concretas para mejorar tu encaje en esta vacante.",
+    "disclaimer": "Sugerencias orientativas basadas en la evidencia de tu perfil para esta vacante. No son una decisión automática de contratación. Que no haya evidencia suficiente no significa que no tengas la competencia.",
+    "addEvidence": "Añadir evidencia",
+    "loading": "Cargando siguientes pasos...",
+    "empty": "No hay pasos sugeridos para esta vacante ahora mismo.",
+    "actionLabel": "Acción",
+    "suggestedEvidence": "Evidencia sugerida",
+    "projectSuggestion": "Proyecto sugerido: {{name}}",
+    "noEvidenceYet": "Sin evidencia aún",
+    "reviewPanel": "Revisar mi panel",
+    "kindEssential": "Esencial",
+    "kindDesirable": "Deseable",
+    "stateLabel": "Estado",
+    "requirement": "Requisito",
+    "why": "Por qué",
+    "evidenceToGenerate": "Evidencia que puedes generar",
+    "state": {
+      "covered": "cubierto",
+      "partial": "parcial",
+      "pending": "pendiente",
+      "notCovered": "sin evidencia"
+    },
+    "errors": {
+      "generic": "No se pudieron cargar las recomendaciones.",
+      "forbidden": "Vuelve a Mi panel para recalcular este encaje.",
+      "notFound": "La vacante ya no está disponible. Vuelve a la lista de oportunidades.",
+      "loginRequired": "Necesitas iniciar sesión para ver tus siguientes pasos.",
+      "loadPlan": "No se pudo cargar el plan de siguientes pasos."
+    }
+  }
+}

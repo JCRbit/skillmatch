@@ -1,0 +1,14 @@
+{
+  "fit": "Fit",
+  "fitHigh": "High fit",
+  "fitMedium": "Medium fit",
+  "fitLow": "Early fit",
+  "matchScore": "Match",
+  "reasons": "Why you fit",
+  "gaps": "What’s missing",
+  "evidence": "Evidence",
+  "nextAction": "Next action",
+  "noMatches": "No matches yet.",
+  "loadingMatches": "Loading matches...",
+  "compare": "Compare"
+}

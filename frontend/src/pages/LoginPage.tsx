@@ -1,5 +1,6 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 
 interface LocationState {
@@ -8,6 +9,7 @@ interface LocationState {
 
 export function LoginPage() {
   const { login, isLoading, error, clearError } = useAuth()
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -25,7 +27,7 @@ export function LoginPage() {
     const trimmedEmail = email.trim()
 
     if (!trimmedEmail || !password) {
-      setValidationError('Completa tu correo electrónico y contraseña.')
+      setValidationError(t('validationRequired'))
       return
     }
 
@@ -40,7 +42,7 @@ export function LoginPage() {
 
       const destination =
         requestedDestination === roleHome ||
-        requestedDestination?.startsWith(`${roleHome}/`)
+        requestedDestination?.startsWith(`/`)
           ? requestedDestination
           : roleHome
 
@@ -54,20 +56,18 @@ export function LoginPage() {
 
   return (
     <section className="auth-card">
-      <h1>Iniciar sesión</h1>
+      <h1>{t('loginTitle')}</h1>
 
-      <p className="muted">
-        Accede a tu espacio protegido de SkillMatch con tu correo y contraseña.
-      </p>
+      <p className="muted">{t('loginSubtitle')}</p>
 
       <form onSubmit={handleSubmit} className="auth-form" noValidate>
         <label className="field">
-          <span>Correo electrónico</span>
+          <span>{t('email')}</span>
           <input
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="nombre@dominio.com"
+            placeholder={t('emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -75,12 +75,12 @@ export function LoginPage() {
         </label>
 
         <label className="field">
-          <span>Contraseña</span>
+          <span>{t('password')}</span>
           <input
             type="password"
             name="password"
             autoComplete="current-password"
-            placeholder="••••••••"
+            placeholder="********"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -93,18 +93,15 @@ export function LoginPage() {
           </p>
         ) : null}
 
-        <button
-          type="submit"
-          className="btn btn--primary btn--full"
-          disabled={isLoading}
-        >
-          {isLoading ? 'Accediendo...' : 'Entrar'}
+        <button type="submit" className="btn btn--primary btn--full" disabled={isLoading}>
+          {isLoading ? t('loggingIn') : t('loginButton')}
         </button>
       </form>
 
       <p className="auth-footer">
-        ¿Aún no tienes cuenta? <Link to="/register">Crea una aquí</Link>
+        {t('noAccount')} <Link to="/register">{t('createOne')}</Link>
       </p>
     </section>
   )
 }
+

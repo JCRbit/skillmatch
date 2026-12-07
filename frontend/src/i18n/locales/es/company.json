@@ -1,0 +1,11 @@
+{
+  "dashboardTitle": "Panel Empresa",
+  "profile": "Perfil de empresa",
+  "vacancies": "Vacantes",
+  "createVacancy": "Crear vacante",
+  "editVacancy": "Editar vacante",
+  "candidates": "Candidatos",
+  "requests": "Solicitudes",
+  "noCompanyProfile": "Crea el perfil de empresa para poder publicar vacantes.",
+  "loadingCompany": "Cargando empresa..."
+}

@@ -1,0 +1,11 @@
+{
+  "dashboardTitle": "Company Dashboard",
+  "profile": "Company profile",
+  "vacancies": "Vacancies",
+  "createVacancy": "Create vacancy",
+  "editVacancy": "Edit vacancy",
+  "candidates": "Candidates",
+  "requests": "Requests",
+  "noCompanyProfile": "Create your company profile to publish vacancies.",
+  "loadingCompany": "Loading company..."
+}
