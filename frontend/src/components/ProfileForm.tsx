@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+﻿import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CandidateProfile } from '../api/candidates'
 
 interface ProfileFormProps {
@@ -17,14 +18,7 @@ interface ProfileFormProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
-const COMMON_LANGUAGES: { code: string; label: string }[] = [
-  { code: 'es', label: 'Español' },
-  { code: 'en', label: 'Inglés' },
-  { code: 'fr', label: 'Francés' },
-  { code: 'pt', label: 'Portugués' },
-  { code: 'de', label: 'Alemán' },
-  { code: 'it', label: 'Italiano' },
-]
+const COMMON_LANGUAGE_CODES = ['es', 'en', 'fr', 'pt', 'de', 'it'] as const
 
 const LANGUAGE_NAME_TO_CODE: Record<string, string> = {
   español: 'es', ingles: 'en', inglés: 'en', frances: 'fr', francés: 'fr', portugues: 'pt', portugués: 'pt',
@@ -58,10 +52,9 @@ export function ProfileForm({
   onLanguagesChange,
   onSubmit,
 }: ProfileFormProps) {
+  const { t } = useTranslation('candidate')
   const selected = parseLanguages(languages)
-  const customLanguages = selected.filter(
-    (code) => !COMMON_LANGUAGES.some((lang) => lang.code === code),
-  )
+  const customLanguages = selected.filter((code) => !COMMON_LANGUAGE_CODES.includes(code as (typeof COMMON_LANGUAGE_CODES)[number]))
 
   function toggleLanguage(code: string) {
     const next = selected.includes(code)
@@ -72,16 +65,14 @@ export function ProfileForm({
 
   function handleCustomLanguagesChange(value: string) {
     const custom = parseLanguages(value)
-    const commonSelected = selected.filter((code) =>
-      COMMON_LANGUAGES.some((lang) => lang.code === code),
-    )
+    const commonSelected = selected.filter((code) => COMMON_LANGUAGE_CODES.includes(code as (typeof COMMON_LANGUAGE_CODES)[number]))
     onLanguagesChange([...commonSelected, ...custom].join(', '))
   }
 
   return (
     <form className="auth-form" onSubmit={onSubmit}>
       <label className="field">
-        Nombre público
+        {t('profileForm.publicName')}
         <input
           type="text"
           value={displayName}
@@ -94,58 +85,56 @@ export function ProfileForm({
       </label>
 
       <label className="field">
-        Descripción
+        {t('profileForm.summary')}
         <textarea
           value={summary}
           onChange={(event) => onSummaryChange(event.target.value)}
           maxLength={2000}
           rows={5}
-          placeholder="Cuéntanos brevemente tu perfil profesional"
+          placeholder={t('profileForm.summaryPlaceholder')}
         />
       </label>
 
       <label className="field">
-        Ciudad
+        {t('profileForm.city')}
         <input
           type="text"
           value={city}
           onChange={(event) => onCityChange(event.target.value)}
           maxLength={100}
-          placeholder="Ej. Madrid"
+          placeholder={t('profileForm.cityPlaceholder')}
         />
       </label>
 
       <fieldset className="field">
-        <legend>Idiomas</legend>
-        <p className="muted">Selecciona los idiomas que hablas.</p>
-        <div className="hero-actions" role="group" aria-label="Opciones de idioma">
-          {COMMON_LANGUAGES.map((lang) => {
-            const checked = selected.includes(lang.code)
+        <legend>{t('profileForm.languages')}</legend>
+        <p className="muted">{t('profileForm.languagesHint')}</p>
+        <div className="hero-actions" role="group" aria-label={t('profileForm.languagesAria')}>
+          {COMMON_LANGUAGE_CODES.map((code) => {
+            const checked = selected.includes(code)
             return (
-              <label key={lang.code} className="btn btn--ghost" style={{ cursor: 'pointer' }}>
+              <label key={code} className="btn btn--ghost" style={{ cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() => toggleLanguage(lang.code)}
+                  onChange={() => toggleLanguage(code)}
                   style={{ marginRight: '0.4rem' }}
                 />
-                {lang.label}
+                {t('profileForm.lang.' + code)}
               </label>
             )
           })}
         </div>
         <label className="field">
-          Otro idioma (opcional)
+          {t('profileForm.otherLanguage')}
           <input
             type="text"
-            aria-label="Idiomas"
+            aria-label={t('profileForm.languages')}
             value={customLanguages.join(', ')}
             onChange={(event) => handleCustomLanguagesChange(event.target.value)}
-            placeholder="Ej. Catalán, Euskera"
+            placeholder={t('profileForm.otherLanguagePlaceholder')}
           />
-          <span className="muted">
-            Si falta algún idioma, escríbelo separado por comas.
-          </span>
+          <span className="muted">{t('profileForm.otherLanguageHelp')}</span>
         </label>
       </fieldset>
 
@@ -157,7 +146,7 @@ export function ProfileForm({
       {success && <p role="status">{success}</p>}
 
       <button className="btn btn--primary" type="submit" disabled={isSaving}>
-        {isSaving ? 'Guardando...' : profile ? 'Guardar cambios' : 'Crear perfil'}
+        {isSaving ? t('profileForm.saving') : profile ? t('profileForm.saveChanges') : t('profileForm.createProfile')}
       </button>
     </form>
   )

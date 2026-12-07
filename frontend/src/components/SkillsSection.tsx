@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+﻿import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CandidateSkill } from '../api/candidates'
 
 interface SkillsSectionProps {
@@ -36,20 +37,23 @@ export function SkillsSection({
   onSubmit,
   onCancelSkillEdit,
 }: SkillsSectionProps) {
+  const { t } = useTranslation('candidate')
+
+  function levelLabel(level: CandidateSkill['level']) {
+    if (level === 'beginner') return t('skills.level.beginner')
+    if (level === 'intermediate') return t('skills.level.intermediate')
+    return t('skills.level.advanced')
+  }
+
   return (
     <section aria-labelledby="skills-heading">
-      <h2 id="skills-heading">Mis skills</h2>
+      <h2 id="skills-heading">{t('skills.title')}</h2>
 
-      <p className="muted">
-        Añade las tecnologías y competencias que declaras conocer.
-        El nivel es una autodeclaración, no una evaluación automática.
-      </p>
+      <p className="muted">{t('skills.description')}</p>
 
-      {isLoadingSkills && <p role="status">Cargando skills...</p>}
+      {isLoadingSkills && <p role="status">{t('skills.loading')}</p>}
 
-      {!isLoadingSkills && skills.length === 0 && (
-        <p>Aún no has añadido ninguna skill.</p>
-      )}
+      {!isLoadingSkills && skills.length === 0 && <p>{t('skills.empty')}</p>}
 
       {skills.length > 0 && (
         <ul>
@@ -57,11 +61,7 @@ export function SkillsSection({
             <li key={skill.id}>
               <strong>{skill.name}</strong>
               {' — '}
-              {skill.level === 'beginner'
-                ? 'Principiante'
-                : skill.level === 'intermediate'
-                  ? 'Intermedio'
-                  : 'Avanzado'}
+              {levelLabel(skill.level)}
 
               <button
                 type="button"
@@ -69,7 +69,7 @@ export function SkillsSection({
                 onClick={() => onEditSkill(skill)}
                 disabled={isSavingSkill || deletingSkillId !== null}
               >
-                Editar
+                {t('skills.edit')}
               </button>
 
               <button
@@ -78,19 +78,19 @@ export function SkillsSection({
                 onClick={() => onDeleteSkill(skill.id)}
                 disabled={isSavingSkill || deletingSkillId !== null}
               >
-                {deletingSkillId === skill.id ? 'Eliminando...' : 'Eliminar'}
+                {deletingSkillId === skill.id ? t('skills.deleting') : t('skills.delete')}
               </button>
             </li>
           ))}
         </ul>
       )}
 
-      <h3>{editingSkillId !== null ? 'Editar skill' : 'Añadir skill'}</h3>
+      <h3>{editingSkillId !== null ? t('skills.editTitle') : t('skills.addTitle')}</h3>
 
       {editingSkillId === null && (
         <div className="field">
-          <span className="muted">Sugerencias rápidas</span>
-          <div className="hero-actions" aria-label="Sugerencias de skills">
+          <span className="muted">{t('skills.quickSuggestions')}</span>
+          <div className="hero-actions" aria-label={t('skills.suggestionsAria')}>
             {['Python', 'SQL', 'Git', 'JavaScript', 'HTML/CSS', 'FastAPI', 'Docker', 'Testing'].map(
               (suggestion) => {
                 const alreadyAdded = skills.some(
@@ -116,28 +116,28 @@ export function SkillsSection({
 
       <form className="auth-form" onSubmit={onSubmit}>
         <label className="field">
-          Nombre de la skill
+          {t('skills.nameLabel')}
           <input
             type="text"
             value={skillName}
             onChange={(event) => onSkillNameChange(event.target.value)}
             maxLength={100}
             required
-            placeholder="Ej. Python"
+            placeholder={t('skills.namePlaceholder')}
           />
         </label>
 
         <label className="field">
-          Nivel declarado
+          {t('skills.levelLabel')}
           <select
             value={skillLevel}
             onChange={(event) =>
-            onSkillLevelChange(event.target.value as CandidateSkill['level'])
-          }
+              onSkillLevelChange(event.target.value as CandidateSkill['level'])
+            }
           >
-            <option value="beginner">Principiante</option>
-            <option value="intermediate">Intermedio</option>
-            <option value="advanced">Avanzado</option>
+            <option value="beginner">{t('skills.level.beginner')}</option>
+            <option value="intermediate">{t('skills.level.intermediate')}</option>
+            <option value="advanced">{t('skills.level.advanced')}</option>
           </select>
         </label>
 
@@ -151,10 +151,10 @@ export function SkillsSection({
           disabled={isSavingSkill || deletingSkillId !== null}
         >
           {isSavingSkill
-            ? 'Guardando...'
+            ? t('skills.saving')
             : editingSkillId !== null
-              ? 'Guardar skill'
-              : 'Añadir skill'}
+              ? t('skills.save')
+              : t('skills.add')}
         </button>
 
         {editingSkillId !== null && (
@@ -164,7 +164,7 @@ export function SkillsSection({
             onClick={onCancelSkillEdit}
             disabled={isSavingSkill}
           >
-            Cancelar edición
+            {t('skills.cancelEdit')}
           </button>
         )}
       </form>

@@ -26,7 +26,31 @@
     "filterHybrid": "Híbrido",
     "filterOnsite": "Presencial"
   },
-  "skills": "Competencias",
+  "skills": {
+    "title": "Mis skills",
+    "description": "Añade las tecnologías y competencias que declaras conocer. El nivel es una autodeclaración, no una evaluación automática.",
+    "loading": "Cargando skills...",
+    "empty": "Aún no has añadido ninguna skill.",
+    "level": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleting": "Eliminando...",
+    "addTitle": "Añadir skill",
+    "editTitle": "Editar skill",
+    "quickSuggestions": "Sugerencias rápidas",
+    "suggestionsAria": "Sugerencias de skills",
+    "nameLabel": "Nombre de la skill",
+    "namePlaceholder": "Ej. Python",
+    "levelLabel": "Nivel declarado",
+    "saving": "Guardando...",
+    "save": "Guardar skill",
+    "add": "Añadir skill",
+    "cancelEdit": "Cancelar edición"
+  },
   "projects": "Proyectos y evidencias",
   "loadingProfile": "Cargando perfil...",
   "loadingOpportunities": "Cargando oportunidades...",
@@ -109,5 +133,29 @@
     "openConversation": "Abrir conversación",
     "vacancy": "Vacante",
     "matchScore": "Match score"
+  },
+  "profileForm": {
+    "publicName": "Nombre público",
+    "summary": "Descripción",
+    "summaryPlaceholder": "Cuéntanos brevemente tu perfil profesional",
+    "city": "Ciudad",
+    "cityPlaceholder": "Ej. Madrid",
+    "languages": "Idiomas",
+    "languagesHint": "Selecciona los idiomas que hablas.",
+    "languagesAria": "Opciones de idioma",
+    "otherLanguage": "Otro idioma (opcional)",
+    "otherLanguagePlaceholder": "Ej. Catalán, Euskera",
+    "otherLanguageHelp": "Si falta algún idioma, escríbelo separado por comas.",
+    "saving": "Guardando...",
+    "saveChanges": "Guardar cambios",
+    "createProfile": "Crear perfil",
+    "lang": {
+      "es": "Español",
+      "en": "Inglés",
+      "fr": "Francés",
+      "pt": "Portugués",
+      "de": "Alemán",
+      "it": "Italiano"
+    }
   }
 }

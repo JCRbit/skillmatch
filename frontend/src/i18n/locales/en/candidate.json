@@ -26,7 +26,31 @@
     "filterHybrid": "Hybrid",
     "filterOnsite": "On-site"
   },
-  "skills": "Skills",
+  "skills": {
+    "title": "My skills",
+    "description": "Add the technologies and skills you say you know. The level is self-reported, not an automatic assessment.",
+    "loading": "Loading skills...",
+    "empty": "You haven't added any skills yet.",
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "addTitle": "Add skill",
+    "editTitle": "Edit skill",
+    "quickSuggestions": "Quick suggestions",
+    "suggestionsAria": "Skill suggestions",
+    "nameLabel": "Skill name",
+    "namePlaceholder": "e.g. Python",
+    "levelLabel": "Declared level",
+    "saving": "Saving...",
+    "save": "Save skill",
+    "add": "Add skill",
+    "cancelEdit": "Cancel edit"
+  },
   "projects": "Projects and evidence",
   "loadingProfile": "Loading profile...",
   "loadingOpportunities": "Loading opportunities...",
@@ -109,5 +133,29 @@
     "openConversation": "Open conversation",
     "vacancy": "Vacancy",
     "matchScore": "Match score"
+  },
+  "profileForm": {
+    "publicName": "Public name",
+    "summary": "Summary",
+    "summaryPlaceholder": "Briefly describe your professional profile",
+    "city": "City",
+    "cityPlaceholder": "e.g. Madrid",
+    "languages": "Languages",
+    "languagesHint": "Select the languages you speak.",
+    "languagesAria": "Language options",
+    "otherLanguage": "Other language (optional)",
+    "otherLanguagePlaceholder": "e.g. Catalan, Basque",
+    "otherLanguageHelp": "If a language is missing, type it separated by commas.",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "createProfile": "Create profile",
+    "lang": {
+      "es": "Spanish",
+      "en": "English",
+      "fr": "French",
+      "pt": "Portuguese",
+      "de": "German",
+      "it": "Italian"
+    }
   }
 }
