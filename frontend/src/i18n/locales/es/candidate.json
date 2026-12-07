@@ -181,5 +181,34 @@
     "showLocation": "Mostrar mi ubicación",
     "saving": "Guardando...",
     "save": "Guardar visibilidad"
+  },
+  "interview": {
+    "back": "← Volver al panel",
+    "title": "Entrevista de competencias",
+    "lead": "Responde preguntas relacionadas con un perfil profesional y revisa el feedback generado a partir de tus respuestas.",
+    "aboutTitle": "Sobre esta entrevista",
+    "aboutText": "Las preguntas se preparan a partir de perfiles profesionales versionados. Tu feedback se guarda en el sistema para que puedas revisarlo. El idioma de las preguntas y el feedback puede variar según la información disponible.",
+    "prepareTitle": "1. Preparar entrevista",
+    "profileVersion": "Versión del perfil profesional",
+    "examplePlaceholder": "Ejemplo: data-science-v1",
+    "preparing": "Preparando...",
+    "prepare": "Preparar preguntas",
+    "questionsTitle": "2. Responder preguntas",
+    "generating": "Generando feedback...",
+    "generate": "Generar feedback",
+    "feedbackTitle": "3. Feedback recibido",
+    "reviewTitle": "4. Registrar revisión humana (opcional)",
+    "reviewText": "Puedes confirmar si el feedback te ha parecido útil. Esta revisión no cambia tu perfil ni toma decisiones por ti.",
+    "decision": "Decisión",
+    "accepted": "Aceptado",
+    "rejected": "Rechazado",
+    "notes": "Notas de revisión",
+    "savingReview": "Guardando revisión...",
+    "saveReview": "Guardar revisión",
+    "errors": {
+      "prepare": "No se pudieron preparar las preguntas.",
+      "feedback": "No se pudo generar el feedback.",
+      "review": "No se pudo registrar la revisión."
+    }
   }
 }

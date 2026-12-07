@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { isUnauthorized } from '../api/http'
 import {
   generateInterviewFeedback,
@@ -19,6 +20,7 @@ const ROLE_OPTIONS = [
 type InterviewStatus = 'idle' | 'prepared' | 'feedback' | 'reviewed'
 
 export function InterviewPage() {
+  const { t } = useTranslation('candidate')
   const { session, logout } = useAuth()
   const accessToken = session?.accessToken ?? null
 
@@ -49,7 +51,7 @@ export function InterviewPage() {
       if (isUnauthorized(err)) {
         logout()
       } else {
-        setError(err instanceof Error ? err.message : 'No se pudieron preparar las preguntas.')
+        setError(err instanceof Error ? err.message : t('interview.errors.prepare'))
       }
     } finally {
       setIsSubmitting(false)
@@ -74,7 +76,7 @@ export function InterviewPage() {
       if (isUnauthorized(err)) {
         logout()
       } else {
-        setError(err instanceof Error ? err.message : 'No se pudo generar el feedback.')
+        setError(err instanceof Error ? err.message : t('interview.errors.feedback'))
       }
     } finally {
       setIsSubmitting(false)
@@ -100,7 +102,7 @@ export function InterviewPage() {
       if (isUnauthorized(err)) {
         logout()
       } else {
-        setError(err instanceof Error ? err.message : 'No se pudo registrar la revisión.')
+        setError(err instanceof Error ? err.message : t('interview.errors.review'))
       }
     } finally {
       setIsSubmitting(false)
@@ -113,16 +115,16 @@ export function InterviewPage() {
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Talento</p>
       <p>
-        <Link to="/talento">← Volver al panel</Link>
+        <Link to="/talento">{t('interview.back')}</Link>
       </p>
-      <h1>Entrevista de competencias</h1>
+      <h1>{t('interview.title')}</h1>
       <p className="lead">
         Responde preguntas relacionadas con un perfil profesional y revisa el feedback
         generado a partir de tus respuestas.
       </p>
 
       <div className="info-card">
-        <strong>Sobre esta entrevista</strong>
+        <strong>{t('interview.aboutTitle')}</strong>
         <p>
           Las preguntas se preparan a partir de perfiles profesionales versionados.
           El flujo funciona sin un modelo de lenguaje externo.
@@ -137,7 +139,7 @@ export function InterviewPage() {
         </p>
       </div>
 
-      <h2>1. Preparar entrevista</h2>
+      <h2>{t('interview.prepareTitle')}</h2>
       <label className="field" htmlFor="interview-role">
         Perfil profesional
         <select

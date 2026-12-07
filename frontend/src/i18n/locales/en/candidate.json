@@ -181,5 +181,34 @@
     "showLocation": "Show my location",
     "saving": "Saving...",
     "save": "Save visibility"
+  },
+  "interview": {
+    "back": "← Back to dashboard",
+    "title": "Skills interview",
+    "lead": "Answer questions related to a professional profile and review the feedback generated from your answers.",
+    "aboutTitle": "About this interview",
+    "aboutText": "Questions are prepared from versioned professional profiles. Your feedback is saved so you can review it later. Question and feedback language may vary depending on available information.",
+    "prepareTitle": "1. Prepare interview",
+    "profileVersion": "Professional profile version",
+    "examplePlaceholder": "Example: data-science-v1",
+    "preparing": "Preparing...",
+    "prepare": "Prepare questions",
+    "questionsTitle": "2. Answer questions",
+    "generating": "Generating feedback...",
+    "generate": "Generate feedback",
+    "feedbackTitle": "3. Feedback received",
+    "reviewTitle": "4. Record human review (optional)",
+    "reviewText": "You can confirm whether the feedback was useful. This review does not change your profile or make decisions for you.",
+    "decision": "Decision",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "notes": "Review notes",
+    "savingReview": "Saving review...",
+    "saveReview": "Save review",
+    "errors": {
+      "prepare": "Questions could not be prepared.",
+      "feedback": "Feedback could not be generated.",
+      "review": "The review could not be saved."
+    }
   }
 }
