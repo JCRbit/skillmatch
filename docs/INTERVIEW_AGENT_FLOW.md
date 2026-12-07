@@ -117,7 +117,8 @@ Tres decisiones que importan para revisarlo:
 |---|---|
 | Generación de preguntas y feedback con un LLM | Requiere proveedor, credenciales y evaluación con dataset sintético (FR-015: «no implementar sin datos y criterios»). El flujo actual es determinista y citable. |
 | Persistencia en base de datos | `save_result` acepta el resultado en memoria y no escribe nada: la tabla y su migración son de otra tarea. El flujo no depende de ello para probarse, y el código no lo llama «guardado». |
-| Interfaz de usuario | El flujo es de backend; la pantalla de entrevista es de frontend. |
+| Interfaz de usuario | A-05 incorpora `frontend/src/pages/InterviewPage.tsx`, con ruta protegida para el rol `talento`, selección de perfil, preguntas, respuestas, feedback y revisión humana. |
+| API de entrevista | A-05 incorpora endpoints autenticados para preparar preguntas, generar feedback y registrar aprobación o rechazo. La revisión vuelve a ejecutar el flujo y no persiste el borrador ni crea un registro durable de auditoría. |
 | Puntuación o ranking del candidato | Prohibido por NFR-008 y por el criterio de aceptación de la issue. |
 
 ## Pruebas

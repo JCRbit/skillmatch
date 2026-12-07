@@ -83,6 +83,8 @@ SAFE_MESSAGES: Final[frozenset[str]] = frozenset(
         "Rate limit exceeded",
         "Login refused: SKILLMATCH_AUTH_SERVICE_SECRET is not configured.",
         "Unhandled error while processing %s %s",
+        "Deletion job pass failed; will retry on a later pass.",
+        "Deletion job pass finished",
     }
 )
 """Exact static messages approved for logging.

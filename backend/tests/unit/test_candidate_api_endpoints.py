@@ -6,6 +6,7 @@ from typing import cast
 from unittest.mock import AsyncMock
 
 import pytest
+from fastapi import BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.api.candidates import (
@@ -21,6 +22,7 @@ from skillmatch.api.candidates import (
     update_profile,
     update_skill,
 )
+from skillmatch.core.config import Environment, Settings
 from skillmatch.core.errors import NotFoundError
 from skillmatch.modules.candidates.models import (
     CandidateProfile,
@@ -81,9 +83,26 @@ def make_service() -> AsyncMock:
 def test_get_candidate_service_uses_injected_session() -> None:
     session = cast(AsyncSession, object())
 
-    service = get_candidate_service(session)
+    service = get_candidate_service(
+        session,
+        BackgroundTasks(),
+        Settings(environment=Environment.TEST),
+    )
 
     assert service._session is session
+
+
+def test_candidate_service_registers_a_background_outbox_pass_outside_tests() -> None:
+    tasks = BackgroundTasks()
+    service = get_candidate_service(
+        cast(AsyncSession, object()),
+        tasks,
+        Settings(environment=Environment.LOCAL),
+    )
+
+    service._notify_lifecycle_processor()
+
+    assert len(tasks.tasks) == 1
 
 
 def test_create_profile_delegates_to_service_and_maps_response() -> None:

@@ -1,6 +1,10 @@
+from unittest.mock import AsyncMock
+
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+import skillmatch.app as app_module
 from skillmatch import __version__
 from skillmatch.api.deps import SettingsDep
 from skillmatch.app import create_app
@@ -14,9 +18,23 @@ def test_openapi_schema_exposes_the_service_version(client: TestClient) -> None:
     assert response.json()["info"]["version"] == __version__
 
 
+def test_lifespan_processes_pending_deletions_before_serving(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    process_pending_deletions = AsyncMock()
+    monkeypatch.setattr(app_module, "process_pending_deletions", process_pending_deletions)
+    app = create_app(Settings(environment=Environment.LOCAL))
+
+    with TestClient(app):
+        pass
+
+    process_pending_deletions.assert_awaited_once_with()
+
+
 def test_api_documentation_is_not_exposed_in_production() -> None:
     app = create_app(
-        Settings(environment=Environment.PRODUCTION, auth_service_secret=SecretStr("s" * 32))
+        Settings(environment=Environment.PRODUCTION, auth_service_secret=SecretStr("s" * 32)),
+        run_lifecycle_on_startup=False,
     )
 
     with TestClient(app) as production_client:

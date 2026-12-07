@@ -20,9 +20,11 @@ describe('App shell y rutas protegidas', () => {
     const html = renderAt('/')
 
     expect(html).toContain('SkillMatch')
-    expect(html).toContain('Conecta talento junior con oportunidades reales')
+    expect(html).toContain('Conecta talento junior con')
+    expect(html).toContain('oportunidades reales')
     expect(html).toContain('Iniciar sesión')
-    expect(html).toContain('Crear cuenta')
+    expect(html).toContain('Soy talento')
+    expect(html).toContain('Soy empresa')
   })
 
   it('renderiza el formulario de registro con selector de rol talento y empresa', () => {

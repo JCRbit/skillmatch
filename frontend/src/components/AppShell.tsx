@@ -15,7 +15,7 @@ export function AppShell() {
       <header className="app-header">
         <div className="app-header__inner">
           <Link to="/" className="brand">
-            <span className="brand__badge">SM</span>
+            <img src="/skillmatch-logo.png" alt="SkillMatch" className="brand__logo" />
             <span>SkillMatch</span>
           </Link>
 
@@ -23,11 +23,12 @@ export function AppShell() {
             <NavLink to="/" end>
               Inicio
             </NavLink>
+            <NavLink to="/como-funciona">Cómo funciona</NavLink>
 
             {isAuthenticated && session ? (
               <>
                 <NavLink
-                  to={session.role === 'empresa' ? '/empresa' : '/talento'	}
+                  to={session.role === 'empresa' ? '/empresa' : '/talento'}
                 >
                   {session.role === 'empresa'
                     ? 'Panel Empresa'
@@ -47,9 +48,6 @@ export function AppShell() {
             ) : (
               <>
                 <NavLink to="/login">Iniciar sesión</NavLink>
-                <NavLink to="/register" className="btn btn--primary">
-                  Crear cuenta
-                </NavLink>
               </>
             )}
           </nav>

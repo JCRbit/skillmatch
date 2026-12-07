@@ -188,6 +188,32 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | Estado de implementación | `VERIFIED` mediante pruebas reproducibles locales: `ruff check`, `ruff format --check`, `mypy` (169 ficheros), `pytest` (978 pruebas, cobertura 87 %). |
 | Pendiente de DoD | Revisión humana de Isabela y PR. La generación con modelo, la recuperación de contexto con su regla de acceso, el aislamiento por tenant y la persistencia quedan fuera de esta tarea, documentadas como alcance futuro. |
 
+## Trazabilidad de implementación — A-05: UI de entrevista (FR-015, Brecha A)
+
+**Issue:** [A-05 — UI de entrevista (preguntas, respuestas, feedback, revisión humana)](https://github.com/JCRbit/skillmatch/issues/83)
+**Requisito:** FR-015 · NFR-008 (supervisión humana) · NFR-009 (reproducibilidad).
+**Dependencias:** A-03 (#71), A-04 (#51), S-03 (#32) y autenticación existente.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Interfaz para seleccionar un perfil profesional, preparar preguntas, recoger respuestas, mostrar feedback y registrar una aprobación o rechazo explícitos durante la demostración. |
+| Frontend | `frontend/src/pages/InterviewPage.tsx`: selección de Backend, Frontend o QA Automation Junior; preguntas y respuestas; afirmaciones, sugerencias, cobertura de competencias y revisión humana. |
+| Navegación | Ruta `/talento/entrevista`, protegida mediante `ProtectedRoute` para el rol `talento`; acceso desde `TalentDashboardPage.tsx`. |
+| Cliente API | `frontend/src/api/interviews.ts`: operaciones tipadas de preparación, generación de feedback y revisión. Tipos generados desde el contrato OpenAPI. |
+| API | `backend/src/skillmatch/api/interviews.py`: endpoints `POST /interviews/prepare`, `POST /interviews/feedback` y `POST /interviews/review`, protegidos para usuarios con rol `talento`. |
+| Servicio y contratos | `backend/src/skillmatch/modules/interview/service.py` y `schemas.py`: validación de identificadores de preguntas y transformación a esquemas de respuesta tipados. |
+| Supervisión humana | La interfaz permite aprobar o rechazar el feedback. La aprobación no implica una decisión de contratación. |
+| Privacidad y límites | La API obtiene la identidad desde la sesión autenticada. No incorpora datos de contacto ni decisiones automáticas. No hay generación mediante LLM ni persistencia del resultado. La revisión vuelve a ejecutar el flujo con la señal de aprobación; no constituye un registro durable ni una auditoría de un borrador persistido. |
+| Fallback | Preparación de preguntas y feedback deterministas, sin depender de un proveedor LLM ni de credenciales externas. |
+| Pruebas backend | `backend/tests/api/test_interviews_api.py`: 6 pruebas de API para preparación, feedback, revisión, identificadores inválidos, autenticación y autorización por rol. |
+| Pruebas frontend | `frontend/src/pages/InterviewPage.test.tsx`: 5 pruebas de renderizado, preparación, generación de feedback, aprobación y rechazo. |
+| Evidencia de ejecución | Backend: suite completa, 1143 pruebas aprobadas. Frontend: suite completa, 194 pruebas aprobadas (incluidas las 5 específicas de A-05); build de producción y ESLint correctos. |
+| Contrato | OpenAPI regenerado en `backend/openapi.json` y `docs/api/openapi-v1.json`; ejemplos de operaciones actualizados y tipos TypeScript regenerados. |
+| Estado de implementación | Implementación funcional y validada localmente. FR-015 continúa `PARTIAL`: la interfaz y el flujo determinista están disponibles, pero no hay generación LLM, recuperación de contexto autorizado ni persistencia. |
+| Pendiente de DoD | Revisión humana de Vanessa, PR con `Closes #83` y cierre de la issue. |
+
+> **Límite de la verificación:** A-05 acredita la integración de la interfaz con la API y el flujo determinista existente. No acredita persistencia de entrevistas, revisión durable y auditable, generación con LLM ni recuperación de contexto autorizado.
+
 ## Trazabilidad de implementación — A-04: banco de preguntas, rúbrica y prompts versionados
 
 **Issue:** [A-04 — Banco de preguntas por perfil de rol + rúbrica de feedback + prompts versionados](https://github.com/JCRbit/skillmatch/issues/51)
@@ -244,7 +270,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 - Estado actual en docs/REQUIREMENTS.md: FR-015 (asistente preparación entrevista, P1); FR-016 (sugerencias perfil/carta, P1).
 - **Falta**: flujo específico de entrevista inicial con LangGraph que contemple: contexto autorizado, preparación de preguntas, recogida de respuestas, generación de feedback personalizado con fortalezas/mejoras/recomendaciones, distinción entre lo que afirma el candidato y las sugerencias, revisión humana, registro versión/fuentes/evaluación, casos de error/manipulación.
 - **Corrección necesaria**: actualizar `docs/REQUIREMENTS.md` para incluir `FR-021` (o extender `FR-015`) con criterios de flujo LangGraph; crear documento `docs/INTERVIEW_AGENT_FLOW.md`; actualizar `docs/ARCHITECTURE.md` para incluir nodo `interview_agent` en módulo `agent_assist` con restricciones claras (no decisión automática).
-- **Estado tras A-03**: `docs/INTERVIEW_AGENT_FLOW.md` creado; el flujo de seis nodos más `error_handling` implementado en `modules/interview/` con hechos/sugerencias separados, versión y fuentes registradas y guardado bloqueado sin revisión humana. Queda pendiente la generación con modelo y la persistencia (ver sección A-03).
+- **Estado tras A-05**: `docs/INTERVIEW_AGENT_FLOW.md` documenta el flujo LangGraph de seis nodos más `error_handling`. A-05 añade una API autenticada para el rol `talento` y una interfaz protegida para preparar preguntas, recoger respuestas, mostrar feedback y registrar una aprobación o rechazo durante la demo. El flujo y el feedback son deterministas y no requieren LLM. La revisión no es persistente ni constituye una auditoría durable: el endpoint vuelve a ejecutar el flujo con la señal de aprobación. Siguen pendientes la generación con modelo, la recuperación de contexto autorizado, el aislamiento efectivo por tenant y la persistencia del resultado.
 
 ### Brecha B — Modelo de ranking entrenado
 - Requisito oficial: "Motor de matching con embeddings semánticos y un modelo de ranking entrenado, que muestra el porcentaje de afinidad y los motivos del match."
@@ -273,8 +299,8 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | NFR-06 | Privacidad: minimización, retención limitada, borrado, acceso por finalidad, datos sintéticos | docs/SECURITY.md; docs/SECURITY_PRIVACY.md; docs/AI_GOVERNANCE.md | COVERED | Datos sintéticos en tests; mecanismos de consentimiento y borrado definidos; minimización aplicada | Pruebas con datos sintéticos; verificación de borrado | Modelo de datos con consentimiento | P0 | Ninguno |
 | NFR-07 | Equidad: auditoría de sesgos, variables/proxies, límites y mitigaciones documentadas | docs/AI_GOVERNANCE.md; docs/SECURITY.md; docs/MATCHING_EVALUATION.md | PARTIAL (auditoría técnica E-04 implementada y documentada; evaluación estadística pendiente) | Verificar invariancia ante atributos personales no pertinentes mediante escenarios contrafactuales independientes; mantener variables sensibles fuera del motor sin base legítima; documentar límites y mitigaciones | 3 pruebas unitarias E-04 y 5 escenarios API contrafactuales superados; invariancia del plan ante cambios independientes de nombre, género, universidad, ciudad e idiomas; controles positivos de sensibilidad a evidencia y modalidad | Datos sintéticos; contrato de entrada M-01; escenarios concretos evaluados | P0 | No demuestra equidad estadística ni ausencia general de sesgo; género y universidad evaluados mediante texto libre; requiere datos adecuados y base legal para análisis por subgrupos |
 | NFR-08 | Supervisión humana: resultados informativos, overrides registrables, no decisión laboral autónoma | docs/ARCHITECTURE.md; docs/AI_GOVERNANCE.md; docs/REQUIREMENTS.md (FR-010 nota) | COVERED | Score no es probabilidad de contratación; override humano posible y registrado; no envío automático | Pruebas de interacción humana; verificación de explicaciones | Modelo de ranking definido | P0 | Ninguno |
-| NFR-09 | Reproducibilidad: dataset/modelos/prompts/configs/versionados; evaluación repetible | docs/REQUIREMENTS.md (NFR-009); docs/ARCHITECTURE.md | PARTIAL | Dataset sintético versionado; modelos/versiones documentados; evaluación repetible con mismo seed/config | Pruebas con datos sintéticos; registro de versiones | Datos sintéticos; embeddings/modelos definidos | P1 | Falta dataset sintético versionado; debe crearse |
-| NFR-10 | CI/CD: CI para test/lint/typecheck/build y scan dependencias; deploy manual/protegido | docs/ROADMAP_6_WEEKS.md; docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-010) | COVERED (documental); PARTIAL (no hay CI real aún) | `.github/workflows/` básico; build de imagen; deploy manual/protegido; registro de versión desplegada | CI pasa en máquina limpia | Repo configurado; Dockerfile creado | P0 | Brecha C: falta documento de despliegue completo y verificación funcional |
+| NFR-09 | Reproducibilidad: dataset/modelos/prompts/configs/versionados; evaluación repetible | docs/REQUIREMENTS.md (NFR-009); docs/ARCHITECTURE.md; docs/DEMO_RUNBOOK.md | PARTIAL | Dataset sintético versionado; modelos/versiones documentados; evaluación repetible con mismo seed/config | Script de instalación limpia en CI comprueba migración, carga idempotente del seed y endpoints; contenido completo del seed y evaluación reproducible siguen pendientes | Datos sintéticos; embeddings/modelos definidos | P1 | El seed actual solo persiste usuarios, perfiles y habilidades; empresas, vacantes y proyectos están pendientes |
+| NFR-10 | CI/CD: CI para test/lint/typecheck/build y scan dependencias; deploy manual/protegido | docs/ROADMAP_6_WEEKS.md; docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-010); docs/DEMO_RUNBOOK.md | COVERED (pipeline definido); PARTIAL (despliegue Render todavía no ejecutado) | `.github/workflows/` valida lint, tipos, tests, builds, imágenes, migraciones y demo limpia; despliegue manual mediante Blueprint | Job `infra` ejecuta la prueba limpia en CI; la ejecución de GitHub CI requiere abrir el PR | Repo configurado; Dockerfiles y Blueprint creados | P0 | Render y CI remoto deben ejecutarse en el entorno de la cuenta para confirmar el despliegue |
 | NFR-11 | Accesibilidad/usabilidad: flujos principales en móvil/desktop; navegación teclado básica | docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-011) | COVERED (como objetivo, no verificado) | UI probada en desktop/móvil; navegación básica con teclado | Pruebas manuales / Playwright | Frontend básico construido | P1 | Ninguno |
 
 ---
@@ -359,3 +385,82 @@ Validación local de la integración S-09/M-02: `uv run pytest --cov --cov-repor
 | Acceso restringido y contexto acotado | Endpoint requiere rol talento, admite solo ofertas abiertas, recibe la consulta (no un tenant) y crea un índice temporal con datos publicados de esa vacante. | `backend/tests/api/test_vacancy_rag_chat.py` |
 
 **Límite:** el chat usa el generador extractivo determinista de A-01 y el documento de la vacante seleccionada; no consulta aún documentos corporativos ni usa un LLM. El índice es local y efímero por solicitud, apropiado para el corpus MVP actual; no se afirma rendimiento productivo ni recuperación de una base persistente.
+
+## F-07 — Ficha de encaje por requisito (US-07)
+
+| Elemento | Evidencia de implementación |
+|---|---|
+| Historia de usuario | US-07: mostrar el encaje entre candidato y vacante mediante resultados explicables por requisito. |
+| Dependencias | M-02 (#60): API de matching y persistencia de `match_runs`. C-01 (#45): contrato OpenAPI v1. |
+| Contrato utilizado | Se consumen los esquemas generados desde `frontend/src/api/schema.d.ts`. No se modifica el contrato OpenAPI ni se implementa un cálculo de matching en el cliente. |
+| Vista candidato | `CandidateOpportunitiesBoard` obtiene las oportunidades y sus resultados persistidos mediante `GET /matches/me/vacancies`. |
+| Vista empresa | `CompanyVacancyMatching` obtiene las vacantes propias y consulta los candidatos y sus resultados mediante `GET /matches/vacancies/{vacancy_id}/candidates`. |
+| Ficha compartida | `RequirementFitCard` presenta los resultados de encaje por requisito en ambas vistas. |
+| Tipos de requisito | Se muestran requisitos de habilidades esenciales, habilidades deseables y condiciones objetivas. |
+| Estados | Cada requisito presenta su estado: `covered`, `partial`, `pending` o `not_covered`. |
+| Fuente y explicación | Se muestra la fuente asociada al resultado, su explicación y, cuando existe, el detalle de las evidencias, su etiqueta y fecha de observación. |
+| Cobertura de evidencia | Se muestran numerador, denominador y proporción. Esta cobertura representa disponibilidad de evidencia para evaluar requisitos; no representa idoneidad, probabilidad de contratación ni una puntuación de selección. |
+| Resultados desactualizados | Se utiliza `is_stale` para advertir cuando una ficha histórica está desactualizada. |
+| Trazabilidad del resultado | Se muestran la versión de reglas, la fecha de ejecución y el identificador de la ejecución (`run_id`). |
+| Privacidad | La vista empresa utiliza la proyección pseudonimizada del candidato. La ficha no introduce datos de contacto ni identidad. |
+| Supervisión humana | La ficha no realiza descartes automáticos ni decisiones de contratación. Los resultados requieren revisión humana. |
+
+### Archivos de implementación
+
+- `frontend/src/api/matching.ts`: acceso a los endpoints de matching.
+- `frontend/src/api/vacancies.ts`: consulta de las vacantes de la empresa.
+- `frontend/src/components/RequirementFitCard.tsx`: componente compartido de ficha de encaje.
+- `frontend/src/components/CandidateOpportunitiesBoard.tsx`: integración en la vista candidato.
+- `frontend/src/components/CompanyVacancyMatching.tsx`: integración en la vista empresa.
+- `frontend/src/pages/CompanyDashboardPage.tsx`: integración en el panel de empresa.
+- `frontend/src/index.css`: estilos de la ficha.
+
+### Pruebas
+
+| Archivo | Cobertura |
+|---|---|
+| `frontend/src/components/RequirementFitCard.test.tsx` | Estados, fuentes, evidencias, cobertura, resultados desactualizados y metadatos de ejecución. |
+| `frontend/src/components/CandidateOpportunitiesBoard.test.tsx` | Presentación de oportunidades, fichas de encaje, filtros, estados vacíos y errores. |
+| `frontend/src/components/CompanyVacancyMatching.test.tsx` | Consulta de vacantes, candidatos y presentación de sus fichas de encaje. |
+
+### Validación registrada
+
+- Suite frontend: 189 pruebas superadas en 26 archivos.
+- Pruebas específicas de `RequirementFitCard`: 6 superadas.
+- Pruebas específicas de `CompanyVacancyMatching`: 8 superadas.
+- Build frontend con TypeScript (`tsc -b`) y Vite: correcto.
+- ESLint: correcto tras los últimos ajustes de los efectos de carga de la vista empresa.
+
+### Estado y pendientes
+
+| Criterio | Estado |
+|---|---|
+| Ficha de encaje por requisito en la vista candidato | IMPLEMENTADO |
+| Ficha de encaje por requisito en la vista empresa | IMPLEMENTADO |
+| Estado y fuente por requisito | IMPLEMENTADO |
+| Evidencias y explicaciones | IMPLEMENTADO |
+| Cobertura de evidencia y aviso de obsolescencia | IMPLEMENTADO |
+| Pruebas frontend | IMPLEMENTADAS |
+| Lint y build | VALIDACIÓN REGISTRADA |
+| Revisión humana de Vanessa | PENDIENTE |
+| Revisión final de documentación y trazabilidad | PENDIENTE |
+| Pull request con referencia `Closes #61` | PENDIENTE |
+
+**Limitaciones:** F-07 consume los resultados persistidos que proporciona M-02. No modifica el algoritmo de matching, no recalcula el encaje en el navegador y no altera el contrato OpenAPI. La cobertura de evidencia no debe interpretarse como una medida de idoneidad del candidato.
+
+## Trazabilidad de implementación — E-05: informe de pruebas de seguridad (NFR-005)
+
+**Issue:** [E-05 — Informe de pruebas de seguridad (inyección, IDOR, fuga)](https://github.com/JCRbit/skillmatch/issues/86)
+**Requisitos:** NFR-005 · **Dependencias:** B-09 (#67) y A-04 (#51), como declara la issue. Las pruebas adversariales que este informe enlaza vienen de A-06 (#77), ya en `main`; no son una dependencia de E-05 sino el origen de esa familia.
+**Informe:** [SECURITY_TEST_REPORT.md](SECURITY_TEST_REPORT.md)
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Convertir en un informe trazable las pruebas de seguridad que ya existen, sin duplicarlas: cada familia de ataque con el fichero de tests que la cubre y el job de CI que la ejecuta. |
+| Criterio de aceptación — resultados enlazados a tests en CI | Los ocho ficheros del informe corren dentro del paso `Backend · tests with coverage` del job `Code · lint y tests` (`uv run pytest --cov --cov-report=term-missing`), y su resultado condiciona `CI · gate`. No hay un job de seguridad aparte y opcional. |
+| Familias cubiertas | IDOR/cross-tenant (`backend/tests/api/test_idor_sweep.py`, 3); autenticación y autorización (`backend/tests/api/test_cross_account_access.py`, 20); rate limiting (`backend/tests/api/test_rate_limiting.py`, 12); inyección, fuga cross-tenant y grounding (`backend/tests/unit/adversarial/test_adversarial_cases.py`, 23); errores que no filtran (`backend/tests/api/test_error_responses.py`, 5); registros sin datos personales (`backend/tests/unit/test_logging.py`, 37); secretos y arranque seguro (`backend/tests/unit/test_auth_secret_settings.py`, 10); proyección seudonimizada (`backend/tests/unit/test_candidate_projection.py`, 8). |
+| Alcance de la batería IDOR | El barrido se genera desde el documento OpenAPI y recorre hoy 27 operaciones sobre seis parámetros de recurso (`vacancy_id`, `match_id`, `skill_id`, `project_id`, `candidate_id`, `evidence_id`), comparando la respuesta ante un identificador existente y uno inexistente, en anónimo y autenticado. |
+| Escaneos fuera de pytest | Jobs `Security · escaneo heurístico de secretos` y `Security · gitleaks` (árbol de trabajo e historia completa). `Audit · dependency vulnerabilities` audita las dependencias de ejecución del backend (`pip-audit --strict` sobre `uv.lock`, sin herramientas de desarrollo) y del frontend (`npm audit --omit=dev --audit-level=high`); es un escaneo de vulnerabilidades publicadas en terceros, no un análisis del código propio. |
+| Verificación local | Las 118 pruebas de los ocho ficheros pasan en un solo comando; resultado recogido en el informe. `ruff check`, `ruff format --check`, `mypy` y la suite completa en verde. |
+| Estado de implementación | `VERIFIED` para lo que el informe afirma: las pruebas existen, pasan y corren en CI. |
+| Pendiente de DoD | Revisión cruzada de Javi y PR. El informe declara explícitamente lo que no demuestra (sin LLM generativo, sin SAST, rate limiting por proceso, sin carga, sin despliegue real), en lugar de presentarlo como cubierto. |

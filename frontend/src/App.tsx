@@ -3,6 +3,8 @@ import { AppShell } from './components/AppShell'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { CompanyDashboardPage } from './pages/CompanyDashboardPage'
 import { HomePage } from './pages/HomePage'
+import { HowItWorksPage } from './pages/HowItWorksPage'
+import { InterviewPage } from './pages/InterviewPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -13,6 +15,7 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
+        <Route path="como-funciona" element={<HowItWorksPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route
@@ -28,6 +31,14 @@ export function App() {
           element={
             <ProtectedRoute allowedRoles={['talento']}>
               <ProjectsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="talento/entrevista"
+          element={
+            <ProtectedRoute allowedRoles={['talento']}>
+              <InterviewPage />
             </ProtectedRoute>
           }
         />

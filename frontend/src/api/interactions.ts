@@ -22,3 +22,31 @@ export function listCompanyMatches(accessToken: string): Promise<MatchRecord[]> 
 export function listCompanyInterests(accessToken: string): Promise<InterestRecord[]> {
   return apiRequest<InterestRecord[]>('/companies/me/interests', { method: 'GET', accessToken })
 }
+
+export function listCandidateInterests(accessToken: string): Promise<InterestRecord[]> {
+  return apiRequest<InterestRecord[]>('/candidates/me/interests', { method: 'GET', accessToken })
+}
+
+export function createCandidateInterest(
+  accessToken: string,
+  vacancyId: number,
+): Promise<{ interest: InterestRecord; match: MatchRecord | null }> {
+  return apiRequest<{ interest: InterestRecord; match: MatchRecord | null }>(
+    '/candidates/me/interests',
+    {
+      method: 'POST',
+      accessToken,
+      body: { vacancy_id: vacancyId },
+    },
+  )
+}
+
+export function withdrawCandidateInterest(
+  accessToken: string,
+  vacancyId: number,
+): Promise<InterestRecord> {
+  return apiRequest<InterestRecord>(`/candidates/me/interests/${vacancyId}`, {
+    method: 'DELETE',
+    accessToken,
+  })
+}
