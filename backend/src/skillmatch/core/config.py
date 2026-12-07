@@ -5,6 +5,7 @@ also be provided through a local ``.env`` file. Secrets must never be committed:
 environment variables locally and the CI secret store in pipelines.
 """
 
+import os
 from enum import StrEnum
 from functools import lru_cache
 from typing import Final, Self
@@ -120,7 +121,20 @@ class Settings(BaseSettings):
 
     # Commit the image was built from. The production Dockerfile sets SKILLMATCH_GIT_SHA from the
     # build argument; "unknown" is honest about a local run, where there is no build metadata.
+    # Railway's deployment SHA is the fallback when the image-specific value is unavailable.
     git_sha: str = "unknown"
+
+    @field_validator("git_sha", mode="before")
+    @classmethod
+    def _fallback_to_railway_git_sha(cls, value: str | None) -> str:
+        """Use Railway's commit SHA when the image-specific value is unavailable."""
+        if isinstance(value, str):
+            normalized = value.strip()
+            if normalized and normalized.lower() != "unknown":
+                return normalized
+
+        railway_sha = os.getenv("RAILWAY_GIT_COMMIT_SHA", "").strip()
+        return railway_sha or "unknown"
 
     @model_validator(mode="after")
     def _reject_unsafe_production_settings(self) -> Self:
