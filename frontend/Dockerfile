@@ -17,7 +17,8 @@ RUN npm run build
 
 ARG RAILWAY_GIT_COMMIT_SHA
 ARG GIT_SHA=${RAILWAY_GIT_COMMIT_SHA:-unknown}
-RUN printf '{"git_sha":"%s"}\n' "$GIT_SHA" > dist/version.json
+RUN SHA="${GIT_SHA:-${RAILWAY_GIT_COMMIT_SHA:-unknown}}" \
+    && printf '{"git_sha":"%s"}\n' "$SHA" > dist/version.json
 
 FROM caddy:2-alpine AS production
 
