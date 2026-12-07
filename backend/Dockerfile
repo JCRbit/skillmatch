@@ -114,7 +114,8 @@ COPY --chown=root:root alembic ./alembic
 COPY --chown=root:root start_render.sh ./start_render.sh
 
 # Build metadata comes last so that a new commit does not invalidate the layers above.
-ARG GIT_SHA=unknown
+ARG RAILWAY_GIT_COMMIT_SHA
+ARG GIT_SHA=${RAILWAY_GIT_COMMIT_SHA:-unknown}
 ARG BUILD_DATE=unknown
 ARG SOURCE_URL=
 ENV SKILLMATCH_GIT_SHA=${GIT_SHA}
