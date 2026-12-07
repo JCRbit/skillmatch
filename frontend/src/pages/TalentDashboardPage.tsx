@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   CandidateApiError,
   createCandidateProfile,
@@ -23,6 +24,7 @@ import { RoleCardsComparison } from '../components/RoleCardsComparison'
 
 export function TalentDashboardPage() {
   const { session } = useAuth()
+  const { t } = useTranslation(['candidate', 'common'])
   const accessToken = session?.accessToken
 
   const [profile, setProfile] = useState<CandidateProfile | null>(null)
@@ -60,7 +62,7 @@ export function TalentDashboardPage() {
 
     async function loadProfile() {
       if (!accessToken) {
-        setError('No hay una sesión autenticada disponible.')
+        setError(t('candidate:dashboard.noSession'))
         setIsLoading(false)
         return
       }
@@ -121,7 +123,7 @@ export function TalentDashboardPage() {
           setError(
             err instanceof Error
               ? err.message
-              : 'No se pudo cargar el perfil.',
+              : t('candidate:dashboard.loadProfileError'),
           )
         }
       } finally {
@@ -134,13 +136,13 @@ export function TalentDashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [accessToken])
+  }, [accessToken, t])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!accessToken) {
-      setError('No hay una sesión autenticada disponible.')
+      setError(t('candidate:dashboard.noSession'))
       return
     }
 
@@ -175,10 +177,10 @@ export function TalentDashboardPage() {
         setSkills([])
       }
 
-      setSuccess('Perfil guardado correctamente.')
+      setSuccess(t('candidate:dashboard.saveProfileSuccess'))
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'No se pudo guardar el perfil.',
+        err instanceof Error ? err.message : t('candidate:dashboard.saveProfileError'),
       )
     } finally {
       setIsSaving(false)
@@ -189,7 +191,7 @@ export function TalentDashboardPage() {
     event.preventDefault()
 
     if (!accessToken) {
-      setVisibilityError('No hay una sesión autenticada disponible.')
+      setVisibilityError(t('candidate:dashboard.noSession'))
       return
     }
 
@@ -211,12 +213,12 @@ export function TalentDashboardPage() {
       )
       setDiscoverable(result.discoverable)
       setShowLocation(result.show_location)
-      setVisibilitySuccess('Preferencias de visibilidad guardadas correctamente.')
+      setVisibilitySuccess(t('candidate:dashboard.saveVisibilitySuccess'))
     } catch (err) {
       setVisibilityError(
         err instanceof Error
           ? err.message
-          : 'No se pudo guardar la visibilidad.',
+          : t('candidate:dashboard.saveVisibilityError'),
       )
     } finally {
       setIsSavingVisibility(false)
@@ -227,14 +229,14 @@ export function TalentDashboardPage() {
     event.preventDefault()
 
     if (!accessToken) {
-      setSkillError('No hay una sesión autenticada disponible.')
+      setSkillError(t('candidate:dashboard.noSession'))
       return
     }
 
     const name = skillName.trim()
 
     if (!name) {
-      setSkillError('Introduce el nombre de la skill.')
+      setSkillError(t('candidate:dashboard.skillNameRequired'))
       return
     }
 
@@ -256,7 +258,7 @@ export function TalentDashboardPage() {
           ),
         )
 
-        setSkillSuccess('Skill actualizada correctamente.')
+        setSkillSuccess(t('candidate:dashboard.skillUpdated'))
       } else {
         const createdSkill = await createCandidateSkill(
           { name, level: skillLevel },
@@ -264,7 +266,7 @@ export function TalentDashboardPage() {
         )
 
         setSkills((current) => [...current, createdSkill])
-        setSkillSuccess('Skill añadida correctamente.')
+        setSkillSuccess(t('candidate:dashboard.skillAdded'))
       }
 
       setSkillName('')
@@ -272,7 +274,7 @@ export function TalentDashboardPage() {
       setEditingSkillId(null)
     } catch (err) {
       setSkillError(
-        err instanceof Error ? err.message : 'No se pudo guardar la skill.',
+        err instanceof Error ? err.message : t('candidate:dashboard.skillSaveError'),
       )
     } finally {
       setIsSavingSkill(false)
@@ -297,11 +299,11 @@ export function TalentDashboardPage() {
 
   async function handleDeleteSkill(skillId: number) {
     if (!accessToken) {
-      setSkillError('No hay una sesión autenticada disponible.')
+      setSkillError(t('candidate:dashboard.noSession'))
       return
     }
 
-    if (!window.confirm('¿Quieres eliminar esta skill?')) {
+    if (!window.confirm(t('candidate:dashboard.confirmDeleteSkill'))) {
       return
     }
 
@@ -320,10 +322,10 @@ export function TalentDashboardPage() {
         handleCancelSkillEdit()
       }
 
-      setSkillSuccess('Skill eliminada correctamente.')
+      setSkillSuccess(t('candidate:dashboard.skillDeleted'))
     } catch (err) {
       setSkillError(
-        err instanceof Error ? err.message : 'No se pudo eliminar la skill.',
+        err instanceof Error ? err.message : t('candidate:dashboard.skillDeleteError'),
       )
     } finally {
       setDeletingSkillId(null)
@@ -355,7 +357,7 @@ export function TalentDashboardPage() {
       })
       .catch(() => {
         if (active) {
-          setLoadingError('No se pudieron cargar tus matches. Inténtalo de nuevo.')
+          setLoadingError(t('candidate:dashboard.loadMatchesError'))
         }
       })
       .finally(() => {
@@ -365,7 +367,7 @@ export function TalentDashboardPage() {
     return () => {
       active = false
     }
-  }, [session?.accessToken])
+  }, [session?.accessToken, t])
 
   const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
   const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil'>('oportunidades')
@@ -383,7 +385,7 @@ export function TalentDashboardPage() {
       )
     } catch {
       setActionError(
-        'No se pudo liberar el contacto. Actualiza la lista e inténtalo de nuevo.',
+        t('candidate:dashboard.releaseContactError'),
       )
     } finally {
       setSavingMatchId(null)
@@ -393,27 +395,27 @@ export function TalentDashboardPage() {
   if (isLoading) {
     return (
       <section className="dashboard-card" aria-busy="true">
-        <p role="status">Cargando tu perfil...</p>
+        <p role="status">{t('candidate:dashboard.loadingProfile')}</p>
       </section>
     )
   }
 
   const tabs = [
-    { id: 'oportunidades', label: 'Oportunidades' },
-    { id: 'role-cards', label: 'Role Cards' },
-    { id: 'matches', label: 'Matches y solicitudes' },
-    { id: 'perfil', label: 'Mi perfil' },
+    { id: 'oportunidades', label: t('candidate:dashboard.tabs.opportunities') },
+    { id: 'role-cards', label: t('candidate:dashboard.tabs.roleCards') },
+    { id: 'matches', label: t('candidate:dashboard.tabs.matches') },
+    { id: 'perfil', label: t('candidate:dashboard.tabs.profile') },
   ] as const
 
   return (
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Talento</p>
-      <h1>Panel del Talento</h1>
+      <h1>{t('candidate:dashboard.title')}</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Gestiona tu perfil, compara tus competencias y explora oportunidades.
+        {t('candidate:dashboard.lead', { email: session?.email ?? '' })}
       </p>
 
-      <nav className="tab-nav" aria-label="Secciones del panel de talento">
+      <nav className="tab-nav" aria-label={t('candidate:dashboard.sectionsLabel')}>
         {tabs.map((tab) => (
           <button
             key={tab.id}

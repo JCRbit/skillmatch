@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   createMyCompany,
   getMyCompany,
@@ -21,6 +22,7 @@ type CompanyTab = 'perfil' | 'vacantes' | 'encaje' | 'solicitudes'
 
 export function CompanyDashboardPage() {
   const { session } = useAuth()
+  const { t } = useTranslation(['company', 'common'])
   const [activeTab, setActiveTab] = useState<CompanyTab>('perfil')
   const [company, setCompany] = useState<CompanyRecord | null>(null)
   const [isLoadingCompany, setIsLoadingCompany] = useState(true)
@@ -125,14 +127,14 @@ export function CompanyDashboardPage() {
 
   async function handleCreateVacancy(payload: VacancyCreatePayload) {
     if (!company) {
-      throw new Error('Crea primero el perfil de empresa antes de publicar una vacante.')
+      throw new Error(t('company:dashboard.createCompanyFirst'))
     }
     setIsSubmitting(true)
     setVacancyNotice(null)
     try {
       const created = await createCompanyVacancy(payload, session?.accessToken)
       setCreatedVacancies((prev) => [created, ...prev])
-      setVacancyNotice(`Vacante publicada: ${created.title}. Ya puedes revisarla en Encaje.`)
+      setVacancyNotice(t('company:dashboard.vacancyPublished', { title: created.title }))
       setRequestsRefreshKey((k) => k + 1)
     } finally {
       setIsSubmitting(false)
@@ -154,21 +156,21 @@ export function CompanyDashboardPage() {
   const pendingMatches = matches.filter((match) => match.state === 'active' && !match.contact_released).length
 
   const tabs: { id: CompanyTab; label: string; count?: number }[] = [
-    { id: 'perfil', label: 'Perfil' },
-    { id: 'vacantes', label: 'Vacantes', count: createdVacancies.length },
-    { id: 'encaje', label: 'Encaje' },
-    { id: 'solicitudes', label: 'Solicitudes', count: activeInterests + pendingMatches },
+    { id: 'perfil', label: t('company:dashboard.tabs.profile') },
+    { id: 'vacantes', label: t('company:dashboard.tabs.vacancies'), count: createdVacancies.length },
+    { id: 'encaje', label: t('company:dashboard.tabs.matching') },
+    { id: 'solicitudes', label: t('company:dashboard.tabs.requests'), count: activeInterests + pendingMatches },
   ]
 
   return (
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
-      <h1>Panel de Empresa</h1>
+      <h1>{t('company:dashboard.title')}</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Gestiona perfil, vacantes y solicitudes desde pestañas conectadas.
+        {t('company:dashboard.lead', { email: session?.email ?? '' })}
       </p>
 
-      <div className="match-tabs" role="tablist" aria-label="Secciones del panel de empresa">
+      <div className="match-tabs" role="tablist" aria-label={t('company:dashboard.sectionsLabel')}>
         {tabs.map((tab) => (
           <button
             key={tab.id}

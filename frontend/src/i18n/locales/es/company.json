@@ -7,5 +7,19 @@
   "candidates": "Candidatos",
   "requests": "Solicitudes",
   "noCompanyProfile": "Crea el perfil de empresa para poder publicar vacantes.",
-  "loadingCompany": "Cargando empresa..."
+  "loadingCompany": "Cargando empresa...",
+  "dashboard": {
+    "eyebrow": "Espacio protegido · Rol Empresa",
+    "title": "Panel de Empresa",
+    "lead": "Sesión activa como {{email}}. Gestiona perfil, vacantes y solicitudes desde pestañas conectadas.",
+    "sectionsLabel": "Secciones del panel de empresa",
+    "tabs": {
+      "profile": "Perfil",
+      "vacancies": "Vacantes",
+      "matching": "Encaje",
+      "requests": "Solicitudes"
+    },
+    "createCompanyFirst": "Crea primero el perfil de empresa antes de publicar una vacante.",
+    "vacancyPublished": "Vacante publicada: {{title}}. Ya puedes revisarla en Encaje."
+  }
 }

@@ -7,5 +7,19 @@
   "candidates": "Candidates",
   "requests": "Requests",
   "noCompanyProfile": "Create your company profile to publish vacancies.",
-  "loadingCompany": "Loading company..."
+  "loadingCompany": "Loading company...",
+  "dashboard": {
+    "eyebrow": "Protected space · Company role",
+    "title": "Company Dashboard",
+    "lead": "Active session as {{email}}. Manage your profile, vacancies, and requests from connected tabs.",
+    "sectionsLabel": "Company dashboard sections",
+    "tabs": {
+      "profile": "Profile",
+      "vacancies": "Vacancies",
+      "matching": "Fit",
+      "requests": "Requests"
+    },
+    "createCompanyFirst": "Create the company profile first before publishing a vacancy.",
+    "vacancyPublished": "Vacancy published: {{title}}. You can now review it in Fit."
+  }
 }
