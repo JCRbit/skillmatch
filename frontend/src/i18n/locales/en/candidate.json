@@ -173,5 +173,13 @@
     "reviewEvidenceAria": "Review evidence for {{name}}",
     "savedNotice": "Project saved. Review the detected signals.",
     "addProject": "Add a project"
+  },
+  "visibility": {
+    "title": "Visibility control",
+    "description": "Choose which profile information can be shown to companies.",
+    "discoverable": "Allow companies to discover my profile",
+    "showLocation": "Show my location",
+    "saving": "Saving...",
+    "save": "Save visibility"
   }
 }

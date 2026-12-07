@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+﻿import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface VisibilitySectionProps {
   discoverable: boolean
@@ -21,13 +22,12 @@ export function VisibilitySection({
   onShowLocationChange,
   onSubmit,
 }: VisibilitySectionProps) {
+  const { t } = useTranslation('candidate')
   return (
     <section aria-labelledby="visibility-heading">
-      <h2 id="visibility-heading">Control de visibilidad</h2>
+      <h2 id="visibility-heading">{t('visibility.title')}</h2>
 
-      <p className="muted">
-        Decide qué información de tu perfil puede mostrarse a las empresas.
-      </p>
+      <p className="muted">{t('visibility.description')}</p>
 
       <form className="auth-form" onSubmit={onSubmit}>
         <label className="field">
@@ -37,7 +37,7 @@ export function VisibilitySection({
             onChange={(event) => onDiscoverableChange(event.target.checked)}
             disabled={isSaving}
           />
-          Permitir que las empresas descubran mi perfil
+          {t('visibility.discoverable')}
         </label>
 
         <label className="field">
@@ -47,19 +47,15 @@ export function VisibilitySection({
             onChange={(event) => onShowLocationChange(event.target.checked)}
             disabled={isSaving}
           />
-          Mostrar mi ubicación
+          {t('visibility.showLocation')}
         </label>
 
         {error && <p className="form-error" role="alert">{error}</p>}
 
         {success && <p role="status">{success}</p>}
 
-        <button
-          className="btn btn--primary"
-          type="submit"
-          disabled={isSaving}
-        >
-          {isSaving ? 'Guardando...' : 'Guardar visibilidad'}
+        <button className="btn btn--primary" type="submit" disabled={isSaving}>
+          {isSaving ? t('visibility.saving') : t('visibility.save')}
         </button>
       </form>
     </section>

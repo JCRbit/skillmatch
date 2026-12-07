@@ -173,5 +173,13 @@
     "reviewEvidenceAria": "Revisar evidencias de {{name}}",
     "savedNotice": "Proyecto guardado. Revisa las señales detectadas.",
     "addProject": "Añadir un proyecto"
+  },
+  "visibility": {
+    "title": "Control de visibilidad",
+    "description": "Decide qué información de tu perfil puede mostrarse a las empresas.",
+    "discoverable": "Permitir que las empresas descubran mi perfil",
+    "showLocation": "Mostrar mi ubicación",
+    "saving": "Guardando...",
+    "save": "Guardar visibilidad"
   }
 }
