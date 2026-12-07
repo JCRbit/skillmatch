@@ -322,7 +322,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 | Métrica oficial | Documento SkillMatch | Estado | Metodología | Evidencia necesaria | Estado medido (hipótesis vs. verificado) |
 |---|---|---|---|---|---|
-| Reducción 60% tiempo cribado inicial | docs/PROJECT_CHARTER.md (sección Éxito); docs/REQUIREMENTS.md (nota interpretación) | COVERED (como objetivo medible, NO como resultado garantizado) | Fórmula definida: `((tiempo referencia - tiempo SkillMatch) / tiempo referencia) × 100`; tiempo de referencia medido con datos sintéticos; comparación con baseline; limitaciones registradas | Estudio de referencia con datos sintéticos; medición con SkillMatch; registro porcentual; limitaciones documentadas | NO VERIFICADO (hipótesis pendiente de medición con datos sintéticos) |
+| Reducción 60% tiempo cribado inicial | docs/PROJECT_CHARTER.md (sección Éxito); docs/REQUIREMENTS.md (nota interpretación); docs/benchmarks/E-06-screening-efficiency-study.md | COVERED (como objetivo medible, NO como resultado garantizado) | Fórmula definida: `((tiempo referencia - tiempo SkillMatch) / tiempo referencia) × 100`; simulación reproducible con dataset sintético v2; comparación de escenarios manual y asistido; análisis de sensibilidad y limitaciones documentadas | Estudio E-06: 420 pares candidato-vacante; reducción estimada del 44,85% en escenario base; sensibilidad entre 8,08% y 66,91%; tiempos basados en supuestos explícitos, no en observaciones humanas | NO VERIFICADO (estimación sintética; hipótesis del 60% pendiente de validación con tiempos humanos) |
 
 ## B-08 — Auditoría y borrado que alcanza datos derivados (FR-018, FR-019)
 
