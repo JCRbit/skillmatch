@@ -132,7 +132,8 @@
     "saving": "Guardando...",
     "openConversation": "Abrir conversación",
     "vacancy": "Vacante",
-    "matchScore": "Match score"
+    "matchScore": "Match score",
+    "loadSkillsError": "No se pudieron cargar las skills."
   },
   "profileForm": {
     "publicName": "Nombre público",
@@ -157,5 +158,20 @@
       "de": "Alemán",
       "it": "Italiano"
     }
+  },
+  "projectsPage": {
+    "eyebrow": "Espacio protegido · Rol Talento",
+    "back": "← Volver al panel",
+    "title": "Mis proyectos y evidencias",
+    "lead": "Aporta un proyecto y revisa las competencias que detectamos en él. Tú decides qué señales se confirman, se corrigen o se retiran.",
+    "myProjects": "Mis proyectos",
+    "loading": "Cargando proyectos...",
+    "loadError": "No se pudieron cargar los proyectos.",
+    "empty": "Todavía no has aportado ningún proyecto.",
+    "viewSource": "Ver fuente",
+    "reviewEvidence": "Revisar evidencias",
+    "reviewEvidenceAria": "Revisar evidencias de {{name}}",
+    "savedNotice": "Proyecto guardado. Revisa las señales detectadas.",
+    "addProject": "Añadir un proyecto"
   }
 }

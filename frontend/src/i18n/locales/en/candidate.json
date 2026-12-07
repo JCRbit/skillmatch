@@ -132,7 +132,8 @@
     "saving": "Saving...",
     "openConversation": "Open conversation",
     "vacancy": "Vacancy",
-    "matchScore": "Match score"
+    "matchScore": "Match score",
+    "loadSkillsError": "Your skills could not be loaded."
   },
   "profileForm": {
     "publicName": "Public name",
@@ -157,5 +158,20 @@
       "de": "German",
       "it": "Italian"
     }
+  },
+  "projectsPage": {
+    "eyebrow": "Protected space · Talent role",
+    "back": "← Back to dashboard",
+    "title": "My projects and evidence",
+    "lead": "Add a project and review the skills we detect in it. You decide which signals are confirmed, corrected, or removed.",
+    "myProjects": "My projects",
+    "loading": "Loading projects...",
+    "loadError": "Projects could not be loaded.",
+    "empty": "You haven't added any projects yet.",
+    "viewSource": "View source",
+    "reviewEvidence": "Review evidence",
+    "reviewEvidenceAria": "Review evidence for {{name}}",
+    "savedNotice": "Project saved. Review the detected signals.",
+    "addProject": "Add a project"
   }
 }

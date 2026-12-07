@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { isUnauthorized } from '../api/http'
 import { createProject, listProjects, previewGitHubRepository } from '../api/projects'
 import { EvidenceReviewPanel } from '../components/EvidenceReviewPanel'
@@ -16,6 +17,7 @@ type ListState =
 
 export function ProjectsPage() {
   const { session, logout } = useAuth()
+  const { t } = useTranslation(['candidate', 'common'])
   const accessToken = session?.accessToken ?? null
   const projectMutationVersion = useRef(0)
 
@@ -37,20 +39,13 @@ export function ProjectsPage() {
         setList((current) => {
           const merged = new Map(projects.map((project) => [project.id, project]))
 
-          // Una creaci?n posterior a esta petici?n tiene prioridad.
-          if (
-            requestVersion !== projectMutationVersion.current &&
-            current.status === 'ready'
-          ) {
+          if (requestVersion !== projectMutationVersion.current && current.status === 'ready') {
             for (const project of current.projects) {
               merged.set(project.id, project)
             }
           }
 
-          return {
-            status: 'ready',
-            projects: sortProjects([...merged.values()]),
-          }
+          return { status: 'ready', projects: sortProjects([...merged.values()]) }
         })
       })
       .catch((error: unknown) => {
@@ -59,11 +54,7 @@ export function ProjectsPage() {
         if (isUnauthorized(error)) {
           logout()
         } else if (requestVersion === projectMutationVersion.current) {
-          const message =
-            error instanceof Error
-              ? error.message
-              : 'No se pudieron cargar los proyectos.'
-
+          const message = error instanceof Error ? error.message : t('candidate:projectsPage.loadError')
           setList({ status: 'error', message })
         }
       })
@@ -71,7 +62,7 @@ export function ProjectsPage() {
     return () => {
       cancelled = true
     }
-  }, [accessToken, reloadKey, logout])
+  }, [accessToken, reloadKey, logout, t])
 
   if (!accessToken) return null
 
@@ -83,16 +74,13 @@ export function ProjectsPage() {
   async function handleCreate(payload: ProjectCreatePayload): Promise<void> {
     try {
       const created = await createProject(accessToken as string, payload)
-
-      // Invalida las respuestas de carga iniciadas antes de esta creaci?n.
       projectMutationVersion.current += 1
-
       setList((current) => ({
         status: 'ready',
         projects: sortProjects([created, ...(current.status === 'ready' ? current.projects : [])]),
       }))
       setSelectedId(created.id)
-      setNotice('Proyecto guardado. Revisa las señales detectadas.')
+      setNotice(t('candidate:projectsPage.savedNotice'))
     } catch (error) {
       if (isUnauthorized(error)) logout()
       throw error
@@ -104,30 +92,27 @@ export function ProjectsPage() {
 
   return (
     <section className="dashboard-card projects-page">
-      <p className="eyebrow">Espacio protegido • Rol Talento</p>
+      <p className="eyebrow">{t('candidate:projectsPage.eyebrow')}</p>
       <p>
-        <Link to="/talento">← Volver al panel</Link>
+        <Link to="/talento">{t('candidate:projectsPage.back')}</Link>
       </p>
-      <h1>Mis proyectos y evidencias</h1>
-      <p className="lead">
-        Aporta un proyecto y revisa las competencias que detectamos en él. Tú decides qué señales
-        se confirman, se corrigen o se retiran.
-      </p>
+      <h1>{t('candidate:projectsPage.title')}</h1>
+      <p className="lead">{t('candidate:projectsPage.lead')}</p>
 
-      <h2>Mis proyectos</h2>
-      {list.status === 'loading' && <p role="status">Cargando proyectos…</p>}
+      <h2>{t('candidate:projectsPage.myProjects')}</h2>
+      {list.status === 'loading' && <p role="status">{t('candidate:projectsPage.loading')}</p>}
       {list.status === 'error' && (
         <div>
           <p className="form-error" role="alert">
             {list.message}
           </p>
           <button type="button" className="btn btn--secondary" onClick={reload}>
-            Reintentar
+            {t('common:retry')}
           </button>
         </div>
       )}
       {list.status === 'ready' && projects.length === 0 && (
-        <p className="muted">Todavía no has aportado ningún proyecto.</p>
+        <p className="muted">{t('candidate:projectsPage.empty')}</p>
       )}
       {projects.length > 0 && (
         <ul className="project-list">
@@ -138,13 +123,12 @@ export function ProjectsPage() {
                 <div>
                   <strong>{project.name}</strong>
                   <p className="muted">
-                    {project.role} · {formatProjectDate(project.project_date)} ·{' '}
-                    {SOURCE_TYPE_LABELS[project.source_type]}
+                    {project.role} · {formatProjectDate(project.project_date)} · {SOURCE_TYPE_LABELS[project.source_type]}
                     {link && (
                       <>
                         {' · '}
                         <a href={link} target="_blank" rel="noopener noreferrer nofollow">
-                          Ver fuente
+                          {t('candidate:projectsPage.viewSource')}
                         </a>
                       </>
                     )}
@@ -154,13 +138,13 @@ export function ProjectsPage() {
                   type="button"
                   className="btn btn--secondary"
                   aria-pressed={project.id === selectedId}
-                  aria-label={`Revisar evidencias de ${project.name}`}
+                  aria-label={t('candidate:projectsPage.reviewEvidenceAria', { name: project.name })}
                   onClick={() => {
                     setSelectedId(project.id)
                     setNotice(null)
                   }}
                 >
-                  Revisar evidencias
+                  {t('candidate:projectsPage.reviewEvidence')}
                 </button>
               </li>
             )
@@ -183,7 +167,7 @@ export function ProjectsPage() {
         />
       )}
 
-      <h2>Añadir un proyecto</h2>
+      <h2>{t('candidate:projectsPage.addProject')}</h2>
       <ProjectForm onSubmit={handleCreate} accessToken={accessToken} onPreviewGitHub={previewGitHubRepository} />
     </section>
   )

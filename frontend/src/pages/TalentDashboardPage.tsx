@@ -97,7 +97,7 @@ export function TalentDashboardPage() {
             setSkillError(
               err instanceof Error
                 ? err.message
-                : 'No se pudieron cargar las skills.',
+                : t('candidate:dashboard.loadSkillsError'),
             )
           }
         } finally {
