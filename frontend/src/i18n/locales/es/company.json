@@ -21,5 +21,27 @@
     },
     "createCompanyFirst": "Crea primero el perfil de empresa antes de publicar una vacante.",
     "vacancyPublished": "Vacante publicada: {{title}}. Ya puedes revisarla en Encaje."
+  },
+  "vacancyForm": {
+    "templates": "Plantillas rápidas",
+    "templateHint": "Rellena campos base y ajusta antes de publicar.",
+    "publish": "Publicar vacante",
+    "publishing": "Publicando...",
+    "saved": "Vacante guardada correctamente.",
+    "errors": {
+      "titleMin": "El título de la vacante debe tener al menos 3 caracteres.",
+      "descriptionMin": "La descripción del puesto debe detallar responsabilidades (mínimo 15 caracteres).",
+      "essentialRequired": "Añade al menos un requisito esencial para poder evaluar el encaje con evidencia.",
+      "salaryInvalid": "El rango salarial debe contener importes enteros válidos.",
+      "salaryMinNegative": "El salario mínimo no puede ser negativo.",
+      "salaryMaxNegative": "El salario máximo no puede ser negativo.",
+      "salaryRange": "El salario mínimo no puede superar al salario máximo.",
+      "unexpected": "Error inesperado al guardar la vacante."
+    },
+    "save": "Guardar vacante",
+    "saving": "Guardando vacante...",
+    "section1": "1. Definición del puesto y seniority",
+    "titleLabel": "Título de la vacante *",
+    "descriptionLabel": "Descripción y propósito del rol *"
   }
 }

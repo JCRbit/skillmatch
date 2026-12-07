@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   ContractType,
   SeniorityLevel,
@@ -55,6 +56,7 @@ const TEMPLATES = [
 const SUGGESTED_SKILLS = ['Python', 'SQL', 'Git', 'JavaScript', 'React', 'FastAPI', 'Docker', 'Testing', 'HTML/CSS', 'TypeScript']
 
 export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFormProps) {
+  const { t } = useTranslation('company')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [seniority, setSeniority] = useState<SeniorityLevel>('junior')
@@ -124,15 +126,15 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
     const cleanLocation = location.trim()
 
     if (cleanTitle.length < 3) {
-      setErrorMessage('El título de la vacante debe tener al menos 3 caracteres.')
+      setErrorMessage(t('vacancyForm.errors.titleMin'))
       return
     }
     if (cleanDescription.length < 15) {
-      setErrorMessage('La descripción del puesto debe detallar responsabilidades (mínimo 15 caracteres).')
+      setErrorMessage(t('vacancyForm.errors.descriptionMin'))
       return
     }
     if (essentialSkills.length === 0) {
-      setErrorMessage('Añade al menos un requisito esencial para poder evaluar el encaje con evidencia.')
+      setErrorMessage(t('vacancyForm.errors.essentialRequired'))
       return
     }
 
@@ -143,19 +145,19 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       (parsedMin !== null && (!Number.isFinite(parsedMin) || !Number.isInteger(parsedMin))) ||
       (parsedMax !== null && (!Number.isFinite(parsedMax) || !Number.isInteger(parsedMax)))
     ) {
-      setErrorMessage('El rango salarial debe contener importes enteros válidos.')
+      setErrorMessage(t('vacancyForm.errors.salaryInvalid'))
       return
     }
     if (parsedMin !== null && parsedMin < 0) {
-      setErrorMessage('El salario mínimo no puede ser negativo.')
+      setErrorMessage(t('vacancyForm.errors.salaryMinNegative'))
       return
     }
     if (parsedMax !== null && parsedMax < 0) {
-      setErrorMessage('El salario máximo no puede ser negativo.')
+      setErrorMessage(t('vacancyForm.errors.salaryMaxNegative'))
       return
     }
     if (parsedMin !== null && parsedMax !== null && parsedMin > parsedMax) {
-      setErrorMessage('El salario mínimo no puede superar al salario máximo.')
+      setErrorMessage(t('vacancyForm.errors.salaryRange'))
       return
     }
 
@@ -178,7 +180,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
 
     try {
       await onSubmitVacancy(payload)
-      setSuccessMessage('Vacante guardada correctamente.')
+      setSuccessMessage(t('vacancyForm.saved'))
       setTitle('')
       setDescription('')
       setEssentialSkills([])
@@ -186,7 +188,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       setSalaryMin('')
       setSalaryMax('')
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Error inesperado al guardar la vacante.')
+      setErrorMessage(error instanceof Error ? error.message : t('vacancyForm.errors.unexpected'))
     }
   }
 
@@ -205,11 +207,11 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       </div>
 
       <details open className="form-section">
-        <summary><strong>1. Definición del puesto y seniority</strong></summary>
+        <summary><strong>{t('vacancyForm.section1')}</strong></summary>
 
         <div className="form-grid">
           <label className="field">
-            <span>Título de la vacante *</span>
+            <span>{t('vacancyForm.titleLabel')}</span>
             <input
               type="text"
               name="title"
@@ -235,7 +237,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         </div>
 
         <label className="field">
-          <span>Descripción y propósito del rol *</span>
+          <span>{t('vacancyForm.descriptionLabel')}</span>
           <textarea
             name="description"
             rows={4}
@@ -458,7 +460,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
 
       <div className="hero-actions">
         <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Guardando vacante...' : 'Guardar vacante'}
+          {isSubmitting ? t('vacancyForm.saving') : t('vacancyForm.save')}
         </button>
       </div>
     </form>
