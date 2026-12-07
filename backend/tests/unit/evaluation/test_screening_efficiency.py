@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 import pytest
 
 from skillmatch.modules.evaluation.screening_efficiency import (
@@ -137,7 +139,7 @@ def test_sensitivity_rejects_non_positive_multipliers() -> None:
 def test_e06_report_contains_all_420_pairs_and_consistent_totals() -> None:
     from scripts.run_screening_efficiency_study import build_report
 
-    report = build_report()
+    report = cast(dict[str, Any], build_report())
     pairs = report["pairs"]
     aggregate = report["aggregate"]
 
@@ -162,7 +164,7 @@ def test_e06_report_generation_is_deterministic() -> None:
 def test_e06_report_keeps_sixty_percent_as_unverified_hypothesis() -> None:
     from scripts.run_screening_efficiency_study import build_report
 
-    report = build_report()
+    report = cast(dict[str, Any], build_report())
 
     assert any(
         "60% reduction remains an unverified hypothesis" in limitation
