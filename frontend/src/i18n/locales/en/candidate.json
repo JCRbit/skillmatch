@@ -235,5 +235,16 @@
     "saving": "Saving…",
     "save": "Save project",
     "saveError": "The project could not be saved."
+  },
+  "evidence": {
+    "title": "Evidence for \"{{name}}\"",
+    "description": "These are automatic suggestions based on text matches with the SkillMatch taxonomy; they do not measure your level. You decide: confirm the correct ones, correct the ones that are not, and withdraw the ones you do not want to provide.",
+    "loading": "Loading evidence...",
+    "unexpectedError": "An unexpected error occurred.",
+    "notice": {
+      "confirm": "Signal confirmed.",
+      "correct": "Correction saved.",
+      "withdraw": "Signal withdrawn. You can restore it from \"Withdrawn\"."
+    }
   }
 }

@@ -235,5 +235,16 @@
     "saving": "Guardando…",
     "save": "Guardar proyecto",
     "saveError": "No se pudo guardar el proyecto."
+  },
+  "evidence": {
+    "title": "Evidencias de «{{name}}»",
+    "description": "Son propuestas automáticas por coincidencia de texto con la taxonomía de SkillMatch; no miden tu nivel. Tú decides: confirma las correctas, corrige las que no lo son y retira las que no quieras aportar.",
+    "loading": "Cargando evidencias…",
+    "unexpectedError": "Ha ocurrido un error inesperado.",
+    "notice": {
+      "confirm": "Señal confirmada.",
+      "correct": "Corrección guardada.",
+      "withdraw": "Señal retirada. Puedes restaurarla desde «Retiradas»."
+    }
   }
 }

@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isUnauthorized } from '../api/http'
 import { listEvidences, reviewEvidence } from '../api/projects'
 import type { Evidence, EvidenceReviewPayload, Project } from '../types/projects'
@@ -18,14 +19,10 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; evidences: Evidence[] }
 
-const ACTION_NOTICES: Record<EvidenceReviewPayload['action'], string> = {
-  confirm: 'Señal confirmada.',
-  correct: 'Corrección guardada.',
-  withdraw: 'Señal retirada. Puedes restaurarla desde «Retiradas».',
-}
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
+
+function messageOf(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback
 }
 
 /**
@@ -37,6 +34,12 @@ export function EvidenceReviewPanel({
   accessToken,
   onUnauthorized,
 }: EvidenceReviewPanelProps) {
+  const { t } = useTranslation('candidate')
+  const actionNotices: Record<EvidenceReviewPayload['action'], string> = {
+    confirm: t('evidence.notice.confirm'),
+    correct: t('evidence.notice.correct'),
+    withdraw: t('evidence.notice.withdraw'),
+  }
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -66,7 +69,7 @@ export function EvidenceReviewPanel({
         if (isUnauthorized(error)) {
           onUnauthorized()
         } else {
-          setState({ status: 'error', message: messageOf(error) })
+          setState({ status: 'error', message: messageOf(error, t('evidence.unexpectedError')) })
         }
       })
 
@@ -118,13 +121,13 @@ export function EvidenceReviewPanel({
           : current,
       )
 
-      setNotice(ACTION_NOTICES[payload.action])
+      setNotice(actionNotices[payload.action])
       return true
     } catch (error) {
       if (isUnauthorized(error)) {
         onUnauthorized()
       } else {
-        setActionError(messageOf(error))
+        setActionError(messageOf(error, t('evidence.unexpectedError')))
       }
 
       return false
@@ -144,17 +147,15 @@ export function EvidenceReviewPanel({
       aria-labelledby={`evidence-title-${project.id}`}
     >
       <h2 id={`evidence-title-${project.id}`}>
-        Evidencias de «{project.name}»
+        {t('evidence.title', { name: project.name })}
       </h2>
 
       <p className="muted">
-        Son propuestas automáticas por coincidencia de texto con la taxonomía
-        de SkillMatch; no miden tu nivel. Tú decides: confirma las correctas,
-        corrige las que no lo son y retira las que no quieras aportar.
+        {t('evidence.description')}
       </p>
 
       {state.status === 'loading' && (
-        <p role="status">Cargando evidencias…</p>
+        <p role="status">{t('evidence.loading')}</p>
       )}
 
       {state.status === 'error' && (
