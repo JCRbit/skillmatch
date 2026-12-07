@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { GitHubRepositoryPreview, ProjectCreatePayload, ProjectSourceType } from '../types/projects'
 import { PROJECT_LIMITS, PROJECT_SOURCE_TYPES } from '../types/projects'
 import {
@@ -30,6 +31,7 @@ const FIELD_IDS: Record<ProjectFormField, string> = {
 }
 
 export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectFormProps) {
+  const { t } = useTranslation('candidate')
   const [values, setValues] = useState<ProjectFormValues>(() => emptyProjectForm(todayIso()))
   const [errors, setErrors] = useState<ProjectFormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -47,7 +49,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
     try {
       const preview = await onPreviewGitHub(accessToken, repositoryUrl)
       if (!preview.available) {
-        setPreviewMessage(preview.manual_entry_message ?? 'No se pudo consultar GitHub. Puedes continuar con el alta manual.')
+        setPreviewMessage(preview.manual_entry_message ?? t('projectForm.previewNoData'))
         return
       }
       setValues((current) => ({
@@ -68,9 +70,9 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
           : (preview.pushed_at ?? preview.created_at ?? '').slice(0, 10) || current.projectDate,
       }))
       setSuggestionsApplied(true)
-      setPreviewMessage('Sugerencias de GitHub aplicadas. Revísalas y completa tu rol antes de guardar.')
+      setPreviewMessage(t('projectForm.previewApplied'))
     } catch {
-      setPreviewMessage('No se pudo consultar GitHub. Puedes continuar con el alta manual; tus datos se conservan.')
+      setPreviewMessage(t('projectForm.previewFailed'))
     } finally {
       setPreviewing(false)
     }
@@ -117,7 +119,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       setTouchedFields(new Set())
       setSuggestionsApplied(false)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar el proyecto.')
+      setSubmitError(error instanceof Error ? error.message : t('projectForm.saveError'))
     } finally {
       setSubmitting(false)
     }
@@ -129,8 +131,8 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
     <form className="auth-form project-form" onSubmit={handleSubmit} noValidate>
       {accessToken && onPreviewGitHub && (
         <fieldset className="field github-preview">
-          <legend>Pre-rellenar desde GitHub (opcional)</legend>
-          <label htmlFor="github-repository-url">URL de un repositorio público</label>
+          <legend>{t('projectForm.githubLegend')}</legend>
+          <label htmlFor="github-repository-url">{t('projectForm.githubUrl')}</label>
           <input id="github-repository-url" type="url" inputMode="url" value={repositoryUrl}
             onChange={(event) => setRepositoryUrl(event.target.value)} disabled={previewing || submitting}
             placeholder="https://github.com/usuario/proyecto" />
@@ -139,12 +141,12 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
             {previewing ? 'Consultando…' : 'Obtener sugerencias'}
           </button>
           {previewMessage && <p role="status">{previewMessage}</p>}
-          {suggestionsApplied && <p className="muted">Los datos importados son sugerencias editables; comprueba su exactitud.</p>}
+          {suggestionsApplied && <p className="muted">{t('projectForm.suggestionsEditable')}</p>}
         </fieldset>
       )}
       {errorEntries.length > 0 && (
         <div className="form-error" role="alert">
-          <p>Revisa los campos marcados:</p>
+          <p>{t('projectForm.reviewMarked')}</p>
           <ul>
             {errorEntries.map((field) => (
               <li key={field}>
@@ -156,7 +158,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       )}
 
       <label className="field" htmlFor={FIELD_IDS.name}>
-        Nombre del proyecto *
+        {t('projectForm.name')}
         <input
           id={FIELD_IDS.name}
           type="text"
@@ -172,7 +174,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       </label>
 
       <label className="field" htmlFor={FIELD_IDS.role}>
-        Tu rol *
+        {t('projectForm.role')}
         <input
           id={FIELD_IDS.role}
           type="text"
@@ -188,7 +190,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       </label>
 
       <label className="field" htmlFor={FIELD_IDS.description}>
-        Descripción *
+        {t('projectForm.description')}
         <textarea
           id={FIELD_IDS.description}
           rows={5}
@@ -218,7 +220,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
           aria-invalid={Boolean(errors.stack)}
           aria-describedby={describedBy('stack')}
         />
-        <span className="muted field-hint">Separa las tecnologías con comas: Python, FastAPI, SQL.</span>
+        <span className="muted field-hint">{t('projectForm.stackHint')}</span>
         {fieldError('stack')}
       </label>
 
@@ -239,7 +241,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       </label>
 
       <label className="field" htmlFor={FIELD_IDS.sourceUrl}>
-        Enlace de la fuente
+        {t('projectForm.sourceUrl')}
         <input
           id={FIELD_IDS.sourceUrl}
           type="url"
@@ -252,13 +254,13 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
           aria-describedby={describedBy('sourceUrl')}
         />
         <span className="muted field-hint">
-          Solo se guarda el enlace: SkillMatch no descarga ni ejecuta tu código.
+          {t('projectForm.sourceUrlHint')}
         </span>
         {fieldError('sourceUrl')}
       </label>
 
       <label className="field" htmlFor={FIELD_IDS.projectDate}>
-        Fecha del proyecto *
+        {t('projectForm.projectDate')}
         <input
           id={FIELD_IDS.projectDate}
           type="date"
@@ -279,7 +281,7 @@ export function ProjectForm({ onSubmit, accessToken, onPreviewGitHub }: ProjectF
       )}
 
       <button type="submit" className="btn btn--primary" disabled={submitting || previewing}>
-        {submitting ? 'Guardando…' : 'Guardar proyecto'}
+        {submitting ? t('projectForm.saving') : t('projectForm.save')}
       </button>
     </form>
   )

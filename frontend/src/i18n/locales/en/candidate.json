@@ -210,5 +210,30 @@
       "feedback": "Feedback could not be generated.",
       "review": "The review could not be saved."
     }
+  },
+  "projectForm": {
+    "githubLegend": "Pre-fill from GitHub (optional)",
+    "githubUrl": "Public repository URL",
+    "githubPlaceholder": "https://github.com/usuario/proyecto",
+    "preview": "Get suggestions",
+    "previewing": "Checking...",
+    "previewApplied": "GitHub suggestions applied. Review them and complete your role before saving.",
+    "previewFailed": "Could not fetch GitHub data. You can continue with manual entry; your data is preserved.",
+    "previewNoData": "Could not fetch GitHub data. You can continue with manual entry.",
+    "suggestionsEditable": "Imported data is editable suggestions; please verify accuracy.",
+    "reviewMarked": "Review the marked fields:",
+    "name": "Project name *",
+    "role": "Your role *",
+    "description": "Description *",
+    "descriptionHint": "What you did and which technologies you used. Do not include third-party personal data, passwords, or tokens.",
+    "stack": "Stack",
+    "stackHint": "Separate technologies with commas: Python, FastAPI, SQL.",
+    "sourceType": "Source",
+    "sourceUrl": "Source link",
+    "sourceUrlHint": "Only the link is saved: SkillMatch does not download or execute your code.",
+    "projectDate": "Project date *",
+    "saving": "Saving…",
+    "save": "Save project",
+    "saveError": "The project could not be saved."
   }
 }

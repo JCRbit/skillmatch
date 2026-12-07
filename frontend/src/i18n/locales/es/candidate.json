@@ -210,5 +210,30 @@
       "feedback": "No se pudo generar el feedback.",
       "review": "No se pudo registrar la revisión."
     }
+  },
+  "projectForm": {
+    "githubLegend": "Pre-rellenar desde GitHub (opcional)",
+    "githubUrl": "URL de un repositorio público",
+    "githubPlaceholder": "https://github.com/usuario/proyecto",
+    "preview": "Obtener sugerencias",
+    "previewing": "Consultando.",
+    "previewApplied": "Sugerencias de GitHub aplicadas. Revísalas y completa tu rol antes de guardar.",
+    "previewFailed": "No se pudo consultar GitHub. Puedes continuar con el alta manual; tus datos se conservan.",
+    "previewNoData": "No se pudo consultar GitHub. Puedes continuar con el alta manual.",
+    "suggestionsEditable": "Los datos importados son sugerencias editables; comprueba su exactitud.",
+    "reviewMarked": "Revisa los campos marcados:",
+    "name": "Nombre del proyecto *",
+    "role": "Tu rol *",
+    "description": "Descripción *",
+    "descriptionHint": "Qué hiciste y con qué tecnologías. No incluyas datos personales de terceros, contraseñas ni tokens.",
+    "stack": "Stack",
+    "stackHint": "Separa las tecnologías con comas: Python, FastAPI, SQL.",
+    "sourceType": "Fuente",
+    "sourceUrl": "Enlace de la fuente",
+    "sourceUrlHint": "Solo se guarda el enlace: SkillMatch no descarga ni ejecuta tu código.",
+    "projectDate": "Fecha del proyecto *",
+    "saving": "Guardando…",
+    "save": "Guardar proyecto",
+    "saveError": "No se pudo guardar el proyecto."
   }
 }
