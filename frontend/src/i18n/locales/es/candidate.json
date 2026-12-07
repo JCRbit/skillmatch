@@ -246,5 +246,46 @@
       "correct": "Corrección guardada.",
       "withdraw": "Señal retirada. Puedes restaurarla desde «Retiradas»."
     }
+  },
+  "evidenceList": {
+    "empty": "No hemos detectado competencias de nuestra taxonomía en este proyecto. Puedes aportar otro proyecto con más detalle en la descripción o el stack.",
+    "nonePending": "No tienes señales pendientes de revisar.",
+    "pendingOne": "{{count}} señal pendiente de revisar.",
+    "pendingMany": "{{count}} señales pendientes de revisar.",
+    "withdrawn": "Retiradas ({{count}})"
+  },
+  "evidenceCard": {
+    "detectedIn": "Detectada en {{source}} a partir de «{{term}}».",
+    "note": "Tu nota: {{note}}",
+    "restore": "Restaurar",
+    "confirm": "Confirmar",
+    "correct": "Corregir",
+    "withdraw": "Retirar"
+  },
+  "evidenceCorrection": {
+    "correctSkill": "Competencia correcta",
+    "detectedTerm": "Término detectado",
+    "note": "Nota (opcional)",
+    "save": "Guardar corrección",
+    "cancel": "Cancelar"
+  },
+  "evidenceAudit": {
+    "title": "Historial de revisiones",
+    "loading": "Cargando historial…",
+    "loadError": "No se pudo cargar el historial.",
+    "empty": "Todavía no hay revisiones registradas.",
+    "actions": {
+      "confirm": "Confirmación",
+      "correct": "Corrección",
+      "withdraw": "Retirada"
+    },
+    "fields": {
+      "canonical_id": "Identificador de competencia",
+      "skill_label": "Competencia",
+      "matched_term": "Término detectado"
+    },
+    "noteAdded": "Se añadió una nota",
+    "noteRemoved": "Se eliminó la nota",
+    "savedCorrection": "Se guardó una corrección"
   }
 }

@@ -1,10 +1,8 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isUnauthorized } from '../api/http'
 import { listEvidenceAudit } from '../api/projects'
-import type {
-  EvidenceAuditEntry,
-  EvidenceStatus,
-} from '../types/projects'
+import type { EvidenceAuditEntry, EvidenceStatus } from '../types/projects'
 import { EVIDENCE_STATUS_LABELS } from '../utils/evidence'
 
 interface EvidenceAuditTrailProps {
@@ -20,47 +18,8 @@ type AuditState =
   | { status: 'error'; message: string }
   | { status: 'ready'; entries: EvidenceAuditEntry[] }
 
-const ACTION_LABELS: Record<EvidenceAuditEntry['action'], string> = {
-  confirm: 'Confirmación',
-  correct: 'Corrección',
-  withdraw: 'Retirada',
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : 'No se pudo cargar el historial.'
-}
-
 function statusLabel(status: EvidenceStatus): string {
   return EVIDENCE_STATUS_LABELS[status] ?? status
-}
-
-function describeChanges(entry: EvidenceAuditEntry): string[] {
-  const changes: string[] = []
-  const fields = [
-    ['canonical_id', 'Identificador de competencia'],
-    ['skill_label', 'Competencia'],
-    ['matched_term', 'Término detectado'],
-  ] as const
-
-  for (const [field, label] of fields) {
-    const before = entry.before[field]
-    const after = entry.after[field]
-    if (before !== after && after !== undefined) {
-      changes.push(`${label}: ${String(before ?? '—')} → ${String(after ?? '—')}`)
-    }
-  }
-
-  if (entry.before.note_present !== entry.after.note_present) {
-    changes.push(
-      entry.after.note_present === true ? 'Se añadió una nota' : 'Se eliminó la nota',
-    )
-  }
-
-  if (changes.length === 0 && entry.action === 'correct') {
-    changes.push('Se guardó una corrección')
-  }
-
-  return changes
 }
 
 export function EvidenceAuditTrail({
@@ -69,7 +28,41 @@ export function EvidenceAuditTrail({
   evidenceId,
   onUnauthorized,
 }: EvidenceAuditTrailProps) {
+  const { t, i18n } = useTranslation(['candidate', 'common'])
   const [state, setState] = useState<AuditState>({ status: 'idle' })
+
+  const actionLabels: Record<EvidenceAuditEntry['action'], string> = {
+    confirm: t('candidate:evidenceAudit.actions.confirm'),
+    correct: t('candidate:evidenceAudit.actions.correct'),
+    withdraw: t('candidate:evidenceAudit.actions.withdraw'),
+  }
+
+  function describeChanges(entry: EvidenceAuditEntry): string[] {
+    const changes: string[] = []
+    const fields = [
+      ['canonical_id', t('candidate:evidenceAudit.fields.canonical_id')],
+      ['skill_label', t('candidate:evidenceAudit.fields.skill_label')],
+      ['matched_term', t('candidate:evidenceAudit.fields.matched_term')],
+    ] as const
+
+    for (const [field, label] of fields) {
+      const before = entry.before[field]
+      const after = entry.after[field]
+      if (before !== after && after !== undefined) {
+        changes.push(`${label}: ${String(before ?? '—')} → ${String(after ?? '—')}`)
+      }
+    }
+
+    if (entry.before.note_present !== entry.after.note_present) {
+      changes.push(entry.after.note_present === true ? t('candidate:evidenceAudit.noteAdded') : t('candidate:evidenceAudit.noteRemoved'))
+    }
+
+    if (changes.length === 0 && entry.action === 'correct') {
+      changes.push(t('candidate:evidenceAudit.savedCorrection'))
+    }
+
+    return changes
+  }
 
   async function loadAudit() {
     setState({ status: 'loading' })
@@ -80,7 +73,7 @@ export function EvidenceAuditTrail({
       if (isUnauthorized(error)) {
         onUnauthorized()
       } else {
-        setState({ status: 'error', message: messageOf(error) })
+        setState({ status: 'error', message: error instanceof Error ? error.message : t('candidate:evidenceAudit.loadError') })
       }
     }
   }
@@ -94,29 +87,29 @@ export function EvidenceAuditTrail({
         }
       }}
     >
-      <summary>Historial de revisiones</summary>
+      <summary>{t('candidate:evidenceAudit.title')}</summary>
 
-      {state.status === 'loading' && <p role="status">Cargando historial…</p>}
+      {state.status === 'loading' && <p role="status">{t('candidate:evidenceAudit.loading')}</p>}
 
       {state.status === 'error' && (
         <div>
           <p className="form-error" role="alert">{state.message}</p>
           <button type="button" className="btn btn--secondary" onClick={() => void loadAudit()}>
-            Reintentar
+            {t('common:retry')}
           </button>
         </div>
       )}
 
       {state.status === 'ready' && (
         state.entries.length === 0 ? (
-          <p className="muted">Todavía no hay revisiones registradas.</p>
+          <p className="muted">{t('candidate:evidenceAudit.empty')}</p>
         ) : (
           <ol className="evidence-audit__list">
             {state.entries.map((entry, index) => (
               <li key={`${entry.created_at}-${index}`} className="evidence-audit__entry">
-                <strong>{ACTION_LABELS[entry.action] ?? entry.action}</strong>
+                <strong>{actionLabels[entry.action] ?? entry.action}</strong>
                 <time dateTime={entry.created_at}>
-                  {new Date(entry.created_at).toLocaleString('es-ES')}
+                  {new Date(entry.created_at).toLocaleString(i18n.language === 'en' ? 'en-US' : 'es-ES')}
                 </time>
                 <p className="muted">
                   {statusLabel(entry.from_status)} → {statusLabel(entry.to_status)}

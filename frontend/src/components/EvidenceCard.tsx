@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Evidence, EvidenceReviewPayload } from '../types/projects'
 import {
   availableActions,
@@ -29,6 +30,7 @@ export function EvidenceCard({
   projectId,
   onUnauthorized,
 }: EvidenceCardProps) {
+  const { t } = useTranslation('candidate')
   const [correcting, setCorrecting] = useState(false)
   const actions = availableActions(evidence.status)
   const restoring = evidence.status === 'withdrawn'
@@ -52,7 +54,7 @@ export function EvidenceCard({
         Detectada en {evidenceSourceLabel(evidence.source)} a partir de «{evidence.matched_term}».
       </p>
 
-      {evidence.note && <p className="evidence-card__note">Tu nota: {evidence.note}</p>}
+      {evidence.note && <p className="evidence-card__note">{t('evidenceCard.note', { note: evidence.note })}</p>}
 
       {correcting ? (
         <EvidenceCorrectionForm
@@ -68,10 +70,10 @@ export function EvidenceCard({
               type="button"
               className="btn btn--primary"
               disabled={busy}
-              aria-label={`${restoring ? 'Restaurar' : 'Confirmar'} ${evidence.skill_label}`}
+              aria-label={`${restoring ? t('evidenceCard.restore') : t('evidenceCard.confirm')} ${evidence.skill_label}`}
               onClick={() => void onReview(evidence, CONFIRM_PAYLOAD)}
             >
-              {restoring ? 'Restaurar' : 'Confirmar'}
+              {restoring ? t('evidenceCard.restore') : t('evidenceCard.confirm')}
             </button>
           )}
           {actions.includes('correct') && (
@@ -79,7 +81,7 @@ export function EvidenceCard({
               type="button"
               className="btn btn--secondary"
               disabled={busy}
-              aria-label={`Corregir ${evidence.skill_label}`}
+              aria-label={`${t('evidenceCard.correct')} ${evidence.skill_label}`}
               onClick={() => setCorrecting(true)}
             >
               Corregir
@@ -90,7 +92,7 @@ export function EvidenceCard({
               type="button"
               className="btn btn--ghost"
               disabled={busy}
-              aria-label={`Retirar ${evidence.skill_label}`}
+              aria-label={`${t('evidenceCard.withdraw')} ${evidence.skill_label}`}
               onClick={() => void onReview(evidence, WITHDRAW_PAYLOAD)}
             >
               Retirar

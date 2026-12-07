@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 import { SKILL_TAXONOMY } from '../data/skillTaxonomy'
 import type { Evidence, EvidenceReviewPayload } from '../types/projects'
@@ -29,6 +30,7 @@ export function EvidenceCorrectionForm({
   onSubmit,
   onCancel,
 }: EvidenceCorrectionFormProps) {
+  const { t } = useTranslation('candidate')
   const [canonicalId, setCanonicalId] = useState(evidence.canonical_id)
   const [matchedTerm, setMatchedTerm] = useState(evidence.matched_term)
   const [note, setNote] = useState(evidence.note ?? '')
@@ -51,7 +53,7 @@ export function EvidenceCorrectionForm({
   return (
     <form className="evidence-correction" onSubmit={handleSubmit} noValidate>
       <label className="field" htmlFor={`${idPrefix}-skill`}>
-        Competencia correcta
+        {t('evidenceCorrection.correctSkill')}
         <select
           id={`${idPrefix}-skill`}
           value={canonicalId}
@@ -72,7 +74,7 @@ export function EvidenceCorrectionForm({
       </label>
 
       <label className="field" htmlFor={`${idPrefix}-term`}>
-        Término detectado
+        {t('evidenceCorrection.detectedTerm')}
         <input
           id={`${idPrefix}-term`}
           type="text"
@@ -84,7 +86,7 @@ export function EvidenceCorrectionForm({
       </label>
 
       <label className="field" htmlFor={`${idPrefix}-note`}>
-        Nota (opcional)
+        {t('evidenceCorrection.note')}
         <textarea
           id={`${idPrefix}-note`}
           rows={2}
@@ -103,7 +105,7 @@ export function EvidenceCorrectionForm({
 
       <div className="evidence-actions">
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          Guardar corrección
+          {t('evidenceCorrection.save')}
         </button>
         <button type="button" className="btn btn--ghost" onClick={onCancel} disabled={busy}>
           Cancelar

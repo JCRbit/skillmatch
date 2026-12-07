@@ -1,11 +1,10 @@
-
+﻿import { useTranslation } from 'react-i18next'
 import type { Evidence, EvidenceReviewPayload } from '../types/projects'
 import { countPending, splitEvidences } from '../utils/evidence'
 import { EvidenceCard } from './EvidenceCard'
 
 interface EvidenceReviewListProps {
   evidences: readonly Evidence[]
-  /** IDs de las señales que tienen una petición en curso. */
   pendingIds: ReadonlySet<number>
   onReview: (evidence: Evidence, payload: EvidenceReviewPayload) => Promise<boolean>
   accessToken?: string
@@ -21,13 +20,9 @@ export function EvidenceReviewList({
   projectId,
   onUnauthorized,
 }: EvidenceReviewListProps) {
+  const { t } = useTranslation('candidate')
   if (evidences.length === 0) {
-    return (
-      <p className="muted">
-        No hemos detectado competencias de nuestra taxonomía en este proyecto. Puedes aportar otro
-        proyecto con más detalle en la descripción o el stack.
-      </p>
-    )
+    return <p className="muted">{t('evidenceList.empty')}</p>
   }
 
   const { active, withdrawn } = splitEvidences(evidences)
@@ -37,8 +32,10 @@ export function EvidenceReviewList({
     <>
       <p className="muted" aria-live="polite">
         {pending === 0
-          ? 'No tienes señales pendientes de revisar.'
-          : `${pending} ${pending === 1 ? 'señal pendiente' : 'señales pendientes'} de revisar.`}
+          ? t('evidenceList.nonePending')
+          : pending === 1
+            ? t('evidenceList.pendingOne', { count: pending })
+            : t('evidenceList.pendingMany', { count: pending })}
       </p>
 
       {active.length > 0 && (
@@ -59,7 +56,7 @@ export function EvidenceReviewList({
 
       {withdrawn.length > 0 && (
         <details className="evidence-withdrawn">
-          <summary>Retiradas ({withdrawn.length})</summary>
+          <summary>{t('evidenceList.withdrawn', { count: withdrawn.length })}</summary>
           <ul className="evidence-list">
             {withdrawn.map((evidence) => (
               <EvidenceCard

@@ -246,5 +246,46 @@
       "correct": "Correction saved.",
       "withdraw": "Signal withdrawn. You can restore it from \"Withdrawn\"."
     }
+  },
+  "evidenceList": {
+    "empty": "We did not detect skills from our taxonomy in this project. You can add another project with more detail in the description or stack.",
+    "nonePending": "You have no signals pending review.",
+    "pendingOne": "{{count}} signal pending review.",
+    "pendingMany": "{{count}} signals pending review.",
+    "withdrawn": "Withdrawn ({{count}})"
+  },
+  "evidenceCard": {
+    "detectedIn": "Detected in {{source}} from \"{{term}}\".",
+    "note": "Your note: {{note}}",
+    "restore": "Restore",
+    "confirm": "Confirm",
+    "correct": "Correct",
+    "withdraw": "Withdraw"
+  },
+  "evidenceCorrection": {
+    "correctSkill": "Correct skill",
+    "detectedTerm": "Detected term",
+    "note": "Note (optional)",
+    "save": "Save correction",
+    "cancel": "Cancel"
+  },
+  "evidenceAudit": {
+    "title": "Review history",
+    "loading": "Loading history…",
+    "loadError": "The history could not be loaded.",
+    "empty": "No reviews recorded yet.",
+    "actions": {
+      "confirm": "Confirmation",
+      "correct": "Correction",
+      "withdraw": "Withdrawal"
+    },
+    "fields": {
+      "canonical_id": "Skill identifier",
+      "skill_label": "Skill",
+      "matched_term": "Detected term"
+    },
+    "noteAdded": "A note was added",
+    "noteRemoved": "The note was removed",
+    "savedCorrection": "A correction was saved"
   }
 }
