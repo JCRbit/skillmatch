@@ -198,34 +198,34 @@ export function CompanyDashboardPage() {
             <div>
               <p><strong>{company.name}</strong></p>
               {company.description && <p className="muted">{company.description}</p>}
-              {company.location && <p className="muted">Ubicación: {company.location}</p>}
-              {company.website && <p className="muted">Web: {company.website}</p>}
+              {company.location && <p className="muted">{t('profile.locationLabel')}: {company.location}</p>}
+              {company.website && <p className="muted">{t('profile.websiteLabel')}: {company.website}</p>}
               <p className="muted" style={{ marginTop: '0.75rem' }}>
-                Perfil listo. Puedes publicar vacantes y revisar encaje.
+                {t('profile.ready')}
               </p>
             </div>
           )}
           {!isLoadingCompany && !company && (
             <form onSubmit={handleCreateCompany} className="auth-form" noValidate>
-              <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>
+              <p className="muted">{t('profile.createHint')}</p>
               <label className="field">
-                <span>Nombre de la empresa</span>
+                <span>{t('profile.nameLabel')}</span>
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
               </label>
               <label className="field">
-                <span>Descripción (opcional)</span>
+                <span>{t('profile.descriptionLabel')}</span>
                 <textarea value={companyDescription} onChange={(e) => setCompanyDescription(e.target.value)} rows={3} />
               </label>
               <label className="field">
-                <span>Web (opcional)</span>
+                <span>{t('profile.websiteOptionalLabel')}</span>
                 <input value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://..." />
               </label>
               <label className="field">
-                <span>Ubicación (opcional)</span>
+                <span>{t('profile.locationOptionalLabel')}</span>
                 <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
               </label>
               <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
-                {isSavingCompany ? 'Guardando...' : 'Crear perfil de empresa'}
+                {isSavingCompany ? t('profile.saving') : t('profile.createButton')}
               </button>
             </form>
           )}
@@ -234,10 +234,10 @@ export function CompanyDashboardPage() {
 
       {activeTab === 'vacantes' && (
         <section aria-labelledby="vacancies-heading">
-          <h2 id="vacancies-heading">Publicar nueva vacante</h2>
+          <h2 id="vacancies-heading">{t('vacancies.publishTitle')}</h2>
           {vacancyNotice && <p role="status" className="form-success">{vacancyNotice}</p>}
           {!company && !isLoadingCompany ? (
-            <div className="info-card"><p className="muted">Crea primero el perfil de empresa para poder publicar vacantes.</p></div>
+            <div className="info-card"><p className="muted">{t('vacancies.createProfileFirst')}</p></div>
           ) : (
             <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
           )}
