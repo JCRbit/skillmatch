@@ -195,15 +195,15 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <div className="field">
-        <span>Plantilla rápida (opcional)</span>
+        <span>{t('vacancyForm.quickTemplate')}</span>
         <div className="hero-actions">
-          {TEMPLATES.map((t) => (
-            <button key={t.id} type="button" className="btn btn--ghost" onClick={() => applyTemplate(t.id)}>
-              {t.label}
+          {TEMPLATES.map((tpl) => (
+            <button key={tpl.id} type="button" className="btn btn--ghost" onClick={() => applyTemplate(tpl.id)}>
+              {t(`vacancyForm.template.${tpl.id}.label`)}
             </button>
           ))}
         </div>
-        <p className="muted">La plantilla precarga datos editables; no limita tus requisitos.</p>
+        <p className="muted">{t('vacancyForm.templateHint')}</p>
       </div>
 
       <details open className="form-section">
@@ -215,7 +215,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             <input
               type="text"
               name="title"
-              placeholder="Ej. Backend Python Junior"
+              placeholder={t('vacancyForm.titlePlaceholder')}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               required
@@ -223,15 +223,15 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           </label>
 
           <label className="field">
-            <span>Nivel de seniority *</span>
+            <span>{t('vacancyForm.seniorityLabel')}</span>
             <select
               name="seniority"
               value={seniority}
               onChange={(event) => setSeniority(event.target.value as SeniorityLevel)}
             >
-              <option value="junior">Junior (0-2 años / portfolio verificable)</option>
-              <option value="mid">Mid (2-5 años)</option>
-              <option value="senior">Senior (+5 años)</option>
+              <option value="junior">{t('vacancyForm.seniority.junior')}</option>
+              <option value="mid">{t('vacancyForm.seniority.mid')}</option>
+              <option value="senior">{t('vacancyForm.seniority.senior')}</option>
             </select>
           </label>
         </div>
@@ -241,7 +241,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           <textarea
             name="description"
             rows={4}
-            placeholder="Describe el equipo, el impacto esperado y las tareas principales sin sesgos ni requisitos ocultos."
+            placeholder={t('vacancyForm.descriptionPlaceholder')}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             required
@@ -250,12 +250,12 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
       </details>
 
       <details open className="form-section" data-testid="essential-requirements-section">
-        <summary><strong>2. Requisitos esenciales (imprescindibles)</strong></summary>
+        <summary><strong>{t('vacancyForm.section2')}</strong></summary>
         <p className="muted">
-          Competencias indispensables para desempeñar el puesto. Se usan como criterios base explicables.
+          {t('vacancyForm.section2Hint')}
         </p>
 
-        <div className="hero-actions" aria-label="Sugerencias de requisitos esenciales">
+        <div className="hero-actions" aria-label={t('vacancyForm.essentialSuggestions')}>
           {SUGGESTED_SKILLS.map((s) => (
             <button key={s} type="button" className="btn btn--ghost" onClick={() => addEssentialSkill(s)} disabled={essentialSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
           ))}
@@ -263,8 +263,8 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         <div className="tag-input-row">
           <input
             type="text"
-            aria-label="Nuevo requisito esencial"
-            placeholder="Ej. Python 3.11+, SQL básico, Git"
+            aria-label={t('vacancyForm.essentialNew')}
+            placeholder={t('vacancyForm.essentialPlaceholder')}
             value={essentialInput}
             onChange={(event) => setEssentialInput(event.target.value)}
             onKeyDown={(event) => {
@@ -275,18 +275,18 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             }}
           />
           <button type="button" className="btn btn--secondary" onClick={() => addEssentialSkill()}>
-            Añadir esencial
+            {t('vacancyForm.addEssential')}
           </button>
         </div>
 
         {essentialSkills.length > 0 ? (
-          <ul className="tag-list" aria-label="Lista de requisitos esenciales">
+          <ul className="tag-list" aria-label={t('vacancyForm.essentialList')}>
             {essentialSkills.map((req) => (
               <li key={req} className="tag-chip tag-essential">
                 <span>{req}</span>
                 <button
                   type="button"
-                  aria-label={`Eliminar requisito esencial ${req}`}
+                  aria-label={t('vacancyForm.removeEssential', { skill: req })}
                   onClick={() => removeEssentialSkill(req)}
                 >
                   x
@@ -295,17 +295,17 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="muted">Aún no has añadido requisitos esenciales.</p>
+          <p className="muted">{t('vacancyForm.essentialEmpty')}</p>
         )}
       </details>
 
       <details open className="form-section" data-testid="desirable-requirements-section">
-        <summary><strong>3. Requisitos deseables (valorables / no excluyentes)</strong></summary>
+        <summary><strong>{t('vacancyForm.section3')}</strong></summary>
         <p className="muted">
-          Conocimientos complementarios que suman afinidad pero no bloquean candidaturas junior.
+          {t('vacancyForm.section3Hint')}
         </p>
 
-        <div className="hero-actions" aria-label="Sugerencias de requisitos deseables">
+        <div className="hero-actions" aria-label={t('vacancyForm.desirableSuggestions')}>
           {SUGGESTED_SKILLS.map((s) => (
             <button key={s} type="button" className="btn btn--ghost" onClick={() => addDesirableSkill(s)} disabled={desirableSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
           ))}
@@ -313,8 +313,8 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         <div className="tag-input-row">
           <input
             type="text"
-            aria-label="Nuevo requisito deseable"
-            placeholder="Ej. Docker, pytest, FastAPI"
+            aria-label={t('vacancyForm.desirableNew')}
+            placeholder={t('vacancyForm.desirablePlaceholder')}
             value={desirableInput}
             onChange={(event) => setDesirableInput(event.target.value)}
             onKeyDown={(event) => {
@@ -325,18 +325,18 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             }}
           />
           <button type="button" className="btn btn--secondary" onClick={() => addDesirableSkill()}>
-            Añadir deseable
+            {t('vacancyForm.addDesirable')}
           </button>
         </div>
 
         {desirableSkills.length > 0 ? (
-          <ul className="tag-list" aria-label="Lista de requisitos deseables">
+          <ul className="tag-list" aria-label={t('vacancyForm.desirableList')}>
             {desirableSkills.map((req) => (
               <li key={req} className="tag-chip tag-desirable">
                 <span>{req}</span>
                 <button
                   type="button"
-                  aria-label={`Eliminar requisito deseable ${req}`}
+                  aria-label={t('vacancyForm.removeDesirable', { skill: req })}
                   onClick={() => removeDesirableSkill(req)}
                 >
                   x
@@ -345,69 +345,69 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
             ))}
           </ul>
         ) : (
-          <p className="muted">Sin requisitos deseables añadidos (opcional).</p>
+          <p className="muted">{t('vacancyForm.desirableEmpty')}</p>
         )}
       </details>
 
       <details open className="form-section" data-testid="objective-conditions-section">
-        <summary><strong>4. Condiciones objetivas de la oferta</strong></summary>
+        <summary><strong>{t('vacancyForm.section4')}</strong></summary>
 
         <div className="form-grid">
           <label className="field">
-            <span>Modalidad de trabajo</span>
+            <span>{t('vacancyForm.workMode')}</span>
             <select
               name="work_mode"
               value={workMode}
               onChange={(event) => setWorkMode(event.target.value as WorkMode)}
             >
-              <option value="remote">Remoto</option>
-              <option value="hybrid">Híbrido</option>
-              <option value="onsite">Presencial</option>
+              <option value="remote">{t('vacancyForm.workModeOptions.remote')}</option>
+              <option value="hybrid">{t('vacancyForm.workModeOptions.hybrid')}</option>
+              <option value="onsite">{t('vacancyForm.workModeOptions.onsite')}</option>
             </select>
           </label>
 
           <label className="field">
-            <span>Ubicación</span>
+            <span>{t('vacancyForm.location')}</span>
             <input
               type="text"
               name="location"
-              placeholder="Ej. Madrid / Remoto España"
+              placeholder={t('vacancyForm.locationPlaceholder')}
               value={location}
               onChange={(event) => setLocation(event.target.value)}
             />
           </label>
 
           <label className="field">
-            <span>Tipo de contrato</span>
+            <span>{t('vacancyForm.contractType')}</span>
             <select
               name="contract_type"
               value={contractType}
               onChange={(event) => setContractType(event.target.value as ContractType)}
             >
-              <option value="full_time">Tiempo completo</option>
-              <option value="part_time">Tiempo parcial</option>
-              <option value="internship">Prácticas / Formación</option>
-              <option value="freelance">Freelance / Mercantil</option>
+              <option value="full_time">{t('vacancyForm.contractOptions.full_time')}</option>
+              <option value="part_time">{t('vacancyForm.contractOptions.part_time')}</option>
+              <option value="internship">{t('vacancyForm.contractOptions.internship')}</option>
+              <option value="freelance">{t('vacancyForm.contractOptions.freelance')}</option>
             </select>
           </label>
 
           <label className="field">
-            <span>Estado de publicacion</span>
+            <span>{t('vacancyForm.status')}</span>
             <select
               name="status"
               value={status}
               onChange={(event) => setStatus(event.target.value as VacancyStatus)}
             >
-              <option value="open">Abierta / Publicada</option>
-              <option value="draft">Borrador</option>
-              <option value="closed">Cerrada</option>
+              <option value="open">{t('vacancyForm.statusOptions.open')}</option>
+              <option value="draft">{t('vacancyForm.statusOptions.draft')}</option>
+              <option value="closed">{t('vacancyForm.statusOptions.closed')}</option>
             </select>
           </label>
         </div>
 
         <div className="form-grid salary-grid">
           <label className="field">
-            <span>Salario mínimo anual bruto</span>
+            <span>{t('vacancyForm.salaryMin')}</span>
             <input
               type="number"
               name="salary_min"
@@ -420,7 +420,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           </label>
 
           <label className="field">
-            <span>Salario máximo anual bruto</span>
+            <span>{t('vacancyForm.salaryMax')}</span>
             <input
               type="number"
               name="salary_max"
@@ -433,7 +433,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           </label>
 
           <label className="field">
-            <span>Divisa</span>
+            <span>{t('vacancyForm.currency')}</span>
             <select
               name="salary_currency"
               value={salaryCurrency}

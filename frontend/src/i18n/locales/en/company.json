@@ -24,7 +24,7 @@
   },
   "vacancyForm": {
     "templates": "Quick templates",
-    "templateHint": "Fill in the base fields and adjust before publishing.",
+    "templateHint": "The template pre-fills editable data; it does not limit your requirements.",
     "publish": "Publish vacancy",
     "publishing": "Publishing...",
     "saved": "Vacancy saved successfully.",
@@ -42,6 +42,72 @@
     "saving": "Saving vacancy...",
     "section1": "1. Role definition and seniority",
     "titleLabel": "Vacancy title *",
-    "descriptionLabel": "Role description and purpose *"
+    "descriptionLabel": "Role description and purpose *",
+    "titlePlaceholder": "e.g. Junior Python Backend",
+    "seniorityLabel": "Seniority level *",
+    "seniority": {
+      "junior": "Junior (0-2 years / verifiable portfolio)",
+      "mid": "Mid (2-5 years)",
+      "senior": "Senior (5+ years)"
+    },
+    "descriptionPlaceholder": "Describe the team, expected impact, and main tasks without bias or hidden requirements.",
+    "section2": "2. Essential requirements (must-have)",
+    "section2Hint": "Core skills needed for the role. They are used as explainable baseline criteria.",
+    "essentialSuggestions": "Essential requirement suggestions",
+    "essentialNew": "New essential requirement",
+    "essentialPlaceholder": "e.g. Python 3.11+, basic SQL, Git",
+    "addEssential": "Add essential",
+    "essentialList": "Essential requirements list",
+    "removeEssential": "Remove essential requirement {{skill}}",
+    "essentialEmpty": "No essential requirements added yet.",
+    "section3": "3. Desirable requirements (nice-to-have / non-blocking)",
+    "section3Hint": "Complementary knowledge that adds fit but does not block junior candidates.",
+    "desirableSuggestions": "Desirable requirement suggestions",
+    "desirableNew": "New desirable requirement",
+    "desirablePlaceholder": "e.g. Docker, pytest, FastAPI",
+    "addDesirable": "Add desirable",
+    "desirableList": "Desirable requirements list",
+    "removeDesirable": "Remove desirable requirement {{skill}}",
+    "desirableEmpty": "No desirable requirements added (optional).",
+    "section4": "4. Objective offer conditions",
+    "workMode": "Work mode",
+    "workModeOptions": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "onsite": "On-site"
+    },
+    "location": "Location",
+    "locationPlaceholder": "e.g. Madrid / Remote Spain",
+    "contractType": "Contract type",
+    "contractOptions": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "internship": "Internship / Training",
+      "freelance": "Freelance / Contractor"
+    },
+    "currency": "Currency",
+    "salaryMin": "Minimum gross annual salary",
+    "salaryMax": "Maximum gross annual salary",
+    "status": "Publication status",
+    "statusOptions": {
+      "open": "Open (visible to candidates)",
+      "draft": "Draft (hidden)",
+      "closed": "Closed"
+    },
+    "template": {
+      "backend-jr": {
+        "label": "Junior Backend Developer"
+      },
+      "frontend-jr": {
+        "label": "Junior Frontend Developer"
+      },
+      "data-jr": {
+        "label": "Junior Data Analyst"
+      },
+      "qa-jr": {
+        "label": "Junior QA Automation"
+      }
+    },
+    "quickTemplate": "Quick template (optional)"
   }
 }
