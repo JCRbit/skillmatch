@@ -1,10 +1,12 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 import type { UserRole } from '../types/auth'
 
 export function RegisterPage() {
   const { register, isLoading, error, clearError } = useAuth()
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const initialRole = searchParams.get('role') === 'empresa' ? 'empresa' : 'talento'
@@ -22,14 +24,12 @@ export function RegisterPage() {
     const trimmedEmail = email.trim()
 
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setValidationError('Introduce un correo electrónico válido.')
+      setValidationError(t('invalidEmail'))
       return
     }
 
     if (password.length < 12 || password.length > 128) {
-      setValidationError(
-        'La contraseña debe tener entre 12 y 128 caracteres.',
-      )
+      setValidationError(t('invalidPasswordLength'))
       return
     }
 
@@ -52,15 +52,13 @@ export function RegisterPage() {
 
   return (
     <section className="auth-card">
-      <h1>Crear cuenta en SkillMatch</h1>
+      <h1>{t('registerTitle')}</h1>
 
-      <p className="muted">
-        Elige tu perfil para acceder al espacio de trabajo correspondiente.
-      </p>
+      <p className="muted">{t('registerSubtitle')}</p>
 
       <form onSubmit={handleSubmit} className="auth-form" noValidate>
         <fieldset className="role-selector">
-          <legend>Tipo de cuenta</legend>
+          <legend>{t('accountType')}</legend>
 
           <label className="role-option">
             <input
@@ -70,7 +68,7 @@ export function RegisterPage() {
               checked={role === 'talento'}
               onChange={() => setRole('talento')}
             />
-            <span>Talento (Busco oportunidades)</span>
+            <span>{t('roleTalentOption')}</span>
           </label>
 
           <label className="role-option">
@@ -81,17 +79,17 @@ export function RegisterPage() {
               checked={role === 'empresa'}
               onChange={() => setRole('empresa')}
             />
-            <span>Empresa (Publico vacantes)</span>
+            <span>{t('roleCompanyOption')}</span>
           </label>
         </fieldset>
 
         <label className="field">
-          <span>Correo electrónico</span>
+          <span>{t('email')}</span>
           <input
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="nombre@dominio.com"
+            placeholder={t('emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -99,12 +97,12 @@ export function RegisterPage() {
         </label>
 
         <label className="field">
-          <span>Contraseña (entre 12 y 128 caracteres)</span>
+          <span>{t('passwordHint')}</span>
           <input
             type="password"
             name="password"
             autoComplete="new-password"
-            placeholder="••••••••••••"
+            placeholder="************"
             minLength={12}
             maxLength={128}
             value={password}
@@ -119,17 +117,13 @@ export function RegisterPage() {
           </p>
         ) : null}
 
-        <button
-          type="submit"
-          className="btn btn--primary btn--full"
-          disabled={isLoading}
-        >
-          {isLoading ? 'Registrando...' : 'Registrarme'}
+        <button type="submit" className="btn btn--primary btn--full" disabled={isLoading}>
+          {isLoading ? t('registering') : t('registerButton')}
         </button>
       </form>
 
       <p className="auth-footer">
-        ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+        {t('haveAccount')} <Link to="/login">{t('loginLink')}</Link>
       </p>
     </section>
   )
