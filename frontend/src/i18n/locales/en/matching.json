@@ -52,5 +52,30 @@
     "runAt": "Run: {{date}}",
     "runId": "ID: {{id}}",
     "disclaimer": "A pending or uncovered requirement does not imply automatic rejection. This evaluation is informational and requires human review."
+  },
+  "companyVacancyMatching": {
+    "needLogin": "You need to sign in to view your vacancies.",
+    "loadVacanciesError": "Could not load company vacancies.",
+    "loadCandidatesError": "Could not load candidates and their fit cards.",
+    "title": "Requirement fit for my vacancies",
+    "subtitle": "Review each candidate’s explainable evaluation for a vacancy. Profiles are pseudonymized and the evaluation is not an automatic selection decision.",
+    "loadingVacancies": "Loading your vacancies...",
+    "noVacancies": "You don’t have any vacancies yet. Publish one to review fit cards.",
+    "selectVacancy": "Select vacancy",
+    "selectVacancyAria": "Select vacancy to review fit",
+    "selectOpenPlaceholder": "Select an open vacancy",
+    "noOpenVacancies": "You have no open vacancies. Publish or open a vacancy to review candidates.",
+    "loadingCandidates": "Calculating and retrieving fit cards...",
+    "noCandidates": "There are no shared and visible candidates for this vacancy.",
+    "pseudonymizedProfile": "Pseudonymized profile #{{id}}",
+    "evidenceSummary": "Evidence: {{numerator}}/{{denominator}} requirements with evidence",
+    "fitAvailable": "Fit available",
+    "viewDetail": "View detail",
+    "backToCandidates": "← Back to candidates",
+    "location": "Location:",
+    "languages": "Languages:",
+    "sharedSkills": "Shared skills:",
+    "noSharedSkills": "No shared skills.",
+    "footer": "Up to 20 candidates are shown per query. Evidence coverage indicates evidence availability for evaluating requirements, not suitability or hiring probability."
   }
 }

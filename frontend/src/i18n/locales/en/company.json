@@ -109,5 +109,24 @@
       }
     },
     "quickTemplate": "Quick template (optional)"
+  },
+  "companyMatchStatus": {
+    "aria": "Company request and match status",
+    "title": "Request and follow-up status",
+    "subtitle": "Manual tracking of interest and contact requests with no scoring or automated decision.",
+    "all": "All ({{count}})",
+    "expressed": "Interest expressed",
+    "pendingReview": "Under review",
+    "withdrawn": "Withdrawn",
+    "empty": "No requests or interests registered in this status.",
+    "candidate": "Candidate #{{id}}",
+    "vacancy": "Vacancy:",
+    "status": "Status:",
+    "withdraw": "Withdraw interest",
+    "statusLabels": {
+      "expressed": "Interest expressed (pending response)",
+      "pending_review": "Under manual team review",
+      "withdrawn": "Interest withdrawn"
+    }
   }
 }

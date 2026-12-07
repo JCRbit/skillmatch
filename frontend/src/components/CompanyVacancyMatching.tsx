@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { listCandidatesForVacancy } from '../api/matching'
 import type { CandidateMatchRead } from '../api/matching'
 import { listCompanyVacancies } from '../api/vacancies'
@@ -14,6 +15,7 @@ export function CompanyVacancyMatching({
   accessToken,
   refreshKey = 0,
 }: CompanyVacancyMatchingProps) {
+  const { t } = useTranslation('matching')
   const [vacancies, setVacancies] = useState<CompanyVacancyRead[]>([])
   const [selectedVacancyId, setSelectedVacancyId] = useState<number | null>(null)
   const [candidates, setCandidates] = useState<CandidateMatchRead[]>([])
@@ -33,7 +35,7 @@ export function CompanyVacancyMatching({
       setError(null)
 
       if (!accessToken) {
-        setError('Necesitas iniciar sesión para consultar tus vacantes.')
+        setError(t('companyVacancyMatching.needLogin'))
         setLoadingVacancies(false)
         return
       }
@@ -50,7 +52,7 @@ export function CompanyVacancyMatching({
           setError(
             err instanceof Error
               ? err.message
-              : 'No se pudieron cargar las vacantes de la empresa.',
+              : t('companyVacancyMatching.loadVacanciesError'),
           )
         }
       } finally {
@@ -93,7 +95,7 @@ export function CompanyVacancyMatching({
           setError(
             err instanceof Error
               ? err.message
-              : 'No se pudieron cargar los candidatos y sus fichas de encaje.',
+              : t('companyVacancyMatching.loadCandidatesError'),
           )
         }
       } finally {
@@ -112,14 +114,10 @@ export function CompanyVacancyMatching({
 
   return (
     <section className="company-vacancy-matching" aria-labelledby="company-matching-heading">
-      <h2 id="company-matching-heading">Encaje por requisitos de mis vacantes</h2>
-      <p className="muted">
-        Consulta la evaluación explicable de cada candidato para una vacante.
-        Los perfiles se muestran seudonimizados y la evaluación no constituye
-        una decisión automática de selección.
-      </p>
+      <h2 id="company-matching-heading">{t('companyVacancyMatching.title')}</h2>
+      <p className="muted">{t('companyVacancyMatching.subtitle')}</p>
 
-      {loadingVacancies && <p role="status">Cargando tus vacantes...</p>}
+      {loadingVacancies && <p role="status">{t('companyVacancyMatching.loadingVacancies')}</p>}
 
       {!loadingVacancies && error && (
         <div role="alert" className="form-error">
@@ -130,7 +128,7 @@ export function CompanyVacancyMatching({
       {!loadingVacancies && !error && vacancies.length === 0 && (
         <div className="info-card">
           <p className="muted">
-            Todavía no tienes vacantes. Publica una para consultar sus fichas de encaje.
+            {t('companyVacancyMatching.noVacancies')}
           </p>
         </div>
       )}
@@ -138,9 +136,9 @@ export function CompanyVacancyMatching({
       {!loadingVacancies && !error && vacancies.length > 0 && (
         <>
           <label className="field">
-            <span>Seleccionar vacante</span>
+            <span>{t('companyVacancyMatching.selectVacancy')}</span>
             <select
-              aria-label="Seleccionar vacante para consultar encajes"
+              aria-label={t('companyVacancyMatching.selectVacancyAria')}
               value={selectedVacancyId ?? ''}
               onChange={(event) => {
                 setSelectedVacancyId(
@@ -149,7 +147,7 @@ export function CompanyVacancyMatching({
                 setSelectedCandidateId(null)
               }}
             >
-              <option value="">Selecciona una vacante abierta</option>
+              <option value="">{t('companyVacancyMatching.selectOpenPlaceholder')}</option>
               {openVacancies.map((vacancy) => (
                 <option key={vacancy.id} value={vacancy.id}>
                   {vacancy.title}
@@ -160,18 +158,18 @@ export function CompanyVacancyMatching({
 
           {openVacancies.length === 0 && (
             <p className="muted">
-              No tienes vacantes abiertas. Publica o abre una vacante para consultar candidatos.
+              {t('companyVacancyMatching.noOpenVacancies')}
             </p>
           )}
         </>
       )}
 
-      {loadingCandidates && <p role="status">Calculando y recuperando fichas de encaje...</p>}
+      {loadingCandidates && <p role="status">{t('companyVacancyMatching.loadingCandidates')}</p>}
 
       {!loadingCandidates && !error && selectedVacancyId !== null && candidates.length === 0 && (
         <div className="info-card">
           <p className="muted">
-            No hay candidatos compartidos y visibles para esta vacante.
+            {t('companyVacancyMatching.noCandidates')}
           </p>
         </div>
       )}
@@ -184,18 +182,18 @@ export function CompanyVacancyMatching({
               <article key={candidate_id} className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
+                    <p className="eyebrow">{t('companyVacancyMatching.pseudonymizedProfile', { id: candidate_id })}</p>
                     <h3 style={{ marginBottom: '0.25rem' }}>{profile.display_name}</h3>
                     <p className="muted" style={{ margin: 0 }}>
                       {profile.city ? `${profile.city} · ` : ''}
                       {coverage
-                        ? `Evidencia: ${coverage.numerator}/${coverage.denominator} requisitos con evidencia`
-                        : 'Encaje disponible'}
+                        ? `{t('companyVacancyMatching.evidenceSummary', { numerator: coverage.numerator, denominator: coverage.denominator })}`
+                        : t('companyVacancyMatching.fitAvailable')}
                     </p>
                   </div>
                   <div className="hero-actions" style={{ margin: 0 }}>
                     <button type="button" className="btn btn--secondary" onClick={() => setSelectedCandidateId(candidate_id)}>
-                      Ver detalle
+                      {t('companyVacancyMatching.viewDetail')}
                     </button>
                   </div>
                 </div>
@@ -213,18 +211,18 @@ export function CompanyVacancyMatching({
           <div className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
             <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
               <button type="button" className="btn btn--ghost" onClick={() => setSelectedCandidateId(null)}>
-                ← Volver a candidatos
+                {t('companyVacancyMatching.backToCandidates')}
               </button>
             </div>
-            <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
+            <p className="eyebrow">{t('companyVacancyMatching.pseudonymizedProfile', { id: candidate_id })}</p>
             <h3>{profile.display_name}</h3>
             {profile.summary && <p className="muted">{profile.summary}</p>}
             {profile.city && <p className="muted"><strong>Ubicación:</strong> {profile.city}</p>}
             {profile.languages && profile.languages.length > 0 && (
-              <p className="muted"><strong>Idiomas:</strong> {profile.languages.join(', ')}</p>
+              <p className="muted"><strong>{t('companyVacancyMatching.languages')}</strong> {profile.languages.join(', ')}</p>
             )}
             <div>
-              <strong>Competencias compartidas:</strong>
+              <strong>{t('companyVacancyMatching.sharedSkills')}</strong>
               {profile.skills && profile.skills.length > 0 ? (
                 <ul>
                   {profile.skills.map((skill) => (
@@ -232,7 +230,7 @@ export function CompanyVacancyMatching({
                   ))}
                 </ul>
               ) : (
-                <p className="muted">Sin competencias compartidas.</p>
+                <p className="muted">{t('companyVacancyMatching.noSharedSkills')}</p>
               )}
             </div>
             <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
@@ -241,9 +239,7 @@ export function CompanyVacancyMatching({
       })()}
 
       <p className="muted">
-        Se muestran como máximo 20 candidatos por consulta. La cobertura de
-        evidencia indica disponibilidad de evidencias para evaluar requisitos,
-        no idoneidad ni probabilidad de contratación.
+        {t('companyVacancyMatching.footer')}
       </p>
     </section>
   )

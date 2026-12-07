@@ -52,5 +52,30 @@
     "runAt": "Ejecutado: {{date}}",
     "runId": "Identificador: {{id}}",
     "disclaimer": "Un requisito pendiente o sin cobertura no implica rechazo automático. La evaluación es informativa y requiere revisión humana."
+  },
+  "companyVacancyMatching": {
+    "needLogin": "Necesitas iniciar sesión para consultar tus vacantes.",
+    "loadVacanciesError": "No se pudieron cargar las vacantes de la empresa.",
+    "loadCandidatesError": "No se pudieron cargar los candidatos y sus fichas de encaje.",
+    "title": "Encaje por requisitos de mis vacantes",
+    "subtitle": "Consulta la evaluación explicable de cada candidato para una vacante. Los perfiles se muestran seudonimizados y la evaluación no constituye una decisión automática de selección.",
+    "loadingVacancies": "Cargando tus vacantes...",
+    "noVacancies": "Todavía no tienes vacantes. Publica una para consultar sus fichas de encaje.",
+    "selectVacancy": "Seleccionar vacante",
+    "selectVacancyAria": "Seleccionar vacante para consultar encajes",
+    "selectOpenPlaceholder": "Selecciona una vacante abierta",
+    "noOpenVacancies": "No tienes vacantes abiertas. Publica o abre una vacante para consultar candidatos.",
+    "loadingCandidates": "Calculando y recuperando fichas de encaje...",
+    "noCandidates": "No hay candidatos compartidos y visibles para esta vacante.",
+    "pseudonymizedProfile": "Perfil seudonimizado #{{id}}",
+    "evidenceSummary": "Evidencia: {{numerator}}/{{denominator}} requisitos con evidencia",
+    "fitAvailable": "Encaje disponible",
+    "viewDetail": "Ver detalle",
+    "backToCandidates": "← Volver a candidatos",
+    "location": "Ubicación:",
+    "languages": "Idiomas:",
+    "sharedSkills": "Competencias compartidas:",
+    "noSharedSkills": "Sin competencias compartidas.",
+    "footer": "Se muestran como máximo 20 candidatos por consulta. La cobertura de evidencia indica disponibilidad de evidencias para evaluar requisitos, no idoneidad ni probabilidad de contratación."
   }
 }

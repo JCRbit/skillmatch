@@ -109,5 +109,24 @@
       }
     },
     "quickTemplate": "Plantilla rápida (opcional)"
+  },
+  "companyMatchStatus": {
+    "aria": "Estado de solicitudes y matches de empresa",
+    "title": "Estado de solicitudes y seguimiento",
+    "subtitle": "Seguimiento manual de intereses y solicitudes de contacto sin puntuación ni decisión automatizada.",
+    "all": "Todas ({{count}})",
+    "expressed": "Interés expresado",
+    "pendingReview": "En revisión",
+    "withdrawn": "Retiradas",
+    "empty": "No hay solicitudes ni intereses registrados en este estado.",
+    "candidate": "Candidato #{{id}}",
+    "vacancy": "Vacante:",
+    "status": "Estado:",
+    "withdraw": "Retirar interés",
+    "statusLabels": {
+      "expressed": "Interés expresado (pendiente de respuesta)",
+      "pending_review": "En revisión manual por equipo",
+      "withdrawn": "Interés retirado"
+    }
   }
 }
