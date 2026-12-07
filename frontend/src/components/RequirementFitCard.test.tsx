@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { MatchFitCardRead, MatchRunRead } from '../api/matching'
+import i18n from '../i18n'
 import { RequirementFitCard } from './RequirementFitCard'
 
 const fitCard: MatchFitCardRead = {
@@ -74,8 +75,9 @@ const matchRun: MatchRunRead = {
   fit_card: fitCard,
 }
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await i18n.changeLanguage('es')
 })
 
 describe('RequirementFitCard', () => {
@@ -153,5 +155,19 @@ describe('RequirementFitCard', () => {
 
     expect(screen.getByText('Reglas: M-01-v1')).toBeDefined()
     expect(screen.getByText('Identificador: 501')).toBeDefined()
+  })
+
+  it('renders key labels in English when language is en', async () => {
+    await i18n.changeLanguage('en')
+    render(<RequirementFitCard fitCard={fitCard} matchRun={matchRun} />)
+
+    expect(screen.getByText('Essential requirements')).toBeDefined()
+    expect(screen.getByText('Desirable requirements')).toBeDefined()
+    expect(screen.getByText('Objective conditions')).toBeDefined()
+    expect(screen.getByText('Covered')).toBeDefined()
+    expect(screen.getByText('Partially covered')).toBeDefined()
+    expect(screen.getByText('Evidence pending')).toBeDefined()
+    expect(screen.getByText('Not covered')).toBeDefined()
+    expect(screen.getByText(/This measures evidence availability, not suitability or hiring probability/i)).toBeDefined()
   })
 })

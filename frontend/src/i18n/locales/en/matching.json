@@ -10,5 +10,47 @@
   "nextAction": "Next action",
   "noMatches": "No matches yet.",
   "loadingMatches": "Loading matches...",
-  "compare": "Compare"
+  "compare": "Compare",
+  "requirementFitCard": {
+    "states": {
+      "covered": "Covered",
+      "partial": "Partially covered",
+      "pending": "Evidence pending",
+      "not_covered": "Not covered"
+    },
+    "sources": {
+      "declared_skill": "Declared skill",
+      "confirmed_evidence": "Confirmed evidence",
+      "corrected_evidence": "Corrected evidence",
+      "proposed_evidence": "Proposed evidence",
+      "profile": "Profile",
+      "none": "No source"
+    },
+    "groups": {
+      "essential": "Essential requirements",
+      "desirable": "Desirable requirements",
+      "objective": "Objective conditions"
+    },
+    "observed": "Observed: {{date}}",
+    "stateAria": "Status: {{state}}",
+    "source": "Source:",
+    "observedLabel": "Observed:",
+    "evidences": "Evidence",
+    "noEvidences": "No evidence associated with this requirement.",
+    "aria": "Requirement fit card",
+    "title": "Requirement fit card",
+    "subtitle": "Explainable evaluation based on requirements and available evidence.",
+    "stale": "This card is outdated because the data used in the evaluation has changed. The information shown corresponds to the last saved run.",
+    "coverageTitle": "Evidence coverage",
+    "coverageCount": "{{numerator}} of {{denominator}}",
+    "coverageCountTail": "skill requirements have some available evidence.",
+    "noSkillRequirements": "There are no skill requirements to evaluate.",
+    "coverageRatio": "Evidence coverage: {{ratio}}.",
+    "coverageDisclaimer": "This measures evidence availability, not suitability or hiring probability.",
+    "noRequirementsInCategory": "There are no requirements in this category.",
+    "rules": "Rules: {{version}}",
+    "runAt": "Run: {{date}}",
+    "runId": "ID: {{id}}",
+    "disclaimer": "A pending or uncovered requirement does not imply automatic rejection. This evaluation is informational and requires human review."
+  }
 }

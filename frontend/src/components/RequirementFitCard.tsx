@@ -1,3 +1,4 @@
+﻿import { useTranslation } from 'react-i18next'
 import type {
   MatchFitCardRead,
   MatchRunRead,
@@ -11,63 +12,34 @@ interface RequirementFitCardProps {
   matchRun: MatchRunRead
 }
 
-const STATE_LABELS: Record<FitState, string> = {
-  covered: 'Cubierto',
-  partial: 'Parcialmente cubierto',
-  pending: 'Pendiente de evidencia',
-  not_covered: 'Sin cobertura',
-}
-
-const SOURCE_LABELS: Record<string, string> = {
-  declared_skill: 'Competencia declarada',
-  confirmed_evidence: 'Evidencia confirmada',
-  corrected_evidence: 'Evidencia corregida',
-  proposed_evidence: 'Evidencia propuesta',
-  profile: 'Perfil',
-  none: 'Sin fuente',
-}
-
-const GROUPS: {
-  title: string
-  results: (card: MatchFitCardRead) => MatchRequirementRead[]
-}[] = [
-  {
-    title: 'Requisitos esenciales',
-    results: (card) => card.essential_results,
-  },
-  {
-    title: 'Requisitos deseables',
-    results: (card) => card.desirable_results,
-  },
-  {
-    title: 'Condiciones objetivas',
-    results: (card) => card.objective_results,
-  },
-]
-
-function formatDate(value?: string | null): string | null {
+function formatDate(value: string | null | undefined, locale: string): string | null {
   if (!value) return null
 
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
 
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
   }).format(date)
 }
 
 function EvidenceItem({
   evidence,
+  sourceLabel,
+  locale,
 }: {
   evidence: MatchRequirementEvidenceRead
+  sourceLabel: (source: string) => string
+  locale: string
 }) {
+  const { t } = useTranslation('matching')
   return (
     <li className="fit-evidence">
-      <strong>{evidence.label || SOURCE_LABELS[evidence.source] || evidence.source}</strong>
-      <span>{SOURCE_LABELS[evidence.source] || evidence.source}</span>
+      <strong>{evidence.label || sourceLabel(evidence.source)}</strong>
+      <span>{sourceLabel(evidence.source)}</span>
       {evidence.detail && <p>{evidence.detail}</p>}
       {evidence.observed_at && (
-        <small>Observada: {formatDate(evidence.observed_at)}</small>
+        <small>{t('requirementFitCard.observed', { date: formatDate(evidence.observed_at, locale) ?? '' })}</small>
       )}
     </li>
   )
@@ -75,9 +47,16 @@ function EvidenceItem({
 
 function RequirementItem({
   result,
+  stateLabel,
+  sourceLabel,
+  locale,
 }: {
   result: MatchRequirementRead
+  stateLabel: (state: FitState) => string
+  sourceLabel: (source: string) => string
+  locale: string
 }) {
+  const { t } = useTranslation('matching')
   return (
     <article className="fit-requirement">
       <div className="fit-requirement__header">
@@ -85,39 +64,41 @@ function RequirementItem({
         <span
           className={`fit-state fit-state--${result.state}`}
           role="status"
-          aria-label={`Estado: ${STATE_LABELS[result.state]}`}
+          aria-label={t('requirementFitCard.stateAria', { state: stateLabel(result.state) })}
         >
-          {STATE_LABELS[result.state]}
+          {stateLabel(result.state)}
         </span>
       </div>
 
       <p>{result.explanation}</p>
 
       <p className="fit-requirement__source">
-        <strong>Fuente:</strong>{' '}
-        {SOURCE_LABELS[result.source] || result.source}
+        <strong>{t('requirementFitCard.source')}</strong>{' '}
+        {sourceLabel(result.source)}
       </p>
 
       {result.observed_at && (
         <p className="fit-requirement__date">
-          <strong>Observado:</strong> {formatDate(result.observed_at)}
+          <strong>{t('requirementFitCard.observedLabel')}</strong> {formatDate(result.observed_at, locale)}
         </p>
       )}
 
       {result.evidences && result.evidences.length > 0 ? (
         <div className="fit-evidence-list">
-          <h5>Evidencias</h5>
+          <h5>{t('requirementFitCard.evidences')}</h5>
           <ul>
             {result.evidences.map((evidence, index) => (
               <EvidenceItem
                 key={`${evidence.source}-${evidence.label ?? index}-${index}`}
                 evidence={evidence}
+                sourceLabel={sourceLabel}
+                locale={locale}
               />
             ))}
           </ul>
         </div>
       ) : (
-        <p className="muted">No hay evidencias asociadas a este requisito.</p>
+        <p className="muted">{t('requirementFitCard.noEvidences')}</p>
       )}
     </article>
   )
@@ -127,77 +108,87 @@ export function RequirementFitCard({
   fitCard,
   matchRun,
 }: RequirementFitCardProps) {
+  const { t, i18n } = useTranslation('matching')
+  const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES'
+
+  const stateLabel = (state: FitState) => t(`requirementFitCard.states.${state}`)
+  const sourceLabel = (source: string) => t(`requirementFitCard.sources.${source}`, { defaultValue: source })
+
+  const groups: {
+    title: string
+    results: MatchRequirementRead[]
+  }[] = [
+    { title: t('requirementFitCard.groups.essential'), results: fitCard.essential_results },
+    { title: t('requirementFitCard.groups.desirable'), results: fitCard.desirable_results },
+    { title: t('requirementFitCard.groups.objective'), results: fitCard.objective_results },
+  ]
+
   const coverage = fitCard.evidence_coverage
   const ratio = coverage.ratio
 
   return (
-    <section className="requirement-fit-card" aria-label="Ficha de encaje por requisito">
+    <section className="requirement-fit-card" aria-label={t('requirementFitCard.aria')}>
       <header className="requirement-fit-card__header">
-        <h3>Ficha de encaje por requisito</h3>
-        <p className="muted">
-          Evaluación explicable basada en requisitos y evidencias disponibles.
-        </p>
+        <h3>{t('requirementFitCard.title')}</h3>
+        <p className="muted">{t('requirementFitCard.subtitle')}</p>
       </header>
 
       {matchRun.is_stale && (
         <div className="fit-stale" role="status">
-          Esta ficha está desactualizada porque han cambiado los datos utilizados
-          en la evaluación. La información mostrada corresponde a la última
-          ejecución guardada.
+          {t('requirementFitCard.stale')}
         </div>
       )}
 
       <div className="fit-coverage">
-        <h4>Cobertura de evidencia</h4>
+        <h4>{t('requirementFitCard.coverageTitle')}</h4>
         <p>
           <strong>
-            {coverage.numerator} de {coverage.denominator}
+            {t('requirementFitCard.coverageCount', { numerator: coverage.numerator, denominator: coverage.denominator })}
           </strong>{' '}
-          requisitos de competencias tienen alguna evidencia disponible.
+          {t('requirementFitCard.coverageCountTail')}
         </p>
         <p className="muted">
           {ratio == null
-            ? 'No hay requisitos de competencias que evaluar.'
-            : `Cobertura de evidencia: ${new Intl.NumberFormat('es-ES', {
-                style: 'percent',
-                maximumFractionDigits: 1,
-              }).format(ratio)}.`}
-          {' '}Este dato mide disponibilidad de evidencias, no idoneidad ni
-          probabilidad de contratación.
+            ? t('requirementFitCard.noSkillRequirements')
+            : t('requirementFitCard.coverageRatio', {
+                ratio: new Intl.NumberFormat(locale, {
+                  style: 'percent',
+                  maximumFractionDigits: 1,
+                }).format(ratio),
+              })}
+          {' '}{t('requirementFitCard.coverageDisclaimer')}
         </p>
       </div>
 
-      {GROUPS.map((group) => {
-        const results = group.results(fitCard)
-
-        return (
-          <section className="fit-group" key={group.title}>
-            <h4>{group.title}</h4>
-            {results.length === 0 ? (
-              <p className="muted">No hay requisitos en esta categoría.</p>
-            ) : (
-              <div className="fit-group__items">
-                {results.map((result, index) => (
-                  <RequirementItem
-                    key={`${result.kind}-${result.requirement}-${index}`}
-                    result={result}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )
-      })}
+      {groups.map((group) => (
+        <section className="fit-group" key={group.title}>
+          <h4>{group.title}</h4>
+          {group.results.length === 0 ? (
+            <p className="muted">{t('requirementFitCard.noRequirementsInCategory')}</p>
+          ) : (
+            <div className="fit-group__items">
+              {group.results.map((result, index) => (
+                <RequirementItem
+                  key={`${result.kind}-${result.requirement}-${index}`}
+                  result={result}
+                  stateLabel={stateLabel}
+                  sourceLabel={sourceLabel}
+                  locale={locale}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
 
       <footer className="fit-metadata">
-        <span>Reglas: {matchRun.rule_version}</span>
-        <span>Ejecutado: {formatDate(matchRun.run_at)}</span>
-        <span>Identificador: {matchRun.run_id}</span>
+        <span>{t('requirementFitCard.rules', { version: matchRun.rule_version })}</span>
+        <span>{t('requirementFitCard.runAt', { date: formatDate(matchRun.run_at, locale) ?? '' })}</span>
+        <span>{t('requirementFitCard.runId', { id: matchRun.run_id })}</span>
       </footer>
 
       <p className="muted fit-disclaimer">
-        Un requisito pendiente o sin cobertura no implica rechazo automático.
-        La evaluación es informativa y requiere revisión humana.
+        {t('requirementFitCard.disclaimer')}
       </p>
     </section>
   )

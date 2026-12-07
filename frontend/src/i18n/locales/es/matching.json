@@ -10,5 +10,47 @@
   "nextAction": "Siguiente acción",
   "noMatches": "Aún no hay coincidencias.",
   "loadingMatches": "Cargando coincidencias...",
-  "compare": "Comparar"
+  "compare": "Comparar",
+  "requirementFitCard": {
+    "states": {
+      "covered": "Cubierto",
+      "partial": "Parcialmente cubierto",
+      "pending": "Pendiente de evidencia",
+      "not_covered": "Sin cobertura"
+    },
+    "sources": {
+      "declared_skill": "Competencia declarada",
+      "confirmed_evidence": "Evidencia confirmada",
+      "corrected_evidence": "Evidencia corregida",
+      "proposed_evidence": "Evidencia propuesta",
+      "profile": "Perfil",
+      "none": "Sin fuente"
+    },
+    "groups": {
+      "essential": "Requisitos esenciales",
+      "desirable": "Requisitos deseables",
+      "objective": "Condiciones objetivas"
+    },
+    "observed": "Observada: {{date}}",
+    "stateAria": "Estado: {{state}}",
+    "source": "Fuente:",
+    "observedLabel": "Observado:",
+    "evidences": "Evidencias",
+    "noEvidences": "No hay evidencias asociadas a este requisito.",
+    "aria": "Ficha de encaje por requisito",
+    "title": "Ficha de encaje por requisito",
+    "subtitle": "Evaluación explicable basada en requisitos y evidencias disponibles.",
+    "stale": "Esta ficha está desactualizada porque han cambiado los datos utilizados en la evaluación. La información mostrada corresponde a la última ejecución guardada.",
+    "coverageTitle": "Cobertura de evidencia",
+    "coverageCount": "{{numerator}} de {{denominator}}",
+    "coverageCountTail": "requisitos de competencias tienen alguna evidencia disponible.",
+    "noSkillRequirements": "No hay requisitos de competencias que evaluar.",
+    "coverageRatio": "Cobertura de evidencia: {{ratio}}.",
+    "coverageDisclaimer": "Este dato mide disponibilidad de evidencias, no idoneidad ni probabilidad de contratación.",
+    "noRequirementsInCategory": "No hay requisitos en esta categoría.",
+    "rules": "Reglas: {{version}}",
+    "runAt": "Ejecutado: {{date}}",
+    "runId": "Identificador: {{id}}",
+    "disclaimer": "Un requisito pendiente o sin cobertura no implica rechazo automático. La evaluación es informativa y requiere revisión humana."
+  }
 }
