@@ -81,7 +81,7 @@ export function CandidateOpportunitiesBoard({
     return () => {
       active = false
     }
-  }, [accessToken, fetcher, reloadKey])
+  }, [accessToken, fetcher, reloadKey, t])
 
   const filteredMatches = useMemo(
     () =>
