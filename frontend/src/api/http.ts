@@ -111,6 +111,7 @@ interface RequestOptions {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   accessToken: string
   body?: unknown
+  signal?: AbortSignal
 }
 
 /**
@@ -123,7 +124,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions): Prom
     Accept: 'application/json',
     Authorization: `Bearer ${options.accessToken}`,
   }
-  const init: RequestInit = { method: options.method, headers }
+  const init: RequestInit = { method: options.method, headers, signal: options.signal }
 
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -133,7 +134,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions): Prom
   let response: Response
   try {
     response = await fetch(`${API_V1_URL}${path}`, init)
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
     throw new ApiError(NETWORK_MESSAGE, 0, 'network_error')
   }
 

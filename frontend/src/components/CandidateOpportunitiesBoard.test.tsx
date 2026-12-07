@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { VacancyMatchRead } from '../api/matching'
 import { CandidateOpportunitiesBoard } from './CandidateOpportunitiesBoard'
@@ -9,6 +10,21 @@ vi.mock('../api/interactions', () => ({
   createCandidateInterest: vi.fn().mockResolvedValue({ interest: { vacancy_id: 101, state: 'active' }, match: null }),
   withdrawCandidateInterest: vi.fn().mockResolvedValue({ vacancy_id: 101, state: 'withdrawn' }),
 }))
+
+vi.mock('../api/matching', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/matching')>()
+  return {
+    ...actual,
+    getMyVacancyNextSteps: vi.fn().mockResolvedValue({
+      vacancy_id: 101,
+      rule_version: 'f10-next-steps-v1',
+      fit_card_rule_version: 'M-01-v1',
+      requested_step_count: 3,
+      is_complete: false,
+      steps: [],
+    }),
+  }
+})
 
 const sampleMatches: VacancyMatchRead[] = [
   {
@@ -111,7 +127,7 @@ describe('CandidateOpportunitiesBoard', () => {
   it('renders matched vacancies and filters by work mode', async () => {
     const fetcher = vi.fn().mockResolvedValue(sampleMatches)
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     expect(await screen.findByText('Backend Python Junior')).toBeDefined()
     expect(screen.getByText('Frontend React Junior')).toBeDefined()
@@ -127,7 +143,7 @@ describe('CandidateOpportunitiesBoard', () => {
   it('renders the requirement fit card for each vacancy match', async () => {
     const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     fireEvent.click(await screen.findByRole('button', { name: /Ver detalle/i }))
     expect(await screen.findByText('Ficha de encaje por requisito')).toBeDefined()
@@ -138,7 +154,7 @@ describe('CandidateOpportunitiesBoard', () => {
   it('offers the RAG chat from each vacancy card', async () => {
     const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     await screen.findByText('Backend Python Junior')
     fireEvent.click(screen.getByRole('button', { name: /Ver detalle/i }))
@@ -154,7 +170,7 @@ describe('CandidateOpportunitiesBoard', () => {
     const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
     const { createCandidateInterest, withdrawCandidateInterest } = await import('../api/interactions')
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     const button = await screen.findByRole('button', { name: /Expresar interés/i })
     expect(button.getAttribute('aria-pressed')).toBe('false')
@@ -174,7 +190,7 @@ describe('CandidateOpportunitiesBoard', () => {
   it('renders empty state when no vacancies match the filter', async () => {
     const fetcher = vi.fn().mockResolvedValue([sampleMatches[0]])
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     await screen.findByText('Backend Python Junior')
     fireEvent.change(screen.getByLabelText('Filtrar por modalidad'), {
@@ -189,7 +205,7 @@ describe('CandidateOpportunitiesBoard', () => {
   it('renders error alert when fetcher rejects', async () => {
     const fetcher = vi.fn().mockRejectedValue(new Error('Error de red al cargar vacantes'))
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByText('Error de red al cargar vacantes')).toBeDefined()
@@ -202,7 +218,7 @@ describe('CandidateOpportunitiesBoard', () => {
       .mockRejectedValueOnce(new Error('Error de red al cargar vacantes'))
       .mockResolvedValueOnce([sampleMatches[0]])
 
-    render(<CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} />)
+    render(<MemoryRouter><CandidateOpportunitiesBoard accessToken="token-1" fetcher={fetcher} /></MemoryRouter>)
 
     expect(await screen.findByRole('alert')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))

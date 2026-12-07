@@ -99,3 +99,19 @@ export function getMatchRun(
     accessToken: requireToken(accessToken),
   })
 }
+
+export type NextStepRead = components['schemas']['NextStepRead']
+export type NextStepsPlanRead = components['schemas']['NextStepsPlanRead']
+
+/** Obtiene el plan de siguientes pasos para una vacante (solo perfil propio del candidato). */
+export function getMyVacancyNextSteps(
+  vacancyId: number,
+  { accessToken }: MatchingOptions,
+  signal?: AbortSignal,
+): Promise<NextStepsPlanRead> {
+  return apiRequest(`/candidates/me/vacancies/${vacancyId}/next-steps`, {
+    method: 'GET',
+    accessToken: requireToken(accessToken),
+    signal,
+  })
+}

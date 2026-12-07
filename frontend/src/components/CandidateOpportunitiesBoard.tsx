@@ -9,6 +9,7 @@ import type { VacancyMatchRead } from '../api/matching'
 import type { WorkMode } from '../types/vacancy'
 import { RequirementFitCard } from './RequirementFitCard'
 import { VacancyRagChat } from './VacancyRagChat'
+import { CandidateNextStepsPanel } from './CandidateNextStepsPanel'
 
 interface CandidateOpportunitiesBoardProps {
   accessToken?: string | null
@@ -278,6 +279,8 @@ export function CandidateOpportunitiesBoard({
             )}
 
             <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
+
+            <CandidateNextStepsPanel key={vacancyId} vacancyId={vacancyId} accessToken={accessToken} />
 
             <details className="vacancy-chat-details">
               <summary>Preguntar sobre esta vacante</summary>
