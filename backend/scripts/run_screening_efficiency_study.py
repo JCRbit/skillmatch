@@ -76,9 +76,7 @@ def _read_json(path: Path) -> object:
 def _read_json_array(path: Path) -> list[dict[str, object]]:
     """Read and validate a JSON array of objects."""
     value = _read_json(path)
-    if not isinstance(value, list) or not all(
-        isinstance(item, dict) for item in value
-    ):
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
         raise ValueError(f"{path.name} must contain an array of objects")
     return cast(list[dict[str, object]], value)
 
@@ -93,10 +91,7 @@ def _read_json_object(path: Path) -> dict[str, object]:
 
 def _fingerprint() -> dict[str, str]:
     """Return SHA-256 fingerprints for the input files."""
-    return {
-        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in INPUT_FILES
-    }
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in INPUT_FILES}
 
 
 def _validate_dataset(
@@ -127,32 +122,23 @@ def _validate_dataset(
 
         references = set(candidate.get("project_ids", []))
         references.update(
-            project_id
-            for skill in skills
-            for project_id in skill.get("evidence_refs", [])
+            project_id for skill in skills for project_id in skill.get("evidence_refs", [])
         )
 
         for project_id in references:
             project = project_index.get(project_id)
             if project is None:
-                raise ValueError(
-                    f"{candidate_id} references missing project {project_id}"
-                )
+                raise ValueError(f"{candidate_id} references missing project {project_id}")
             if project.get("candidate_id") != candidate_id:
                 raise ValueError(
-                    f"{candidate_id} references another candidate's "
-                    f"project {project_id}"
+                    f"{candidate_id} references another candidate's project {project_id}"
                 )
 
     for vacancy in vacancies:
         if not vacancy.get("essential_skills"):
-            raise ValueError(
-                f"{vacancy['vacancy_id']} has no essential requirements"
-            )
+            raise ValueError(f"{vacancy['vacancy_id']} has no essential requirements")
         if "desirable_skills" not in vacancy:
-            raise ValueError(
-                f"{vacancy['vacancy_id']} has no desirable_skills field"
-            )
+            raise ValueError(f"{vacancy['vacancy_id']} has no desirable_skills field")
 
 
 def build_report() -> dict[str, object]:
@@ -184,10 +170,7 @@ def build_report() -> dict[str, object]:
     pair_estimates = []
 
     for candidate in candidate_rows:
-        candidate_skills = {
-            skill["canonical_id"]: skill
-            for skill in candidate["skills"]
-        }
+        candidate_skills = {skill["canonical_id"]: skill for skill in candidate["skills"]}
 
         for vacancy in vacancy_rows:
             essential = set(vacancy["essential_skills"])
@@ -200,16 +183,16 @@ def build_report() -> dict[str, object]:
                 if skill_id in candidate_skills
             }
 
-            project_ids = sorted({
-                project_id
-                for skill in matching_skills.values()
-                for project_id in skill.get("evidence_refs", [])
-            })
+            project_ids = sorted(
+                {
+                    project_id
+                    for skill in matching_skills.values()
+                    for project_id in skill.get("evidence_refs", [])
+                }
+            )
 
             workload = PairWorkload(
-                pair_id=(
-                    f"{candidate['candidate_id']}:{vacancy['vacancy_id']}"
-                ),
+                pair_id=(f"{candidate['candidate_id']}:{vacancy['vacancy_id']}"),
                 essential_requirements=len(essential),
                 desirable_requirements=len(desirable),
                 unique_projects=len(project_ids),
@@ -217,28 +200,24 @@ def build_report() -> dict[str, object]:
             estimate = estimate_pair(workload)
             pair_estimates.append(estimate)
 
-            pair_rows.append({
-                "pair_id": workload.pair_id,
-                "candidate_id": candidate["candidate_id"],
-                "vacancy_id": vacancy["vacancy_id"],
-                "essential_requirements_total": len(essential),
-                "essential_requirements_matched": len(
-                    essential & set(matching_skills)
-                ),
-                "desirable_requirements_total": len(desirable),
-                "desirable_requirements_matched": len(
-                    desirable & set(matching_skills)
-                ),
-                "unique_project_ids": project_ids,
-                "unique_project_count": len(project_ids),
-                "objective_conditions_reviewed": workload.objective_conditions,
-                "manual_seconds": estimate.manual_seconds,
-                "assisted_seconds": estimate.assisted_seconds,
-                "saved_seconds": (
-                    estimate.manual_seconds - estimate.assisted_seconds
-                ),
-                "reduction_percent": estimate.reduction_percent,
-            })
+            pair_rows.append(
+                {
+                    "pair_id": workload.pair_id,
+                    "candidate_id": candidate["candidate_id"],
+                    "vacancy_id": vacancy["vacancy_id"],
+                    "essential_requirements_total": len(essential),
+                    "essential_requirements_matched": len(essential & set(matching_skills)),
+                    "desirable_requirements_total": len(desirable),
+                    "desirable_requirements_matched": len(desirable & set(matching_skills)),
+                    "unique_project_ids": project_ids,
+                    "unique_project_count": len(project_ids),
+                    "objective_conditions_reviewed": workload.objective_conditions,
+                    "manual_seconds": estimate.manual_seconds,
+                    "assisted_seconds": estimate.assisted_seconds,
+                    "saved_seconds": (estimate.manual_seconds - estimate.assisted_seconds),
+                    "reduction_percent": estimate.reduction_percent,
+                }
+            )
 
     baseline = aggregate_estimates(pair_estimates)
 
@@ -319,12 +298,15 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    rendered = json.dumps(
-        build_report(),
-        ensure_ascii=False,
-        indent=2,
-        sort_keys=True,
-    ) + "\n"
+    rendered = (
+        json.dumps(
+            build_report(),
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
 
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:

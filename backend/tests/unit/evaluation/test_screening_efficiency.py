@@ -63,9 +63,7 @@ def test_aggregate_calculates_reduction_from_total_times() -> None:
     assert result.manual_seconds == 625
     assert result.assisted_seconds == 345
     assert result.saved_seconds == 280
-    assert result.reduction_percent == pytest.approx(
-        280 / 625 * 100
-    )
+    assert result.reduction_percent == pytest.approx(280 / 625 * 100)
 
 
 def test_aggregate_empty_input_returns_zeroes() -> None:
@@ -91,19 +89,12 @@ def test_sensitivity_scenarios(
     expected_manual: float,
     expected_assisted: float,
 ) -> None:
-    baseline = aggregate_estimates(
-        (estimate_pair(PairWorkload("pair-1", 5, 4, 1)),)
-    )
-    scenario = next(
-        item for item in SENSITIVITY_SCENARIOS
-        if item.name == scenario_name
-    )
+    baseline = aggregate_estimates((estimate_pair(PairWorkload("pair-1", 5, 4, 1)),))
+    scenario = next(item for item in SENSITIVITY_SCENARIOS if item.name == scenario_name)
 
     result = apply_sensitivity(baseline, scenario)
 
-    assert result.manual_seconds == pytest.approx(
-        baseline.manual_seconds * expected_manual / 100
-    )
+    assert result.manual_seconds == pytest.approx(baseline.manual_seconds * expected_manual / 100)
     assert result.assisted_seconds == pytest.approx(
         baseline.assisted_seconds * expected_assisted / 100
     )
@@ -142,6 +133,7 @@ def test_sensitivity_rejects_non_positive_multipliers() -> None:
     with pytest.raises(ValueError, match="must be positive"):
         apply_sensitivity(baseline, invalid)
 
+
 def test_e06_report_contains_all_420_pairs_and_consistent_totals() -> None:
     from scripts.run_screening_efficiency_study import build_report
 
@@ -157,12 +149,8 @@ def test_e06_report_contains_all_420_pairs_and_consistent_totals() -> None:
     assert report["dataset"]["excluded_pair_count"] == 0
     assert len({pair["pair_id"] for pair in pairs}) == 420
     assert aggregate["pair_count"] == 420
-    assert aggregate["manual_seconds"] == sum(
-        pair["manual_seconds"] for pair in pairs
-    )
-    assert aggregate["assisted_seconds"] == sum(
-        pair["assisted_seconds"] for pair in pairs
-    )
+    assert aggregate["manual_seconds"] == sum(pair["manual_seconds"] for pair in pairs)
+    assert aggregate["assisted_seconds"] == sum(pair["assisted_seconds"] for pair in pairs)
 
 
 def test_e06_report_generation_is_deterministic() -> None:
