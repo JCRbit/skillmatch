@@ -74,6 +74,39 @@ def test_version_reports_the_running_build(client: TestClient) -> None:
     }
 
 
+def test_version_uses_railway_sha_when_image_sha_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("SKILLMATCH_GIT_SHA", raising=False)
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "railway-commit-123")
+
+    settings = Settings(_env_file=None, environment=Environment.TEST)
+
+    assert settings.git_sha == "railway-commit-123"
+
+
+@pytest.mark.parametrize("image_sha", ["", "unknown", " UNKNOWN "])
+def test_version_uses_railway_sha_when_image_sha_is_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+    image_sha: str,
+) -> None:
+    monkeypatch.setenv("SKILLMATCH_GIT_SHA", image_sha)
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "railway-commit-456")
+
+    settings = Settings(_env_file=None, environment=Environment.TEST)
+
+    assert settings.git_sha == "railway-commit-456"
+
+
+def test_image_sha_takes_precedence_over_railway_sha(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SKILLMATCH_GIT_SHA", "image-commit-789")
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "railway-commit-456")
+
+    settings = Settings(_env_file=None, environment=Environment.TEST)
+
+    assert settings.git_sha == "image-commit-789"
+
+
 def test_version_defaults_to_unknown_without_build_metadata() -> None:
     app = create_app(Settings(environment=Environment.TEST))
 

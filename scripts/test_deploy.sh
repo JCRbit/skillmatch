@@ -111,7 +111,10 @@ case "${sub}" in
     fi
     ;;
   run)
-    if [[ "${args[*]}" == *"find_spec"* ]]; then exit "${FAKE_SEED_AVAILABLE:-3}"; fi
+    if [[ "${args[*]}" == *"find_spec"* ]]; then
+      [[ "${args[*]}" == *"skillmatch.cli.seed"* ]] || exit 3
+      exit "${FAKE_SEED_AVAILABLE:-3}"
+    fi
     echo "seed-run" >>"${FAKE_DIR}/events.log"
     ;;
 esac
@@ -416,9 +419,20 @@ echo "deploy.sh: seed"
 new_host seed
 run bash "${SCRIPT}" seed; [[ ${STATUS} -eq 3 && "${OUTPUT}" == *"Deploy a release first"* ]]; ok "seed needs a deployed release"
 bash "${SCRIPT}" deploy "${SHA_A}" >/dev/null 2>&1
-run bash "${SCRIPT}" seed; [[ ${STATUS} -eq 3 && "${OUTPUT}" == *"S-05"* ]]; ok "seed explains that the image has no seed module yet"
+export SKILLMATCH_SEED_DATA_DIR="${WORK}/missing-dataset"
+run bash "${SCRIPT}" seed
+[[ ${STATUS} -eq 3 && "${OUTPUT}" == *"Synthetic dataset not found"* ]]; ok "seed refuses to run when the default dataset is missing"
+unset SKILLMATCH_SEED_DATA_DIR
+
+run bash "${SCRIPT}" seed
+[[ ${STATUS} -eq 3 && "${OUTPUT}" == *"skillmatch.cli.seed"* ]]; ok "seed explains when the image has no seed module"
 export FAKE_SEED_AVAILABLE=0
-run bash "${SCRIPT}" seed; [[ ${STATUS} -eq 0 && "$(events)" == *"seed-run"* ]]; ok "seed runs the command when the image provides it"
+run bash "${SCRIPT}" seed
+[[ ${STATUS} -eq 0 && "$(events)" == *"seed-run"* ]]; ok "seed runs the command when the image provides it"
+
+expected_dataset="$(cd "${ROOT}/data/synthetic/v1" && pwd)"
+[[ "$(cat "${FAKE_DIR}/calls.log")" == *"-v ${expected_dataset}:/data/synthetic/v1:ro"* ]]; ok "seed mounts the v1 dataset read-only"
+[[ "$(cat "${FAKE_DIR}/calls.log")" == *"python -m skillmatch.cli.seed --dataset /data/synthetic/v1"* ]]; ok "seed invokes the correct module with the mounted dataset path"
 unset FAKE_SEED_AVAILABLE
 
 export SKILLMATCH_SEED_COMMAND="python -m custom_seed"

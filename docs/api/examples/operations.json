@@ -482,6 +482,43 @@
         }
       }
     },
+    "GET /api/v1/candidates/me/cross-functional-declaration": {
+      "method": "GET",
+      "path": "/api/v1/candidates/me/cross-functional-declaration",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "situation_response": "sample",
+          "collaboration_response": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00"
+        }
+      }
+    },
+    "PUT /api/v1/candidates/me/cross-functional-declaration": {
+      "method": "PUT",
+      "path": "/api/v1/candidates/me/cross-functional-declaration",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "situation_response": "sample",
+          "collaboration_response": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "id": 1,
+          "situation_response": "sample",
+          "collaboration_response": "sample",
+          "created_at": "2026-01-15T09:30:00+00:00",
+          "updated_at": "2026-01-15T09:30:00+00:00"
+        }
+      }
+    },
     "GET /api/v1/candidates/me/interests": {
       "method": "GET",
       "path": "/api/v1/candidates/me/interests",

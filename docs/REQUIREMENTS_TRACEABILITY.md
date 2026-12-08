@@ -62,6 +62,30 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. Contraste con vacantes sintéticas v1 realizado para revisar la adecuación de los perfiles. Este contraste no constituye una validación de mercado ni sustituye la revisión humana.
 
+## Trazabilidad de implementación — S-10: Experiencia transversal declarada
+
+**Issue:** [S-10 — Experiencia transversal](https://github.com/JCRbit/skillmatch/issues/75)
+**Requisito:** US-10 · D-03 (taxonomía)
+**Dependencias:** S-01 (#24) y F-02 (#34), ambas integradas en `main`.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Dos preguntas guiadas para recoger experiencias transversales fuera de un empleo tecnológico. Las respuestas se almacenan de forma independiente y pueden consultarse y editarse por su titular. |
+| Preguntas | Una pregunta sobre situación, responsabilidad y resolución de problemas; otra sobre colaboración, aprendizaje y adaptación. |
+| Modelo de datos | `CandidateCrossFunctionalDeclaration`, en `backend/src/skillmatch/modules/candidates/models.py`. Una declaración por perfil, con dos respuestas independientes. |
+| Persistencia | Tabla `candidate_cross_functional_declarations`, mediante la migración `8ba2f83be565`. |
+| API | `GET` y `PUT /api/v1/candidates/me/cross-functional-declaration`. La identidad autenticada determina el perfil propietario. |
+| Clasificación | Las respuestas se identifican como declaraciones. No se asocian automáticamente a skills de S-01 ni se presentan como evidencia observada. |
+| Matching | Las declaraciones quedan fuera de `CandidateMatchData`, `CandidateSnapshot`, la huella de entradas del matching y el cálculo de `evidence_coverage`. |
+| Pruebas | Backend: `backend/tests/api/test_candidate_profile.py` y `backend/tests/api/test_matching_api.py`. Frontend: `frontend/src/pages/TalentDashboardPage.test.tsx`. |
+| Criterios verificados en backend | Creación, consulta y actualización; rechazo de respuestas vacías o demasiado largas y campos desconocidos; aislamiento entre candidatos; eliminación junto al perfil; ausencia de cambios en `run_id` y `evidence_coverage` al guardar una declaración. |
+| Criterios verificados en frontend | Visualización de la etiqueta «Declaración»; carga de respuestas existentes; creación inicial y actualización de ambas respuestas. |
+| Validación local | Suite backend: 1.161 pruebas aprobadas. Suite frontend: 197 pruebas aprobadas. Frontend: build y lint aprobados. Ruff, formato y mypy aprobados. `alembic check`: sin diferencias entre modelos y esquema PostgreSQL. Contrato OpenAPI y ejemplos regenerados; pruebas de contrato y migraciones aprobadas. |
+| Estado | `PARTIAL`: persistencia, API, interfaz y separación del matching implementadas y verificadas. Revisión humana e integración mediante PR pendientes. |
+| Pendiente de DoD | Revisión cruzada de Vanessa, revisión final e integración mediante PR. |
+
+> **Límite de interpretación:** una declaración representa información aportada por el propio candidato. No acredita por sí misma una competencia, no se transforma en evidencia observada y no modifica la cobertura de evidencia ni el resultado del matching.
+
 ## Trazabilidad de implementación — C-01: contrato OpenAPI v1 congelado
 
 **Issue:** [C-01 — Congelar contrato OpenAPI v1](https://github.com/JCRbit/skillmatch/issues/45)
@@ -301,7 +325,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 | NFR-08 | Supervisión humana: resultados informativos, overrides registrables, no decisión laboral autónoma | docs/ARCHITECTURE.md; docs/AI_GOVERNANCE.md; docs/REQUIREMENTS.md (FR-010 nota) | COVERED | Score no es probabilidad de contratación; override humano posible y registrado; no envío automático | Pruebas de interacción humana; verificación de explicaciones | Modelo de ranking definido | P0 | Ninguno |
 | NFR-09 | Reproducibilidad: dataset/modelos/prompts/configs/versionados; evaluación repetible | docs/REQUIREMENTS.md (NFR-009); docs/ARCHITECTURE.md; docs/DEMO_RUNBOOK.md | PARTIAL | Dataset sintético versionado; modelos/versiones documentados; evaluación repetible con mismo seed/config | Script de instalación limpia en CI comprueba migración, carga idempotente del seed y endpoints; contenido completo del seed y evaluación reproducible siguen pendientes | Datos sintéticos; embeddings/modelos definidos | P1 | El seed actual solo persiste usuarios, perfiles y habilidades; empresas, vacantes y proyectos están pendientes |
 | NFR-10 | CI/CD: CI para test/lint/typecheck/build y scan dependencias; deploy manual/protegido | docs/ROADMAP_6_WEEKS.md; docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-010); docs/DEMO_RUNBOOK.md | COVERED (pipeline definido); PARTIAL (despliegue Render todavía no ejecutado) | `.github/workflows/` valida lint, tipos, tests, builds, imágenes, migraciones y demo limpia; despliegue manual mediante Blueprint | Job `infra` ejecuta la prueba limpia en CI; la ejecución de GitHub CI requiere abrir el PR | Repo configurado; Dockerfiles y Blueprint creados | P0 | Render y CI remoto deben ejecutarse en el entorno de la cuenta para confirmar el despliegue |
-| NFR-11 | Accesibilidad/usabilidad: flujos principales en móvil/desktop; navegación teclado básica | docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-011) | COVERED (como objetivo, no verificado) | UI probada en desktop/móvil; navegación básica con teclado | Pruebas manuales / Playwright | Frontend básico construido | P1 | Ninguno |
+| NFR-11 | Accesibilidad/usabilidad: flujos principales en móvil/desktop; navegación teclado básica | docs/ARCHITECTURE.md; docs/REQUIREMENTS.md (NFR-011); docs/USABILITY_ACCESSIBILITY_REPORT.md | VERIFIED (#87 / E-07: prueba con 4 participantes y arreglos de accesibilidad/UX) | UI probada en desktop/móvil; navegación básica con teclado y anuncios `role="status"` / `aria-live="polite"` | Pruebas manuales / Vitest / Playwright (`#87`) | Informe y mejoras de accesibilidad aplicados | P1 | Ninguno |
 
 ---
 
@@ -322,7 +346,7 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 | Métrica oficial | Documento SkillMatch | Estado | Metodología | Evidencia necesaria | Estado medido (hipótesis vs. verificado) |
 |---|---|---|---|---|---|
-| Reducción 60% tiempo cribado inicial | docs/PROJECT_CHARTER.md (sección Éxito); docs/REQUIREMENTS.md (nota interpretación) | COVERED (como objetivo medible, NO como resultado garantizado) | Fórmula definida: `((tiempo referencia - tiempo SkillMatch) / tiempo referencia) × 100`; tiempo de referencia medido con datos sintéticos; comparación con baseline; limitaciones registradas | Estudio de referencia con datos sintéticos; medición con SkillMatch; registro porcentual; limitaciones documentadas | NO VERIFICADO (hipótesis pendiente de medición con datos sintéticos) |
+| Reducción 60% tiempo cribado inicial | docs/PROJECT_CHARTER.md (sección Éxito); docs/REQUIREMENTS.md (nota interpretación); docs/benchmarks/E-06-screening-efficiency-study.md | COVERED (como objetivo medible, NO como resultado garantizado) | Fórmula definida: `((tiempo referencia - tiempo SkillMatch) / tiempo referencia) × 100`; simulación reproducible con dataset sintético v2; comparación de escenarios manual y asistido; análisis de sensibilidad y limitaciones documentadas | Estudio E-06: 420 pares candidato-vacante; reducción estimada del 44,85% en escenario base; sensibilidad entre 8,08% y 66,91%; tiempos basados en supuestos explícitos, no en observaciones humanas | NO VERIFICADO (estimación sintética; hipótesis del 60% pendiente de validación con tiempos humanos) |
 
 ## B-08 — Auditoría y borrado que alcanza datos derivados (FR-018, FR-019)
 

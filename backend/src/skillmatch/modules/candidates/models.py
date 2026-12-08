@@ -309,3 +309,25 @@ class CandidateConsent(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now
     )
+
+
+class CandidateCrossFunctionalDeclaration(Base):
+    """Candidate-declared cross-functional experience, separate from observed evidence."""
+
+    __tablename__ = "candidate_cross_functional_declarations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(
+        ForeignKey("candidate_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
+    situation_response: Mapped[str] = mapped_column(Text, nullable=False)
+    collaboration_response: Mapped[str] = mapped_column(Text, nullable=False)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utc_now
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now
+    )

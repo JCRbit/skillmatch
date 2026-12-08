@@ -14,6 +14,10 @@ export type ConsentPurpose = components['schemas']['ConsentPurpose']
 export type CandidateConsent = components['schemas']['ConsentRead']
 export type CandidateConsents = components['schemas']['ConsentsRead']
 export type CandidateConsentUpdate = components['schemas']['ConsentUpdate']
+export type CandidateCrossFunctionalDeclaration =
+  components['schemas']['CrossFunctionalDeclarationRead']
+export type CandidateCrossFunctionalDeclarationUpdate =
+  components['schemas']['CrossFunctionalDeclarationUpdate']
 
 interface ProblemDetails {
   code?: string
@@ -170,6 +174,22 @@ export function setCandidateConsent(
   accessToken: string,
 ): Promise<CandidateConsent> {
   return request(`/candidates/me/consents/${purpose}`, accessToken, {
+    method: 'PUT',
+    body: jsonBody(payload),
+  })
+}
+
+export function getCandidateCrossFunctionalDeclaration(
+  accessToken: string,
+): Promise<CandidateCrossFunctionalDeclaration | null> {
+  return request('/candidates/me/cross-functional-declaration', accessToken)
+}
+
+export function saveCandidateCrossFunctionalDeclaration(
+  payload: CandidateCrossFunctionalDeclarationUpdate,
+  accessToken: string,
+): Promise<CandidateCrossFunctionalDeclaration> {
+  return request('/candidates/me/cross-functional-declaration', accessToken, {
     method: 'PUT',
     body: jsonBody(payload),
   })

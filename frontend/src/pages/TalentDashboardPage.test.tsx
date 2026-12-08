@@ -20,11 +20,15 @@ import {
   createCandidateProfile,
   createCandidateSkill,
   deleteCandidateSkill,
+  getCandidateCrossFunctionalDeclaration,
   getCandidateProfile,
   listCandidateSkills,
+  saveCandidateCrossFunctionalDeclaration,
   updateCandidateProfile,
   updateCandidateSkill,
   updateCandidateVisibility,
+  type CandidateCrossFunctionalDeclaration,
+  type CandidateCrossFunctionalDeclarationUpdate,
   type CandidateProfile,
   type CandidateSkill,
 } from '../api/candidates'
@@ -55,6 +59,8 @@ vi.mock('../api/candidates', async (importOriginal) => {
     updateCandidateSkill: vi.fn(),
     deleteCandidateSkill: vi.fn(),
     updateCandidateVisibility: vi.fn(),
+    getCandidateCrossFunctionalDeclaration: vi.fn(),
+    saveCandidateCrossFunctionalDeclaration: vi.fn(),
   }
 })
 
@@ -112,6 +118,16 @@ const skill: CandidateSkill = {
   updated_at: '2026-12-01T10:00:00Z',
 }
 
+const declaration: CandidateCrossFunctionalDeclaration = {
+  id: 1,
+  situation_response:
+    'Organicé un proyecto académico y distribuí las tareas para cumplir el plazo.',
+  collaboration_response:
+    'Colaboré con otras personas, aprendí a coordinar tareas y a adaptarme a cambios.',
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: '2026-12-01T10:00:00Z',
+}
+
 const accessToken = 'token-de-prueba'
 const pendingMatch = {
   id: 8,
@@ -148,6 +164,10 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(updateCandidateSkill).mockReset()
     vi.mocked(deleteCandidateSkill).mockReset()
     vi.mocked(updateCandidateVisibility).mockReset()
+    vi.mocked(getCandidateCrossFunctionalDeclaration).mockReset()
+    vi.mocked(saveCandidateCrossFunctionalDeclaration).mockReset()
+
+    vi.mocked(getCandidateCrossFunctionalDeclaration).mockResolvedValue(null)
     vi.mocked(listCandidateMatches).mockReset()
     vi.mocked(releaseMatchContact).mockReset()
 
@@ -186,6 +206,121 @@ describe('TalentDashboardPage (F-02)', () => {
 
     expect(screen.getByDisplayValue('Madrid')).toBeInTheDocument()
     expect(listCandidateSkills).toHaveBeenCalledWith(accessToken)
+  })
+
+  it('carga y muestra la declaración transversal existente', async () => {
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(getCandidateCrossFunctionalDeclaration).mockResolvedValue(
+      declaration,
+    )
+
+    renderTalentDashboard()
+
+    await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
+
+    expect(
+      await screen.findByDisplayValue(declaration.situation_response),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByDisplayValue(declaration.collaboration_response),
+    ).toBeInTheDocument()
+
+    expect(screen.getByText('Declaración')).toBeInTheDocument()
+  })
+
+  it('actualiza las dos respuestas de la declaración transversal', async () => {
+    const user = userEvent.setup()
+
+    const payload: CandidateCrossFunctionalDeclarationUpdate = {
+      situation_response: 'Organicé un proyecto y coordiné sus tareas.',
+      collaboration_response: 'Colaboré con el equipo y aprendí a adaptarme.',
+    }
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(getCandidateCrossFunctionalDeclaration).mockResolvedValue(
+      declaration,
+    )
+    vi.mocked(saveCandidateCrossFunctionalDeclaration).mockResolvedValue({
+      ...declaration,
+      ...payload,
+    })
+
+    renderTalentDashboard()
+
+    await user.click(await screen.findByRole('tab', { name: /mi perfil/i }))
+
+    const situation = await screen.findByDisplayValue(
+      declaration.situation_response,
+    )
+    const collaboration = screen.getByDisplayValue(
+      declaration.collaboration_response,
+    )
+
+    await user.clear(situation)
+    await user.type(situation, payload.situation_response)
+
+    await user.clear(collaboration)
+    await user.type(collaboration, payload.collaboration_response)
+
+    await user.click(
+      screen.getByRole('button', { name: /actualizar declaración/i }),
+    )
+
+    await waitFor(() => {
+      expect(saveCandidateCrossFunctionalDeclaration).toHaveBeenCalledWith(
+        payload,
+        accessToken,
+      )
+    })
+
+    expect(
+      await screen.findByText('Declaración guardada correctamente.'),
+    ).toBeInTheDocument()
+  })
+
+  it('crea una declaración cuando todavía no existe', async () => {
+    const user = userEvent.setup()
+
+    const payload: CandidateCrossFunctionalDeclarationUpdate = {
+      situation_response: 'Organicé una actividad académica.',
+      collaboration_response: 'Colaboré con otras personas y aprendí a coordinarme.',
+    }
+
+    vi.mocked(getCandidateProfile).mockResolvedValue(profile)
+    vi.mocked(getCandidateCrossFunctionalDeclaration).mockResolvedValue(null)
+    vi.mocked(saveCandidateCrossFunctionalDeclaration).mockResolvedValue({
+      ...declaration,
+      ...payload,
+    })
+
+    renderTalentDashboard()
+
+    await user.click(await screen.findByRole('tab', { name: /mi perfil/i }))
+
+    await user.type(
+      await screen.findByLabelText(/piensa en una situación fuera de un empleo tecnológico/i),
+      payload.situation_response,
+    )
+    await user.type(
+      screen.getByLabelText(/durante esa experiencia/i),
+      payload.collaboration_response,
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: /guardar declaración/i }),
+    )
+
+    await waitFor(() => {
+      expect(saveCandidateCrossFunctionalDeclaration).toHaveBeenCalledWith(
+        payload,
+        accessToken,
+      )
+    })
+
+    expect(
+      await screen.findByText('Declaración guardada correctamente.'),
+    ).toBeInTheDocument()
   })
 
   it('muestra un error si la carga falla por un motivo distinto de 404', async () => {

@@ -500,9 +500,12 @@ cmd_seed() {
   local current data_dir cmd=()
   current="$(state_get current)"
   [[ -n "${current}" ]] || die "${EXIT_REFUSED}" "Deploy a release first."
-  read -r -a cmd <<<"${SKILLMATCH_SEED_COMMAND:-python -m skillmatch.seed}"
+  read -r -a cmd <<<"${SKILLMATCH_SEED_COMMAND:-python -m skillmatch.cli.seed --dataset /data/synthetic/v1}"
   ((${#cmd[@]} > 0)) || die "${EXIT_USAGE}" "SKILLMATCH_SEED_COMMAND must not be empty."
   data_dir="${SKILLMATCH_SEED_DATA_DIR:-${DEPLOY_DIR}/../data/synthetic/v1}"
+  if [[ -z "${SKILLMATCH_SEED_COMMAND:-}" && ! -d "${data_dir}" ]]; then
+    die "${EXIT_REFUSED}" "Synthetic dataset not found at ${data_dir}."
+  fi
   local mounts=()
   if [[ -d "${data_dir}" ]]; then
     mounts=(-v "$(cd "${data_dir}" && pwd):/data/synthetic/v1:ro")
@@ -510,8 +513,8 @@ cmd_seed() {
   # Check the built-in module only for the default command.
   if [[ -z "${SKILLMATCH_SEED_COMMAND:-}" ]]; then
     if ! SKILLMATCH_TAG="${current}" compose run --rm --no-deps migrate python -c \
-      "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('skillmatch.seed') else 3)" >/dev/null 2>&1; then
-      die "${EXIT_REFUSED}" "The deployed image has no seed command (module skillmatch.seed, task S-05). The demo works, but it starts without synthetic data."
+      "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('skillmatch.cli.seed') else 3)" >/dev/null 2>&1; then
+      die "${EXIT_REFUSED}" "The deployed image has no seed command (module skillmatch.cli.seed). The demo works, but it starts without synthetic data."
     fi
   fi
   log "Loading the synthetic dataset with: ${cmd[*]}"

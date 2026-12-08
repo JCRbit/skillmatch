@@ -312,6 +312,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/candidates/me/cross-functional-declaration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my cross-functional declaration
+         * @description Return the caller's declaration, separate from observed evidence.
+         */
+        get: operations["read_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_get"];
+        /**
+         * Create or update my cross-functional declaration
+         * @description Save the caller's two guided responses as a declaration.
+         */
+        put: operations["replace_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/candidates/me/skills": {
         parameters: {
             query?: never;
@@ -1480,6 +1504,38 @@ export interface components {
             name?: string | null;
             /** Email */
             email: string;
+        };
+        /**
+         * CrossFunctionalDeclarationRead
+         * @description Stored declaration, explicitly separate from observed evidence.
+         */
+        CrossFunctionalDeclarationRead: {
+            /** Id */
+            id: number;
+            /** Situation Response */
+            situation_response: string;
+            /** Collaboration Response */
+            collaboration_response: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CrossFunctionalDeclarationUpdate
+         * @description Two independent candidate-declared cross-functional experience responses.
+         */
+        CrossFunctionalDeclarationUpdate: {
+            /** Situation Response */
+            situation_response: string;
+            /** Collaboration Response */
+            collaboration_response: string;
         };
         /**
          * DeletionJobPage
@@ -3349,6 +3405,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisibilityRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    read_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossFunctionalDeclarationRead"] | null;
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    replace_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrossFunctionalDeclarationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossFunctionalDeclarationRead"];
                 };
             };
             /** @description Missing, invalid or expired credentials. */

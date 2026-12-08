@@ -15,8 +15,10 @@ ENV VITE_API_URL=${VITE_API_URL}
 
 RUN npm run build
 
-ARG GIT_SHA=unknown
-RUN printf '{"git_sha":"%s"}\n' "$GIT_SHA" > dist/version.json
+ARG RAILWAY_GIT_COMMIT_SHA
+ARG GIT_SHA=${RAILWAY_GIT_COMMIT_SHA:-unknown}
+RUN SHA="${GIT_SHA:-${RAILWAY_GIT_COMMIT_SHA:-unknown}}" \
+    && printf '{"git_sha":"%s"}\n' "$SHA" > dist/version.json
 
 FROM caddy:2-alpine AS production
 
@@ -26,7 +28,8 @@ RUN mkdir -p /srv /data /config /tmp \
 COPY --from=build --chown=10001:10001 /app/dist/ /srv/
 COPY --chown=10001:10001 Caddyfile /etc/caddy/Caddyfile
 
-ARG GIT_SHA=unknown
+ARG RAILWAY_GIT_COMMIT_SHA
+ARG GIT_SHA=${RAILWAY_GIT_COMMIT_SHA:-unknown}
 ARG BUILD_DATE=unknown
 ARG SOURCE_URL=
 
