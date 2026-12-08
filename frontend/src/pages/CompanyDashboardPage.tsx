@@ -234,10 +234,10 @@ export function CompanyDashboardPage() {
 
       {activeTab === 'vacantes' && (
         <section aria-labelledby="vacancies-heading">
-          <h2 id="vacancies-heading">{t('vacancies.publishTitle')}</h2>
+          <h2 id="vacancies-heading">{t('vacanciesSection.publishTitle')}</h2>
           {vacancyNotice && <p role="status" className="form-success">{vacancyNotice}</p>}
           {!company && !isLoadingCompany ? (
-            <div className="info-card"><p className="muted">{t('vacancies.createProfileFirst')}</p></div>
+            <div className="info-card"><p className="muted">{t('vacanciesSection.createProfileFirst')}</p></div>
           ) : (
             <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
           )}

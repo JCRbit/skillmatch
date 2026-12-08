@@ -185,5 +185,9 @@
     "createButton": "Create company profile",
     "saving": "Saving...",
     "ready": "Profile ready. You can publish vacancies from the Vacancies tab."
+  },
+  "vacanciesSection": {
+    "publishTitle": "Publish vacancy",
+    "createProfileFirst": "Create the company profile first to publish vacancies."
   }
 }

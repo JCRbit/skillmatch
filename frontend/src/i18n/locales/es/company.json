@@ -185,5 +185,9 @@
     "createButton": "Crear perfil de empresa",
     "saving": "Guardando...",
     "ready": "Perfil listo. Ya puedes publicar vacantes desde la pestaña Vacantes."
+  },
+  "vacanciesSection": {
+    "publishTitle": "Publicar vacante",
+    "createProfileFirst": "Crea primero el perfil de empresa para publicar vacantes."
   }
 }
