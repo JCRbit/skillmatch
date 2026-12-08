@@ -2,7 +2,7 @@
 
 ## 1. Resumen ejecutivo
 - **Rama evaluada:** `local/integracion-ui-juan-pruebas` (única rama tocada).
-- **HEAD evaluado:** `88333e9` (`docs: add local release readiness report`).
+- **HEAD evaluado (inicial):** `88333e9` (actualizado tras fix i18n menor: `0bec100`) (`docs: add local release readiness report`).
 - **Main local (referencia, sin actualizar):** `284b3a2` (`fix/match-reveal` merge commit). **merge-base(main,HEAD)=284b3a2 == main local** → la rama está por delante 54 commits y `main` local no tiene commits exclusivos (avance fast-forward respecto a main local). **Limitación:** no se permitió `fetch`; no se puede afirmar que `main` local refleje el último estado remoto.
 - **Validación automatizada fresca (2026-12-09):** backend 1174 PASS (`uv run pytest -q`), frontend 216 PASS (`npm test`), ESLint PASS, TS+Vite build PASS.
 - **No validado con proveedor real:** Google Sign-In real (consentimiento + Client ID configurado en entorno local) y SMTP real (credenciales). Ambos tienen código y tests mock/local.
@@ -128,10 +128,96 @@ Justificación: las pruebas automatizadas locales pasan (1174 backend, 216 front
 
 ## 17. Estado Git final
 - **Rama actual:** `local/integracion-ui-juan-pruebas`
-- **HEAD final:** `88333e9`
-- **Working tree:** limpio tras generar este informe (se commiteará como doc local si procede).
+- **HEAD final:** `0bec100`
+- **Working tree:** limpio al cierre.
 - **Stashes conservados:** 3 (intactos).
 - **Operaciones remotas:** ninguna.
 - **Main:** intacta (`284b3a2` local).
 - **Railway:** intacto (no tocado).
 - **Merge/rebase/cherry-pick/despliegue:** ninguno.
+
+## 18. Candidate Journey (auditoría específica)
+
+### Alcance y método
+Recorrido evaluado extremo a extremo (código + contratos + tests automatizados). No se inventaron pasos. No se ejecutó Google/SMTP real ni E2E 3x fresco (limitaciones ya declaradas). Se ejecutaron pruebas de componentes/rutas candidatas y suite completa.
+
+### Descripción de etapas (flujo real)
+
+1. **Registro / acceso** (`/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`)
+   - UI: `RegisterPage`, `LoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `VerifyEmailPage`; sesión en `AuthProvider` (JWT en storage). Google GIS opcional (mismo flujo de sesión).
+   - API: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/me`, `POST /api/v1/auth/verify-email/*`, `POST /api/v1/auth/password-reset/*`, `POST /api/v1/auth/google/*`.
+   - Estado: no autenticado -> autenticado (rol `talento`/`empresa`). Verificación email: pendiente/verificado (no bloquea login por compatibilidad). Reset invalida JWT por `token_version`.
+   - Acciones: registrar, iniciar sesión, recuperar contraseña, verificar email, cerrar sesión.
+
+2. **Dashboard / onboarding de perfil** (`/talento`, protegido por rol)
+   - UI: `TalentDashboardPage` + `ProfileForm`, `SkillsSection` (dentro de profile form), `VisibilitySection`, `CandidateNextStepsPanel` (cuando hay vacante seleccionada en oportunidades), `CandidateOpportunitiesBoard`.
+   - API: `GET/POST/PATCH /api/v1/candidates/me`, `PUT /api/v1/candidates/me/visibility`, `GET/PUT /api/v1/candidates/me/consents/{purpose}`, `GET/POST/PATCH/DELETE /api/v1/candidates/me/skills`.
+   - Estado: sin perfil (404) -> perfil creado -> perfil actualizado; visibilidad/consentimientos configurables.
+   - Acciones: crear/editar perfil, gestionar skills, ajustar visibilidad/descubrimiento, revisar estado.
+
+3. **Proyectos / evidencia** (`/talento/proyectos`, protegido)
+   - UI: `ProjectsPage`, `ProjectForm` (CRUD proyectos).
+   - API: `/api/v1/projects/me` (list/create/update/delete según contrato). Evidencias asociadas a proyectos/skills (modelo existente).
+   - Estado: sin proyectos -> proyectos con evidencia declarada.
+   - Acciones: crear/editar/eliminar proyectos y describir evidencia.
+
+4. **Entrevista** (`/talento/entrevista`, protegido)
+   - UI: `InterviewPage`.
+   - API: endpoints de entrevista (`/interviews/*` según cliente API).
+   - Estado: sesión de entrevista disponible/activa según backend.
+   - Acciones: iniciar/continuar entrevista (según implementación existente).
+
+5. **Oportunidades / matching** (dentro de `/talento`)
+   - UI: `CandidateOpportunitiesBoard` (lista vacantes con encaje), `RequirementFitCard`, `VacancyRagChat`.
+   - API: `GET /api/v1/matches/me/vacancies`, `GET/POST/DELETE /api/v1/candidates/me/interests`.
+   - Estado: vacantes disponibles -> interés activo/retirado -> match potencial/mutuo (según backend/intereses empresa).
+   - Acciones: filtrar por modalidad, ver encaje, abrir chat RAG, expresar/retirar interés.
+
+6. **Siguientes pasos** (dentro de oportunidades, por vacante)
+   - UI: `CandidateNextStepsPanel` (carga plan por vacante seleccionada).
+   - API: `GET /api/v1/candidates/me/vacancies/{vacancy_id}/next-steps` (backend calcula plan).
+   - Estado: cargando -> plan con pasos / vacío / error. Pasos reflejan `requirement_kind`, `previous_state` (covered/partial/pending/not_covered), acción, racional y evidencia a generar devueltos por backend (estado real calculado server-side).
+   - Acciones: revisar pasos, ir a proyectos para añadir evidencia, reintentar carga.
+
+7. **Match / contacto** (cuando hay match mutuo)
+   - UI: dashboard muestra matches; acción de liberar contacto (`releaseMatchContact`).
+   - API: `GET /api/v1/matches/me` (lista), endpoint de contact-release según cliente.
+   - Estado: sin match -> match mutuo -> contacto liberado (con consentimiento/autorización).
+
+### Diagrama (simplificado)
+```text
+[Registro/Login/Google] -> (JWT talento) -> [Dashboard / Perfil]
+      |                                        |-> [Skills/Visibilidad/Consentimientos]
+      |                                        |-> [Proyectos/Evidencia]
+      |                                        |-> [Entrevista]
+      |                                        |-> [Oportunidades/Encaje]
+      |                                                  |-> [Interés activo/retirado]
+      |                                                  |-> [Next Steps (plan backend por vacante)]
+      |                                                  |-> [Chat RAG vacante]
+      |-> [Verify email / Reset password]                |-> [Match mutuo] -> [Liberar contacto]
+```
+
+### Evidencia de pruebas (candidate journey)
+- `src/pages/TalentDashboardPage.test.tsx` — 16 passed.
+- `src/components/CandidateOpportunitiesBoard.test.tsx` — 7 passed.
+- `src/components/CandidateNextStepsPanel.test.tsx` — 5 passed.
+- `src/pages/ProjectsPage.test.tsx` — 10 passed.
+- `src/pages/InterviewPage.test.tsx` — 4 passed.
+- `src/components/VisibilitySection.test.tsx` — 7 passed.
+- `src/components/ProfileForm.test.tsx` — 13 passed.
+- `src/components/SkillsSection.test.tsx` — 8 passed.
+- `src/components/ProjectForm.test.tsx` — 8 passed.
+- `src/components/EvidenceReviewPanel.test.tsx` — 12 passed.
+- Backend suite completa: 1174 passed (incluye auth/permisos/matching/candidate endpoints).
+
+### Hallazgos y corrección aplicada
+- **i18n desconectado (corregido):** `CandidateOpportunitiesBoard` tenía feedback hardcodeado en español al expresar/retirar interés. Corregido a claves i18n (`candidate:opportunities.interestWithdrawn/interestExpressed`) en ES/EN. Commit `0bec100`. Tests del componente pasan (7).
+- **Next Steps:** conectado a backend real (`GET /candidates/me/vacancies/{vacancy_id}/next-steps`); muestra estados/acción/racional/evidencia calculados por backend. No hardcodea recomendaciones locales. Maneja loading/error/empty/retry y requiere sesión.
+
+### Problemas UX / limitaciones observadas
+- `matching.ts` `requireToken` lanza mensaje en español fijo (bajo impacto, no bloqueante).
+- No se ejecutó recorrido manual visual completo ES/EN de todos los estados (vacío, error API, match mutuo real en UI) en esta sesión.
+- E2E mutual-match no revalidado 3x fresco (timeout entorno); la conexión real end-to-end se apoya en evidencia previa 3x PASS + tests de integración.
+
+### Dictamen Candidate Journey
+**APTO CON CONDICIONES EXPLÍCITAS.** El flujo está implementado y conectado (frontend->API->estado), con cobertura automatizada en componentes clave y backend. Condiciones: revalidar E2E 3x en entorno estable, revisión visual ES/EN de estados menos frecuentes, y completar validaciones externas (Google/SMTP) que no afectan el núcleo del journey candidato.
