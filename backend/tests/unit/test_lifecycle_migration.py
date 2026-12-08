@@ -29,7 +29,13 @@ def test_the_outbox_migration_is_chained_on_the_audit_migration() -> None:
 def test_the_whole_chain_is_linear_from_the_initial_revision() -> None:
     revisions = list(_script_directory().walk_revisions())
 
-    assert all(isinstance(revision.down_revision, str | None) for revision in revisions)
+    # Allow a merge revision (tuple down_revision) when two heads are intentionally merged.
+    def _ok(down: object) -> bool:
+        if down is None or isinstance(down, str):
+            return True
+        return isinstance(down, (tuple, list)) and all(isinstance(x, str) for x in down)
+
+    assert all(_ok(revision.down_revision) for revision in revisions)
     assert sum(revision.down_revision is None for revision in revisions) == 1
 
 
