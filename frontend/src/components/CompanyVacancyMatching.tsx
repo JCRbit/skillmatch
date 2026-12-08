@@ -187,7 +187,7 @@ export function CompanyVacancyMatching({
                     <p className="muted" style={{ margin: 0 }}>
                       {profile.city ? `${profile.city} · ` : ''}
                       {coverage
-                        ? `{t('companyVacancyMatching.evidenceSummary', { numerator: coverage.numerator, denominator: coverage.denominator })}`
+                        ? t('companyVacancyMatching.evidenceSummary', { numerator: coverage.numerator, denominator: coverage.denominator })
                         : t('companyVacancyMatching.fitAvailable')}
                     </p>
                   </div>
