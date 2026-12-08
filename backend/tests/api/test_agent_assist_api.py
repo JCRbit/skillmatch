@@ -1,7 +1,6 @@
 """Candidate profile assistance API (A-07)."""
 
-from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,7 +17,10 @@ ANA = "agent-assist-ana@skillmatch.test"
 COMPANY = "agent-assist-company@skillmatch.test"
 
 Headers = dict[str, str]
-Account = Callable[[str, str], Headers]
+
+
+class Account(Protocol):
+    def __call__(self, email: str, role: str = "talento") -> Headers: ...
 
 
 @pytest.fixture

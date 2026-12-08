@@ -1,11 +1,13 @@
 """Unit tests for deterministic candidate profile assistance (A-07)."""
 
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import AsyncMock
 
 import pytest
 
 from skillmatch.modules.agent_assist.service import ProfileAssistanceService
+from skillmatch.modules.candidates import CandidateService
 
 
 @pytest.mark.anyio
@@ -30,7 +32,9 @@ async def test_generate_uses_only_candidate_profile_skills_and_projects() -> Non
         ),
     )
 
-    result = await ProfileAssistanceService().generate(candidate_service, 42)
+    result = await ProfileAssistanceService().generate(
+        cast("CandidateService", candidate_service), 42
+    )
 
     assert result.suggestions == ()
     assert "Ana Dev" in result.cover_letter_draft
@@ -51,7 +55,9 @@ async def test_generate_suggests_missing_profile_sections() -> None:
         list_projects=AsyncMock(return_value=[]),
     )
 
-    result = await ProfileAssistanceService().generate(candidate_service, 42)
+    result = await ProfileAssistanceService().generate(
+        cast("CandidateService", candidate_service), 42
+    )
 
     assert {item.section for item in result.suggestions} == {
         "summary",
