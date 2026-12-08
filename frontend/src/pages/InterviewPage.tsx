@@ -113,14 +113,14 @@ export function InterviewPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido · Rol Talento</p>
+      <p className="eyebrow">{t('interview.eyebrow')}</p>
       <p>
         <Link to="/talento">{t('interview.back')}</Link>
       </p>
       <h1>{t('interview.title')}</h1>
       <p className="lead">
-        Responde preguntas relacionadas con un perfil profesional y revisa el feedback
-        generado a partir de tus respuestas.
+        {t('interview.intro')}
+        
       </p>
 
       <div className="info-card">
@@ -169,12 +169,12 @@ export function InterviewPage() {
         disabled={isSubmitting}
         onClick={() => void handlePrepare()}
       >
-        {isSubmitting && status === 'idle' ? 'Preparando…' : 'Preparar preguntas'}
+        {isSubmitting && status === 'idle' ? t('interview.preparing') : t('interview.prepare')}
       </button>
 
       {prepared && (
         <section className="interaction-panel" aria-labelledby="interview-questions-heading">
-          <h2 id="interview-questions-heading">2. Preguntas y respuestas</h2>
+          <h2 id="interview-questions-heading">{t('interview.questionsTitle')}</h2>
           <p className="muted">
             Versión del perfil: {prepared.profile_version} · Versión de taxonomía:{' '}
             {prepared.taxonomy_version}
@@ -217,23 +217,23 @@ export function InterviewPage() {
 
       {result && (
         <section className="interaction-panel" aria-labelledby="interview-feedback-heading">
-          <h2 id="interview-feedback-heading">3. Feedback de la entrevista</h2>
+          <h2 id="interview-feedback-heading">{t('interview.feedbackTitle')}</h2>
 
           <div className="info-card">
-            <h3>Afirmaciones de tus respuestas</h3>
+            <h3>{t('interview.claimsTitle')}</h3>
             {result.feedback.claims.length === 0 ? (
-              <p className="muted">No hay afirmaciones suficientemente desarrolladas.</p>
+              <p className="muted">{t('interview.noClaims')}</p>
             ) : (
               <ul>
                 {result.feedback.claims.map((claim, index) => (
                   <li key={`${claim.skill ?? 'claim'}-${index}`}>
                     <p>{claim.text}</p>
-                    {claim.skill && <p className="muted">Competencia: {claim.skill}</p>}
+                    {claim.skill && <p className="muted">{t('interview.skill', { skill: claim.skill })}</p>}
                     <p className="muted">
-                      Evidencia aportada: {claim.evidence}
+                      {t('interview.evidence', { evidence: claim.evidence })}
                     </p>
                     <strong>
-                      {claim.verified ? 'Verificada' : 'No verificada · Requiere revisión'}
+                      {claim.verified ? t('interview.verified') : t('interview.notVerified')}
                     </strong>
                   </li>
                 ))}
@@ -242,16 +242,16 @@ export function InterviewPage() {
           </div>
 
           <div className="info-card">
-            <h3>Sugerencias de mejora</h3>
+            <h3>{t('interview.suggestionsTitle')}</h3>
             {result.feedback.suggestions.length === 0 ? (
-              <p className="muted">No hay sugerencias adicionales.</p>
+              <p className="muted">{t('interview.noSuggestions')}</p>
             ) : (
               <ul>
                 {result.feedback.suggestions.map((suggestion, index) => (
                   <li key={`${suggestion.skill ?? 'suggestion'}-${index}`}>
                     <p>{suggestion.text}</p>
                     {suggestion.skill && (
-                      <p className="muted">Competencia: {suggestion.skill}</p>
+                      <p className="muted">{t('interview.skill', { skill: suggestion.skill })}</p>
                     )}
                   </li>
                 ))}
@@ -260,20 +260,20 @@ export function InterviewPage() {
           </div>
 
           <div className="info-card">
-            <h3>Resumen de competencias</h3>
+            <h3>{t('interview.summaryTitle')}</h3>
             <p>
-              <strong>Con cobertura:</strong>{' '}
-              {result.feedback.covered_skills.join(', ') || 'Ninguna identificada'}
+              <strong>{t('interview.covered')}</strong>{' '}
+              {result.feedback.covered_skills.join(', ') || t('interview.noneIdentified')}
             </p>
             <p>
-              <strong>Pendientes:</strong>{' '}
-              {result.feedback.uncovered_skills.join(', ') || 'Ninguna identificada'}
+              <strong>{t('interview.pending')}</strong>{' '}
+              {result.feedback.uncovered_skills.join(', ') || t('interview.noneIdentified')}
             </p>
           </div>
 
           {status === 'feedback' && (
             <div>
-              <h3>Revisión humana</h3>
+              <h3>{t('interview.humanReview')}</h3>
               <p>
                 Revisa el feedback antes de indicar si lo apruebas. Esta acción no
                 supone una decisión de contratación.
