@@ -14,6 +14,7 @@ import {
   type CandidateSkill,
 } from '../api/candidates'
 import { listCandidateMatches, releaseMatchContact, type MatchRecord } from '../api/interactions'
+import { ProfileAssistanceSection } from '../components/ProfileAssistanceSection'
 import { ProfileForm } from '../components/ProfileForm'
 import { SkillsSection } from '../components/SkillsSection'
 import { VisibilitySection } from '../components/VisibilitySection'
@@ -496,6 +497,9 @@ export function TalentDashboardPage() {
               onSubmit={handleSkillSubmit}
               onCancelSkillEdit={handleCancelSkillEdit}
             />
+          )}
+          {profile && accessToken && (
+            <ProfileAssistanceSection accessToken={accessToken} />
           )}
           <p>
             <Link to="/talento/proyectos" className="btn btn--primary">

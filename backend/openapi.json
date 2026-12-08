@@ -5382,6 +5382,63 @@
           }
         ]
       }
+    },
+    "/api/v1/agent-assist/profile-assistance": {
+      "post": {
+        "tags": [
+          "agent-assist"
+        ],
+        "summary": "Generate editable profile suggestions and a cover letter draft",
+        "description": "Generate an editable draft using only the authenticated candidate's data.",
+        "operationId": "generate_profile_assistance_api_v1_agent_assist_profile_assistance_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileAssistanceRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -8144,6 +8201,68 @@
         ],
         "title": "ProblemResponse",
         "description": "RFC 9457 problem details, as returned for every error."
+      },
+      "ProfileAssistanceRead": {
+        "properties": {
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileImprovementRead"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "cover_letter_draft": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Cover Letter Draft"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Contenido generado exclusivamente a partir de los datos declarados por el candidato. Revísalo y edítalo antes de utilizarlo."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "suggestions",
+          "cover_letter_draft",
+          "sources"
+        ],
+        "title": "ProfileAssistanceRead",
+        "description": "Editable profile suggestions and a cover letter draft."
+      },
+      "ProfileImprovementRead": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section",
+          "suggestion",
+          "reason"
+        ],
+        "title": "ProfileImprovementRead",
+        "description": "A profile improvement suggestion grounded in candidate-provided data."
       },
       "ProjectSourceType": {
         "type": "string",

@@ -96,6 +96,11 @@ CANDIDATE_OPERATIONS = [
         "get",
         {"200", "401", "403", "404"},
     ),
+    (
+        "/api/v1/agent-assist/profile-assistance",
+        "post",
+        {"200", "401", "403", "404"},
+    ),
 ]
 
 
