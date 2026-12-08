@@ -608,6 +608,19 @@ Tres garantías del criterio de aceptación: las afirmaciones del candidato van 
 | Calidad / DoD | `docs/QUALITY_GATES.md`, `docs/DEFINITION_OF_DONE.md` |
 | Roadmap / equipo | `docs/ROADMAP_6_WEEKS.md`, `docs/RACI.md`, `docs/TEAM_WORKING_AGREEMENT.md` |
 
+
+## 15.1. Documentación de la rama de integración local (no publicada)
+
+> Esta sección describe trabajo en la rama local `local/integracion-ui-juan-pruebas` (no mergeada a `main`, no desplegada). No sustituye el estado oficial de `main`/Railway.
+
+- Inventario de implementaciones: [`docs/reports/skillmatch-implementation-inventory.md`](docs/reports/skillmatch-implementation-inventory.md)
+- Evaluación pre-integración: [`docs/reports/pre-integration-assessment-2026-12-09.md`](docs/reports/pre-integration-assessment-2026-12-09.md)
+- Validación local: [`docs/reports/final-local-validation-2026-12-09.md`](docs/reports/final-local-validation-2026-12-09.md)
+- Checklist pruebas manuales: [`docs/reports/manual-test-checklist-2026-12-09.md`](docs/reports/manual-test-checklist-2026-12-09.md)
+- Guía Google/Email: [`docs/drafts/GOOGLE-EMAIL-SETUP.md`](docs/drafts/GOOGLE-EMAIL-SETUP.md)
+
+**Notas:** Google Sign-In y SMTP real requieren configuración externa (ver `.env.example` y guía). No se declaran validados con proveedores reales en esta rama sin evidencia. Nonce/rate limit son en memoria por proceso (revisar antes de multi-worker).
+
 ## 16. Contribución / Contributing
 
 - Lee `AGENTS.md` y `START_HERE.md` antes de cambiar código.
