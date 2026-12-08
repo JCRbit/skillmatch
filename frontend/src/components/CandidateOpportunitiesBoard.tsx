@@ -129,18 +129,14 @@ export function CandidateOpportunitiesBoard({
     <div className="opportunities-section">
       <div className="opportunities-header">
         <div>
-          <h2>Oportunidades disponibles</h2>
-          <p className="muted">
-            Revisa las vacantes y su evaluación explicable por requisitos.
-            Marcar interés en esta vista no implica una decisión automática
-            ni expone tus datos personales.
-          </p>
+          <h2>{t('candidate:opportunities.title')}</h2>
+          <p className="muted">{t('candidate:opportunities.intro')}</p>
         </div>
 
         <label className="field">
-          <span>Modalidad</span>
+          <span>{t('candidate:opportunities.modality')}</span>
           <select
-            aria-label="Filtrar por modalidad"
+            aria-label={t('candidate:opportunities.filterAria')}
             value={workModeFilter}
             onChange={(event) =>
               setWorkModeFilter(event.target.value as 'all' | WorkMode)
@@ -148,7 +144,7 @@ export function CandidateOpportunitiesBoard({
           >
             <option value="all">{t('candidate:opportunities.filterAll')}</option>
             <option value="remote">{t('candidate:opportunities.filterRemote')}</option>
-            <option value="hybrid">Híbrido</option>
+            <option value="hybrid">{t('candidate:opportunities.filterHybrid')}</option>
             <option value="onsite">{t('candidate:opportunities.filterOnsite')}</option>
           </select>
         </label>
@@ -225,10 +221,10 @@ export function CandidateOpportunitiesBoard({
                       onClick={() => void toggleInterest(vacancyId, vacancy.title)}
                     >
                       {savingInterestId === vacancyId
-                        ? 'Guardando...'
+                        ? t('candidate:opportunities.saving')
                         : isInterested
-                          ? 'Retirar interés'
-                          : 'Expresar interés'}
+                          ? t('candidate:opportunities.removeInterest')
+                          : t('candidate:opportunities.interested')}
                     </button>
                   </div>
                 </div>
@@ -243,8 +239,8 @@ export function CandidateOpportunitiesBoard({
         if (!selected) {
           return (
             <div className="info-card">
-              <p className="muted">La oferta seleccionada ya no está disponible.</p>
-              <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>← Volver a ofertas</button>
+              <p className="muted">{t('candidate:opportunities.selectedMissing')}</p>
+              <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>{t('candidate:opportunities.backToOffers')}</button>
             </div>
           )
         }
@@ -266,17 +262,17 @@ export function CandidateOpportunitiesBoard({
             <p className="muted">{vacancy.description}</p>
 
             {vacancy.location && (
-              <p className="muted"><strong>Ubicación:</strong> {vacancy.location}</p>
+              <p className="muted"><strong>{t('candidate:opportunities.location')}</strong> {vacancy.location}</p>
             )}
 
             <p className="muted">
-              <strong>Requisitos esenciales:</strong>{' '}
-              {vacancy.essential_skills.length > 0 ? vacancy.essential_skills.join(', ') : 'No especificados'}
+              <strong>{t('candidate:opportunities.essential')}</strong>{' '}
+              {vacancy.essential_skills.length > 0 ? vacancy.essential_skills.join(', ') : t('candidate:opportunities.notSpecified')}
             </p>
 
             {vacancy.desirable_skills.length > 0 && (
               <p className="muted">
-                <strong>Deseables:</strong> {vacancy.desirable_skills.join(', ')}
+                <strong>{t('candidate:opportunities.desirable')}</strong> {vacancy.desirable_skills.join(', ')}
               </p>
             )}
 
@@ -285,7 +281,7 @@ export function CandidateOpportunitiesBoard({
             <CandidateNextStepsPanel key={vacancyId} vacancyId={vacancyId} accessToken={accessToken} />
 
             <details className="vacancy-chat-details">
-              <summary>Preguntar sobre esta vacante</summary>
+              <summary>{t('candidate:opportunities.askAbout')}</summary>
               <VacancyRagChat vacancyId={vacancyId} accessToken={accessToken} />
             </details>
 
@@ -298,7 +294,7 @@ export function CandidateOpportunitiesBoard({
                 onClick={() => void toggleInterest(vacancyId, vacancy.title)}
               >
                 {savingInterestId === vacancyId
-                  ? 'Guardando...'
+                  ? t('candidate:opportunities.saving')
                   : isInterested
                     ? 'Retirar interés'
                     : 'Expresar interés'}

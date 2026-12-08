@@ -24,7 +24,20 @@
     "filterAll": "All",
     "filterRemote": "Remote",
     "filterHybrid": "Hybrid",
-    "filterOnsite": "On-site"
+    "filterOnsite": "On-site",
+    "title": "Available opportunities",
+    "intro": "Review vacancies and their explainable requirement-based evaluation. Marking interest in this view does not imply an automatic decision or expose your personal data.",
+    "modality": "Work mode",
+    "filterAria": "Filter by work mode",
+    "selectedMissing": "The selected offer is no longer available.",
+    "location": "Location:",
+    "essential": "Essential requirements:",
+    "desirable": "Nice to have:",
+    "notSpecified": "Not specified",
+    "askAbout": "Ask about this vacancy",
+    "saving": "Saving...",
+    "interested": "Express interest",
+    "removeInterest": "Withdraw interest"
   },
   "skills": {
     "title": "My skills",

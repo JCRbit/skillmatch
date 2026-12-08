@@ -24,7 +24,20 @@
     "filterAll": "Todas",
     "filterRemote": "Remoto",
     "filterHybrid": "Híbrido",
-    "filterOnsite": "Presencial"
+    "filterOnsite": "Presencial",
+    "title": "Oportunidades disponibles",
+    "intro": "Revisa las vacantes y su evaluación explicable por requisitos. Marcar interés en esta vista no implica una decisión automática ni expone tus datos personales.",
+    "modality": "Modalidad",
+    "filterAria": "Filtrar por modalidad",
+    "selectedMissing": "La oferta seleccionada ya no está disponible.",
+    "location": "Ubicación:",
+    "essential": "Requisitos esenciales:",
+    "desirable": "Deseables:",
+    "notSpecified": "No especificados",
+    "askAbout": "Preguntar sobre esta vacante",
+    "saving": "Guardando...",
+    "interested": "Expresar interés",
+    "removeInterest": "Retirar interés"
   },
   "skills": {
     "title": "Mis skills",
