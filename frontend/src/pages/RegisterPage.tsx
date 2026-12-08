@@ -2,6 +2,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
+import { requestEmailVerification } from '../api/client'
 import type { UserRole } from '../types/auth'
 
 export function RegisterPage() {
@@ -15,6 +16,9 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<UserRole>(initialRole)
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
+  const [registeredRole, setRegisteredRole] = useState<UserRole | null>(null)
+  const [resendStatus, setResendStatus] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,16 +43,39 @@ export function RegisterPage() {
         password,
         role,
       })
-
-      navigate(assignedRole === 'empresa' ? '/empresa' : '/talento', {
-        replace: true,
-      })
+      setRegisteredEmail(trimmedEmail)
+      setRegisteredRole(assignedRole)
     } catch {
       // Error state is already stored in AuthContext
     }
   }
 
   const activeError = validationError ?? error
+
+  async function handleResend() {
+    if (!registeredEmail) return
+    setResendStatus(null)
+    try {
+      await requestEmailVerification(registeredEmail)
+      setResendStatus(t('verificationSent'))
+    } catch {
+      setResendStatus(t('errors.generic'))
+    }
+  }
+
+  if (registeredEmail && registeredRole) {
+    return (
+      <section className="auth-card">
+        <h1>{t('verifyTitle')}</h1>
+        <p className="muted">{t('verificationSent')}</p>
+        {resendStatus ? <p className="muted" role="status">{resendStatus}</p> : null}
+        <div className="auth-actions">
+          <button type="button" className="btn btn--secondary" onClick={() => void handleResend()}>{t('resendVerification')}</button>
+          <button type="button" className="btn btn--primary" onClick={() => navigate(registeredRole === 'empresa' ? '/empresa' : '/talento', { replace: true })}>{t('continue')}</button>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="auth-card">
