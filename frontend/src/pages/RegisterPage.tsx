@@ -151,9 +151,9 @@ export function RegisterPage() {
       </form>
 
       <div className="auth-divider"><span>{t('or', { defaultValue: 'o' })}</span></div>
-      <GoogleSignInButton text="signup_with" onCredential={async (credential) => {
+      <GoogleSignInButton text="signup_with" onCredential={async (credential, nonce) => {
         try {
-          const assignedRole = await loginWithGoogle(credential, role)
+          const assignedRole = await loginWithGoogle(credential, role, nonce)
           setRegisteredEmail(email.trim() || 'google-user')
           setRegisteredRole(assignedRole)
           navigate(assignedRole === 'empresa' ? '/empresa' : '/talento', { replace: true })

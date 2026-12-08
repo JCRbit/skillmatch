@@ -79,6 +79,7 @@ VERIFY_EMAIL_CONFIRM_PATH = "/auth/verify-email/confirm"
 PASSWORD_RESET_REQUEST_PATH = "/auth/password-reset/request"
 PASSWORD_RESET_CONFIRM_PATH = "/auth/password-reset/confirm"
 GOOGLE_AUTH_PATH = "/auth/google"
+GOOGLE_CHALLENGE_PATH = "/auth/google/challenge"
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
@@ -101,6 +102,7 @@ def _limits(settings: Settings) -> dict[str, int]:
         PASSWORD_RESET_REQUEST_PATH: settings.auth_action_rate_limit_per_window,
         PASSWORD_RESET_CONFIRM_PATH: settings.auth_action_rate_limit_per_window,
         GOOGLE_AUTH_PATH: settings.auth_action_rate_limit_per_window,
+        GOOGLE_CHALLENGE_PATH: settings.auth_action_rate_limit_per_window,
     }
 
 

@@ -100,9 +100,9 @@ export function LoginPage() {
       </form>
 
       <div className="auth-divider"><span>{t('or', { defaultValue: 'o' })}</span></div>
-      <GoogleSignInButton onCredential={async (credential) => {
+      <GoogleSignInButton onCredential={async (credential, nonce) => {
         try {
-          const role = await loginWithGoogle(credential)
+          const role = await loginWithGoogle(credential, undefined, nonce)
           navigate(role === 'empresa' ? '/empresa' : '/talento', { replace: true })
         } catch { /* error in context */ }
       }} />

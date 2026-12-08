@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import secrets
+import threading
+import time
 from dataclasses import dataclass
 
 from google.auth.transport import requests as google_requests
@@ -14,10 +17,54 @@ from skillmatch.modules.identity.models import ACTIVE_ACCOUNT_STATUS, AuthOAuthA
 
 GOOGLE_PROVIDER = "google"
 ALLOWED_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
+_NONCE_TTL_SECONDS = 300
+
 
 
 class GoogleAuthError(ValueError):
     """Invalid Google credential."""
+
+
+@dataclass
+class _NonceEntry:
+    expires_at: float
+    used: bool = False
+
+
+class GoogleNonceStore:
+    """In-memory one-time nonce store (per process)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._items: dict[str, _NonceEntry] = {}
+
+    def issue(self) -> str:
+        nonce = secrets.token_urlsafe(32)
+        now = time.monotonic()
+        with self._lock:
+            self._sweep(now)
+            self._items[nonce] = _NonceEntry(expires_at=now + _NONCE_TTL_SECONDS)
+        return nonce
+
+    def consume(self, nonce: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            self._sweep(now)
+            entry = self._items.get(nonce)
+            if entry is None or entry.used or entry.expires_at <= now:
+                raise GoogleAuthError("Invalid or expired Google nonce.")
+            entry.used = True
+            del self._items[nonce]
+
+    def _sweep(self, now: float) -> None:
+        if len(self._items) < 1000:
+            return
+        expired = [k for k, v in self._items.items() if v.used or v.expires_at <= now]
+        for k in expired:
+            self._items.pop(k, None)
+
+
+google_nonce_store = GoogleNonceStore()
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +75,7 @@ class GoogleIdentity:
     name: str | None
 
 
-def verify_google_id_token(*, credential: str, client_id: str) -> GoogleIdentity:
+def verify_google_id_token(*, credential: str, client_id: str, nonce: str | None = None) -> GoogleIdentity:
     if not client_id:
         raise GoogleAuthError("Google OAuth is not configured.")
     try:
@@ -42,6 +89,10 @@ def verify_google_id_token(*, credential: str, client_id: str) -> GoogleIdentity
     subject = payload.get("sub")
     if not isinstance(subject, str) or not subject:
         raise GoogleAuthError("Invalid Google subject.")
+    if nonce is not None:
+        token_nonce = payload.get("nonce")
+        if not isinstance(token_nonce, str) or token_nonce != nonce:
+            raise GoogleAuthError("Invalid Google nonce.")
     email = payload.get("email") if isinstance(payload.get("email"), str) else None
     email_verified = payload.get("email_verified") is True
     name = payload.get("name") if isinstance(payload.get("name"), str) else None

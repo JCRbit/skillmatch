@@ -6,80 +6,149 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from skillmatch.modules.identity.google import GoogleIdentity, GoogleAuthError
+from skillmatch.modules.identity.google import GoogleAuthError, GoogleIdentity
 
 PASSWORD = "correct horse battery staple"  # noqa: S105
+ORIGIN = {"Origin": "http://localhost:5173"}
+BAD_ORIGIN = {"Origin": "https://evil.example"}
 
 
 def _google_identity(*, sub="google-sub-1", email="guser@example.test", email_verified=True):
     return GoogleIdentity(subject=sub, email=email, email_verified=email_verified, name="G User")
 
 
+def _challenge(client: TestClient) -> str:
+    r = client.post("/api/v1/auth/google/challenge", headers=ORIGIN)
+    assert r.status_code == 200
+    return r.json()["nonce"]
+
+
+def _post_google(client: TestClient, *, credential="fake-token-0123456789", role=None, nonce=None, headers=None):
+    body = {"credential": credential}
+    if role is not None:
+        body["role"] = role
+    if nonce is not None:
+        body["nonce"] = nonce
+    return client.post("/api/v1/auth/google", json=body, headers=headers or ORIGIN)
+
+
 def test_google_new_user_registers_as_talento(account_client: TestClient) -> None:
-    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity()):
-        r = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789", "role": "talento"})
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity()) as verify:
+        r = _post_google(account_client, role="talento", nonce=nonce)
     assert r.status_code == 200
     body = r.json()
     assert body["user"]["email"] == "guser@example.test"
     assert body["user"]["role"] == "talento"
     assert body["access_token"]
+    assert verify.call_args.kwargs["nonce"] == nonce
 
 
 def test_google_existing_linked_user_logs_in(account_client: TestClient) -> None:
     ident = _google_identity(sub="google-sub-2", email="linked@example.test")
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
-        r1 = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789", "role": "empresa"})
-        assert r1.status_code == 200
-        r2 = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789"})
+        r1 = _post_google(account_client, role="empresa", nonce=nonce)
+    assert r1.status_code == 200
+    nonce2 = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
+        r2 = _post_google(account_client, nonce=nonce2)
     assert r2.status_code == 200
     assert r2.json()["user"]["email"] == "linked@example.test"
     assert r2.json()["user"]["role"] == "empresa"
 
 
 def test_google_email_conflict_does_not_auto_link(account_client: TestClient) -> None:
-    # existing local account
     reg = account_client.post("/api/v1/auth/register", json={"email": "local@example.test", "password": PASSWORD, "role": "talento"})
     assert reg.status_code == 201
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-3", email="local@example.test")):
-        r = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789", "role": "talento"})
+        r = _post_google(account_client, role="talento", nonce=nonce)
     assert r.status_code == 409
 
 
 def test_google_invalid_token_rejected(account_client: TestClient) -> None:
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", side_effect=GoogleAuthError("Invalid Google credential.")):
-        r = account_client.post("/api/v1/auth/google", json={"credential": "bad-token-0123456789", "role": "talento"})
+        r = _post_google(account_client, role="talento", nonce=nonce, credential="bad-token-0123456789")
     assert r.status_code == 401
 
 
 def test_google_unverified_email_rejected(account_client: TestClient) -> None:
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(email_verified=False)):
-        r = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789", "role": "talento"})
+        r = _post_google(account_client, role="talento", nonce=nonce)
     assert r.status_code == 400
 
 
 def test_google_admin_role_rejected(account_client: TestClient) -> None:
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-admin", email="admin@example.test")):
-        r = account_client.post("/api/v1/auth/google", json={"credential": "fake-token-0123456789", "role": "admin"})
+        r = _post_google(account_client, role="admin", nonce=nonce)
     assert r.status_code == 422
 
 
+def test_google_nonce_replay_rejected(account_client: TestClient) -> None:
+    nonce = _challenge(account_client)
+    ident = _google_identity(sub="google-sub-nonce", email="nonce@example.test")
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
+        ok = _post_google(account_client, role="talento", nonce=nonce)
+        assert ok.status_code == 200
+        replay = _post_google(account_client, role="talento", nonce=nonce)
+    assert replay.status_code == 401
+
+
+def test_google_invalid_nonce_rejected(account_client: TestClient) -> None:
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-badnonce", email="badnonce@example.test")):
+        r = _post_google(account_client, role="talento", nonce="not-a-real-nonce-123456")
+    assert r.status_code == 401
+
+
+def test_google_origin_rejected(account_client: TestClient) -> None:
+    # challenge with bad origin
+    bad = account_client.post("/api/v1/auth/google/challenge", headers=BAD_ORIGIN)
+    assert bad.status_code == 403
+    # auth with bad origin
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-origin", email="origin@example.test")):
+        r = _post_google(account_client, role="talento", nonce=nonce, headers=BAD_ORIGIN)
+    assert r.status_code == 403
+
+
 def test_google_link_requires_auth_and_prevents_takeover(account_client: TestClient) -> None:
-    # user A links google
     reg = account_client.post("/api/v1/auth/register", json={"email": "a@example.test", "password": PASSWORD, "role": "talento"})
     assert reg.status_code == 201
-    login = account_client.post("/api/v1/auth/login", json={"email": "a@example.test", "password": PASSWORD})
-    token_a = login.json()["access_token"]
+    token_a = account_client.post("/api/v1/auth/login", json={"email": "a@example.test", "password": PASSWORD}).json()["access_token"]
 
     ident = _google_identity(sub="google-sub-link", email="a@example.test")
+    nonce = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
-        ok = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789"}, headers={"Authorization": f"Bearer {token_a}"})
+        ok = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789", "nonce": nonce}, headers={**ORIGIN, "Authorization": f"Bearer {token_a}"})
     assert ok.status_code == 200
 
-    # user B tries to link same google identity
     reg2 = account_client.post("/api/v1/auth/register", json={"email": "b@example.test", "password": PASSWORD, "role": "talento"})
     assert reg2.status_code == 201
-    login2 = account_client.post("/api/v1/auth/login", json={"email": "b@example.test", "password": PASSWORD})
-    token_b = login2.json()["access_token"]
+    token_b = account_client.post("/api/v1/auth/login", json={"email": "b@example.test", "password": PASSWORD}).json()["access_token"]
+    nonce2 = _challenge(account_client)
     with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
-        conflict = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789"}, headers={"Authorization": f"Bearer {token_b}"})
+        conflict = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789", "nonce": nonce2}, headers={**ORIGIN, "Authorization": f"Bearer {token_b}"})
     assert conflict.status_code == 409
+
+
+def test_google_deactivated_user_rejected(account_client: TestClient) -> None:
+    ident = _google_identity(sub="google-sub-deact", email="deact@example.test")
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
+        r = _post_google(account_client, role="talento", nonce=nonce)
+    assert r.status_code == 200
+    # deactivate via direct DB tweak not exposed; simulate by patching get_linked_user to return inactive user
+    from skillmatch.modules.identity.models import User
+    class Inactive:
+        id = "x"
+        email = "deact@example.test"
+        role = "talento"
+        status = "inactive"
+    nonce2 = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident), patch("skillmatch.api.auth.get_linked_user", return_value=Inactive()):
+        r2 = _post_google(account_client, nonce=nonce2)
+    assert r2.status_code == 401

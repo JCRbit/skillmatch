@@ -144,11 +144,11 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
     [],
   )
 
-  const loginWithGoogle = useCallback(async (credential: string, role?: UserRole): Promise<UserRole> => {
+  const loginWithGoogle = useCallback(async (credential: string, role?: UserRole, nonce?: string): Promise<UserRole> => {
     setIsLoading(true)
     setError(null)
     try {
-      const token = await loginWithGoogleApi(credential, role)
+      const token = await loginWithGoogleApi(credential, role, nonce)
       const nextSession: AuthSession = {
         accessToken: token.access_token,
         tokenType: token.token_type,

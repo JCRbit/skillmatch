@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { getGoogleChallenge } from '../api/client'
 
 declare global {
   interface Window {
@@ -14,7 +15,7 @@ declare global {
 }
 
 type Props = {
-  onCredential: (credential: string) => void
+  onCredential: (credential: string, nonce: string) => void
   text?: 'signin_with' | 'signup_with'
 }
 
@@ -25,23 +26,25 @@ export function GoogleSignInButton({ onCredential, text = 'signin_with' }: Props
 
   useEffect(() => {
     if (!CLIENT_ID || !ref.current) return
-    const render = () => {
+    const render = async () => {
       if (!window.google?.accounts?.id || !ref.current) return
+      const { nonce } = await getGoogleChallenge()
       window.google.accounts.id.initialize({
         client_id: CLIENT_ID,
+        nonce,
         callback: (response: { credential?: string }) => {
-          if (response.credential) onCredential(response.credential)
+          if (response.credential) onCredential(response.credential, nonce)
         },
       })
       ref.current.innerHTML = ''
       window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', text, width: 320 })
     }
-    if (window.google?.accounts?.id) { render(); return }
+    if (window.google?.accounts?.id) { void render(); return }
     const script = document.createElement('script')
     script.src = 'https://accounts.google.com/gsi/client'
     script.async = true
     script.defer = true
-    script.onload = render
+    script.onload = () => { void render() }
     document.head.appendChild(script)
     return () => { script.onload = null }
   }, [onCredential, text])

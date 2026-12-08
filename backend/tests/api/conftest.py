@@ -95,6 +95,7 @@ def account_settings() -> Settings:
         rate_limit_register_per_window=0,
         rate_limit_write_per_window=0,
         auth_action_rate_limit_per_window=0,
+        cors_allowed_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     )
 
 

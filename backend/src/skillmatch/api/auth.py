@@ -17,9 +17,10 @@ Endpoint                        Access         Purpose
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from skillmatch.api.deps import CurrentUserDep, SessionDep, SettingsDep
+from skillmatch.core.config import Settings
 from skillmatch.api.problems import problem_responses
 from skillmatch.modules.identity.email import EmailDeliveryError
 from skillmatch.modules.identity.passwords import PasswordHasher
@@ -36,6 +37,7 @@ from skillmatch.modules.identity.google import (
     GoogleAuthError,
     find_oauth_account,
     get_linked_user,
+    google_nonce_store,
     link_google_account,
     verify_google_id_token,
 )
@@ -44,6 +46,7 @@ from skillmatch.modules.identity.schemas import (
     ForgotPasswordRequest,
     GenericMessageResponse,
     GoogleAuthRequest,
+    GoogleChallengeResponse,
     GoogleLinkRequest,
     LoginRequest,
     RegisterRequest,
@@ -57,6 +60,12 @@ from sqlalchemy.exc import IntegrityError
 from skillmatch.modules.identity.service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+def _require_trusted_origin(request: Request, settings: Settings) -> None:
+    origin = request.headers.get("origin")
+    if not origin or origin not in settings.cors_allowed_origins:
+        raise HTTPException(status_code=403, detail="Origin not allowed.")
+
 
 
 @lru_cache
@@ -216,14 +225,31 @@ async def logout(_current_user: CurrentUserDep) -> GenericMessageResponse:
 
 
 @router.post(
+    "/google/challenge",
+    summary="Issue a one-time Google nonce challenge",
+    responses=problem_responses(403, 429),
+)
+async def google_challenge(request: Request, settings: SettingsDep) -> GoogleChallengeResponse:
+    _require_trusted_origin(request, settings)
+    return GoogleChallengeResponse(nonce=google_nonce_store.issue())
+
+
+@router.post(
     "/google",
     summary="Sign in or register with Google",
     responses=problem_responses(400, 401, 403, 409, 422, 429, 503),
 )
-async def google_auth(body: GoogleAuthRequest, service: AuthServiceDep, settings: SettingsDep, session: SessionDep, response: Response) -> TokenResponse:
+async def google_auth(body: GoogleAuthRequest, request: Request, service: AuthServiceDep, settings: SettingsDep, session: SessionDep, response: Response) -> TokenResponse:
     """Authenticate with a Google ID token (GIS)."""
+    _require_trusted_origin(request, settings)
+    if not body.nonce:
+        raise HTTPException(status_code=422, detail="Google nonce is required.")
     try:
-        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id)
+        google_nonce_store.consume(body.nonce)
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    try:
+        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id, nonce=body.nonce)
     except GoogleAuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
 
@@ -272,10 +298,17 @@ async def google_auth(body: GoogleAuthRequest, service: AuthServiceDep, settings
     summary="Link Google account to current user",
     responses=problem_responses(400, 401, 403, 409, 422, 429),
 )
-async def google_link(body: GoogleLinkRequest, current_user: CurrentUserDep, settings: SettingsDep, session: SessionDep) -> GenericMessageResponse:
+async def google_link(body: GoogleLinkRequest, request: Request, current_user: CurrentUserDep, settings: SettingsDep, session: SessionDep) -> GenericMessageResponse:
     """Link a Google identity to the authenticated SkillMatch account."""
+    _require_trusted_origin(request, settings)
+    if not body.nonce:
+        raise HTTPException(status_code=422, detail="Google nonce is required.")
     try:
-        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id)
+        google_nonce_store.consume(body.nonce)
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    try:
+        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id, nonce=body.nonce)
     except GoogleAuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     if not identity.email_verified or not identity.email:

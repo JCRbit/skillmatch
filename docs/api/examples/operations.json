@@ -109,7 +109,8 @@
         "media_type": "application/json",
         "body": {
           "credential": "sample",
-          "role": "talento"
+          "role": "talento",
+          "nonce": "sample"
         }
       },
       "response": {
@@ -127,13 +128,25 @@
         }
       }
     },
+    "POST /api/v1/auth/google/challenge": {
+      "method": "POST",
+      "path": "/api/v1/auth/google/challenge",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "nonce": "sample"
+        }
+      }
+    },
     "POST /api/v1/auth/google/link": {
       "method": "POST",
       "path": "/api/v1/auth/google/link",
       "request": {
         "media_type": "application/json",
         "body": {
-          "credential": "sample"
+          "credential": "sample",
+          "nonce": "sample"
         }
       },
       "response": {
