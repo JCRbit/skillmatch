@@ -287,5 +287,33 @@
     "noteAdded": "A note was added",
     "noteRemoved": "The note was removed",
     "savedCorrection": "A correction was saved"
+  },
+  "roleCards": {
+    "loadError": "Could not load role profiles for comparison.",
+    "removed": "Removed \"{{name}}\" from the active comparison.",
+    "maxReached": "You can compare up to {{max}} role cards at a time. Remove one card before adding \"{{name}}\".",
+    "added": "Added \"{{name}}\" to the comparison ({{count}}/{{max}}).",
+    "title": "Role card comparison (up to 3)",
+    "subtitle": "Compare reference role profiles (Backend, Frontend and QA Automation), distinguishing skills with confirmed evidence from declared-only skills and gaps. This view is guidance-only and does not calculate opaque scores or automated decisions.",
+    "selected": "Selected: {{count}}/{{max}}",
+    "loading": "Loading role profiles and evidence…",
+    "emptyProfiles": "No role profiles available for comparison.",
+    "selectorAria": "Role profile selector",
+    "remove": "Remove: {{name}}",
+    "add": "Add: {{name}}",
+    "emptySelection": "Select between 1 and {{max}} role profiles to see coverage by confirmed evidence, declared skills, and gaps.",
+    "essentialConfirmed": "Essentials with confirmed evidence: {{confirmed}}/{{total}}",
+    "confirmedEvidence": "Confirmed evidence:",
+    "noneConfirmed": "None confirmed",
+    "declaredOnly": "Declared only (no confirmed evidence):",
+    "noneDeclared": "No additional declared skills",
+    "essentialGaps": "Pending essential gaps:",
+    "noEssentialGaps": "No essential gaps",
+    "nextSteps": "Suggested next steps:",
+    "removeFromComparison": "Remove from comparison",
+    "stepDeclared": "Record and confirm project evidence for your declared skills: {{skills}}.",
+    "stepGaps": "Add and validate the pending essential skills in a project: {{skills}}.",
+    "stepDesirable": "Explore practice or evidence in desirable profile skills: {{skills}}.",
+    "stepKeepUpdated": "Keep your confirmed evidence up to date for the {{name}} profile."
   }
 }

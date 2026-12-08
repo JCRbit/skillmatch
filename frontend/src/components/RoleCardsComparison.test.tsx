@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateRoleProfileCard, ROLE_PROFILES_V1 } from '../api/candidateMatching'
 import type { CandidateEvidenceSnapshot, RoleProfileDefinition } from '../types/matching'
+import i18n from '../i18n'
 import { RoleCardsComparison } from './RoleCardsComparison'
 
 const sampleProfiles: RoleProfileDefinition[] = [
@@ -11,8 +12,9 @@ const sampleProfiles: RoleProfileDefinition[] = [
   ROLE_PROFILES_V1[2],
 ]
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await i18n.changeLanguage('es')
 })
 
 describe('evaluateRoleProfileCard', () => {
@@ -150,4 +152,5 @@ describe('RoleCardsComparison', () => {
     expect(screen.getAllByText(/Solo declaradas/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Brechas esenciales pendientes/i).length).toBeGreaterThan(0)
   })
+
 })

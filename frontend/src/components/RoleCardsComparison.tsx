@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   evaluateRoleProfileCard,
   fetchCandidateEvidenceSnapshot,
@@ -18,6 +19,7 @@ export function RoleCardsComparison({
   loadProfiles = listReferenceRoleProfiles,
   loadSnapshot = fetchCandidateEvidenceSnapshot,
 }: RoleCardsComparisonProps) {
+  const { t } = useTranslation('candidate')
   const [profiles, setProfiles] = useState<RoleProfileDefinition[]>([])
   const [snapshot, setSnapshot] = useState<CandidateEvidenceSnapshot>({
     confirmedEvidenceSkills: [],
@@ -43,7 +45,7 @@ export function RoleCardsComparison({
         setError(
           err instanceof Error
             ? err.message
-            : 'No se pudieron cargar los perfiles de rol para comparar.',
+            : t('roleCards.loadError'),
         )
       })
       .finally(() => {
@@ -53,7 +55,7 @@ export function RoleCardsComparison({
     return () => {
       active = false
     }
-  }, [accessToken, loadProfiles, loadSnapshot])
+  }, [accessToken, loadProfiles, loadSnapshot, t])
 
   function handleToggleRole(roleId: string, roleName: string) {
     setSelectedRoleIds((current) => {
@@ -85,14 +87,10 @@ export function RoleCardsComparison({
       <div className="opportunities-header">
         <div>
           <h2 id="role-cards-comparison-heading">Comparación de role cards (hasta 3)</h2>
-          <p className="muted">
-            Compara perfiles de referencia de rol (Backend, Frontend y QA Automation) distinguiendo
-            competencias con evidencia confirmada frente a competencias solo declaradas y brechas.
-            Esta vista es orientativa y no calcula puntuaciones opacas ni decisiones automáticas.
-          </p>
+          <p className="muted">{t('roleCards.subtitle')}</p>
         </div>
         <p className="eyebrow" role="status">
-          Seleccionadas: {selectedRoleIds.length}/{MAX_COMPARED_ROLE_CARDS}
+          {t('roleCards.selected', { count: selectedRoleIds.length, max: MAX_COMPARED_ROLE_CARDS })}
         </p>
       </div>
 
@@ -102,7 +100,7 @@ export function RoleCardsComparison({
         </p>
       )}
 
-      {loading && <p className="muted">Cargando perfiles de rol y evidencias…</p>}
+      {loading && <p className="muted">{t('roleCards.loading')}</p>}
 
       {!loading && error && (
         <div role="alert" className="form-error">
@@ -112,13 +110,13 @@ export function RoleCardsComparison({
 
       {!loading && !error && profiles.length === 0 && (
         <div className="info-card">
-          <p className="muted">No hay perfiles de rol disponibles para comparar.</p>
+          <p className="muted">{t('roleCards.emptyProfiles')}</p>
         </div>
       )}
 
       {!loading && !error && profiles.length > 0 && (
         <>
-          <div className="role-selector-bar" aria-label="Selector de perfiles de rol">
+          <div className="role-selector-bar" aria-label={t('roleCards.selectorAria')}>
             {profiles.map((profile) => {
               const isSelected = selectedRoleIds.includes(profile.role_id)
               const isAtLimit = !isSelected && selectedRoleIds.length >= MAX_COMPARED_ROLE_CARDS
@@ -140,8 +138,7 @@ export function RoleCardsComparison({
           {comparedCards.length === 0 ? (
             <div className="info-card">
               <p className="muted">
-                Selecciona entre 1 y {MAX_COMPARED_ROLE_CARDS} perfiles de rol para ver su cobertura
-                por evidencia confirmada, competencias declaradas y brechas.
+                {t('roleCards.emptySelection', { max: MAX_COMPARED_ROLE_CARDS })}
               </p>
             </div>
           ) : (
@@ -149,32 +146,38 @@ export function RoleCardsComparison({
               {comparedCards.map((card) => (
                 <article key={card.roleId} className="info-card" data-testid={`role-card-${card.roleId}`}>
                   <p className="eyebrow">
-                    Esenciales con evidencia confirmada: {card.essentialConfirmedCount}/{card.essentialTotal}
+                    {t('roleCards.essentialConfirmed', { confirmed: card.essentialConfirmedCount, total: card.essentialTotal })}
                   </p>
                   <h3>{card.name}</h3>
                   <p className="muted">{card.description}</p>
 
                   <p className="muted">
-                    <strong>Evidencia confirmada:</strong>{' '}
-                    {card.confirmedSkills.length > 0 ? card.confirmedSkills.join(', ') : 'Ninguna confirmada'}
+                    <strong>{t('roleCards.confirmedEvidence')}</strong>{' '}
+                    {card.confirmedSkills.length > 0 ? card.confirmedSkills.join(', ') : t('roleCards.noneConfirmed')}
                   </p>
                   <p className="muted">
-                    <strong>Solo declaradas (sin evidencia confirmada):</strong>{' '}
+                    <strong>{t('roleCards.declaredOnly')}</strong>{' '}
                     {card.declaredOnlySkills.length > 0
                       ? card.declaredOnlySkills.join(', ')
-                      : 'Ninguna declarada adicional'}
+                      : t('roleCards.noneDeclared')}
                   </p>
                   <p className="muted">
-                    <strong>Brechas esenciales pendientes:</strong>{' '}
-                    {card.gapSkills.length > 0 ? card.gapSkills.join(', ') : 'Sin brechas esenciales'}
+                    <strong>{t('roleCards.essentialGaps')}</strong>{' '}
+                    {card.gapSkills.length > 0 ? card.gapSkills.join(', ') : t('roleCards.noEssentialGaps')}
                   </p>
 
                   <div>
-                    <strong>Siguientes pasos sugeridos:</strong>
+                    <strong>{t('roleCards.nextSteps')}</strong>
                     <ul>
-                      {card.actionableSteps.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
+                      {(() => {
+                        const steps = []
+                        if (card.declaredOnlySkills.length > 0) steps.push(t('roleCards.stepDeclared', { skills: card.declaredOnlySkills.join(', ') }))
+                        if (card.gapSkills.length > 0) steps.push(t('roleCards.stepGaps', { skills: card.gapSkills.join(', ') }))
+                        const missingDesirable = card.requirements.filter((item) => item.category === 'desirable' && item.coverageStatus === 'missing_gap').map((item) => item.skill)
+                        if (missingDesirable.length > 0 && steps.length < 3) steps.push(t('roleCards.stepDesirable', { skills: missingDesirable.slice(0, 3).join(', ') }))
+                        if (steps.length === 0) steps.push(t('roleCards.stepKeepUpdated', { name: card.name }))
+                        return steps.slice(0, 3).map((step) => <li key={step}>{step}</li>)
+                      })()}
                     </ul>
                   </div>
 

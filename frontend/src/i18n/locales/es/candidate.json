@@ -287,5 +287,33 @@
     "noteAdded": "Se añadió una nota",
     "noteRemoved": "Se eliminó la nota",
     "savedCorrection": "Se guardó una corrección"
+  },
+  "roleCards": {
+    "loadError": "No se pudieron cargar los perfiles de rol para comparar.",
+    "removed": "Se quitó \"{{name}}\" de la comparación activa.",
+    "maxReached": "Solo puedes comparar hasta {{max}} role cards a la vez. Retira una tarjeta antes de añadir \"{{name}}\".",
+    "added": "Se añadió \"{{name}}\" a la comparación ({{count}}/{{max}}).",
+    "title": "Comparación de role cards (hasta 3)",
+    "subtitle": "Compara perfiles de referencia de rol (Backend, Frontend y QA Automation) distinguiendo competencias con evidencia confirmada frente a competencias solo declaradas y brechas. Esta vista es orientativa y no calcula puntuaciones opacas ni decisiones automáticas.",
+    "selected": "Seleccionadas: {{count}}/{{max}}",
+    "loading": "Cargando perfiles de rol y evidencias…",
+    "emptyProfiles": "No hay perfiles de rol disponibles para comparar.",
+    "selectorAria": "Selector de perfiles de rol",
+    "remove": "Quitar: {{name}}",
+    "add": "Añadir: {{name}}",
+    "emptySelection": "Selecciona entre 1 y {{max}} perfiles de rol para ver su cobertura por evidencia confirmada, competencias declaradas y brechas.",
+    "essentialConfirmed": "Esenciales con evidencia confirmada: {{confirmed}}/{{total}}",
+    "confirmedEvidence": "Evidencia confirmada:",
+    "noneConfirmed": "Ninguna confirmada",
+    "declaredOnly": "Solo declaradas (sin evidencia confirmada):",
+    "noneDeclared": "Ninguna declarada adicional",
+    "essentialGaps": "Brechas esenciales pendientes:",
+    "noEssentialGaps": "Sin brechas esenciales",
+    "nextSteps": "Siguientes pasos sugeridos:",
+    "removeFromComparison": "Quitar de comparación",
+    "stepDeclared": "Registra y confirma evidencia de proyecto para tus competencias declaradas: {{skills}}.",
+    "stepGaps": "Incorpora y valida en un proyecto las competencias esenciales pendientes: {{skills}}.",
+    "stepDesirable": "Explora prácticas o evidencias en competencias deseables del perfil: {{skills}}.",
+    "stepKeepUpdated": "Mantén actualizadas tus evidencias confirmadas para el perfil {{name}}."
   }
 }
