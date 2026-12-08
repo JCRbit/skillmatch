@@ -1,37 +1,42 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchPseudonymizedCandidateProfilesBatch } from '../api/candidateSearch'
-import type { PseudonymizedCandidateProfile } from '../types/candidateSearch'
+import { fetchPseudonymizedCandidatesBatch } from '../api/pseudonymizedCandidates'
+import type { PseudonymizedCandidateProfile } from '../types/pseudonymizedCandidate'
 
 interface CompanyCandidateDiscoveryProps {
   accessToken?: string | null
-  interestedCandidateIds?: number[]
+  initialIds?: number[]
+  interestedIds?: number[]
   onToggleInterest?: (candidateId: number) => void
   batchFetcher?: (
-    candidateIds: number[],
+    ids: number[],
     accessToken?: string | null,
   ) => Promise<PseudonymizedCandidateProfile[]>
 }
 
+const DEFAULT_IDS = [1, 2, 3]
+
 export function CompanyCandidateDiscovery({
   accessToken,
-  interestedCandidateIds = [],
+  initialIds = DEFAULT_IDS,
+  interestedIds: controlledInterestedIds,
   onToggleInterest,
-  batchFetcher = fetchPseudonymizedCandidateProfilesBatch,
+  batchFetcher = fetchPseudonymizedCandidatesBatch,
 }: CompanyCandidateDiscoveryProps) {
   const { t } = useTranslation('company')
   const [profiles, setProfiles] = useState<PseudonymizedCandidateProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [idInput, setIdInput] = useState('1')
+  const [idInput, setIdInput] = useState(initialIds.join(', '))
   const [localInterestedIds, setLocalInterestedIds] = useState<number[]>([])
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const interestedIds = onToggleInterest ? (controlledInterestedIds ?? []) : localInterestedIds
 
   useEffect(() => {
     let active = true
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading when query inputs change
     setLoading(true)
-    void batchFetcher([1], accessToken)
+    void batchFetcher(initialIds, accessToken)
       .then((loaded) => {
         if (!active) return
         setError(null)
@@ -47,7 +52,7 @@ export function CompanyCandidateDiscovery({
     return () => {
       active = false
     }
-  }, [accessToken, batchFetcher, t])
+  }, [accessToken, batchFetcher, initialIds, t])
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -98,7 +103,7 @@ export function CompanyCandidateDiscovery({
     setStatusMessage(t('discovery.feedbackExpressed', { id: candidateId }))
   }
 
-  const effectiveInterestedIds = onToggleInterest ? interestedCandidateIds : localInterestedIds
+  // `interestedIds` already resolved above (controlled vs local)
 
   return (
     <section aria-label={t('discovery.aria')}>
@@ -145,7 +150,7 @@ export function CompanyCandidateDiscovery({
                 .filter((n) => Number.isInteger(n) && n > 0)
               setLoading(true)
               setError(null)
-              void batchFetcher(parsedIds.length > 0 ? parsedIds : [1], accessToken)
+              void batchFetcher(parsedIds.length > 0 ? parsedIds : initialIds, accessToken)
                 .then(setProfiles)
                 .catch((err: unknown) =>
                   setError(err instanceof Error ? err.message : t('discovery.errorFallback')),
@@ -165,7 +170,7 @@ export function CompanyCandidateDiscovery({
       {!loading && !error && profiles.length > 0 && (
         <div className="role-grid">
           {profiles.map((profile) => {
-            const isInterested = effectiveInterestedIds.includes(profile.candidate_id)
+            const isInterested = interestedIds.includes(profile.candidate_id)
             return (
               <article key={profile.candidate_id} className="info-card">
                 <p className="eyebrow">
