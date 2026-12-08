@@ -92,6 +92,7 @@ async function signIn(browser: Browser, email: string, roleLabel: string | RegEx
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:5173',
   })
   const page = await context.newPage()
+  await page.addInitScript(() => localStorage.setItem('skillmatch.locale', 'es'))
   await page.goto('/login')
   await page.getByLabel('Correo electrónico').fill(email)
   await page.getByLabel('Contraseña').fill(password)
