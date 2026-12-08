@@ -2,7 +2,7 @@
 
 ## 1. Resumen ejecutivo
 - **Rama evaluada:** `local/integracion-ui-juan-pruebas` (única rama tocada).
-- **HEAD evaluado (inicial):** `88333e9` (actualizado tras fix i18n menor: `0bec100`) (`docs: add local release readiness report`).
+- **HEAD evaluado (inicial):** `88333e9` (actualizado tras fix i18n menor: `0bec100`; merge origin/main: `3dde27a`; fix test migración: `4fd1438`) (`docs: add local release readiness report`).
 - **Main local (referencia, sin actualizar):** `284b3a2` (`fix/match-reveal` merge commit). **merge-base(main,HEAD)=284b3a2 == main local** → la rama está por delante 54 commits y `main` local no tiene commits exclusivos (avance fast-forward respecto a main local). **Limitación:** no se permitió `fetch`; no se puede afirmar que `main` local refleje el último estado remoto.
 - **Validación automatizada fresca (2026-12-09):** backend 1174 PASS (`uv run pytest -q`), frontend 216 PASS (`npm test`), ESLint PASS, TS+Vite build PASS.
 - **No validado con proveedor real:** Google Sign-In real (consentimiento + Client ID configurado en entorno local) y SMTP real (credenciales). Ambos tienen código y tests mock/local.
@@ -128,7 +128,7 @@ Justificación: las pruebas automatizadas locales pasan (1174 backend, 216 front
 
 ## 17. Estado Git final
 - **Rama actual:** `local/integracion-ui-juan-pruebas`
-- **HEAD final:** `0bec100`
+- **HEAD final (post-merge):** `4fd1438` (merge commit `3dde27a`)
 - **Working tree:** limpio al cierre.
 - **Stashes conservados:** 3 (intactos).
 - **Operaciones remotas:** ninguna.
@@ -221,3 +221,53 @@ Recorrido evaluado extremo a extremo (código + contratos + tests automatizados)
 
 ### Dictamen Candidate Journey
 **APTO CON CONDICIONES EXPLÍCITAS.** El flujo está implementado y conectado (frontend->API->estado), con cobertura automatizada en componentes clave y backend. Condiciones: revalidar E2E 3x en entorno estable, revisión visual ES/EN de estados menos frecuentes, y completar validaciones externas (Google/SMTP) que no afectan el núcleo del journey candidato.
+
+## 19. Integración de cambios recientes de origin/main
+
+### Estado inicial (antes de fetch/merge)
+- Rama: `local/integracion-ui-juan-pruebas`. HEAD: `52851c1`. Working tree limpio. 3 stashes intactos.
+- `main` local: `284b3a2`. `origin/main` (ref local antes de fetch): `ebc163a`.
+
+### Fetch
+- Comando: `git fetch origin main` (solo lectura remota autorizada; sin pull/push).
+- `origin/main` antes: `ebc163a`. `origin/main` después: `ebc163a` (sin nuevos commits remotos en ese fetch; la ref ya contenía cambios previos de main no integrados en nuestra rama).
+- No se modificó `main` local.
+
+### Diferencias detectadas (origin/main vs rama)
+- Merge-base: `284b3a284f697f1a6f93c9d3ce0d9b0635d0794b`.
+- Commits exclusivos en nuestra rama: 57. Commits exclusivos en `origin/main`: 32.
+- Archivos cambiados (ambos lados desde merge-base): nuestros 93, theirs 44, solapados 10.
+- Solapados: `backend/openapi.json`, `backend/src/skillmatch/core/config.py`, `backend/tests/unit/test_interactions_migration.py`, `backend/uv.lock`, `docs/api/examples/operations.json`, `docs/api/openapi-v1.json`, `frontend/package-lock.json`, `frontend/package.json`, `frontend/src/components/CandidateOpportunitiesBoard.tsx`, `frontend/src/pages/TalentDashboardPage.tsx`.
+
+### Commits principales recibidos de origin/main (32)
+Incluyen: #199 `feat/E-06-screening-efficiency-study`, #191 `feat/S-10-cross-functional-experience`, #198 docs R-11 deployment, #196/#195 dependabot (uv/npm), #197 fix deploy seed command/dataset, #194/#193 Railway git SHA fallback, #192 README backend, merges intermedios. (Ver `git log --oneline HEAD..origin/main` previo al merge).
+
+### Simulación / preflight
+- `git merge-tree --write-tree origin/main HEAD`: 1 conflicto real (`backend/tests/unit/test_interactions_migration.py`); auto-merge en los demás solapados.
+- Riesgo identificado: dos heads Alembic (nuestro `b3f4c5d6e7a8` auth recovery y main `8ba2f83be565` cross-functional), ambos con down_revision `e2f3a4b5c6d7`.
+
+### Merge realizado
+- Comando: `git merge origin/main -m "merge: integrate origin/main ebc163a into local/integracion-ui-juan-pruebas"` (merge normal, sin rebase).
+- Commit de merge: `3dde27a`.
+- Conflicto textual: `backend/tests/unit/test_interactions_migration.py` (constantes de revisión/head esperado). Resolución conservadora: mantener constantes de ambas migraciones y fijar head esperado al merge migration creado.
+- Conflicto semántico (migraciones): creado merge migration `f1a2b3c4d5e6_merge_auth_recovery_and_cross_functional_heads.py` (down_revision = (`b3f4c5d6e7a8`, `8ba2f83be565`)) para unificar heads sin borrar/reencadenar migraciones existentes. `alembic heads` -> `f1a2b3c4d5e6 (head)`.
+
+### Corrección post-merge
+- `backend/tests/unit/test_lifecycle_migration.py` asumía cadena estrictamente lineal (`down_revision` str|None). Se ajustó mínimamente para aceptar merge revision tuple/list (caso legítimo por merge de heads), manteniendo la invariante de una sola raíz. Commit `4fd1438`.
+
+### Funcionalidades conservadas
+- Nuestras: i18n ES/EN, auth verificación/reset, Google GIS + nonce/origin hardening, Candidate Journey/Next Steps, fix i18n feedback oportunidades (`0bec100`), docs previas.
+- De main: cross-functional experience (S-10), E-06 screening efficiency study, fixes deploy/Railway SHA, docs README/deploy, bumps dependabot, migración `8ba2f83be565`.
+
+### Pruebas post-merge
+- Backend: **1214 passed** (`uv run pytest -q`).
+- Frontend: **219 passed** (`npm test`).
+- Lint: PASS. Build TS/Vite: PASS.
+- Alembic heads: 1 head (`f1a2b3c4d5e6`).
+
+### Riesgos pendientes
+- DBs locales que ya estaban en `b3f4c5d6e7a8` (nuestra rama) necesitarán `alembic upgrade head` para aplicar la rama 8ba2 + merge migration; DBs en `8ba2...` necesitarán aplicar b3f4 + merge. No se borraron DBs.
+- Rate limit/nonce store siguen en memoria por proceso.
+- Google real/SMTP real siguen sin validar.
+- E2E 3x fresco sigue pendiente.
+- Merge basado en `origin/main` local tras fetch; si remoto avanza después, habría que repetir análisis.
