@@ -1,7 +1,7 @@
 # R-02 - Informe final de reutilización legacy
 
-> **Estado:** final (pendiente revisión humana de Javi y aceptación PO).  
-> **Regla:** evidencia desde `docs/legacy-audit/*`, `docs/REUSE_REGISTER.csv` y ADRs; sin copiar código legacy al repo nuevo.  
+> **Estado:** final (pendiente revisión humana de Javi y aceptación PO).
+> **Regla:** evidencia desde `docs/legacy-audit/*`, `docs/REUSE_REGISTER.csv` y ADRs; sin copiar código legacy al repo nuevo.
 > **Fecha:** 2026-12-04
 
 ## 1. Resumen ejecutivo

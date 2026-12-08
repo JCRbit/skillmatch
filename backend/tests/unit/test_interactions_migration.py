@@ -21,7 +21,7 @@ INTERACTIONS_REVISION = "f6a7b8c9d0e1"
 PREVIOUS_REVISION = "e5f6a7b8c9d0"
 WIDENING_REVISION = "a7b8c9d0e1f2"
 CONTACT_RELEASE_REVISION = "c7d8e9f0a1b2"
-MATCH_RUN_IDEMPOTENCY_REVISION = "e2f3a4b5c6d7"
+EXPECTED_HEAD_REVISION = "8ba2f83be565"
 
 
 def _script_directory() -> ScriptDirectory:
@@ -38,8 +38,8 @@ def test_the_interactions_migration_is_chained_on_the_outbox_migration() -> None
     assert _interactions_revision().down_revision == PREVIOUS_REVISION
 
 
-def test_the_match_run_idempotency_revision_is_the_single_head() -> None:
-    assert _script_directory().get_heads() == [MATCH_RUN_IDEMPOTENCY_REVISION]
+def test_the_migration_chain_has_a_single_head() -> None:
+    assert _script_directory().get_heads() == [EXPECTED_HEAD_REVISION]
 
 
 def test_contact_release_migration_follows_the_audit_vocabulary_revision() -> None:

@@ -1169,6 +1169,166 @@
         ]
       }
     },
+    "/api/v1/candidates/me/cross-functional-declaration": {
+      "get": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Read my cross-functional declaration",
+        "description": "Return the caller's declaration, separate from observed evidence.",
+        "operationId": "read_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CrossFunctionalDeclarationRead"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Cross Functional Declaration Api V1 Candidates Me Cross Functional Declaration Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "candidates"
+        ],
+        "summary": "Create or update my cross-functional declaration",
+        "description": "Save the caller's two guided responses as a declaration.",
+        "operationId": "replace_cross_functional_declaration_api_v1_candidates_me_cross_functional_declaration_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrossFunctionalDeclarationUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrossFunctionalDeclarationRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/candidates/me/skills": {
       "get": {
         "tags": [
@@ -6614,6 +6774,66 @@
         ],
         "title": "ContactRead",
         "description": "Contact details of the other party of a released match.\n\nOnly a match whose ``contact_released`` is true produces this object, and only for its two\nparties. A name is included because it is what a person needs in order to reply; nothing\nelse about the account (ids, status, role, hash) is ever read."
+      },
+      "CrossFunctionalDeclarationRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "situation_response": {
+            "type": "string",
+            "title": "Situation Response"
+          },
+          "collaboration_response": {
+            "type": "string",
+            "title": "Collaboration Response"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "situation_response",
+          "collaboration_response",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CrossFunctionalDeclarationRead",
+        "description": "Stored declaration, explicitly separate from observed evidence."
+      },
+      "CrossFunctionalDeclarationUpdate": {
+        "properties": {
+          "situation_response": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Situation Response"
+          },
+          "collaboration_response": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Collaboration Response"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "situation_response",
+          "collaboration_response"
+        ],
+        "title": "CrossFunctionalDeclarationUpdate",
+        "description": "Two independent candidate-declared cross-functional experience responses."
       },
       "DeletionJobPage": {
         "properties": {
