@@ -127,6 +127,9 @@
       "expressed": "Interés expresado (pendiente de respuesta)",
       "pending_review": "En revisión manual por equipo",
       "withdrawn": "Interés retirado"
-    }
+    },
+    "candidateProfile": "Perfil seudonimizado #{{id}}",
+    "currentSession": "Sesión actual",
+    "defaultNote": "Sin decisión automática; seguimiento manual bajo blind hiring."
   }
 }

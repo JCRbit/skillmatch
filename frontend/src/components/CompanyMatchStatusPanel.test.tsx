@@ -12,7 +12,7 @@ describe('CompanyMatchStatusPanel helpers', () => {
       [7],
     )
     expect(merged).toHaveLength(2)
-    expect(STATUS_LABEL.expressed).toContain('Inter')
+    expect(STATUS_LABEL.expressed).toBe('Interés expresado (pendiente de respuesta)')
     const reviewOnly = filterStatusItems(merged, 'pending_review')
     expect(reviewOnly).toHaveLength(1)
     expect(reviewOnly[0].candidateId).toBe(4)

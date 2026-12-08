@@ -21,6 +21,19 @@ export function CompanyMatchStatusPanel({
 
   const statusLabel = (status: CompanyInterestStatus) => t(`companyMatchStatus.statusLabels.${status}`)
 
+  const displayRoleTrack = (entry: CompanyRequestStatusItem) => {
+    const m = /^Perfil seudonimizado #(\d+)$/.exec(entry.roleTrack)
+    return m ? t('companyMatchStatus.candidateProfile', { id: m[1] }) : entry.roleTrack
+  }
+  const displayUpdatedAt = (value: string) =>
+    value === 'Sesión actual' ? t('companyMatchStatus.currentSession') : value
+  const displayNote = (value?: string) => {
+    if (!value) return value
+    return value === 'Sin decisión automática; seguimiento manual bajo blind hiring.'
+      ? t('companyMatchStatus.defaultNote')
+      : value
+  }
+
   return (
     <section aria-label={t('companyMatchStatus.aria')}>
       <h2>{t('companyMatchStatus.title')}</h2>
@@ -47,11 +60,11 @@ export function CompanyMatchStatusPanel({
         <div className="role-grid">
           {visibleItems.map((entry) => (
             <article key={entry.id} className="info-card">
-              <p className="eyebrow">{t('companyMatchStatus.candidate', { id: entry.candidateId })} · {entry.updatedAt}</p>
-              <h3>{entry.roleTrack}</h3>
+              <p className="eyebrow">{t('companyMatchStatus.candidate', { id: entry.candidateId })} · {displayUpdatedAt(entry.updatedAt)}</p>
+              <h3>{displayRoleTrack(entry)}</h3>
               {entry.vacancyTitle && <p className="muted"><strong>{t('companyMatchStatus.vacancy')}</strong> {entry.vacancyTitle}</p>}
               <p className="muted"><strong>{t('companyMatchStatus.status')}</strong> {statusLabel(entry.status)}</p>
-              {entry.note && <p className="muted">{entry.note}</p>}
+              {entry.note && <p className="muted">{displayNote(entry.note)}</p>}
               {onWithdraw && entry.status !== 'withdrawn' && (
                 <div className="hero-actions">
                   <button type="button" className="btn btn--secondary" onClick={() => onWithdraw(entry.candidateId)}>

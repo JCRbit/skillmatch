@@ -127,6 +127,9 @@
       "expressed": "Interest expressed (pending response)",
       "pending_review": "Under manual team review",
       "withdrawn": "Interest withdrawn"
-    }
+    },
+    "candidateProfile": "Pseudonymized profile #{{id}}",
+    "currentSession": "Current session",
+    "defaultNote": "No automatic decision; manual follow-up under blind hiring."
   }
 }
