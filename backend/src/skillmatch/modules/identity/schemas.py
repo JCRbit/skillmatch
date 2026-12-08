@@ -165,3 +165,13 @@ class ResendVerificationRequest(BaseModel):
 
 class GenericMessageResponse(BaseModel):
     message: str
+
+class GoogleAuthRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    credential: str = Field(min_length=10, max_length=8192)
+    role: PublicRole | None = Field(default=None, description="Required when creating a new account.")
+
+
+class GoogleLinkRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    credential: str = Field(min_length=10, max_length=8192)

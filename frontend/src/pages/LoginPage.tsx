@@ -1,6 +1,7 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useAuth } from '../context/useAuth'
 
 interface LocationState {
@@ -8,7 +9,7 @@ interface LocationState {
 }
 
 export function LoginPage() {
-  const { login, isLoading, error, clearError } = useAuth()
+  const { login, loginWithGoogle, isLoading, error, clearError } = useAuth()
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const location = useLocation()
@@ -97,6 +98,14 @@ export function LoginPage() {
           {isLoading ? t('loggingIn') : t('loginButton')}
         </button>
       </form>
+
+      <div className="auth-divider"><span>{t('or', { defaultValue: 'o' })}</span></div>
+      <GoogleSignInButton onCredential={async (credential) => {
+        try {
+          const role = await loginWithGoogle(credential)
+          navigate(role === 'empresa' ? '/empresa' : '/talento', { replace: true })
+        } catch { /* error in context */ }
+      }} />
 
       <p className="auth-footer">
         <Link to="/forgot-password">{t('forgotPassword')}</Link>

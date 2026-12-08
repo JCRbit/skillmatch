@@ -189,6 +189,21 @@ class AuthService:
         await self._session.commit()
         raise InvalidCredentialsError(_INVALID_CREDENTIALS)
 
+    def issue_token_for_user(self, user: User) -> IssuedToken:
+        """Issue an access token for an already-authenticated/verified user."""
+        secret = self._settings.auth_service_secret.get_secret_value()
+        if not secret:
+            raise AuthenticationUnavailableError
+        expires_in = self._settings.auth_token_ttl_seconds
+        token = create_service_token(
+            subject=str(user.id),
+            role=user.role.value,
+            secret=secret,
+            expires_in=expires_in,
+            token_version=getattr(user, "token_version", 0),
+        )
+        return IssuedToken(access_token=token, expires_in=expires_in, user=user)
+
     async def find_by_email(self, email: str) -> User | None:
         """Return the account registered with this (normalised) email, if any."""
         return await self._find_by_email(email)

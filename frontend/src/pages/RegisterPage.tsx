@@ -1,12 +1,13 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useAuth } from '../context/useAuth'
 import { requestEmailVerification } from '../api/client'
 import type { UserRole } from '../types/auth'
 
 export function RegisterPage() {
-  const { register, isLoading, error, clearError } = useAuth()
+  const { register, loginWithGoogle, isLoading, error, clearError } = useAuth()
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -148,6 +149,16 @@ export function RegisterPage() {
           {isLoading ? t('registering') : t('registerButton')}
         </button>
       </form>
+
+      <div className="auth-divider"><span>{t('or', { defaultValue: 'o' })}</span></div>
+      <GoogleSignInButton text="signup_with" onCredential={async (credential) => {
+        try {
+          const assignedRole = await loginWithGoogle(credential, role)
+          setRegisteredEmail(email.trim() || 'google-user')
+          setRegisteredRole(assignedRole)
+          navigate(assignedRole === 'empresa' ? '/empresa' : '/talento', { replace: true })
+        } catch { /* error in context */ }
+      }} />
 
       <p className="auth-footer">
         {t('haveAccount')} <Link to="/login">{t('loginLink')}</Link>

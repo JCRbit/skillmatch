@@ -14,6 +14,7 @@ export interface AuthContextValue {
   clearError: () => void
   login: (payload: LoginPayload) => Promise<UserRole>
   register: (payload: RegisterPayload) => Promise<UserRole>
+  loginWithGoogle: (credential: string, role?: UserRole) => Promise<UserRole>
   logout: () => void
 }
 

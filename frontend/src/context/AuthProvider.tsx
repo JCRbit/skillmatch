@@ -1,5 +1,5 @@
 ﻿import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { loginUser, registerUser } from '../api/client'
+import { loginUser, loginWithGoogle as loginWithGoogleApi, registerUser } from '../api/client'
 import type {
   AuthSession,
   LoginPayload,
@@ -144,6 +144,30 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
     [],
   )
 
+  const loginWithGoogle = useCallback(async (credential: string, role?: UserRole): Promise<UserRole> => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      const token = await loginWithGoogleApi(credential, role)
+      const nextSession: AuthSession = {
+        accessToken: token.access_token,
+        tokenType: token.token_type,
+        email: token.user.email,
+        role: token.user.role,
+        userId: token.user.id,
+      }
+      setSession(nextSession)
+      persistSession(nextSession)
+      return token.user.role
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo iniciar sesión con Google'
+      setError(message)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
   const logout = useCallback(() => {
     setSession(null)
     setError(null)
@@ -159,9 +183,10 @@ export function AuthProvider({ children, initialSession }: AuthProviderProps) {
       clearError,
       login,
       register,
+      loginWithGoogle,
       logout,
     }),
-    [session, isLoading, error, clearError, login, register, logout],
+    [session, isLoading, error, clearError, login, register, loginWithGoogle, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

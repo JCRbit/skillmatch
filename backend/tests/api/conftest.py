@@ -94,6 +94,7 @@ def account_settings() -> Settings:
         rate_limit_login_per_window=0,
         rate_limit_register_per_window=0,
         rate_limit_write_per_window=0,
+        auth_action_rate_limit_per_window=0,
     )
 
 

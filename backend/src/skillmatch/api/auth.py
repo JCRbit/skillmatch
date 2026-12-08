@@ -17,7 +17,7 @@ Endpoint                        Access         Purpose
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from skillmatch.api.deps import CurrentUserDep, SessionDep, SettingsDep
 from skillmatch.api.problems import problem_responses
@@ -31,10 +31,20 @@ from skillmatch.modules.identity.recovery import (
     send_password_reset_email,
     send_verification_email,
 )
+from skillmatch.modules.identity.google import (
+    GOOGLE_PROVIDER,
+    GoogleAuthError,
+    find_oauth_account,
+    get_linked_user,
+    link_google_account,
+    verify_google_id_token,
+)
 from skillmatch.modules.identity.schemas import (
     AuthenticatedUser,
     ForgotPasswordRequest,
     GenericMessageResponse,
+    GoogleAuthRequest,
+    GoogleLinkRequest,
     LoginRequest,
     RegisterRequest,
     ResendVerificationRequest,
@@ -43,6 +53,7 @@ from skillmatch.modules.identity.schemas import (
     UserRead,
     VerifyEmailRequest,
 )
+from sqlalchemy.exc import IntegrityError
 from skillmatch.modules.identity.service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -202,3 +213,84 @@ async def confirm_reset_password(
 async def logout(_current_user: CurrentUserDep) -> GenericMessageResponse:
     """Stateless JWT logout helper; client must discard the token."""
     return GenericMessageResponse(message="Logged out.")
+
+
+@router.post(
+    "/google",
+    summary="Sign in or register with Google",
+    responses=problem_responses(400, 401, 403, 409, 422, 429, 503),
+)
+async def google_auth(body: GoogleAuthRequest, service: AuthServiceDep, settings: SettingsDep, session: SessionDep, response: Response) -> TokenResponse:
+    """Authenticate with a Google ID token (GIS)."""
+    try:
+        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id)
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+    if not identity.email_verified or not identity.email:
+        raise HTTPException(status_code=400, detail="Google email must be verified.")
+
+    linked = await find_oauth_account(session, provider=GOOGLE_PROVIDER, subject=identity.subject)
+    if linked is not None:
+        user = await get_linked_user(session, linked)
+        if user is None or user.status != "active":
+            raise HTTPException(status_code=401, detail="Credenciales inválidas o expiradas.")
+        issued = service.issue_token_for_user(user)
+        await session.commit()
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        return TokenResponse(access_token=issued.access_token, expires_in=issued.expires_in, user=AuthenticatedUser(id=user.id, email=user.email, role=user.role))
+
+    existing = await service.find_by_email(identity.email.lower())
+    if existing is not None:
+        # No auto-link by email.
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in with your password and link Google explicitly.")
+
+    if body.role is None:
+        raise HTTPException(status_code=422, detail="Role is required for new Google registration.")
+    role = body.role.to_user_role()
+
+    from skillmatch.modules.identity.models import User as _User
+    user = _User(email=identity.email.lower(), password_hash=None, role=role, status="active", email_verified_at=datetime_now_utc())
+    session.add(user)
+    try:
+        await session.flush()
+        await link_google_account(session, user=user, identity=identity)
+        await session.commit()
+    except IntegrityError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=409, detail="Could not create account.") from exc
+
+    issued = service.issue_token_for_user(user)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    return TokenResponse(access_token=issued.access_token, expires_in=issued.expires_in, user=AuthenticatedUser(id=user.id, email=user.email, role=user.role))
+
+
+@router.post(
+    "/google/link",
+    summary="Link Google account to current user",
+    responses=problem_responses(400, 401, 403, 409, 422, 429),
+)
+async def google_link(body: GoogleLinkRequest, current_user: CurrentUserDep, settings: SettingsDep, session: SessionDep) -> GenericMessageResponse:
+    """Link a Google identity to the authenticated SkillMatch account."""
+    try:
+        identity = verify_google_id_token(credential=body.credential, client_id=settings.google_oauth_client_id)
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    if not identity.email_verified or not identity.email:
+        raise HTTPException(status_code=400, detail="Google email must be verified.")
+    try:
+        await link_google_account(session, user=current_user, identity=identity)
+        if current_user.email_verified_at is None:
+            current_user.email_verified_at = datetime_now_utc()
+        await session.commit()
+    except GoogleAuthError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return GenericMessageResponse(message="Google account linked successfully.")
+
+
+def datetime_now_utc():
+    from datetime import UTC, datetime
+    return datetime.now(UTC)
