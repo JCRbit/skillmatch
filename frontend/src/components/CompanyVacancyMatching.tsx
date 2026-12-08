@@ -217,7 +217,7 @@ export function CompanyVacancyMatching({
             <p className="eyebrow">{t('companyVacancyMatching.pseudonymizedProfile', { id: candidate_id })}</p>
             <h3>{profile.display_name}</h3>
             {profile.summary && <p className="muted">{profile.summary}</p>}
-            {profile.city && <p className="muted"><strong>Ubicación:</strong> {profile.city}</p>}
+            {profile.city && <p className="muted"><strong>{t('companyVacancyMatching.location')}</strong> {profile.city}</p>}
             {profile.languages && profile.languages.length > 0 && (
               <p className="muted"><strong>{t('companyVacancyMatching.languages')}</strong> {profile.languages.join(', ')}</p>
             )}

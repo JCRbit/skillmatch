@@ -86,7 +86,7 @@ export function RoleCardsComparison({
     <section className="role-comparison-section" aria-labelledby="role-cards-comparison-heading">
       <div className="opportunities-header">
         <div>
-          <h2 id="role-cards-comparison-heading">Comparación de role cards (hasta 3)</h2>
+          <h2 id="role-cards-comparison-heading">{t('roleCards.title')}</h2>
           <p className="muted">{t('roleCards.subtitle')}</p>
         </div>
         <p className="eyebrow" role="status">
