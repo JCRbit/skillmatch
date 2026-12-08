@@ -46,9 +46,7 @@ async def test_generate_uses_only_candidate_profile_skills_and_projects() -> Non
 @pytest.mark.anyio
 async def test_generate_suggests_missing_profile_sections() -> None:
     candidate_service = SimpleNamespace(
-        get_profile=AsyncMock(
-            return_value=SimpleNamespace(display_name=None, summary=None)
-        ),
+        get_profile=AsyncMock(return_value=SimpleNamespace(display_name=None, summary=None)),
         list_skills=AsyncMock(return_value=[]),
         list_projects=AsyncMock(return_value=[]),
     )

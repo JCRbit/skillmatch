@@ -4,7 +4,7 @@ from skillmatch.modules.agent_assist.schemas import (
     ProfileAssistanceRead,
     ProfileImprovementRead,
 )
-from skillmatch.modules.candidates.service import CandidateService
+from skillmatch.modules.candidates import CandidateService
 
 
 class ProfileAssistanceService:
@@ -26,8 +26,7 @@ class ProfileAssistanceService:
                 ProfileImprovementRead(
                     section="summary",
                     suggestion=(
-                        "Añade un resumen que describa tus intereses y objetivos "
-                        "profesionales."
+                        "Añade un resumen que describa tus intereses y objetivos profesionales."
                     ),
                     reason="Tu perfil todavía no incluye un resumen.",
                 )
@@ -62,9 +61,7 @@ class ProfileAssistanceService:
             )
         if projects:
             letter_parts.append("Algunos de mis proyectos:")
-            letter_parts.extend(
-                f"- {project.name}" for project in projects
-            )
+            letter_parts.extend(f"- {project.name}" for project in projects)
         letter_parts.extend(["", "Un saludo,"])
         if profile.display_name:
             letter_parts.append(profile.display_name)
