@@ -24,6 +24,12 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
 def _hash_token(raw: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -68,7 +74,7 @@ async def confirm_email_verification(session: AsyncSession, raw_token: str) -> U
         AuthEmailVerificationToken.token_hash == _hash_token(raw_token)
     )
     row = (await session.execute(stmt)).scalar_one_or_none()
-    if row is None or row.used_at is not None or row.expires_at <= now:
+    if row is None or row.used_at is not None or _as_utc(row.expires_at) <= now:
         return None
     user = await session.get(User, row.user_id)
     if user is None:
@@ -92,7 +98,7 @@ async def confirm_password_reset(
         AuthPasswordResetToken.token_hash == _hash_token(raw_token)
     )
     row = (await session.execute(stmt)).scalar_one_or_none()
-    if row is None or row.used_at is not None or row.expires_at <= now:
+    if row is None or row.used_at is not None or _as_utc(row.expires_at) <= now:
         return None
     user = await session.get(User, row.user_id)
     if user is None:

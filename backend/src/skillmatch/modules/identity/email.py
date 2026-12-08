@@ -18,7 +18,8 @@ class EmailDeliveryError(RuntimeError):
 def send_auth_email(*, settings: Settings, to_email: str, subject: str, text_body: str) -> None:
     mode = (settings.email_delivery_mode or "console").lower()
     if mode == "console":
-        logger.info("Auth email (console mode)", extra={"to": to_email, "subject": subject, "body": text_body})
+        # Never log secrets/tokens. Only log metadata for local/dev troubleshooting.
+        logger.info("Auth email (console mode)", extra={"to": to_email, "subject": subject})
         return
     if mode == "smtp":
         if not settings.smtp_host:

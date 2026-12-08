@@ -74,6 +74,10 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
 
 LOGIN_PATH = "/auth/login"
 REGISTER_PATH = "/auth/register"
+VERIFY_EMAIL_REQUEST_PATH = "/auth/verify-email/request"
+VERIFY_EMAIL_CONFIRM_PATH = "/auth/verify-email/confirm"
+PASSWORD_RESET_REQUEST_PATH = "/auth/password-reset/request"
+PASSWORD_RESET_CONFIRM_PATH = "/auth/password-reset/confirm"
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
@@ -91,6 +95,10 @@ def _limits(settings: Settings) -> dict[str, int]:
     return {
         LOGIN_PATH: settings.rate_limit_login_per_window,
         REGISTER_PATH: settings.rate_limit_register_per_window,
+        VERIFY_EMAIL_REQUEST_PATH: settings.auth_action_rate_limit_per_window,
+        VERIFY_EMAIL_CONFIRM_PATH: settings.auth_action_rate_limit_per_window,
+        PASSWORD_RESET_REQUEST_PATH: settings.auth_action_rate_limit_per_window,
+        PASSWORD_RESET_CONFIRM_PATH: settings.auth_action_rate_limit_per_window,
     }
 
 
