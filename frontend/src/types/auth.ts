@@ -11,6 +11,7 @@ export interface RegisterResponse {
   email: string
   role: UserRole
   status: string
+  email_verified_at?: string | null
   created_at: string
 }
 
@@ -38,4 +39,8 @@ export interface AuthSession {
   email: string
   role: UserRole
   userId?: number
+}
+
+export interface MessageResponse {
+  message: string
 }

@@ -99,6 +99,9 @@ export function LoginPage() {
       </form>
 
       <p className="auth-footer">
+        <Link to="/forgot-password">{t('forgotPassword')}</Link>
+      </p>
+      <p className="auth-footer">
         {t('noAccount')} <Link to="/register">{t('createOne')}</Link>
       </p>
     </section>
