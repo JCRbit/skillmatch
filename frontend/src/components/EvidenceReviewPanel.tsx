@@ -76,7 +76,7 @@ export function EvidenceReviewPanel({
     return () => {
       cancelled = true
     }
-  }, [accessToken, project.id, reloadKey, onUnauthorized])
+  }, [accessToken, project.id, reloadKey, onUnauthorized, t])
 
   function reload() {
     setState({ status: 'loading' })

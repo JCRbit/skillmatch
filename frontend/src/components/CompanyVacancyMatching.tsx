@@ -65,7 +65,7 @@ export function CompanyVacancyMatching({
     return () => {
       active = false
     }
-  }, [accessToken, refreshKey])
+  }, [accessToken, refreshKey, t])
 
   useEffect(() => {
     let active = true
@@ -108,7 +108,7 @@ export function CompanyVacancyMatching({
     return () => {
       active = false
     }
-  }, [selectedVacancyId, accessToken])
+  }, [selectedVacancyId, accessToken, t])
 
   const openVacancies = vacancies.filter((vacancy) => vacancy.status === 'open')
 
