@@ -173,5 +173,17 @@
     "errorLoad": "Error al cargar perfiles seudonimizados",
     "feedbackWithdrawn": "Has retirado el interés sobre el candidato #{{id}} (solo seguimiento en esta sesión).",
     "feedbackExpressed": "Has expresado interés en el candidato #{{id}}. No se ha compartido ningún dato personal y no hay decisión automática."
+  },
+  "companyProfile": {
+    "createHint": "Completa el perfil de empresa para poder publicar vacantes.",
+    "nameLabel": "Nombre de la empresa",
+    "descriptionLabel": "Descripción",
+    "websiteOptionalLabel": "Web (opcional)",
+    "locationOptionalLabel": "Ubicación (opcional)",
+    "locationLabel": "Ubicación",
+    "websiteLabel": "Web",
+    "createButton": "Crear perfil de empresa",
+    "saving": "Guardando...",
+    "ready": "Perfil listo. Ya puedes publicar vacantes desde la pestaña Vacantes."
   }
 }

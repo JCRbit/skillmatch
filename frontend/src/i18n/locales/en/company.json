@@ -173,5 +173,17 @@
     "errorLoad": "Error loading pseudonymized profiles",
     "feedbackWithdrawn": "You withdrew interest in candidate #{{id}} (session-only tracking).",
     "feedbackExpressed": "You expressed interest in candidate #{{id}}. No personal data was shared and there is no automatic decision."
+  },
+  "companyProfile": {
+    "createHint": "Complete the company profile to publish vacancies.",
+    "nameLabel": "Company name",
+    "descriptionLabel": "Description",
+    "websiteOptionalLabel": "Website (optional)",
+    "locationOptionalLabel": "Location (optional)",
+    "locationLabel": "Location",
+    "websiteLabel": "Website",
+    "createButton": "Create company profile",
+    "saving": "Saving...",
+    "ready": "Profile ready. You can publish vacancies from the Vacancies tab."
   }
 }

@@ -198,34 +198,34 @@ export function CompanyDashboardPage() {
             <div>
               <p><strong>{company.name}</strong></p>
               {company.description && <p className="muted">{company.description}</p>}
-              {company.location && <p className="muted">{t('profile.locationLabel')}: {company.location}</p>}
-              {company.website && <p className="muted">{t('profile.websiteLabel')}: {company.website}</p>}
+              {company.location && <p className="muted">{t('companyProfile.locationLabel')}: {company.location}</p>}
+              {company.website && <p className="muted">{t('companyProfile.websiteLabel')}: {company.website}</p>}
               <p className="muted" style={{ marginTop: '0.75rem' }}>
-                {t('profile.ready')}
+                {t('companyProfile.ready')}
               </p>
             </div>
           )}
           {!isLoadingCompany && !company && (
             <form onSubmit={handleCreateCompany} className="auth-form" noValidate>
-              <p className="muted">{t('profile.createHint')}</p>
+              <p className="muted">{t('companyProfile.createHint')}</p>
               <label className="field">
-                <span>{t('profile.nameLabel')}</span>
+                <span>{t('companyProfile.nameLabel')}</span>
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
               </label>
               <label className="field">
-                <span>{t('profile.descriptionLabel')}</span>
+                <span>{t('companyProfile.descriptionLabel')}</span>
                 <textarea value={companyDescription} onChange={(e) => setCompanyDescription(e.target.value)} rows={3} />
               </label>
               <label className="field">
-                <span>{t('profile.websiteOptionalLabel')}</span>
+                <span>{t('companyProfile.websiteOptionalLabel')}</span>
                 <input value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://..." />
               </label>
               <label className="field">
-                <span>{t('profile.locationOptionalLabel')}</span>
+                <span>{t('companyProfile.locationOptionalLabel')}</span>
                 <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
               </label>
               <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
-                {isSavingCompany ? t('profile.saving') : t('profile.createButton')}
+                {isSavingCompany ? t('companyProfile.saving') : t('companyProfile.createButton')}
               </button>
             </form>
           )}
