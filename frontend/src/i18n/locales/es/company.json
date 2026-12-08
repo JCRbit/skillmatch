@@ -20,7 +20,23 @@
       "requests": "Solicitudes"
     },
     "createCompanyFirst": "Crea primero el perfil de empresa antes de publicar una vacante.",
-    "vacancyPublished": "Vacante publicada: {{title}}. Ya puedes revisarla en Encaje."
+    "vacancyPublished": "Vacante publicada: {{title}}. Ya puedes revisarla en Encaje.",
+    "profileTitle": "Perfil de empresa",
+    "loadingProfile": "Cargando perfil de empresa...",
+    "fitTitle": "Encaje y descubrimiento",
+    "createProfileForMatching": "Crea primero el perfil de empresa para ver matching por vacante.",
+    "requestsTitle": "Solicitudes y matches",
+    "requestsPrivacy": "Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.",
+    "createProfileForRequests": "Crea el perfil de empresa para ver solicitudes y matches.",
+    "loadingRequests": "Cargando solicitudes...",
+    "retry": "Reintentar",
+    "interestsExpressed": "Intereses expresados:",
+    "matchesLabel": "Matches:",
+    "noMutualMatches": "Aún no hay matches mutuos.",
+    "requestForVacancy": "Solicitud para vacante #{{id}}",
+    "matchClosed": "Match cerrado.",
+    "contactAuthorized": "Contacto autorizado:",
+    "mutualPending": "Interés mutuo — esperando autorización del candidato para compartir sus datos."
   },
   "vacancyForm": {
     "templates": "Plantillas rápidas",

@@ -164,7 +164,7 @@ export function CompanyDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido · Rol Empresa</p>
+      <p className="eyebrow">{t('company:dashboard.eyebrow')}</p>
       <h1>{t('company:dashboard.title')}</h1>
       <p className="lead">
         {t('company:dashboard.lead', { email: session?.email ?? '' })}
@@ -188,8 +188,8 @@ export function CompanyDashboardPage() {
 
       {activeTab === 'perfil' && (
         <section className="info-card" aria-labelledby="company-profile-heading">
-          <h2 id="company-profile-heading">Perfil de empresa</h2>
-          {isLoadingCompany && <p className="muted">Cargando perfil de empresa...</p>}
+          <h2 id="company-profile-heading">{t('company:dashboard.profileTitle')}</h2>
+          {isLoadingCompany && <p className="muted">{t('company:dashboard.loadingProfile')}</p>}
           {!isLoadingCompany && companyError && (
             <div role="alert" className="form-error"><p>{companyError}</p></div>
           )}
@@ -265,10 +265,10 @@ export function CompanyDashboardPage() {
 
       {activeTab === 'encaje' && (
         <section aria-labelledby="fit-heading">
-          <h2 id="fit-heading">Encaje y descubrimiento</h2>
+          <h2 id="fit-heading">{t('company:dashboard.fitTitle')}</h2>
           {!company && !isLoadingCompany ? (
             <div className="info-card">
-              <p className="muted">Crea primero el perfil de empresa para ver matching por vacante.</p>
+              <p className="muted">{t('company:dashboard.createProfileForMatching')}</p>
             </div>
           ) : (
             <>
@@ -284,10 +284,10 @@ export function CompanyDashboardPage() {
 
       {activeTab === 'solicitudes' && (
         <section aria-labelledby="company-requests-heading">
-          <h2 id="company-requests-heading">Solicitudes y matches</h2>
-          <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
-          {!company && !isLoadingCompany && <p className="muted">Crea el perfil de empresa para ver solicitudes y matches.</p>}
-          {company && isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
+          <h2 id="company-requests-heading">{t('company:dashboard.requestsTitle')}</h2>
+          <p>{t('company:dashboard.requestsPrivacy')}</p>
+          {!company && !isLoadingCompany && <p className="muted">{t('company:dashboard.createProfileForRequests')}</p>}
+          {company && isLoadingRequests && <p role="status">{t('company:dashboard.loadingRequests')}</p>}
           {company && matchesError && (
             <div role="alert" className="form-error">
               <p>{matchesError}</p>
@@ -298,26 +298,26 @@ export function CompanyDashboardPage() {
           )}
           {company && !isLoadingRequests && !matchesError && (
             <p className="muted">
-              Intereses expresados: <strong>{activeInterests}</strong> · Matches: <strong>{matches.length}</strong>
+              {t('company:dashboard.interestsExpressed')} <strong>{activeInterests}</strong> · {t('company:dashboard.matchesLabel')} <strong>{matches.length}</strong>
             </p>
           )}
           {company && !isLoadingRequests && !matchesError && matches.length === 0 && (
-            <p className="muted">Aún no hay matches mutuos.</p>
+            <p className="muted">{t('company:dashboard.noMutualMatches')}</p>
           )}
           {company && matches.length > 0 && (
             <ul className="interaction-list">
               {matches.map((match) => (
                 <li key={match.id} className="interaction-list__item">
-                  <strong>Solicitud para vacante #{match.vacancy_id}</strong>
+                  <strong>{t('company:dashboard.requestForVacancy', { id: match.vacancy_id })}</strong>
                   {match.state === 'closed' ? (
-                    <p>Match cerrado.</p>
+                    <p>{t('company:dashboard.matchClosed')}</p>
                   ) : match.contact_released && match.contact ? (
                     <p className="form-success" style={{ padding: '0.5rem' }}>
                       Contacto autorizado: {match.contact.name} ·{' '}
                       <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
                     </p>
                   ) : (
-                    <p style={{ color: '#92400e' }}>Interés mutuo — esperando autorización del candidato para compartir sus datos.</p>
+                    <p style={{ color: '#92400e' }}>{t('company:dashboard.mutualPending')}</p>
                   )}
                 </li>
               ))}

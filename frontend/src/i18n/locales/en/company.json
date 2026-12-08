@@ -20,7 +20,23 @@
       "requests": "Requests"
     },
     "createCompanyFirst": "Create the company profile first before publishing a vacancy.",
-    "vacancyPublished": "Vacancy published: {{title}}. You can now review it in Fit."
+    "vacancyPublished": "Vacancy published: {{title}}. You can now review it in Fit.",
+    "profileTitle": "Company profile",
+    "loadingProfile": "Loading company profile...",
+    "fitTitle": "Fit and discovery",
+    "createProfileForMatching": "Create the company profile first to see vacancy matching.",
+    "requestsTitle": "Requests and matches",
+    "requestsPrivacy": "Personal data only appears after the candidate authorizes sharing their contact details.",
+    "createProfileForRequests": "Create the company profile first to view requests and matches.",
+    "loadingRequests": "Loading requests...",
+    "retry": "Retry",
+    "interestsExpressed": "Interests expressed:",
+    "matchesLabel": "Matches:",
+    "noMutualMatches": "No mutual matches yet.",
+    "requestForVacancy": "Request for vacancy #{{id}}",
+    "matchClosed": "Match closed.",
+    "contactAuthorized": "Authorized contact:",
+    "mutualPending": "Mutual interest — waiting for candidate authorization to share their data."
   },
   "vacancyForm": {
     "templates": "Quick templates",
