@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { askAboutVacancy, type RagAnswer } from '../api/rag'
 
 interface VacancyRagChatProps {
@@ -17,6 +18,7 @@ export function VacancyRagChat({
   accessToken,
   ask = askAboutVacancy,
 }: VacancyRagChatProps) {
+  const { t } = useTranslation('matching')
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isSending, setIsSending] = useState(false)
@@ -34,20 +36,18 @@ export function VacancyRagChat({
       setMessages((current) => [...current, { question: trimmedQuestion, result }])
       setQuestion('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo consultar la vacante.')
+      setError(err instanceof Error ? err.message : t('vacancyChat.errorFallback'))
     } finally {
       setIsSending(false)
     }
   }
 
   return (
-    <section className="vacancy-chat" aria-label="Chat sobre la vacante">
-      <p className="muted">
-        Pregunta sobre esta oferta. Las respuestas se basan en su descripción y requisitos publicados.
-      </p>
+    <section className="vacancy-chat" aria-label={t('vacancyChat.aria')}>
+      <p className="muted">{t('vacancyChat.intro')}</p>
       <form className="vacancy-chat__form" onSubmit={(event) => void handleSubmit(event)}>
         <label className="field" htmlFor={`vacancy-question-${vacancyId}`}>
-          <span>Tu pregunta</span>
+          <span>{t('vacancyChat.questionLabel')}</span>
           <textarea
             id={`vacancy-question-${vacancyId}`}
             value={question}
@@ -55,7 +55,7 @@ export function VacancyRagChat({
             maxLength={2000}
             required
             rows={2}
-            placeholder="¿Qué competencias son esenciales?"
+            placeholder={t('vacancyChat.placeholder')}
           />
         </label>
         <button
@@ -63,20 +63,20 @@ export function VacancyRagChat({
           type="submit"
           disabled={!accessToken || !question.trim() || isSending}
         >
-          {isSending ? 'Consultando…' : 'Preguntar'}
+          {isSending ? t('vacancyChat.sending') : t('vacancyChat.ask')}
         </button>
       </form>
-      {!accessToken && <p role="alert">Inicia sesión para consultar esta vacante.</p>}
+      {!accessToken && <p role="alert">{t('vacancyChat.loginRequired')}</p>}
       {error && <p role="alert">{error}</p>}
-      {isSending && <p role="status">Buscando información autorizada…</p>}
+      {isSending && <p role="status">{t('vacancyChat.loading')}</p>}
       <ol className="vacancy-chat__messages" aria-live="polite">
         {messages.map((message, index) => (
           <li key={`${index}-${message.question}`} className="vacancy-chat__message">
-            <p><strong>Tu pregunta:</strong> {message.question}</p>
-            <p><strong>Respuesta:</strong> {message.result.answer}</p>
+            <p><strong>{t('vacancyChat.yourQuestion')}</strong> {message.question}</p>
+            <p><strong>{t('vacancyChat.answer')}</strong> {message.result.answer}</p>
             {message.result.citations.length > 0 && (
               <div>
-                <strong>Fuentes</strong>
+                <strong>{t('vacancyChat.sources')}</strong>
                 <ul>
                   {message.result.citations.map((citation) => (
                     <li key={`${citation.source_id}-${citation.chunk_id}`}>

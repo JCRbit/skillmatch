@@ -77,5 +77,19 @@
     "sharedSkills": "Competencias compartidas:",
     "noSharedSkills": "Sin competencias compartidas.",
     "footer": "Se muestran como máximo 20 candidatos por consulta. La cobertura de evidencia indica disponibilidad de evidencias para evaluar requisitos, no idoneidad ni probabilidad de contratación."
+  },
+  "vacancyChat": {
+    "aria": "Chat sobre la vacante",
+    "intro": "Pregunta sobre esta oferta. Las respuestas se basan en su descripción y requisitos publicados.",
+    "questionLabel": "Tu pregunta",
+    "placeholder": "¿Qué competencias son esenciales?",
+    "sending": "Consultando…",
+    "ask": "Preguntar",
+    "loginRequired": "Inicia sesión para consultar esta vacante.",
+    "loading": "Buscando información autorizada…",
+    "yourQuestion": "Tu pregunta:",
+    "answer": "Respuesta:",
+    "sources": "Fuentes",
+    "errorFallback": "No se pudo consultar la vacante."
   }
 }

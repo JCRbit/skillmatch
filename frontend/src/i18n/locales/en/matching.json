@@ -77,5 +77,19 @@
     "sharedSkills": "Shared skills:",
     "noSharedSkills": "No shared skills.",
     "footer": "Up to 20 candidates are shown per query. Evidence coverage indicates evidence availability for evaluating requirements, not suitability or hiring probability."
+  },
+  "vacancyChat": {
+    "aria": "Vacancy chat",
+    "intro": "Ask about this offer. Answers are based on its published description and requirements.",
+    "questionLabel": "Your question",
+    "placeholder": "Which skills are essential?",
+    "sending": "Asking…",
+    "ask": "Ask",
+    "loginRequired": "Sign in to ask about this vacancy.",
+    "loading": "Looking up authorized information…",
+    "yourQuestion": "Your question:",
+    "answer": "Answer:",
+    "sources": "Sources",
+    "errorFallback": "Could not query the vacancy."
   }
 }
