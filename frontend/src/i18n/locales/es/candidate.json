@@ -37,7 +37,9 @@
     "askAbout": "Preguntar sobre esta vacante",
     "saving": "Guardando...",
     "interested": "Expresar interés",
-    "removeInterest": "Retirar interés"
+    "removeInterest": "Retirar interés",
+    "interestWithdrawn": "Has retirado tu interés en {{title}}.",
+    "interestExpressed": "Has expresado interés en {{title}}. Tu contacto permanece privado hasta un match mutuo verificado en servidor."
   },
   "skills": {
     "title": "Mis skills",

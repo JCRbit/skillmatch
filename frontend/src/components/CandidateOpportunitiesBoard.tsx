@@ -104,15 +104,13 @@ export function CandidateOpportunitiesBoard({
       if (isInterested) {
         await withdrawCandidateInterest(accessToken, vacancyId)
         setInterestedIds((previous) => previous.filter((id) => id !== vacancyId))
-        setStatusFeedback(`Has retirado tu interés en ${vacancyTitle}.`)
+        setStatusFeedback(t('candidate:opportunities.interestWithdrawn', { title: vacancyTitle }))
       } else {
         await createCandidateInterest(accessToken, vacancyId)
         setInterestedIds((previous) =>
           previous.includes(vacancyId) ? previous : [...previous, vacancyId],
         )
-        setStatusFeedback(
-          `Has expresado interés en ${vacancyTitle}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.`,
-        )
+        setStatusFeedback(t('candidate:opportunities.interestExpressed', { title: vacancyTitle }))
       }
     } catch (err: unknown) {
       setStatusFeedback(

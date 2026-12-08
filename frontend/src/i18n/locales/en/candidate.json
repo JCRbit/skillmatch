@@ -37,7 +37,9 @@
     "askAbout": "Ask about this vacancy",
     "saving": "Saving...",
     "interested": "Express interest",
-    "removeInterest": "Withdraw interest"
+    "removeInterest": "Withdraw interest",
+    "interestWithdrawn": "You withdrew your interest in {{title}}.",
+    "interestExpressed": "You expressed interest in {{title}}. Your contact details remain private until a server-verified mutual match."
   },
   "skills": {
     "title": "My skills",
