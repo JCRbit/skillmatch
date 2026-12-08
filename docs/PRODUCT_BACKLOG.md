@@ -62,7 +62,7 @@ Una historia entra en el tablero ("Esta semana") sólo si cumple las cuatro:
 | `US-08`, `US-09`, `US-15`, `US-17` | `D-07` (interés bidireccional), `D-09` (privacidad) | Fuga de identificadores o liberación de contacto sin permiso |
 | `US-02`, `US-11` | `D-04` (fuente de proyectos) | API externa que cambia o se bloquea → fallback manual obligatorio |
 | `US-06` | `D-05` (fuente de vacantes) | Datos de vacante sin fuente legal clara |
-| `US-10` | `D-03` (taxonomía) | Declaraciones transverse marcadas como evidencia observada |
+| `US-10` | `D-03` (taxonomía) | Declaraciones transversales identificadas como tales y excluidas de la evidencia observada y de `evidence_coverage` |
 | `US-12` | `D-11` (ecosistema partner) + base de tratamiento validada | Acceso de terceros a datos de personas sin base jurídica |
 | `US-13` | `D-12` (checklist de calidad y validación legal) | Publicar prácticas/becas sin marco legal ni de calidad |
 

@@ -18,7 +18,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from skillmatch.core.security import create_service_token
-from skillmatch.modules.candidates.models import CandidateProfile, CandidateSkill
+from skillmatch.modules.candidates.models import (
+    CandidateCrossFunctionalDeclaration,
+    CandidateProfile,
+    CandidateSkill,
+)
 from skillmatch.modules.candidates.service import MAX_SKILLS_PER_CANDIDATE
 from skillmatch.modules.identity.models import User, UserRole
 from tests.api.conftest import ACCOUNT_SECRET, UserStore
@@ -30,6 +34,7 @@ PROFILE = "/api/v1/candidates/me"
 PREFERENCES = f"{PROFILE}/preferences"
 VISIBILITY = f"{PROFILE}/visibility"
 SKILLS = f"{PROFILE}/skills"
+DECLARATION = f"{PROFILE}/cross-functional-declaration"
 
 PASSWORD = "correct horse battery staple"  # noqa: S105 - synthetic fixture value
 ANA = "ana@skillmatch.test"
@@ -51,6 +56,10 @@ PREFERENCES_BODY: dict[str, Any] = {
     "contract_types": ["full_time", "internship"],
     "preferred_locations": ["Madrid", "Valencia"],
     "interests": ["backend", "data"],
+}
+DECLARATION_BODY: dict[str, Any] = {
+    "situation_response": "Organicé un proyecto académico y coordiné sus tareas.",
+    "collaboration_response": "Colaboré con el equipo y aprendí a adaptarme a cambios.",
 }
 
 
@@ -181,6 +190,8 @@ ENDPOINTS: list[tuple[str, str, dict[str, Any] | None]] = [
     ("POST", SKILLS, {"name": "Python", "level": "beginner"}),
     ("PATCH", f"{SKILLS}/1", {"level": "advanced"}),
     ("DELETE", f"{SKILLS}/1", None),
+    ("GET", DECLARATION, None),
+    ("PUT", DECLARATION, DECLARATION_BODY),
 ]
 ENDPOINT_IDS = [f"{method} {path.removeprefix(PROFILE) or '/me'}" for method, path, _ in ENDPOINTS]
 
@@ -662,6 +673,108 @@ def test_visibility_needs_a_profile(account_client: TestClient, ana: Headers) ->
     assert_problem(response, status=404, code="candidate_profile_not_found")
 
 
+# ------------------------------------------------ cross-functional declaration
+def test_a_candidate_can_create_read_and_update_their_declaration(
+    account_client: TestClient, ana: Headers
+) -> None:
+    create_profile(account_client, ana)
+
+    initial = account_client.get(DECLARATION, headers=ana)
+    assert initial.status_code == 200
+    assert initial.json() is None
+
+    created = account_client.put(DECLARATION, json=DECLARATION_BODY, headers=ana)
+
+    assert created.status_code == 200, created.text
+    assert created.json()["situation_response"] == DECLARATION_BODY["situation_response"]
+    assert created.json()["collaboration_response"] == DECLARATION_BODY["collaboration_response"]
+    assert "id" in created.json()
+    assert "created_at" in created.json()
+    assert "updated_at" in created.json()
+
+    read = account_client.get(DECLARATION, headers=ana)
+    assert read.status_code == 200
+    assert read.json() == created.json()
+
+    updated_body = {
+        "situation_response": "Organicé otra actividad y resolví un problema.",
+        "collaboration_response": "Me adapté a un cambio y compartí lo aprendido.",
+    }
+    updated = account_client.put(DECLARATION, json=updated_body, headers=ana)
+
+    assert updated.status_code == 200
+    assert updated.json()["situation_response"] == updated_body["situation_response"]
+    assert updated.json()["collaboration_response"] == updated_body["collaboration_response"]
+    assert updated.json()["id"] == created.json()["id"]
+
+
+def test_a_declaration_requires_a_candidate_profile(
+    account_client: TestClient, ana: Headers
+) -> None:
+    response = account_client.put(DECLARATION, json=DECLARATION_BODY, headers=ana)
+
+    assert_problem(response, status=404, code="candidate_profile_not_found")
+
+
+def test_a_candidate_cannot_read_another_candidates_declaration(
+    account_client: TestClient, ana: Headers, bea: Headers
+) -> None:
+    create_profile(account_client, ana)
+    create_profile(account_client, bea)
+    saved = account_client.put(DECLARATION, json=DECLARATION_BODY, headers=ana)
+    assert saved.status_code == 200, saved.text
+
+    response = account_client.get(DECLARATION, headers=bea)
+
+    assert response.status_code == 200
+    assert response.json() is None
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"situation_response": "", "collaboration_response": "Aprendí a colaborar."},
+        {"situation_response": "   ", "collaboration_response": "Aprendí a colaborar."},
+        {"situation_response": "Organicé una actividad.", "collaboration_response": ""},
+        {"situation_response": "Organicé una actividad.", "collaboration_response": "   "},
+    ],
+)
+def test_a_declaration_rejects_empty_responses(
+    account_client: TestClient, ana: Headers, body: dict[str, str]
+) -> None:
+    create_profile(account_client, ana)
+
+    response = account_client.put(DECLARATION, json=body, headers=ana)
+
+    assert response.status_code == 422
+
+
+def test_a_declaration_rejects_responses_over_maximum_length(
+    account_client: TestClient, ana: Headers
+) -> None:
+    create_profile(account_client, ana)
+    body = {
+        "situation_response": "A" * 3001,
+        "collaboration_response": "Colaboré con otras personas.",
+    }
+
+    response = account_client.put(DECLARATION, json=body, headers=ana)
+
+    assert response.status_code == 422
+
+
+def test_a_declaration_rejects_unknown_fields(account_client: TestClient, ana: Headers) -> None:
+    create_profile(account_client, ana)
+    body = {
+        **DECLARATION_BODY,
+        "candidate_id": 123,
+    }
+
+    response = account_client.put(DECLARATION, json=body, headers=ana)
+
+    assert response.status_code == 422
+
+
 # ------------------------------------------------------------------------------ delete
 def test_deleting_the_profile_removes_it_and_its_skills_but_not_the_account(
     account_client: TestClient,
@@ -672,6 +785,7 @@ def test_deleting_the_profile_removes_it_and_its_skills_but_not_the_account(
     create_profile(account_client, ana)
     add_skill(account_client, ana, "Python")
     add_skill(account_client, ana, "SQL")
+    account_client.put(DECLARATION, json=DECLARATION_BODY, headers=ana)
 
     response = account_client.delete(PROFILE, headers=ana)
 
@@ -680,6 +794,7 @@ def test_deleting_the_profile_removes_it_and_its_skills_but_not_the_account(
     assert account_client.get(PROFILE, headers=ana).status_code == 404
     assert stored_profile(account_db, ANA) is None
     assert count_rows(account_db, CandidateSkill) == 0
+    assert count_rows(account_db, CandidateCrossFunctionalDeclaration) == 0
     assert user_store.get(ANA) is not None
     assert account_client.get(ME, headers=ana).status_code == 200
 

@@ -144,6 +144,36 @@ def test_company_and_candidate_use_one_persisted_explainable_result(
     assert opportunities[0]["match"]["fit_card"] == card
 
 
+def test_cross_functional_declaration_does_not_change_matching_inputs(
+    account_client: TestClient, account: Account
+) -> None:
+    candidate, _ = _candidate(account_client, account, email="declaration@skillmatch.test")
+    company = _company(account, email="declaration-company@skillmatch.test")
+    _create_company_profile(account_client, company)
+    vacancy_id = _vacancy(account_client, company, essential=["Python"], desirable=["SQL"])
+
+    first = account_client.post(f"{MATCHES}/me/vacancies/{vacancy_id}/run", headers=candidate)
+    assert first.status_code == 200, first.text
+
+    declaration = account_client.put(
+        f"{PROFILE}/cross-functional-declaration",
+        json={
+            "situation_response": "Organicé una actividad académica.",
+            "collaboration_response": "Colaboré con otras personas y aprendí algo nuevo.",
+        },
+        headers=candidate,
+    )
+    assert declaration.status_code == 200, declaration.text
+
+    second = account_client.post(f"{MATCHES}/me/vacancies/{vacancy_id}/run", headers=candidate)
+    assert second.status_code == 200, second.text
+    assert second.json()["run_id"] == first.json()["run_id"]
+    assert (
+        second.json()["fit_card"]["evidence_coverage"]
+        == first.json()["fit_card"]["evidence_coverage"]
+    )
+
+
 def test_runs_are_reused_recomputed_and_marked_stale(
     account_client: TestClient, account: Account
 ) -> None:

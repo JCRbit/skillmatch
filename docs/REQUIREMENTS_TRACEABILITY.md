@@ -62,6 +62,30 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Límite de interpretación:** los perfiles son arquetipos de referencia. Los grupos de tecnologías habituales no representan equivalencias ni mínimos obligatorios. Cada oferta define sus propios requisitos esenciales, deseables y alternativas aceptadas. Contraste con vacantes sintéticas v1 realizado para revisar la adecuación de los perfiles. Este contraste no constituye una validación de mercado ni sustituye la revisión humana.
 
+## Trazabilidad de implementación — S-10: Experiencia transversal declarada
+
+**Issue:** [S-10 — Experiencia transversal](https://github.com/JCRbit/skillmatch/issues/75)
+**Requisito:** US-10 · D-03 (taxonomía)
+**Dependencias:** S-01 (#24) y F-02 (#34), ambas integradas en `main`.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Alcance | Dos preguntas guiadas para recoger experiencias transversales fuera de un empleo tecnológico. Las respuestas se almacenan de forma independiente y pueden consultarse y editarse por su titular. |
+| Preguntas | Una pregunta sobre situación, responsabilidad y resolución de problemas; otra sobre colaboración, aprendizaje y adaptación. |
+| Modelo de datos | `CandidateCrossFunctionalDeclaration`, en `backend/src/skillmatch/modules/candidates/models.py`. Una declaración por perfil, con dos respuestas independientes. |
+| Persistencia | Tabla `candidate_cross_functional_declarations`, mediante la migración `8ba2f83be565`. |
+| API | `GET` y `PUT /api/v1/candidates/me/cross-functional-declaration`. La identidad autenticada determina el perfil propietario. |
+| Clasificación | Las respuestas se identifican como declaraciones. No se asocian automáticamente a skills de S-01 ni se presentan como evidencia observada. |
+| Matching | Las declaraciones quedan fuera de `CandidateMatchData`, `CandidateSnapshot`, la huella de entradas del matching y el cálculo de `evidence_coverage`. |
+| Pruebas | Backend: `backend/tests/api/test_candidate_profile.py` y `backend/tests/api/test_matching_api.py`. Frontend: `frontend/src/pages/TalentDashboardPage.test.tsx`. |
+| Criterios verificados en backend | Creación, consulta y actualización; rechazo de respuestas vacías o demasiado largas y campos desconocidos; aislamiento entre candidatos; eliminación junto al perfil; ausencia de cambios en `run_id` y `evidence_coverage` al guardar una declaración. |
+| Criterios verificados en frontend | Visualización de la etiqueta «Declaración»; carga de respuestas existentes; creación inicial y actualización de ambas respuestas. |
+| Validación local | Suite backend: 1.161 pruebas aprobadas. Suite frontend: 197 pruebas aprobadas. Frontend: build y lint aprobados. Ruff, formato y mypy aprobados. `alembic check`: sin diferencias entre modelos y esquema PostgreSQL. Contrato OpenAPI y ejemplos regenerados; pruebas de contrato y migraciones aprobadas. |
+| Estado | `PARTIAL`: persistencia, API, interfaz y separación del matching implementadas y verificadas. Revisión humana e integración mediante PR pendientes. |
+| Pendiente de DoD | Revisión cruzada de Vanessa, revisión final e integración mediante PR. |
+
+> **Límite de interpretación:** una declaración representa información aportada por el propio candidato. No acredita por sí misma una competencia, no se transforma en evidencia observada y no modifica la cobertura de evidencia ni el resultado del matching.
+
 ## Trazabilidad de implementación — C-01: contrato OpenAPI v1 congelado
 
 **Issue:** [C-01 — Congelar contrato OpenAPI v1](https://github.com/JCRbit/skillmatch/issues/45)

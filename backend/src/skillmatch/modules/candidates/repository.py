@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.modules.candidates.models import (
     CandidateConsent,
+    CandidateCrossFunctionalDeclaration,
     CandidateProfile,
     CandidateProject,
     CandidateProjectEvidence,
@@ -50,6 +51,7 @@ class CandidateRepository:
             | CandidateProject
             | CandidateProjectEvidence
             | CandidateProjectEvidenceAudit
+            | CandidateCrossFunctionalDeclaration
         ),
     ) -> None:
         """Stage a new entity for insertion."""
@@ -91,6 +93,11 @@ class CandidateRepository:
             delete(CandidateConsent).where(CandidateConsent.candidate_id == candidate_id)
         )
         await self._session.execute(
+            delete(CandidateCrossFunctionalDeclaration).where(
+                CandidateCrossFunctionalDeclaration.candidate_id == candidate_id
+            )
+        )
+        await self._session.execute(
             delete(CandidateSkill).where(CandidateSkill.candidate_id == candidate_id)
         )
 
@@ -113,6 +120,9 @@ class CandidateRepository:
             select(func.count())
             .select_from(CandidateProjectEvidence)
             .where(CandidateProjectEvidence.candidate_id == candidate_id),
+            select(func.count())
+            .select_from(CandidateCrossFunctionalDeclaration)
+            .where(CandidateCrossFunctionalDeclaration.candidate_id == candidate_id),
         )
         total = 0
         for statement in counts:
@@ -323,6 +333,23 @@ class CandidateRepository:
     def add_consent(self, consent: CandidateConsent) -> None:
         """Stage a new consent row for insertion."""
         self._session.add(consent)
+
+    async def get_cross_functional_declaration(
+        self, profile_id: int
+    ) -> CandidateCrossFunctionalDeclaration | None:
+        """Return the cross-functional declaration of a candidate, if it exists."""
+        result = await self._session.execute(
+            select(CandidateCrossFunctionalDeclaration).where(
+                CandidateCrossFunctionalDeclaration.candidate_id == profile_id
+            )
+        )
+        return result.scalar_one_or_none()
+
+    def add_cross_functional_declaration(
+        self, declaration: CandidateCrossFunctionalDeclaration
+    ) -> None:
+        """Stage a new cross-functional declaration for insertion."""
+        self._session.add(declaration)
 
     async def get_profile_by_id(self, profile_id: int) -> CandidateProfile | None:
         """Return a profile by its id, whoever owns it.
