@@ -1,38 +1,37 @@
 import { useEffect, useState } from 'react'
-import { fetchPseudonymizedCandidatesBatch } from '../api/pseudonymizedCandidates'
-import type { PseudonymizedCandidateProfile } from '../types/pseudonymizedCandidate'
+import { useTranslation } from 'react-i18next'
+import { fetchPseudonymizedCandidateProfilesBatch } from '../api/candidateSearch'
+import type { PseudonymizedCandidateProfile } from '../types/candidateSearch'
 
 interface CompanyCandidateDiscoveryProps {
   accessToken?: string | null
-  initialIds?: number[]
-  interestedIds?: number[]
+  interestedCandidateIds?: number[]
   onToggleInterest?: (candidateId: number) => void
   batchFetcher?: (
-    ids: number[],
+    candidateIds: number[],
     accessToken?: string | null,
   ) => Promise<PseudonymizedCandidateProfile[]>
 }
 
-const DEFAULT_IDS = [1, 2, 3]
-
 export function CompanyCandidateDiscovery({
   accessToken,
-  initialIds = DEFAULT_IDS,
-  interestedIds: controlledInterestedIds,
+  interestedCandidateIds = [],
   onToggleInterest,
-  batchFetcher = fetchPseudonymizedCandidatesBatch,
+  batchFetcher = fetchPseudonymizedCandidateProfilesBatch,
 }: CompanyCandidateDiscoveryProps) {
+  const { t } = useTranslation('company')
   const [profiles, setProfiles] = useState<PseudonymizedCandidateProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [idInput, setIdInput] = useState(initialIds.join(', '))
+  const [idInput, setIdInput] = useState('1')
   const [localInterestedIds, setLocalInterestedIds] = useState<number[]>([])
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
-  const interestedIds = onToggleInterest ? (controlledInterestedIds ?? []) : localInterestedIds
 
   useEffect(() => {
     let active = true
-    batchFetcher(initialIds, accessToken)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset loading when query inputs change
+    setLoading(true)
+    void batchFetcher([1], accessToken)
       .then((loaded) => {
         if (!active) return
         setError(null)
@@ -40,11 +39,7 @@ export function CompanyCandidateDiscovery({
       })
       .catch((err: unknown) => {
         if (!active) return
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'No se pudieron cargar los perfiles seudonimizados',
-        )
+        setError(err instanceof Error ? err.message : t('discovery.errorLoad'))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -52,7 +47,7 @@ export function CompanyCandidateDiscovery({
     return () => {
       active = false
     }
-  }, [accessToken, batchFetcher, initialIds])
+  }, [accessToken, batchFetcher, t])
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -60,124 +55,134 @@ export function CompanyCandidateDiscovery({
       .split(',')
       .map((part) => Number(part.trim()))
       .filter((num) => Number.isInteger(num) && num > 0)
+
     if (parsedIds.length === 0) {
-      setStatusMessage(
-        'Introduce al menos un ID numérico válido de candidato (ej. 1, 2, 3).',
-      )
+      setProfiles([])
       return
     }
-    setStatusMessage(null)
-    void batchFetcher(parsedIds, accessToken)
+
+    setLoading(true)
+    batchFetcher(parsedIds, accessToken)
       .then((loaded) => {
         setError(null)
         setProfiles(loaded)
         if (loaded.length === 0) {
-          setStatusMessage(
-            'No hay perfiles compartidos visibles para los IDs indicados.',
-          )
+          setStatusMessage(null)
         }
       })
       .catch((err: unknown) => {
         setError(
           err instanceof Error
             ? err.message
-            : 'Error al buscar perfiles seudonimizados',
+            : t('discovery.errorFallback'),
         )
+      })
+      .finally(() => {
+        setLoading(false)
       })
   }
 
   function toggleInterest(candidateId: number) {
-    const exists = interestedIds.includes(candidateId)
-    if (exists) {
-      setLocalInterestedIds((prev) => prev.filter((id) => id !== candidateId))
-      setStatusMessage(
-        `Interés retirado para el perfil seudonimizado #${candidateId}.`,
-      )
-    } else {
-      setLocalInterestedIds((prev) => [...prev, candidateId])
-      setStatusMessage(
-        `Interés expresado en el perfil seudonimizado #${candidateId} (blind hiring activo).`,
-      )
+    if (onToggleInterest) {
+      onToggleInterest(candidateId)
+      return
     }
+    const isInterested = localInterestedIds.includes(candidateId)
+    if (isInterested) {
+      setLocalInterestedIds((prev) => prev.filter((id) => id !== candidateId))
+      setStatusMessage(t('discovery.feedbackWithdrawn', { id: candidateId }))
+      return
+    }
+
+    setLocalInterestedIds((prev) => [...prev, candidateId])
+    setStatusMessage(t('discovery.feedbackExpressed', { id: candidateId }))
   }
 
+  const effectiveInterestedIds = onToggleInterest ? interestedCandidateIds : localInterestedIds
+
   return (
-    <section aria-label="Descubrimiento de perfiles seudonimizados">
-      <h2>Descubrimiento de perfiles seudonimizados</h2>
+    <section aria-label={t('discovery.aria')}>
+      <h2>{t('discovery.title')}</h2>
       <p className="muted">
-        Vista bajo <strong>blind hiring</strong>: solo se muestran campos
-        compartidos sin identidad, contacto ni enlaces externos. Sin decisión
-        automática.
+        {t('discovery.introBefore')} <strong>blind hiring</strong>{t('discovery.introAfter')}
       </p>
       <details className="vacancy-chat-details">
-        <summary>Búsqueda avanzada por ID (demo técnico)</summary>
-        <p className="muted">En el flujo real la empresa no debería introducir IDs manualmente. Este acceso queda como herramienta técnica/demo.</p>
-      <form className="auth-form" onSubmit={handleSearchSubmit}>
-        <label className="field">
-          <span>IDs de candidato (separados por coma)</span>
-          <input
-            type="text"
-            aria-label="ID de candidato"
-            value={idInput}
-            onChange={(e) => setIdInput(e.target.value)}
-          />
-        </label>
-        <div className="hero-actions">
-          <button type="submit" className="btn btn--secondary">
-            Consultar perfiles
-          </button>
-        </div>
-      </form>
+        <summary>{t('discovery.demoTitle')}</summary>
+        <p className="muted">{t('discovery.demoDesc')}</p>
+        <form className="auth-form" onSubmit={handleSearchSubmit}>
+          <label className="field">
+            <span>{t('discovery.idsLabel')}</span>
+            <input
+              type="text"
+              aria-label={t('discovery.idAria')}
+              value={idInput}
+              onChange={(e) => setIdInput(e.target.value)}
+            />
+          </label>
+          <div className="hero-actions">
+            <button type="submit" className="btn btn--secondary">
+              {t('discovery.search')}
+            </button>
+          </div>
+        </form>
       </details>
       {statusMessage && (
         <p role="status" className="info-card">
           {statusMessage}
         </p>
       )}
-      {loading && <p className="muted">Cargando perfiles seudonimizados...</p>}
+      {loading && <p className="muted">{t('discovery.loading')}</p>}
       {!loading && error && (
         <div role="alert" className="form-error">
           <p>{error}</p>
-          <button type="button" className="btn btn--secondary" onClick={() => {
-            const parsedIds = idInput.split(',').map((part) => Number(part.trim())).filter((n) => Number.isInteger(n) && n > 0)
-            if (parsedIds.length === 0) return
-            setLoading(true); setError(null)
-            void batchFetcher(parsedIds, accessToken).then(setProfiles).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Error al buscar perfiles seudonimizados')).finally(() => setLoading(false))
-          }}>Reintentar</button>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => {
+              const parsedIds = idInput
+                .split(',')
+                .map((part) => Number(part.trim()))
+                .filter((n) => Number.isInteger(n) && n > 0)
+              setLoading(true)
+              setError(null)
+              void batchFetcher(parsedIds.length > 0 ? parsedIds : [1], accessToken)
+                .then(setProfiles)
+                .catch((err: unknown) =>
+                  setError(err instanceof Error ? err.message : t('discovery.errorFallback')),
+                )
+                .finally(() => setLoading(false))
+            }}
+          >
+            {t('discovery.retry')}
+          </button>
         </div>
       )}
       {!loading && !error && profiles.length === 0 && (
         <div className="info-card">
-          <p className="muted">
-            No hay perfiles seudonimizados compartidos disponibles para mostrar.
-          </p>
+          <p className="muted">{t('discovery.notFound')}</p>
         </div>
       )}
       {!loading && !error && profiles.length > 0 && (
         <div className="role-grid">
           {profiles.map((profile) => {
-            const isInterested = interestedIds.includes(profile.candidate_id)
+            const isInterested = effectiveInterestedIds.includes(profile.candidate_id)
             return (
               <article key={profile.candidate_id} className="info-card">
                 <p className="eyebrow">
-                  Candidato seudonimizado #{profile.candidate_id}
+                  {t('discovery.pseudonymized', { id: profile.candidate_id })}
                   {profile.seniority ? ` · ${profile.seniority}` : ''}
                 </p>
                 <h3>
-                  {profile.role_track ?? `Perfil técnico #${profile.candidate_id}`}
+                  {profile.role_track ?? t('discovery.technicalProfile', { id: profile.candidate_id })}
                 </h3>
                 {profile.summary && <p className="muted">{profile.summary}</p>}
                 <p className="muted">
-                  <strong>Competencias:</strong>{' '}
-                  {profile.skills.length > 0
-                    ? profile.skills.join(', ')
-                    : 'Sin competencias declaradas'}
+                  <strong>{t('discovery.skills')}</strong>{' '}
+                  {profile.skills.length > 0 ? profile.skills.join(', ') : t('discovery.noSkills')}
                 </p>
                 <p className="muted">
-                  <strong>Evidencias compartidas:</strong>{' '}
-                  {profile.evidences.length > 0
-                    ? profile.evidences.join(', ')
-                    : 'Sin evidencias compartidas'}
+                  <strong>{t('discovery.evidences')}</strong>{' '}
+                  {profile.evidences.length > 0 ? profile.evidences.join(', ') : t('discovery.noEvidences')}
                 </p>
                 <div className="hero-actions">
                   <button
@@ -186,7 +191,7 @@ export function CompanyCandidateDiscovery({
                     aria-pressed={isInterested}
                     onClick={() => toggleInterest(profile.candidate_id)}
                   >
-                    {isInterested ? 'Retirar interés' : 'Expresar interés'}
+                    {isInterested ? t('discovery.withdrawInterest') : t('discovery.expressInterest')}
                   </button>
                 </div>
               </article>

@@ -131,5 +131,31 @@
     "candidateProfile": "Perfil seudonimizado #{{id}}",
     "currentSession": "Sesión actual",
     "defaultNote": "Sin decisión automática; seguimiento manual bajo blind hiring."
+  },
+  "discovery": {
+    "aria": "Descubrimiento de perfiles seudonimizados",
+    "title": "Descubrimiento de perfiles seudonimizados",
+    "introBefore": "Vista bajo",
+    "introAfter": ": solo se muestran campos profesionales compartidos. Los datos personales permanecen ocultos hasta autorización explícita del candidato.",
+    "demoTitle": "Búsqueda avanzada por ID (demo técnico)",
+    "demoDesc": "En el flujo real la empresa no debería introducir IDs manualmente. Este acceso queda como herramienta técnica/demo.",
+    "idsLabel": "IDs de candidato (separados por coma)",
+    "idAria": "ID de candidato",
+    "search": "Buscar perfiles",
+    "loading": "Cargando perfiles seudonimizados...",
+    "retry": "Reintentar",
+    "notFound": "No se encontraron perfiles para los IDs proporcionados (o no existen).",
+    "pseudonymized": "Candidato seudonimizado #{{id}}",
+    "technicalProfile": "Perfil técnico #{{id}}",
+    "skills": "Competencias:",
+    "noSkills": "Sin competencias declaradas",
+    "evidences": "Evidencias compartidas:",
+    "noEvidences": "Sin evidencias compartidas",
+    "withdrawInterest": "Retirar interés",
+    "expressInterest": "Expresar interés",
+    "errorFallback": "Error al buscar perfiles seudonimizados",
+    "errorLoad": "Error al cargar perfiles seudonimizados",
+    "feedbackWithdrawn": "Has retirado el interés sobre el candidato #{{id}} (solo seguimiento en esta sesión).",
+    "feedbackExpressed": "Has expresado interés en el candidato #{{id}}. No se ha compartido ningún dato personal y no hay decisión automática."
   }
 }

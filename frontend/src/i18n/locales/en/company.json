@@ -131,5 +131,31 @@
     "candidateProfile": "Pseudonymized profile #{{id}}",
     "currentSession": "Current session",
     "defaultNote": "No automatic decision; manual follow-up under blind hiring."
+  },
+  "discovery": {
+    "aria": "Pseudonymized profile discovery",
+    "title": "Pseudonymized profile discovery",
+    "introBefore": "View under",
+    "introAfter": ": only shared professional fields are shown. Personal data remains hidden until explicit candidate authorization.",
+    "demoTitle": "Advanced search by ID (technical demo)",
+    "demoDesc": "In the real flow, companies should not enter IDs manually. This access remains as a technical/demo tool.",
+    "idsLabel": "Candidate IDs (comma-separated)",
+    "idAria": "Candidate ID",
+    "search": "Search profiles",
+    "loading": "Loading pseudonymized profiles...",
+    "retry": "Retry",
+    "notFound": "No profiles found for the provided IDs (or they do not exist).",
+    "pseudonymized": "Pseudonymized candidate #{{id}}",
+    "technicalProfile": "Technical profile #{{id}}",
+    "skills": "Skills:",
+    "noSkills": "No declared skills",
+    "evidences": "Shared evidence:",
+    "noEvidences": "No shared evidence",
+    "withdrawInterest": "Withdraw interest",
+    "expressInterest": "Express interest",
+    "errorFallback": "Error searching pseudonymized profiles",
+    "errorLoad": "Error loading pseudonymized profiles",
+    "feedbackWithdrawn": "You withdrew interest in candidate #{{id}} (session-only tracking).",
+    "feedbackExpressed": "You expressed interest in candidate #{{id}}. No personal data was shared and there is no automatic decision."
   }
 }
