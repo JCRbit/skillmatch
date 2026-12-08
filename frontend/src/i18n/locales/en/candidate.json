@@ -146,7 +146,21 @@
     "openConversation": "Open conversation",
     "vacancy": "Vacancy",
     "matchScore": "Match score",
-    "loadSkillsError": "Your skills could not be loaded."
+    "loadSkillsError": "Your skills could not be loaded.",
+    "myProfile": "My profile",
+    "createProfile": "Create profile",
+    "profileProgressAria": "Profile progress",
+    "profileCompleteness": "Profile completeness:",
+    "profileCompletenessHint": "Complete name, summary, city, languages, skills, and visibility.",
+    "matchesTitle": "Matches and requests",
+    "matchesPrivacy": "The company's contact details are only shared when you authorize them for that match.",
+    "loadingMatches": "Loading matches...",
+    "noMatches": "You have no mutual matches yet. When a company also shows interest, they will appear here.",
+    "opportunity": "Opportunity #{{id}}",
+    "matchClosed": "Match closed. Contact details are no longer available.",
+    "contactAuthorized": "Authorized contact:",
+    "mutualPending": "There is mutual interest. The company cannot see your contact details yet.",
+    "authorizeContact": "Authorize sharing my contact"
   },
   "profileForm": {
     "publicName": "Public name",

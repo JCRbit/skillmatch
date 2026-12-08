@@ -409,7 +409,7 @@ export function TalentDashboardPage() {
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">Espacio protegido · Rol Talento</p>
+      <p className="eyebrow">{t('candidate:dashboard.eyebrow')}</p>
       <h1>{t('candidate:dashboard.title')}</h1>
       <p className="lead">
         {t('candidate:dashboard.lead', { email: session?.email ?? '' })}
@@ -432,18 +432,18 @@ export function TalentDashboardPage() {
 
       {activeTab === 'perfil' && (
         <div role="tabpanel">
-          <h2>{profile ? 'Mi perfil' : profileLoadError ? 'Mi perfil' : 'Crear perfil'}</h2>
+          <h2>{profile ? t('candidate:dashboard.myProfile') : profileLoadError ? t('candidate:dashboard.myProfile') : t('candidate:dashboard.createProfile')}</h2>
           {(() => {
             const checks = [Boolean(profile?.display_name), Boolean(profile?.summary), Boolean(profile?.city), (profile?.languages?.length ?? 0) > 0, skills.length > 0, profile?.visibility?.discoverable !== undefined]
             const done = checks.filter(Boolean).length
             const pct = Math.round((done / checks.length) * 100)
             return (
-              <div className="info-card" aria-label="Progreso del perfil">
-                <p><strong>Completitud del perfil:</strong> {pct}%</p>
+              <div className="info-card" aria-label={t('candidate:dashboard.profileProgressAria')}>
+                <p><strong>{t('candidate:dashboard.profileCompleteness')}</strong> {pct}%</p>
                 <div style={{ background: '#e2e8f0', borderRadius: 999, height: 8, overflow: 'hidden' }}>
                   <div style={{ width: `${pct}%`, background: '#1d4ed8', height: '100%' }} />
                 </div>
-                <p className="muted">Completa nombre, descripción, ciudad, idiomas, skills y visibilidad.</p>
+                <p className="muted">{t('candidate:dashboard.profileCompletenessHint')}</p>
               </div>
             )
           })()}
@@ -513,21 +513,21 @@ export function TalentDashboardPage() {
       {activeTab === 'matches' && (
         <div role="tabpanel">
           <section className="interaction-panel" aria-labelledby="candidate-matches-heading">
-            <h2 id="candidate-matches-heading">Matches y solicitudes</h2>
-            <p>El contacto de la empresa solo se comparte cuando tú lo autorizas para ese match.</p>
-            {isLoadingMatches && <p role="status">Cargando matches...</p>}
+            <h2 id="candidate-matches-heading">{t('candidate:dashboard.matchesTitle')}</h2>
+            <p>{t('candidate:dashboard.matchesPrivacy')}</p>
+            {isLoadingMatches && <p role="status">{t('candidate:dashboard.loadingMatches')}</p>}
             {loadingError && <p role="alert" className="form-error">{loadingError}</p>}
             {actionError && <p role="alert" className="form-error">{actionError}</p>}
             {!isLoadingMatches && !loadingError && matches.length === 0 && (
-              <p className="muted">Aún no tienes matches mutuos. Cuando una empresa también muestre interés, aparecerán aquí.</p>
+              <p className="muted">{t('candidate:dashboard.noMatches')}</p>
             )}
             {matches.length > 0 && (
               <ul className="interaction-list">
                 {matches.map((match) => (
                   <li key={match.id} className="interaction-list__item">
-                    <strong>Oportunidad #{match.vacancy_id}</strong>
+                    <strong>{t('candidate:dashboard.opportunity', { id: match.vacancy_id })}</strong>
                     {match.state === 'closed' ? (
-                      <p>Match cerrado. El contacto ya no está disponible.</p>
+                      <p>{t('candidate:dashboard.matchClosed')}</p>
                     ) : match.contact_released && match.contact ? (
                       <p>
                         Contacto autorizado: {match.contact.name} ·{' '}
@@ -535,14 +535,14 @@ export function TalentDashboardPage() {
                       </p>
                     ) : (
                       <div>
-                        <p>Hay interés mutuo. La empresa aún no puede ver tus datos de contacto.</p>
+                        <p>{t('candidate:dashboard.mutualPending')}</p>
                         <button
                           className="btn btn--primary"
                           type="button"
                           disabled={savingMatchId === match.id}
                           onClick={() => void handleReleaseContact(match.id)}
                         >
-                          {savingMatchId === match.id ? 'Guardando...' : 'Autorizar compartir mi contacto'}
+                          {savingMatchId === match.id ? t('candidate:dashboard.saving') : t('candidate:dashboard.authorizeContact')}
                         </button>
                       </div>
                     )}
