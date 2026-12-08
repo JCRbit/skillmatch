@@ -129,7 +129,7 @@ export function RoleCardsComparison({
                   aria-disabled={isAtLimit}
                   onClick={() => handleToggleRole(profile.role_id, profile.name)}
                 >
-                  {isSelected ? `Quitar: ${profile.name}` : `Añadir: ${profile.name}`}
+                  {isSelected ? t('roleCards.remove', { name: profile.name }) : t('roleCards.add', { name: profile.name })}
                 </button>
               )
             })}

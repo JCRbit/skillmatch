@@ -153,4 +153,26 @@ describe('RoleCardsComparison', () => {
     expect(screen.getAllByText(/Brechas esenciales pendientes/i).length).toBeGreaterThan(0)
   })
 
+  it('renders in EN after language change and updates without reload', async () => {
+    render(
+      <RoleCardsComparison
+        accessToken="token-test"
+        loadProfiles={vi.fn().mockResolvedValue([ROLE_PROFILES_V1[0]])}
+        loadSnapshot={vi.fn().mockResolvedValue({
+          confirmedEvidenceSkills: ['sql'],
+          evidenceLabelsBySkill: { sql: ['Proyecto API: SQL'] },
+          declaredSkills: ['sql', 'git'],
+        } as CandidateEvidenceSnapshot)}
+      />,
+    )
+
+    await screen.findByText(/Selecciona entre 1 y 3 perfiles de rol/i)
+    await i18n.changeLanguage('en')
+
+    expect(await screen.findByRole('heading', { name: 'Role card comparison (up to 3)' })).toBeDefined()
+    expect(await screen.findByText(/Select between 1 and 3 role profiles/i)).toBeDefined()
+    expect(screen.getByRole('button', { name: /Add: Backend Developer Junior/i })).toBeDefined()
+    expect(screen.queryByText(/Selecciona entre 1 y 3 perfiles de rol/i)).toBeNull()
+  })
+
 })
