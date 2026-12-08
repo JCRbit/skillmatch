@@ -113,6 +113,30 @@ class Settings(BaseSettings):
     rate_limit_write_per_window: int = Field(default=120, ge=0)
     rate_limit_window_seconds: int = Field(default=60, ge=1)
 
+    # --- Frontend / email / auth recovery (B-11, local test-safe defaults) -------------
+    frontend_base_url: str = Field(
+        default="http://localhost:5173",
+        description="Base URL used to build verification/reset links in emails.",
+    )
+    email_delivery_mode: str = Field(
+        default="console",
+        description="Email delivery mode: console (dev/test) or smtp.",
+    )
+    email_from: str = Field(default="no-reply@skillmatch.local", description="Sender email address.")
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: SecretStr = Field(default=SecretStr(""))
+    smtp_use_tls: bool = True
+    email_verification_ttl_seconds: int = Field(default=3600, ge=60)
+    password_reset_ttl_seconds: int = Field(default=1800, ge=60)
+    auth_action_rate_limit_per_window: int = Field(default=5, ge=0)
+
+    # --- Google OAuth (optional; real flow requires configured provider credentials) ------
+    google_oauth_client_id: str = ""
+    google_oauth_client_secret: SecretStr = Field(default=SecretStr(""))
+    google_oauth_redirect_uri: str = ""
+
     # --- Observability (task P-05) ------------------------------------------------------
     # Logs are emitted as JSON at this level. Kept as a plain string so an invalid value never
     # stops the application from starting.

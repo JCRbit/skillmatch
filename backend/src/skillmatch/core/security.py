@@ -57,11 +57,13 @@ class TokenClaims:
             authorization: the database record is authoritative. It is kept for traceability and
             for services that only need the claim.
         expires_at: Unix timestamp after which the token is no longer valid.
+        token_version: Session/token version for revocation; missing claim means version 0.
     """
 
     subject: str
     role: str | None
     expires_at: int
+    token_version: int = 0
 
 
 def _b64url_encode(data: bytes) -> str:
@@ -111,6 +113,7 @@ def create_service_token(
     role: str,
     secret: str,
     expires_in: int = 900,
+    token_version: int = 0,
     now: int | None = None,
 ) -> str:
     """Issue an access token signed by this service.
@@ -120,6 +123,7 @@ def create_service_token(
         role: Role the user holds, as its string value (e.g. ``UserRole.ADMIN.value``).
         secret: Signing secret; the same value must be configured for verification.
         expires_in: Lifetime of the token in seconds.
+        token_version: User token version used for session revocation.
         now: Current Unix timestamp, injectable for deterministic tests.
 
     Returns:
@@ -132,6 +136,7 @@ def create_service_token(
         "role": role,
         "iat": issued_at,
         "exp": issued_at + expires_in,
+        "ver": token_version,
     }
     signing_input = f"{_encode_segment(header)}.{_encode_segment(claims)}".encode("ascii")
     signature = _b64url_encode(_sign(signing_input, secret))
@@ -200,10 +205,15 @@ def _claims_from_payload(payload: dict[str, Any], *, now: int | None = None) -> 
     if expires_at <= current_time:
         raise InvalidTokenError("El token ha expirado.")
 
+    ver = payload.get("ver", 0)
+    if isinstance(ver, bool) or not isinstance(ver, int) or ver < 0:
+        raise InvalidTokenError("El token no indica una versión de sesión válida.")
+
     return TokenClaims(
         subject=subject,
         role=_role_claim(payload.get("role")),
         expires_at=expires_at,
+        token_version=ver,
     )
 
 

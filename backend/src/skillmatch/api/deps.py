@@ -123,18 +123,19 @@ async def get_current_user(
     except InvalidTokenError as exc:
         raise InvalidCredentialsError("Credenciales inválidas o expiradas.") from exc
 
-    return _validate_user(await _load_user(session, claims.subject))
+    return _validate_user(await _load_user(session, claims.subject), token_version=claims.token_version)
 
 
-def _validate_user(user: User | None) -> User:
+def _validate_user(user: User | None, *, token_version: int = 0) -> User:
     """Ensure the stored user exists and may authenticate."""
     if user is None:
         # Same generic message as a forged token: it must not reveal which users exist.
-        raise InvalidCredentialsError("Credenciales inválidas o expiradas.")
+        raise InvalidCredentialsError("Credenciales invǭlidas o expiradas.")
     if user.status != ACTIVE_ACCOUNT_STATUS:
-        raise InvalidCredentialsError("La cuenta no está activa.")
+        raise InvalidCredentialsError("La cuenta no estǭ activa.")
+    if getattr(user, "token_version", 0) != token_version:
+        raise InvalidCredentialsError("Credenciales invǭlidas o expiradas.")
     return user
-
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 """Dependencia inyectable para obtener el usuario autenticado."""

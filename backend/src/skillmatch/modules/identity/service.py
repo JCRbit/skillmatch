@@ -169,6 +169,7 @@ class AuthService:
             role=user.role.value,
             secret=secret,
             expires_in=expires_in,
+            token_version=getattr(user, "token_version", 0),
         )
         return IssuedToken(access_token=token, expires_in=expires_in, user=user)
 
@@ -187,6 +188,10 @@ class AuthService:
         )
         await self._session.commit()
         raise InvalidCredentialsError(_INVALID_CREDENTIALS)
+
+    async def find_by_email(self, email: str) -> User | None:
+        """Return the account registered with this (normalised) email, if any."""
+        return await self._find_by_email(email)
 
     async def _find_by_email(self, email: str) -> User | None:
         """Return the account registered with this (normalised) email, if any."""

@@ -106,6 +106,7 @@ class UserRead(BaseModel):
     email: str
     role: UserRole
     status: str
+    email_verified_at: datetime | None = None
     created_at: datetime
 
     @field_validator("created_at")
@@ -132,3 +133,35 @@ class TokenResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"  # noqa: S105 - OAuth 2.0 token type, not a secret
     expires_in: int = Field(description="Lifetime of the token in seconds.")
     user: AuthenticatedUser
+
+class ForgotPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: Email
+
+
+class ResetPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=16, max_length=512)
+    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False)
+
+    @field_validator("new_password")
+    @classmethod
+    def _not_only_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            msg = "password must not consist only of whitespace"
+            raise ValueError(msg)
+        return value
+
+
+class VerifyEmailRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=16, max_length=512)
+
+
+class ResendVerificationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: Email
+
+
+class GenericMessageResponse(BaseModel):
+    message: str

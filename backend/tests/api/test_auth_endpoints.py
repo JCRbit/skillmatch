@@ -79,7 +79,8 @@ def test_a_candidate_can_register(account_client: TestClient) -> None:
 
     assert response.status_code == 201
     body = response.json()
-    assert set(body) == {"id", "email", "role", "status", "created_at"}
+    assert set(body) == {"id", "email", "role", "status", "email_verified_at", "created_at"}
+    assert body["email_verified_at"] is None
     assert body["email"] == EMAIL
     assert body["role"] == "talento"
     assert body["status"] == "active"
