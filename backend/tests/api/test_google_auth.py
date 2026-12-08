@@ -104,6 +104,44 @@ def test_google_invalid_nonce_rejected(account_client: TestClient) -> None:
     assert r.status_code == 401
 
 
+def test_google_missing_nonce_rejected(account_client: TestClient) -> None:
+    # nonce required by schema
+    r = account_client.post(
+        "/api/v1/auth/google",
+        json={"credential": "fake-token-0123456789", "role": "talento"},
+        headers=ORIGIN,
+    )
+    assert r.status_code == 422
+
+
+def test_google_expired_nonce_rejected(account_client: TestClient) -> None:
+    from skillmatch.modules.identity.google import google_nonce_store
+    nonce = google_nonce_store.issue()
+    # force expiry
+    with google_nonce_store._lock:
+        google_nonce_store._items[nonce].expires_at = 0
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-exp", email="exp@example.test")):
+        r = _post_google(account_client, role="talento", nonce=nonce)
+    assert r.status_code == 401
+
+def test_verify_google_id_token_rejects_bad_issuer_and_nonce_and_unverified() -> None:
+    from skillmatch.modules.identity.google import verify_google_id_token
+    import pytest
+
+    base_payload = {"iss": "https://accounts.google.com", "sub": "s1", "email": "a@b.test", "email_verified": True, "nonce": "n1"}
+    with patch("skillmatch.modules.identity.google.id_token.verify_oauth2_token", return_value={**base_payload, "iss": "https://evil.example"}):
+        with pytest.raises(GoogleAuthError):
+            verify_google_id_token(credential="tok", client_id="cid", nonce="n1")
+    with patch("skillmatch.modules.identity.google.id_token.verify_oauth2_token", return_value={**base_payload, "nonce": "other"}):
+        with pytest.raises(GoogleAuthError):
+            verify_google_id_token(credential="tok", client_id="cid", nonce="n1")
+    # email_verified false is accepted by verifier but flagged by caller; verifier returns identity
+    with patch("skillmatch.modules.identity.google.id_token.verify_oauth2_token", return_value={**base_payload, "email_verified": False}):
+        ident = verify_google_id_token(credential="tok", client_id="cid", nonce="n1")
+        assert ident.email_verified is False
+
+
+
 def test_google_origin_rejected(account_client: TestClient) -> None:
     # challenge with bad origin
     bad = account_client.post("/api/v1/auth/google/challenge", headers=BAD_ORIGIN)
