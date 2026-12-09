@@ -1,3 +1,4 @@
+
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   createMyCompany,
@@ -23,6 +24,8 @@ type CompanyTab = 'perfil' | 'vacantes' | 'encaje' | 'solicitudes'
 
 export function CompanyDashboardPage() {
   const { session } = useAuth()
+  const accessToken = session?.accessToken
+
   const [activeTab, setActiveTab] = useState<CompanyTab>('perfil')
   const [company, setCompany] = useState<CompanyRecord | null>(null)
   const [isLoadingCompany, setIsLoadingCompany] = useState(true)
@@ -41,34 +44,44 @@ export function CompanyDashboardPage() {
   const [vacanciesError, setVacanciesError] = useState<string | null>(null)
   const [vacanciesRefreshKey, setVacanciesRefreshKey] = useState(0)
   const [vacancyNotice, setVacancyNotice] = useState<string | null>(null)
+
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const [candidateInterests, setCandidateInterests] = useState<CompanyCandidateInterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(false)
   const [matchesError, setMatchesError] = useState<string | null>(null)
   const [pendingInterestKey, setPendingInterestKey] = useState<string | null>(null)
-
-  const accessToken = session?.accessToken
   const [requestsRefreshKey, setRequestsRefreshKey] = useState(0)
+
+  const isCompanyLoading = Boolean(accessToken) && isLoadingCompany
 
   useEffect(() => {
     if (!accessToken) return
+
     let active = true
+    const token = accessToken
+
     async function loadCompany() {
       try {
-        const result = await getMyCompany(accessToken)
+        const result = await getMyCompany(token)
         if (active) {
           setCompany(result)
           setCompanyError(null)
         }
       } catch (err) {
         if (active) {
-          setCompanyError(err instanceof Error ? err.message : 'No se pudo cargar el perfil de empresa.')
+          setCompanyError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudo cargar el perfil de empresa.',
+          )
         }
       } finally {
         if (active) setIsLoadingCompany(false)
       }
     }
+
     void loadCompany()
+
     return () => {
       active = false
     }
@@ -76,55 +89,74 @@ export function CompanyDashboardPage() {
 
   useEffect(() => {
     if (!company || !accessToken) return
+
     let active = true
+    const token = accessToken
+
     async function loadVacancies() {
-      await Promise.resolve()
-      if (!active) return
       setIsLoadingVacancies(true)
+
       try {
-        const items = await listCompanyVacancies(accessToken)
+        const items = await listCompanyVacancies(token)
         if (active) {
           setCompanyVacancies(items)
           setVacanciesError(null)
         }
       } catch (err: unknown) {
         if (active) {
-          setVacanciesError(err instanceof Error ? err.message : 'No se pudieron cargar tus vacantes.')
+          setVacanciesError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudieron cargar tus vacantes.',
+          )
         }
       } finally {
         if (active) setIsLoadingVacancies(false)
       }
     }
+
     void loadVacancies()
+
     return () => {
       active = false
     }
   }, [company, accessToken, vacanciesRefreshKey])
 
   useEffect(() => {
-    if (!company || !accessToken) {
-      return
-    }
+    if (!company || !accessToken) return
+
     let active = true
+    const token = accessToken
+
     async function loadRequests() {
       setIsLoadingRequests(true)
+      setMatchesError(null)
+
       try {
-        const [companyMatches, incomingInterests] = await Promise.all([
-          listCompanyMatches(accessToken),
-          listCompanyCandidateInterests(accessToken),
+        const [interestItems, matchItems] = await Promise.all([
+          listCompanyCandidateInterests(token),
+          listCompanyMatches(token),
         ])
+
         if (active) {
-          setMatches(companyMatches)
-          setCandidateInterests(incomingInterests)
-          setMatchesError(null)
+          setCandidateInterests(interestItems)
+          setMatches(matchItems)
         }
-      } catch {
-        if (active) setMatchesError('No se pudieron cargar las solicitudes. Inténtalo de nuevo.')
+      } catch (err: unknown) {
+        if (active) {
+          setMatchesError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudieron cargar las solicitudes y los matches.',
+          )
+        }
       } finally {
         if (active) setIsLoadingRequests(false)
       }
     }
+
     void loadRequests()
+
     return () => {
       active = false
     }
@@ -134,11 +166,16 @@ export function CompanyDashboardPage() {
     event.preventDefault()
     setCompanyError(null)
     setCompanySuccess(null)
+
     if (!companyName.trim()) {
       setCompanyError('El nombre de la empresa es obligatorio.')
       return
     }
+
+    if (!accessToken) return
+
     setIsSavingCompany(true)
+
     try {
       const payload = {
         name: companyName.trim(),
@@ -146,15 +183,26 @@ export function CompanyDashboardPage() {
         website: companyWebsite.trim() || null,
         location: companyLocation.trim() || null,
       }
+
       const saved = company
         ? await updateMyCompany(payload, accessToken)
         : await createMyCompany(payload, accessToken)
+
       setCompany(saved)
-      setCompanySuccess(company ? 'Perfil de empresa actualizado.' : 'Perfil de empresa creado correctamente.')
+      setCompanySuccess(
+        company
+          ? 'Perfil de empresa actualizado.'
+          : 'Perfil de empresa creado correctamente.',
+      )
       setIsEditingCompany(false)
+
       if (!company) setActiveTab('vacantes')
     } catch (err) {
-      setCompanyError(err instanceof Error ? err.message : 'No se pudo crear el perfil de empresa.')
+      setCompanyError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo guardar el perfil de empresa.',
+      )
     } finally {
       setIsSavingCompany(false)
     }
@@ -164,14 +212,27 @@ export function CompanyDashboardPage() {
     if (!company) {
       throw new Error('Crea primero el perfil de empresa antes de publicar una vacante.')
     }
+
+    if (!accessToken) {
+      throw new Error('No hay una sesión activa.')
+    }
+
     setIsSubmitting(true)
     setVacancyNotice(null)
+
     try {
-      const created = await createCompanyVacancy(payload, session?.accessToken)
-      setCompanyVacancies((prev) => [created, ...prev.filter((item) => item.id !== created.id)])
-      setVacancyNotice(`Vacante guardada: ${created.title}. Ya puedes revisarla en Encaje.`)
+      const created = await createCompanyVacancy(payload, accessToken)
+
+      setCompanyVacancies((prev) => [
+        created,
+        ...prev.filter((item) => item.id !== created.id),
+      ])
+
+      setVacancyNotice(
+        `Vacante guardada: ${created.title}. Ya puedes revisarla en Encaje.`,
+      )
       setVacanciesRefreshKey((key) => key + 1)
-      setRequestsRefreshKey((k) => k + 1)
+      setRequestsRefreshKey((key) => key + 1)
     } finally {
       setIsSubmitting(false)
     }
@@ -179,14 +240,24 @@ export function CompanyDashboardPage() {
 
   async function handleExpressInterest(item: CompanyCandidateInterestRecord) {
     if (!accessToken) return
+
     const key = `${item.vacancy_id}:${item.candidate_id}`
     setPendingInterestKey(key)
     setMatchesError(null)
+
     try {
-      await createCompanyInterest(accessToken, item.vacancy_id, item.candidate_id)
+      await createCompanyInterest(
+        accessToken,
+        item.vacancy_id,
+        item.candidate_id,
+      )
       setRequestsRefreshKey((current) => current + 1)
     } catch (err) {
-      setMatchesError(err instanceof Error ? err.message : 'No se pudo registrar el interés.')
+      setMatchesError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo registrar el interés.',
+      )
     } finally {
       setPendingInterestKey(null)
     }
@@ -194,8 +265,9 @@ export function CompanyDashboardPage() {
 
   function openTab(tab: CompanyTab) {
     setActiveTab(tab)
+
     if (tab === 'solicitudes' && company && accessToken) {
-      setRequestsRefreshKey((k) => k + 1)
+      setRequestsRefreshKey((key) => key + 1)
     }
   }
 
@@ -211,7 +283,8 @@ export function CompanyDashboardPage() {
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
       <h1>Panel de Empresa</h1>
       <p className="lead">
-        Sesión activa como <strong>{session?.email}</strong>. Gestiona perfil, vacantes y solicitudes desde pestañas conectadas.
+        Sesión activa como <strong>{session?.email}</strong>. Gestiona perfil,
+        vacantes y solicitudes desde pestañas conectadas.
       </p>
 
       <div className="match-tabs" role="tablist" aria-label="Secciones del panel de empresa">
@@ -225,7 +298,9 @@ export function CompanyDashboardPage() {
             onClick={() => openTab(tab.id)}
           >
             {tab.label}
-            {typeof tab.count === 'number' && tab.count > 0 ? ` (${tab.count})` : ''}
+            {typeof tab.count === 'number' && tab.count > 0
+              ? ` (${tab.count})`
+              : ''}
           </button>
         ))}
       </div>
@@ -233,17 +308,34 @@ export function CompanyDashboardPage() {
       {activeTab === 'perfil' && (
         <section className="info-card" aria-labelledby="company-profile-heading">
           <h2 id="company-profile-heading">Perfil de empresa</h2>
-          {isLoadingCompany && <p className="muted">Cargando perfil de empresa...</p>}
-          {!isLoadingCompany && companyError && (
-            <div role="alert" className="form-error"><p>{companyError}</p></div>
+
+          {isCompanyLoading && (
+            <p className="muted">Cargando perfil de empresa...</p>
           )}
-          {companySuccess && <p role="status" className="form-success">{companySuccess}</p>}
-          {!isLoadingCompany && company && !isEditingCompany && (
+
+          {!isCompanyLoading && companyError && (
+            <div role="alert" className="form-error">
+              <p>{companyError}</p>
+            </div>
+          )}
+
+          {companySuccess && (
+            <p role="status" className="form-success">{companySuccess}</p>
+          )}
+
+          {!isCompanyLoading && company && !isEditingCompany && (
             <div>
               <p><strong>{company.name}</strong></p>
-              {company.description && <p className="muted">{company.description}</p>}
-              {company.location && <p className="muted">Ubicación: {company.location}</p>}
-              {company.website && <p className="muted">Web: {company.website}</p>}
+              {company.description && (
+                <p className="muted">{company.description}</p>
+              )}
+              {company.location && (
+                <p className="muted">Ubicación: {company.location}</p>
+              )}
+              {company.website && (
+                <p className="muted">Web: {company.website}</p>
+              )}
+
               <div className="hero-actions">
                 <button
                   type="button"
@@ -261,30 +353,68 @@ export function CompanyDashboardPage() {
               </div>
             </div>
           )}
-          {!isLoadingCompany && (!company || isEditingCompany) && (
+
+          {!isCompanyLoading && (!company || isEditingCompany) && (
             <form onSubmit={handleSaveCompany} className="auth-form" noValidate>
-              {!company && <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>}
+              {!company && (
+                <p className="muted">
+                  Antes de publicar vacantes, crea el perfil de tu empresa.
+                </p>
+              )}
+
               <label className="field">
                 <span>Nombre de la empresa</span>
-                <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
+                <input
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  required
+                />
               </label>
+
               <label className="field">
                 <span>Descripción (opcional)</span>
-                <textarea value={companyDescription} onChange={(e) => setCompanyDescription(e.target.value)} rows={3} />
+                <textarea
+                  value={companyDescription}
+                  onChange={(e) => setCompanyDescription(e.target.value)}
+                  rows={3}
+                />
               </label>
+
               <label className="field">
                 <span>Web (opcional)</span>
-                <input value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://..." />
+                <input
+                  value={companyWebsite}
+                  onChange={(e) => setCompanyWebsite(e.target.value)}
+                  placeholder="https://..."
+                />
               </label>
+
               <label className="field">
                 <span>Ubicación (opcional)</span>
-                <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
+                <input
+                  value={companyLocation}
+                  onChange={(e) => setCompanyLocation(e.target.value)}
+                />
               </label>
-              <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
-                {isSavingCompany ? 'Guardando...' : company ? 'Guardar cambios' : 'Crear perfil de empresa'}
+
+              <button
+                type="submit"
+                className="btn btn--primary"
+                disabled={isSavingCompany}
+              >
+                {isSavingCompany
+                  ? 'Guardando...'
+                  : company
+                    ? 'Guardar cambios'
+                    : 'Crear perfil de empresa'}
               </button>
+
               {company && (
-                <button type="button" className="btn btn--ghost" onClick={() => setIsEditingCompany(false)}>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => setIsEditingCompany(false)}
+                >
                   Cancelar
                 </button>
               )}
@@ -296,33 +426,63 @@ export function CompanyDashboardPage() {
       {activeTab === 'vacantes' && (
         <section aria-labelledby="vacancies-heading">
           <h2 id="vacancies-heading">Publicar nueva vacante</h2>
-          {vacancyNotice && <p role="status" className="form-success">{vacancyNotice}</p>}
-          {!company && !isLoadingCompany ? (
-            <div className="info-card"><p className="muted">Crea primero el perfil de empresa para poder publicar vacantes.</p></div>
-          ) : (
-            <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
+
+          {vacancyNotice && (
+            <p role="status" className="form-success">{vacancyNotice}</p>
           )}
 
-          {isLoadingVacancies && <p role="status" className="muted">Cargando tus vacantes guardadas…</p>}
+          {!company && !isCompanyLoading ? (
+            <div className="info-card">
+              <p className="muted">
+                Crea primero el perfil de empresa para poder publicar vacantes.
+              </p>
+            </div>
+          ) : (
+            <VacancyForm
+              onSubmitVacancy={handleCreateVacancy}
+              isSubmitting={isSubmitting}
+            />
+          )}
+
+          {isLoadingVacancies && (
+            <p role="status" className="muted">
+              Cargando tus vacantes guardadas…
+            </p>
+          )}
+
           {vacanciesError && (
             <div role="alert" className="form-error">
               <p>{vacanciesError}</p>
-              <button type="button" className="btn btn--secondary" onClick={() => setVacanciesRefreshKey((key) => key + 1)}>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setVacanciesRefreshKey((key) => key + 1)}
+              >
                 Reintentar
               </button>
             </div>
           )}
+
           {!isLoadingVacancies && !vacanciesError && companyVacancies.length > 0 && (
-            <div className="info-card company-vacancies-card" aria-label="Vacantes de la empresa">
+            <div
+              className="info-card company-vacancies-card"
+              aria-label="Vacantes de la empresa"
+            >
               <h3>Tus vacantes ({companyVacancies.length})</h3>
               <ul>
                 {companyVacancies.map((vacancy) => (
                   <li key={vacancy.id} className="company-vacancy-row">
                     <span>
                       <strong>{vacancy.title}</strong>{' '}
-                      <span className="muted">({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})</span>
+                      <span className="muted">
+                        ({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})
+                      </span>
                     </span>
-                    <button type="button" className="btn btn--ghost" onClick={() => openTab('encaje')}>
+                    <button
+                      type="button"
+                      className="btn btn--ghost"
+                      onClick={() => openTab('encaje')}
+                    >
                       Ver encaje
                     </button>
                   </li>
@@ -330,8 +490,11 @@ export function CompanyDashboardPage() {
               </ul>
             </div>
           )}
+
           {!isLoadingVacancies && !vacanciesError && company && companyVacancies.length === 0 && (
-            <div className="info-card company-vacancies-card"><p className="muted">Todavía no tienes vacantes guardadas.</p></div>
+            <div className="info-card company-vacancies-card">
+              <p className="muted">Todavía no tienes vacantes guardadas.</p>
+            </div>
           )}
         </section>
       )}
@@ -339,18 +502,18 @@ export function CompanyDashboardPage() {
       {activeTab === 'encaje' && (
         <section aria-labelledby="fit-heading">
           <h2 id="fit-heading">Encaje y descubrimiento</h2>
-          {!company && !isLoadingCompany ? (
+
+          {!company && !isCompanyLoading ? (
             <div className="info-card">
-              <p className="muted">Crea primero el perfil de empresa para ver matching por vacante.</p>
+              <p className="muted">
+                Crea primero el perfil de empresa para ver matching por vacante.
+              </p>
             </div>
           ) : (
-            <>
-              <CompanyVacancyMatching
-                accessToken={accessToken}
-                refreshKey={vacanciesRefreshKey}
-              />
-
-            </>
+            <CompanyVacancyMatching
+              accessToken={accessToken}
+              refreshKey={vacanciesRefreshKey}
+            />
           )}
         </section>
       )}
@@ -358,27 +521,55 @@ export function CompanyDashboardPage() {
       {activeTab === 'solicitudes' && (
         <section aria-labelledby="company-requests-heading">
           <h2 id="company-requests-heading">Solicitudes y matches</h2>
-          <p>Los datos personales solo aparecen después de que el candidato autorice compartir su contacto.</p>
-          {!company && !isLoadingCompany && <p className="muted">Crea el perfil de empresa para ver solicitudes y matches.</p>}
-          {company && isLoadingRequests && <p role="status">Cargando solicitudes...</p>}
+          <p>
+            Los datos personales solo aparecen después de que el candidato
+            autorice compartir su contacto.
+          </p>
+
+          {!company && !isCompanyLoading && (
+            <p className="muted">
+              Crea el perfil de empresa para ver solicitudes y matches.
+            </p>
+          )}
+
+          {company && isLoadingRequests && (
+            <p role="status">Cargando solicitudes...</p>
+          )}
+
           {company && matchesError && (
             <div role="alert" className="form-error">
               <p>{matchesError}</p>
-              <button type="button" className="btn btn--secondary" onClick={() => { setIsLoadingRequests(true); setRequestsRefreshKey((k) => k + 1) }}>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => {
+                  setIsLoadingRequests(true)
+                  setRequestsRefreshKey((key) => key + 1)
+                }}
+              >
                 Reintentar
               </button>
             </div>
           )}
+
           {company && !isLoadingRequests && !matchesError && (
             <p className="muted">
-              Candidatos interesados: <strong>{candidateInterests.length}</strong> · Matches: <strong>{matches.length}</strong>
+              Candidatos interesados: <strong>{candidateInterests.length}</strong>
+              {' · '}
+              Matches: <strong>{matches.length}</strong>
             </p>
           )}
+
           {company && !isLoadingRequests && !matchesError && (
             <CompanyMatchStatusPanel
               items={candidateInterests}
               matches={matches}
-              vacancyTitles={new Map(companyVacancies.map((vacancy) => [vacancy.id, vacancy.title]))}
+              vacancyTitles={
+                new Map(companyVacancies.map((vacancy) => [
+                  vacancy.id,
+                  vacancy.title,
+                ]))
+              }
               pendingInterestKey={pendingInterestKey}
               onExpressInterest={(item) => void handleExpressInterest(item)}
             />

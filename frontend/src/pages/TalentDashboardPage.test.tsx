@@ -24,6 +24,7 @@ import {
   getCandidateProfile,
   listCandidateSkills,
   saveCandidateCrossFunctionalDeclaration,
+  setCandidateConsent,
   updateCandidateProfile,
   updateCandidateSkill,
   updateCandidateVisibility,
@@ -59,6 +60,7 @@ vi.mock('../api/candidates', async (importOriginal) => {
     updateCandidateSkill: vi.fn(),
     deleteCandidateSkill: vi.fn(),
     updateCandidateVisibility: vi.fn(),
+    setCandidateConsent: vi.fn(),
     getCandidateCrossFunctionalDeclaration: vi.fn(),
     saveCandidateCrossFunctionalDeclaration: vi.fn(),
   }
@@ -164,6 +166,13 @@ describe('TalentDashboardPage (F-02)', () => {
     vi.mocked(updateCandidateSkill).mockReset()
     vi.mocked(deleteCandidateSkill).mockReset()
     vi.mocked(updateCandidateVisibility).mockReset()
+    vi.mocked(setCandidateConsent).mockResolvedValue({
+      purpose: 'discovery',
+      granted: true,
+      granted_at: null,
+      revoked_at: null,
+      policy_version: null,
+    })
     vi.mocked(getCandidateCrossFunctionalDeclaration).mockReset()
     vi.mocked(saveCandidateCrossFunctionalDeclaration).mockReset()
 
@@ -452,7 +461,7 @@ describe('TalentDashboardPage (F-02)', () => {
     await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect((await screen.findAllByText('Python')).length).toBeGreaterThan(0)
-    expect(screen.getByText('Intermedio')).toBeInTheDocument()
+    expect(screen.getAllByText('Intermedio').length).toBeGreaterThan(0)
   })
 
   it('crea una skill con su nivel declarado', async () => {

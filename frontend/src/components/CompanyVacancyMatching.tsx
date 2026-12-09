@@ -3,6 +3,10 @@ import { listCandidatesForVacancy } from '../api/matching'
 import type { CandidateMatchRead } from '../api/matching'
 import { listCompanyVacancies } from '../api/vacancies'
 import type { CompanyVacancyRead } from '../api/vacancies'
+import {
+  createCompanyInterest,
+  withdrawCompanyInterest,
+} from '../api/interactions'
 import { RequirementFitCard } from './RequirementFitCard'
 
 interface CompanyVacancyMatchingProps {
@@ -21,6 +25,13 @@ export function CompanyVacancyMatching({
   const [loadingCandidates, setLoadingCandidates] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null)
+
+  const [interestedKeys, setInterestedKeys] = useState<Set<string>>(
+    () => new Set(),
+  )
+  const [pendingInterestKey, setPendingInterestKey] = useState<string | null>(null)
+  const [interestError, setInterestError] = useState<string | null>(null)
+  const [interestSuccess, setInterestSuccess] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -108,6 +119,60 @@ export function CompanyVacancyMatching({
     }
   }, [selectedVacancyId, accessToken])
 
+  async function handleToggleInterest(candidateId: number) {
+    if (!accessToken || selectedVacancyId === null) return
+
+    const key = `${selectedVacancyId}:${candidateId}`
+    const isInterested = interestedKeys.has(key)
+
+    setPendingInterestKey(key)
+    setInterestError(null)
+    setInterestSuccess(null)
+
+    try {
+      if (isInterested) {
+        await withdrawCompanyInterest(
+          accessToken,
+          selectedVacancyId,
+          candidateId,
+        )
+      } else {
+        await createCompanyInterest(
+          accessToken,
+          selectedVacancyId,
+          candidateId,
+        )
+      }
+
+      setInterestedKeys((current) => {
+        const next = new Set(current)
+
+        if (isInterested) {
+          next.delete(key)
+        } else {
+          next.add(key)
+        }
+
+        return next
+      })
+
+      setInterestSuccess(
+        isInterested
+          ? 'Has retirado tu interés correctamente.'
+          : 'Has expresado tu interés correctamente.',
+      )
+
+    } catch (err: unknown) {
+      setInterestError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo actualizar el interés.',
+      )
+    } finally {
+      setPendingInterestKey(null)
+    }
+  }
+
   const openVacancies = vacancies.filter((vacancy) => vacancy.status === 'open')
 
   return (
@@ -166,6 +231,18 @@ export function CompanyVacancyMatching({
         </>
       )}
 
+      {interestError && (
+        <div role="alert" className="form-error">
+          <p>{interestError}</p>
+        </div>
+      )}
+
+      {interestSuccess && (
+        <div className="info-card" role="status">
+          <p>{interestSuccess}</p>
+        </div>
+      )}
+
       {loadingCandidates && <p role="status">Calculando y recuperando fichas de encaje...</p>}
 
       {!loadingCandidates && !error && selectedVacancyId !== null && candidates.length === 0 && (
@@ -194,8 +271,28 @@ export function CompanyVacancyMatching({
                     </p>
                   </div>
                   <div className="hero-actions" style={{ margin: 0 }}>
-                    <button type="button" className="btn btn--secondary" onClick={() => setSelectedCandidateId(candidate_id)}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => setSelectedCandidateId(candidate_id)}
+                    >
                       Ver detalle
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      disabled={
+                        !accessToken ||
+                        pendingInterestKey === `${selectedVacancyId}:${candidate_id}`
+                      }
+                      onClick={() => void handleToggleInterest(candidate_id)}
+                    >
+                      {pendingInterestKey === `${selectedVacancyId}:${candidate_id}`
+                        ? 'Actualizando...'
+                        : interestedKeys.has(`${selectedVacancyId}:${candidate_id}`)
+                          ? 'Retirar interés'
+                          : 'Expresar interés'}
                     </button>
                   </div>
                 </div>
@@ -236,6 +333,24 @@ export function CompanyVacancyMatching({
               )}
             </div>
             <RequirementFitCard fitCard={match.fit_card} matchRun={match} />
+
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="btn btn--primary"
+                disabled={
+                  !accessToken ||
+                  pendingInterestKey === `${selectedVacancyId}:${candidate_id}`
+                }
+                onClick={() => void handleToggleInterest(candidate_id)}
+              >
+                {pendingInterestKey === `${selectedVacancyId}:${candidate_id}`
+                  ? 'Actualizando...'
+                  : interestedKeys.has(`${selectedVacancyId}:${candidate_id}`)
+                    ? 'Retirar interés'
+                    : 'Expresar interés'}
+              </button>
+            </div>
           </div>
         )
       })()}
