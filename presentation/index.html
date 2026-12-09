@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkillMatch</title>
+  <title>SkillMatch — Presentación Gala Final</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -36,6 +36,7 @@
     }
     .brand { font-weight: 700; font-size: 1.05rem; }
     .brand span { color: var(--accent-2); }
+    .header-sub { font-size: 0.85rem; color: var(--muted); }
     main {
       flex: 1;
       display: flex;
@@ -46,17 +47,59 @@
     .slide {
       display: none;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1100px;
       background: #151f38;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 36px;
-      min-height: 510px;
+      padding: 34px 36px;
+      min-height: 530px;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
     }
     .slide.active { display: flex; }
+    .cover-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+    .cover-top {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .cover-logo-card {
+      width: 220px;
+      border-radius: 22px;
+      background: #0d1426;
+      border: 2px solid rgba(45, 212, 191, 0.6);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+    .cover-logo-frame {
+      width: 100%;
+      height: 156px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .cover-logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
     .kicker {
       font-size: 0.8rem;
       text-transform: uppercase;
@@ -65,9 +108,11 @@
       font-weight: 700;
       margin-bottom: 6px;
     }
-    h1 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 10px; }
-    h2 { font-size: 1.7rem; line-height: 1.2; margin-bottom: 10px; }
-    p, li { font-size: 1rem; line-height: 1.48; }
+    h1 { font-size: 2.3rem; line-height: 1.15; margin-bottom: 8px; }
+    .cover-title { font-size: 3.1rem; line-height: 1.08; margin-bottom: 10px; }
+    .cover-title span { color: var(--accent-2); }
+    h2 { font-size: 1.65rem; line-height: 1.2; margin-bottom: 8px; }
+    p, li { font-size: 0.98rem; line-height: 1.46; }
     .muted { color: var(--muted); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -120,13 +165,59 @@
       border-radius: 999px;
     }
     .cesar-role { font-size: 0.78rem; color: var(--muted); text-align: center; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .badge {
-      font-size: 0.8rem;
-      padding: 4px 10px;
+    .story-banner {
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.94rem;
+    }
+    .story-banner strong { color: var(--accent-2); }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .badge-tip {
+      position: relative;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(91, 140, 255, 0.16);
-      border: 1px solid var(--border);
+      background: rgba(91, 140, 255, 0.18);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .badge-tip:hover, .badge-tip:focus {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+      background: rgba(45, 212, 191, 0.22);
+      outline: none;
+    }
+    .badge-tip::after {
+      content: attr(data-role);
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 280px;
+      background: #090e1c;
+      color: var(--text);
+      border: 1px solid var(--accent-2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: normal;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+      z-index: 20;
+    }
+    .badge-tip:hover::after, .badge-tip:focus::after {
+      opacity: 1;
     }
     .diagram-wrap {
       background: #0d1426;
@@ -135,27 +226,69 @@
       padding: 12px;
       overflow-x: auto;
     }
-    .pill-warn {
+    .pill-ok {
       display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: var(--warn);
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--accent-2);
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
       padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
-    .notes {
-      padding: 12px 16px;
-      border-left: 3px solid var(--accent);
-      background: rgba(91, 140, 255, 0.12);
-      border-radius: 0 8px 8px 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-      display: none;
+    .closing-hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      background: #0d1426;
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      border-radius: 16px;
+      padding: 22px 28px;
     }
-    .notes.visible { display: block; }
+    .closing-photo-card {
+      width: 310px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid rgba(45, 212, 191, 0.65);
+      padding: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .closing-photo-card img {
+      width: 100%;
+      max-height: 225px;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+    }
+    .closing-text {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .quote-highlight {
+      font-size: 1.68rem;
+      line-height: 1.24;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .quote-highlight span { color: var(--accent-2); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent-2); font-weight: 700; }
     footer {
       display: flex;
       justify-content: space-between;
@@ -177,232 +310,310 @@
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     @media (max-width: 820px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .hero-row { flex-direction: column; align-items: flex-start; }
+      .hero-row, .cover-top, .closing-hero { flex-direction: column; align-items: flex-start; }
+      .closing-photo-card { width: 100%; max-width: 340px; }
       .slide { padding: 22px; }
+      .cover-title { font-size: 2.2rem; }
+      .quote-highlight { font-size: 1.35rem; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">Skill<span>Match</span></div>
+    <div class="header-sub">Matching junior por competencias demostrables · Gala Final</div>
   </header>
 
   <main>
-    <!-- 1. Idea de producto -->
-    <section class="slide active" data-notes="Idea de producto: matching bidireccional explicable entre talento junior (caso César) y empresas, centrado en evidencias, privacidad y supervisión humana.">
+    <!-- 1. Portada -->
+    <section class="slide active">
+      <div class="cover-wrap">
+        <div class="cover-top">
+          <div class="cover-logo-card">
+            <div class="cover-logo-frame">
+              <img src="./cesar_logo.png" alt="Logo de César — SkillMatch">
+            </div>
+            <span class="cesar-tag">CÉSAR · SKILLMATCH</span>
+          </div>
+          <div>
+            <div class="kicker">Proyecto Final · Gala de Evaluación</div>
+            <h1 class="cover-title">Skill<span>Match</span></h1>
+            <p class="muted" style="font-size: 1.12rem; max-width: 700px;">Conexión entre talento junior y empresas basada en competencias demostrables, privacidad, trazabilidad y supervisión humana.</p>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>Equipo del proyecto <span class="muted" style="font-size: 0.82rem; font-weight: 400;">(pasa el cursor por cada nombre para ver su rol)</span></h3>
+          <div class="badges">
+            <span class="badge-tip" tabindex="0" data-role="Interfaz, experiencia de usuario y frontend.">Isabela</span>
+            <span class="badge-tip" tabindex="0" data-role="Calidad, pruebas, seguridad y despliegue.">Javier</span>
+            <span class="badge-tip" tabindex="0" data-role="Arquitectura backend, API, persistencia y demo.">Juan</span>
+            <span class="badge-tip" tabindex="0" data-role="Datos, evaluación, métricas y análisis de límites.">Luis</span>
+            <span class="badge-tip" tabindex="0" data-role="Producto, privacidad, gobernanza y enfoque humano.">Vanessa</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. El problema humano (César) -->
+    <section class="slide">
       <div class="hero-row">
         <div class="cesar-box">
           <div class="cesar-logo-frame">
             <img src="./cesar_logo.png" alt="Logo de César — SkillMatch">
           </div>
           <span class="cesar-tag">CÉSAR</span>
-          <div class="cesar-role">Candidato Junior</div>
+          <div class="cesar-role">Talento Junior · Nuestro hilo conductor</div>
         </div>
         <div>
-          <div class="kicker">01 · Idea de producto</div>
-          <h1>SkillMatch</h1>
-          <p class="muted">Matching bidireccional entre talento junior y empresas basado en competencias demostrables, explicabilidad requisito a requisito, privacidad y control humano.</p>
-          <div class="badges">
-            <span class="badge">Vanessa · Producto y Gobernanza</span>
-            <span class="badge">Juan · Backend y API</span>
-            <span class="badge">Isabela · Frontend y UX</span>
-            <span class="badge">Luis · Datos e IA</span>
-            <span class="badge">Javier · QA, Seguridad y CI</span>
-          </div>
+          <div class="kicker">02 · El problema humano</div>
+          <h1>César tiene talento, pero los filtros ciegos no lo ven</h1>
+          <p class="muted">Cuando un perfil junior busca empleo, los filtros genéricos o los requisitos rígidos suelen pesar más que las competencias demostrables. SkillMatch conecta talento junior y empresas mediante <strong>evidencias verificables</strong>, <strong>privacidad</strong> y <strong>supervisión humana</strong>.</p>
         </div>
       </div>
       <div class="grid-3">
         <div class="box">
-          <h3>Qué resuelve</h3>
-          <p class="muted">Evita filtros opacos para perfiles junior y muestra el encaje real por requisito junto a sus evidencias.</p>
+          <h3>El reto de César</h3>
+          <p class="muted">Mostrar lo que sabe hacer y su experiencia real sin quedar descartado por filtros opacos o falta de visibilidad.</p>
         </div>
         <div class="box">
-          <h3>Regla de oro</h3>
-          <p class="muted">Apoyo a la decisión humana: nunca decisión laboral automática ni descarte basado solo en un score.</p>
+          <h3>El reto de la empresa</h3>
+          <p class="muted">Evaluar perfiles junior con criterios claros, trazables y respetuosos con la privacidad y la equidad.</p>
         </div>
         <div class="box">
-          <h3>Privacidad por diseño</h3>
-          <p class="muted">Vista seudonimizada/modo ciego y contacto revelado solo tras interés mutuo verificado en servidor.</p>
+          <h3>Principio rector</h3>
+          <p class="muted"><strong>La IA asiste, nunca decide contrataciones.</strong> La revisión y decisión final corresponden a las personas.</p>
         </div>
       </div>
-      <div class="notes"></div>
     </section>
 
-    <!-- 2. Qué es y cómo funciona por fuera -->
-    <section class="slide" data-notes="Cómo funciona por fuera: tres roles claros, evaluación explicable por requisito y límites transparentes (el flujo interactivo se muestra en la demo).">
+    <!-- 3. Mercado objetivo y propuesta diferencial -->
+    <section class="slide">
       <div>
-        <div class="kicker">02 · Qué es y cómo funciona por fuera</div>
-        <h2>Explicabilidad requisito a requisito y privacidad controlada</h2>
+        <div class="kicker">03 · Mercado y diferenciación</div>
+        <h2>A quién va dirigido y qué aporta SkillMatch</h2>
+      </div>
+      <div class="story-banner">
+        <strong>Enfoque de uso:</strong> César gestiona su perfil, sus evidencias y su visibilidad; las empresas revisan encajes y candidaturas con consentimiento y trazabilidad.
+      </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Mercado objetivo</h3>
+          <ul>
+            <li><strong>Empresas que contratan perfiles junior:</strong> equipos de selección y responsables técnicos que buscan encaje por competencias.</li>
+            <li><strong>Talento junior y perfiles en transición:</strong> personas como César que quieren aportar evidencias verificables y contexto real.</li>
+            <li><strong>Contextos de formación y empleabilidad:</strong> programas orientados a competencias demostrables y procesos más transparentes.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Qué nos diferencia</h3>
+          <ul>
+            <li><strong>Foco en competencias y evidencias:</strong> va más allá de un CV estático vinculando habilidades a proyectos y comprobaciones.</li>
+            <li><strong>Explicabilidad y sin automatización ciega:</strong> muestra el encaje por requisito sin tomar decisiones laborales automáticas.</li>
+            <li><strong>Privacidad y consentimiento:</strong> protege los datos del candidato y condiciona el acceso a información de contacto.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Qué hace la aplicación y flujo -->
+    <section class="slide">
+      <div>
+        <div class="kicker">04 · Funcionamiento y flujo</div>
+        <h2>Recorrido principal de talento y empresa</h2>
       </div>
       <div class="grid-3">
         <div class="box">
-          <h3>Talento junior</h3>
-          <p class="muted">Gestiona perfil, skills y evidencias/proyectos, descubre vacantes abiertas y expresa interés con trazabilidad.</p>
+          <h3>1. Perfil y declaración (Talento)</h3>
+          <ul>
+            <li>Gestión de perfil, habilidades, proyectos y evidencias.</li>
+            <li>Separación explícita entre evidencia observada y experiencia transversal bajo la etiqueta <strong>«Declaración»</strong>.</li>
+            <li>Asistente de perfil y borrador editable de carta con datos del propio usuario y sin envío automático.</li>
+          </ul>
         </div>
         <div class="box">
-          <h3>Empresa</h3>
-          <p class="muted">Publica vacantes con requisitos esenciales y deseables y evalúa candidatos con vista seudonimizada.</p>
+          <h3>2. Vacantes e interés (Empresa)</h3>
+          <ul>
+            <li>Gestión de vacantes y revisión de candidatos interesados respetando consentimiento y aislamiento por empresa.</li>
+            <li>Ficha de encaje por requisito para apoyar la lectura humana del ajuste.</li>
+            <li>Revelación de contacto sujeta a consentimiento e interés mutuo.</li>
+          </ul>
         </div>
         <div class="box">
-          <h3>Operación / Gobernanza</h3>
-          <p class="muted">Audita ejecuciones, políticas, seguridad, permisos por rol y estado de frescura de evaluaciones.</p>
+          <h3>3. Entrevista y gobernanza</h3>
+          <ul>
+            <li>Flujo de entrevista estructurado donde lo afirmado se distingue de la evidencia verificada.</li>
+            <li>Control de roles, auditoría y trazabilidad de acciones y evaluaciones.</li>
+          </ul>
         </div>
       </div>
-      <div class="box">
-        <h3>Ficha de encaje y señales honestas (el flujo detallado va en la demo)</h3>
-        <ul>
-          <li>Estados explícitos por requisito: <strong>covered</strong>, <strong>partial</strong>, <strong>pending</strong> y <strong>not_covered</strong>, con fuente, evidencia y aviso de desactualización (<em>is_stale</em>).</li>
-          <li>La afinidad es un indicador de compatibilidad —no una probabilidad calibrada de contratación—, y CVs, repositorios u ofertas externas se tratan como datos no confiables.</li>
-        </ul>
-      </div>
-      <div class="notes"></div>
     </section>
 
-    <!-- 3. Arquitectura por dentro (con diagrama) -->
-    <section class="slide" data-notes="Arquitectura interna: PostgreSQL manda como fuente de verdad, Qdrant/vectores son derivados reconstruibles, API FastAPI con contrato OpenAPI y frontend React/TS en Docker Compose.">
+    <!-- 5. Casuística y límites honestos -->
+    <section class="slide">
       <div>
-        <div class="kicker">03 · Arquitectura interna</div>
-        <h2>Fuente de verdad auditable y servicios desacoplados</h2>
+        <div class="kicker">05 · Casuística y límites honestos</div>
+        <h2>Escenarios reales y qué no damos por sentado</h2>
+      </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Casuística contemplada</h3>
+          <ul>
+            <li><strong>Experiencia transversal sin empleo previo:</strong> se etiqueta como <em>Declaración</em> sin alterar la cobertura de evidencia observada ni el cálculo de encaje.</li>
+            <li><strong>Datos incompletos o pendientes:</strong> un estado pendiente no se trata como un rechazo automático.</li>
+            <li><strong>Consentimiento y visibilidad:</strong> los cambios o revocaciones de consentimiento limitan lo que se muestra a terceros.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Límites y rigor de evaluación</h3>
+          <ul>
+            <li><strong>Entradas externas no confiables:</strong> documentos o textos externos se tratan con cautela frente a manipulaciones o inyección de instrucciones.</li>
+            <li><strong>Estudio de eficiencia de cribado:</strong> evaluación sobre 420 pares sintéticos (<code>v2</code>) con <strong>44,85 %</strong> de reducción estimada en caso base (rango <strong>8,08 % – 66,91 %</strong>); el <strong>60 %</strong> se mantiene como hipótesis no verificada con tiempos humanos reales.</li>
+            <li><strong>Auditorías de sesgo:</strong> ayudan a detectar riesgos en escenarios evaluados, pero no garantizan ausencia total de sesgo en la realidad.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Arquitectura y módulos verificados -->
+    <section class="slide">
+      <div>
+        <div class="kicker">06 · Arquitectura y stack verificado</div>
+        <h2>Estructura modular y servicios del proyecto</h2>
       </div>
       <div class="diagram-wrap">
-        <svg width="100%" height="235" viewBox="0 0 1000 235" role="img" aria-label="Diagrama de arquitectura de SkillMatch">
-          <rect x="20" y="28" width="210" height="175" rx="12" fill="#131f3b" stroke="#5b8cff" stroke-width="2" />
-          <text x="125" y="54" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Frontend (Web)</text>
-          <text x="125" y="76" text-anchor="middle" fill="#2dd4bf" font-size="11">React · Vite · TypeScript</text>
-          <text x="125" y="106" text-anchor="middle" fill="#b2bfd9" font-size="11">Dashboards Talento / Empresa</text>
-          <text x="125" y="126" text-anchor="middle" fill="#b2bfd9" font-size="11">Ficha por requisito (F-07)</text>
-          <text x="125" y="146" text-anchor="middle" fill="#b2bfd9" font-size="11">Chat / RAG de vacantes</text>
-          <text x="125" y="182" text-anchor="middle" fill="#b2bfd9" font-size="10">skillmatch-web (:5173)</text>
+        <svg width="100%" height="225" viewBox="0 0 1000 225" role="img" aria-label="Diagrama de arquitectura modular de SkillMatch">
+          <rect x="20" y="24" width="235" height="175" rx="12" fill="#131f3b" stroke="#5b8cff" stroke-width="2" />
+          <text x="137" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Frontend Web</text>
+          <text x="137" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">React · TypeScript · Vite</text>
+          <text x="137" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Panel Talento y Empresa</text>
+          <text x="137" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">Evidencias, Declaración y Ficha</text>
+          <text x="137" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">Asistente editable y Entrevista</text>
+          <text x="137" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Tests unitarios, UI y E2E</text>
 
-          <line x1="230" y1="115" x2="295" y2="115" stroke="#2dd4bf" stroke-width="2.5" />
-          <polygon points="295,115 285,109 285,121" fill="#2dd4bf" />
-          <text x="262" y="102" text-anchor="middle" fill="#b2bfd9" font-size="10">REST / OpenAPI</text>
+          <line x1="255" y1="112" x2="320" y2="112" stroke="#2dd4bf" stroke-width="2.5" />
+          <polygon points="320,112 310,106 310,118" fill="#2dd4bf" />
+          <text x="287" y="98" text-anchor="middle" fill="#b2bfd9" font-size="10">API / Contrato</text>
 
-          <rect x="298" y="28" width="250" height="175" rx="12" fill="#131f3b" stroke="#2dd4bf" stroke-width="2" />
-          <text x="423" y="54" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Backend & Matching</text>
-          <text x="423" y="76" text-anchor="middle" fill="#2dd4bf" font-size="11">FastAPI · Guards de Rol · Alembic</text>
-          <text x="423" y="106" text-anchor="middle" fill="#b2bfd9" font-size="11">Matching idempotente (match_runs)</text>
-          <text x="423" y="126" text-anchor="middle" fill="#b2bfd9" font-size="11">Seudonimización y match mutuo</text>
-          <text x="423" y="146" text-anchor="middle" fill="#b2bfd9" font-size="11">RAG / Rúbrica / Seguridad / Sesgo</text>
-          <text x="423" y="182" text-anchor="middle" fill="#b2bfd9" font-size="10">skillmatch-api (:8000) + lifecycle</text>
+          <rect x="323" y="24" width="305" height="175" rx="12" fill="#131f3b" stroke="#2dd4bf" stroke-width="2" />
+          <text x="475" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Backend Modular</text>
+          <text x="475" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">Python · FastAPI · Pydantic · LangGraph</text>
+          <text x="475" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Módulos: matching, candidates, jobs</text>
+          <text x="475" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">skills, interactions, interview, rag</text>
+          <text x="475" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">agent_assist, evaluation, audit, adversarial</text>
+          <text x="475" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Contenedores Docker y CI</text>
 
-          <line x1="548" y1="80" x2="625" y2="80" stroke="#5b8cff" stroke-width="2.5" />
-          <polygon points="625,80 615,74 615,86" fill="#5b8cff" />
-          <text x="586" y="68" text-anchor="middle" fill="#b2bfd9" font-size="10">Verdad</text>
+          <line x1="628" y1="112" x2="693" y2="112" stroke="#5b8cff" stroke-width="2.5" />
+          <polygon points="693,112 683,106 683,118" fill="#5b8cff" />
+          <text x="660" y="98" text-anchor="middle" fill="#b2bfd9" font-size="10">Persistencia</text>
 
-          <line x1="548" y1="152" x2="625" y2="152" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5,4" />
-          <polygon points="625,152 615,146 615,158" fill="#2dd4bf" />
-          <text x="586" y="140" text-anchor="middle" fill="#b2bfd9" font-size="10">Derivado</text>
-
-          <rect x="628" y="28" width="352" height="82" rx="12" fill="#0d1426" stroke="#5b8cff" stroke-width="2" />
-          <text x="804" y="54" text-anchor="middle" fill="#f3f6ff" font-size="13" font-weight="700">PostgreSQL 16 (Fuente de verdad)</text>
-          <text x="804" y="76" text-anchor="middle" fill="#b2bfd9" font-size="11">Usuarios, roles, vacantes, evidencias, match_runs, migraciones</text>
-          <text x="804" y="96" text-anchor="middle" fill="#2dd4bf" font-size="10">skillmatch-db (:15432 -> :5432)</text>
-
-          <rect x="628" y="122" width="352" height="81" rx="12" fill="#0d1426" stroke="#2dd4bf" stroke-width="2" />
-          <text x="804" y="148" text-anchor="middle" fill="#f3f6ff" font-size="13" font-weight="700">Qdrant / Vectores (Derivados reconstruibles)</text>
-          <text x="804" y="170" text-anchor="middle" fill="#b2bfd9" font-size="11">Índices semánticos y recuperación contextual para IA/RAG</text>
-          <text x="804" y="190" text-anchor="middle" fill="#b2bfd9" font-size="10">Reconstruibles desde PostgreSQL · Supervisión humana</text>
+          <rect x="696" y="24" width="284" height="175" rx="12" fill="#0d1426" stroke="#5b8cff" stroke-width="2" />
+          <text x="838" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Datos y Migraciones</text>
+          <text x="838" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">SQLAlchemy · Alembic</text>
+          <text x="838" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Perfiles, vacantes y evidencias</text>
+          <text x="838" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">Intereses y consentimientos</text>
+          <text x="838" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">Auditoría y trazabilidad</text>
+          <text x="838" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Esquema versionado con migraciones</text>
         </svg>
       </div>
-      <div class="notes"></div>
+      <div class="box">
+        <p class="muted"><strong>Criterio técnico:</strong> separación por módulos, validación de permisos y roles, y uso acotado de componentes de IA para priorizar explicabilidad y control.</p>
+      </div>
     </section>
 
-    <!-- 4. Stack tecnológico -->
-    <section class="slide" data-notes="Stack tecnológico: backend Python/FastAPI/PostgreSQL/Alembic, frontend React/Vite/TS, despliegue contenedorizado con Docker Compose y calidad verificada en CI.">
+    <!-- 7. Estimación orientativa de tokens y costes -->
+    <section class="slide">
       <div>
-        <div class="kicker">04 · Stack tecnológico</div>
-        <h2>Herramientas elegidas para fiabilidad, trazabilidad y pruebas</h2>
+        <div class="kicker">07 · Estimación de costes (valores orientativos)</div>
+        <h2>Tokens, coste por transacción e implantación estimada</h2>
       </div>
-      <div class="grid-3">
-        <div class="box">
-          <h3>Backend y datos</h3>
-          <ul>
-            <li><strong>Python + FastAPI</strong> con contrato OpenAPI versionado.</li>
-            <li><strong>PostgreSQL 16</strong> + <strong>Alembic</strong> como fuente de verdad.</li>
-            <li><strong>Qdrant / vectores</strong> reconstruibles y persistencia de <em>match_runs</em>.</li>
-          </ul>
-        </div>
-        <div class="box">
-          <h3>Frontend, IA y operación</h3>
-          <ul>
-            <li><strong>React + Vite + TypeScript</strong> para dashboards y fichas de encaje.</li>
-            <li>Componentes de <strong>RAG de vacantes</strong>, rúbrica y preguntas con control de entrada.</li>
-            <li><strong>Docker Compose</strong> (<em>api</em>, <em>db</em>, <em>web</em>, <em>lifecycle</em>) y healthchecks.</li>
-          </ul>
-        </div>
-        <div class="box">
-          <h3>Calidad y seguridad</h3>
-          <ul>
-            <li>Tests unitarios, de API, de contrato y adversariales AI (A-06).</li>
-            <li>Pruebas de autorización/IDOR (reporte E-05) y auditoría de sesgo (E-04).</li>
-            <li>Pipelines de <strong>CI</strong> y checklists de validación E2E.</li>
-          </ul>
-        </div>
+      <div class="box">
+        <table>
+          <thead>
+            <tr>
+              <th>Operación / Capa</th>
+              <th>Consumo estimado</th>
+              <th>Coste estimado (supuestos piloto)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Matching, ficha de encaje y asistente base</strong></td>
+              <td><strong>0 tokens LLM</strong> (cálculo determinista + consulta SQL).</td>
+              <td><strong>< 0,0001 € / transacción</strong> (solo cómputo y lectura en BD).</td>
+            </tr>
+            <tr>
+              <td><strong>Consulta asistida con LLM (RAG / entrevista)</strong></td>
+              <td><strong>~1.500 – 2.500 tokens</strong> totales (contexto + respuesta acotada).</td>
+              <td><strong>~0,0005 € – 0,003 € / consulta</strong> (según modelo ligero y longitud).</td>
+            </tr>
+            <tr>
+              <td><strong>Simulación de 1.000 procesos completos / mes</strong></td>
+              <td>Matching determinista + ~2 consultas asistidas por proceso.</td>
+              <td><strong>~1 € – 6 € / mes en tokens LLM</strong> (acotado por diseño).</td>
+            </tr>
+            <tr>
+              <td><strong>Implantación y despliegue piloto (PaaS)</strong></td>
+              <td>Frontend + Backend FastAPI + Base de datos gestionada + CI/CD.</td>
+              <td><strong>~25 € – 60 € / mes</strong> en infraestructura inicial (escalable).</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="notes"></div>
+      <p class="muted"><strong>Nota de transparencia:</strong> cifras <strong>estimadas y orientativas</strong> sobre supuestos de tráfico piloto y tarifas ligeras vigentes; no corresponden a facturación cerrada en producción.</p>
     </section>
 
-    <!-- 5. Plan de negocio y gobernanza -->
-    <section class="slide" data-notes="Plan de negocio y gobernanza: foco en confianza, cumplimiento y alcance honesto; qué entra en MVP y qué queda diferido de forma consciente a post-MVP.">
+    <!-- 8. Calidad y gobernanza -->
+    <section class="slide">
       <div>
-        <div class="kicker">05 · Plan de negocio y gobernanza</div>
-        <h2>Cómo se sostiene y cómo comunicamos su valor sin prometer de más</h2>
+        <div class="kicker">08 · Calidad y gobernanza</div>
+        <h2>Garantías técnicas, privacidad y rigor del proyecto</h2>
       </div>
       <div class="grid-2">
         <div class="box">
-          <h3>Propuesta y diferenciación de negocio</h3>
+          <span class="pill-ok">Calidad y verificación</span>
           <ul>
-            <li><strong>Para empresas:</strong> reducción de ruido y evaluación por requisito con trazabilidad y privacidad seudonimizada.</li>
-            <li><strong>Para talento junior:</strong> transparencia sobre fortalezas, brechas y evidencias sin cajas negras.</li>
-            <li><strong>Confianza y cumplimiento:</strong> alineación con RGPD y principios del EU AI Act, sin decisiones automáticas ni claims absolutos.</li>
+            <li>Pruebas automatizadas en backend y frontend, validación de contrato OpenAPI y escenarios E2E.</li>
+            <li>Arquitectura modular con separación de responsabilidades y migraciones versionadas.</li>
           </ul>
         </div>
         <div class="box">
-          <h3>Alcance MVP vs. evolución post-MVP</h3>
+          <span class="pill-ok">Ética, privacidad y control</span>
           <ul>
-            <li><strong>MVP actual:</strong> núcleo de perfiles, vacantes, matching explicable, RAG/seguridad/sesgo y demo local operativa.</li>
-            <li><strong>Diferido a post-MVP:</strong> implementación técnica RGPD capa 1 + registro de consentimiento, rediseño UI completo, calibración estadística del score y Apply Copilot con salvaguardas.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="notes"></div>
-    </section>
-
-    <!-- 6. Puesta en producción y cierre -->
-    <section class="slide" data-notes="Puesta en producción: entorno demo levantado y sano; GO condicionado a cerrar PRs #177/#178/#179, 3 pasadas E2E Q-04 y ensayo go/no-go antes del cierre definitivo.">
-      <div>
-        <div class="kicker">06 · Puesta en producción y estado de cierre</div>
-        <h2>GO condicionado para demo técnica y ruta clara al cierre</h2>
-      </div>
-      <div class="grid-2">
-        <div class="box">
-          <h3>Estado actual (verificado)</h3>
-          <ul>
-            <li>Servicios Docker levantados y sanos: <strong>api</strong> (<code>:8000</code>), <strong>db</strong> (<code>:15432</code>), <strong>web</strong> (<code>:5173</code>) y <strong>lifecycle</strong>.</li>
-            <li>PR <strong>#179</strong> (reporte seguridad E-05) aprobada; PR <strong>#177</strong> (descubrimiento vacantes Q-04) con 49 tests backend en verde; PR <strong>#178</strong> (ficha F-07) en ajuste UTF-8/rebase.</li>
-          </ul>
-        </div>
-        <div class="box">
-          <span class="pill-warn">Condiciones para cierre definitivo</span>
-          <ul>
-            <li>Merge coordinado de PRs clave (<strong>#179</strong>, <strong>#177</strong> y <strong>#178</strong>) y aceptación de <strong>R-02 (#88)</strong>.</li>
-            <li><strong>3 pasadas E2E consecutivas</strong> reales de Q-04 en navegador + ensayo go/no-go (<strong>#96/#101/#102</strong>) y triage de issues abiertas.</li>
+            <li>Autorización por rol, aislamiento por empresa y control de consentimiento en visibilidad y contacto.</li>
+            <li>Evaluación crítica de sesgo, seguridad adversarial y límites del sistema bajo supervisión humana.</li>
           </ul>
         </div>
       </div>
       <div class="box">
-        <h3>Siguiente paso: demo en vivo</h3>
-        <p class="muted">Pasamos a mostrar en vivo cómo interactúan candidato y empresa sobre vacantes abiertas, ficha por requisito y privacidad.</p>
+        <h3>Trabajo en equipo</h3>
+        <p class="muted">Cinco perfiles integrados en producto, backend, frontend, datos, evaluación, calidad, seguridad y despliegue para entregar una solución coherente y defendible.</p>
       </div>
-      <div class="notes"></div>
+    </section>
+
+        <!-- 9. Cierre y turno de preguntas -->
+    <section class="slide">
+      <div class="closing-hero">
+        <div class="closing-photo-card">
+          <img src="./EquipoSkillmatch.png" alt="Equipo SkillMatch representado con personajes estilo César">
+        </div>
+        <div class="closing-text">
+          <div class="kicker">09 · Cierre y preguntas</div>
+          <p class="quote-highlight">«Ahora los futuros César tienen un <span>futuro más sencillo</span>: mostrar lo que saben hacer sin filtros ciegos ni decisiones automáticas.»</p>
+          <p class="muted" style="font-size: 1.05rem;">Evidencias verificables, privacidad bajo control del usuario y supervisión humana siempre presente.</p>
+        </div>
+      </div>
+      <div class="box" style="padding: 22px 26px; border: 1.5px solid rgba(91, 140, 255, 0.45);">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong>Muchas gracias por habernos escuchado y por vuestro tiempo.</strong></p>
+        <h3 style="font-size: 1.45rem; margin-bottom: 6px;">Turno de preguntas</h3>
+        <p class="muted" style="font-size: 1.02rem;">Quedamos a vuestra disposición para resolver dudas técnicas, de producto, de datos o de gobernanza.</p>
+      </div>
     </section>
   </main>
 
   <footer>
-    <div class="meta" id="counter">Diapositiva 1 / 6</div>
+    <div class="meta" id="counter">Diapositiva 1 / 9</div>
     <div class="controls">
-      <button type="button" id="toggleNotes">Notas (N)</button>
       <button type="button" id="prevBtn">Anterior</button>
       <button type="button" class="primary" id="nextBtn">Siguiente</button>
     </div>
@@ -414,18 +625,12 @@
       var counter = document.getElementById('counter');
       var prevBtn = document.getElementById('prevBtn');
       var nextBtn = document.getElementById('nextBtn');
-      var toggleNotesBtn = document.getElementById('toggleNotes');
       var idx = 0;
-      var notesVisible = false;
 
       function render() {
         slides.forEach(function (s, i) {
           if (i === idx) s.classList.add('active');
           else s.classList.remove('active');
-          var noteBox = s.querySelector('.notes');
-          noteBox.textContent = s.getAttribute('data-notes') || '';
-          if (notesVisible) noteBox.classList.add('visible');
-          else noteBox.classList.remove('visible');
         });
         counter.textContent = 'Diapositiva ' + (idx + 1) + ' / ' + slides.length;
       }
@@ -435,15 +640,10 @@
 
       nextBtn.addEventListener('click', next);
       prevBtn.addEventListener('click', prev);
-      toggleNotesBtn.addEventListener('click', function () {
-        notesVisible = !notesVisible;
-        render();
-      });
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
-        else if ((e.key || '').toLowerCase() === 'n') { notesVisible = !notesVisible; render(); }
       });
 
       render();
