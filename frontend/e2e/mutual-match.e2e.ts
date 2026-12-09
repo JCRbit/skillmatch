@@ -91,16 +91,16 @@ async function signIn(browser: Browser, email: string, roleLabel: string | RegEx
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:5173',
   })
+  await context.addInitScript("localStorage.setItem('skillmatch.locale','es')")
   const page = await context.newPage()
-  await page.addInitScript(() => localStorage.setItem('skillmatch.locale', 'es'))
   await page.goto('/login')
-  await page.getByLabel('Correo electrónico').fill(email)
-  await page.getByLabel('Contraseña').fill(password)
+  await page.getByLabel(/Correo electr|Email/i).fill(email)
+  await page.getByLabel(/Contrase|Password/i).fill(password)
   const loginResponsePromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' && response.url() === `${apiBaseUrl}/auth/login`,
   )
-  await page.getByRole('button', { name: 'Entrar' }).click()
+  await page.getByRole('button', { name: /Entrar|Log in|Sign in/i }).click()
   const loginResponse = await loginResponsePromise
   expect(
     loginResponse.status(),

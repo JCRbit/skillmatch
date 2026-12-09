@@ -65,3 +65,12 @@ Si Google no permite crear contraseña de aplicación para esa cuenta, no intent
 - No registrar tokens/contraseñas/secretos en logs.
 - No vincular automáticamente cuentas por email coincidente sin confirmación explícita.
 - El modo console no imprime cuerpos/enlaces con tokens.
+
+
+## Vinculaci?n expl?cita de Google (implementada en rama local)
+
+- Backend: POST /api/v1/auth/google/challenge, POST /api/v1/auth/google, POST /api/v1/auth/google/link (requiere sesi?n autenticada + nonce + Origin permitido), GET /api/v1/auth/me/linked-providers.
+- Frontend: secci?n "Seguridad y acceso / M?todos de acceso" en los paneles de talento y empresa. Muestra si Google est? vinculado y permite vincularlo expl?citamente con GIS + nonce.
+- Seguridad: no auto-vincula por coincidencia de email; requiere sesi?n autenticada; valida nonce, issuer/audience/sub/email_verified y origen; rechaza sub ya vinculado a otra cuenta (409); no cambia rol.
+- Pruebas automatizadas: ackend/tests/api/test_google_auth.py (incluye link expl?cito, conflicto/takeover, nonce/origen faltante o inv?lido, estado linked-providers, login Google tras vinculaci?n) y rontend/src/components/AccountAccessMethodsCard.test.tsx.
+- Prueba real navegador: pendiente por usuario de prueba autorizado en Google (no simulada).

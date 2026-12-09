@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   CandidateApiError,
   createCandidateProfile,
@@ -28,10 +28,10 @@ import { VisibilitySection } from '../components/VisibilitySection'
 import { useAuth } from '../context/useAuth'
 import { CandidateOpportunitiesBoard } from '../components/CandidateOpportunitiesBoard'
 import { RoleCardsComparison } from '../components/RoleCardsComparison'
+import { AccountAccessMethodsCard } from '../components/AccountAccessMethodsCard'
 
 export function TalentDashboardPage() {
   const { session } = useAuth()
-  const { t } = useTranslation(['candidate', 'common'])
   const accessToken = session?.accessToken
 
   const [profile, setProfile] = useState<CandidateProfile | null>(null)
@@ -78,7 +78,7 @@ export function TalentDashboardPage() {
 
     async function loadProfile() {
       if (!accessToken) {
-        setError(t('candidate:dashboard.noSession'))
+        setError('No hay una sesión autenticada disponible.')
         setIsLoading(false)
         return
       }
@@ -113,7 +113,7 @@ export function TalentDashboardPage() {
             setSkillError(
               err instanceof Error
                 ? err.message
-                : t('candidate:dashboard.loadSkillsError'),
+                : 'No se pudieron cargar las skills.',
             )
           }
         } finally {
@@ -139,7 +139,7 @@ export function TalentDashboardPage() {
           setError(
             err instanceof Error
               ? err.message
-              : t('candidate:dashboard.loadProfileError'),
+              : 'No se pudo cargar el perfil.',
           )
         }
       } finally {
@@ -152,7 +152,7 @@ export function TalentDashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [accessToken, t])
+  }, [accessToken])
 
   useEffect(() => {
     let cancelled = false
@@ -200,7 +200,7 @@ export function TalentDashboardPage() {
     event.preventDefault()
 
     if (!accessToken) {
-      setError(t('candidate:dashboard.noSession'))
+      setError('No hay una sesión autenticada disponible.')
       return
     }
 
@@ -235,10 +235,10 @@ export function TalentDashboardPage() {
         setSkills([])
       }
 
-      setSuccess(t('candidate:dashboard.saveProfileSuccess'))
+      setSuccess('Perfil guardado correctamente.')
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t('candidate:dashboard.saveProfileError'),
+        err instanceof Error ? err.message : 'No se pudo guardar el perfil.',
       )
     } finally {
       setIsSaving(false)
@@ -286,7 +286,7 @@ export function TalentDashboardPage() {
     event.preventDefault()
 
     if (!accessToken) {
-      setVisibilityError(t('candidate:dashboard.noSession'))
+      setVisibilityError('No hay una sesión autenticada disponible.')
       return
     }
 
@@ -314,12 +314,12 @@ export function TalentDashboardPage() {
       )
       setDiscoverable(result.discoverable)
       setShowLocation(result.show_location)
-      setVisibilitySuccess(t('candidate:dashboard.saveVisibilitySuccess'))
+      setVisibilitySuccess('Preferencias de visibilidad guardadas correctamente.')
     } catch (err) {
       setVisibilityError(
         err instanceof Error
           ? err.message
-          : t('candidate:dashboard.saveVisibilityError'),
+          : 'No se pudo guardar la visibilidad.',
       )
     } finally {
       setIsSavingVisibility(false)
@@ -330,14 +330,14 @@ export function TalentDashboardPage() {
     event.preventDefault()
 
     if (!accessToken) {
-      setSkillError(t('candidate:dashboard.noSession'))
+      setSkillError('No hay una sesión autenticada disponible.')
       return
     }
 
     const name = skillName.trim()
 
     if (!name) {
-      setSkillError(t('candidate:dashboard.skillNameRequired'))
+      setSkillError('Introduce el nombre de la skill.')
       return
     }
 
@@ -359,7 +359,7 @@ export function TalentDashboardPage() {
           ),
         )
 
-        setSkillSuccess(t('candidate:dashboard.skillUpdated'))
+        setSkillSuccess('Skill actualizada correctamente.')
       } else {
         const createdSkill = await createCandidateSkill(
           { name, level: skillLevel },
@@ -367,7 +367,7 @@ export function TalentDashboardPage() {
         )
 
         setSkills((current) => [...current, createdSkill])
-        setSkillSuccess(t('candidate:dashboard.skillAdded'))
+        setSkillSuccess('Skill añadida correctamente.')
       }
 
       setSkillName('')
@@ -375,7 +375,7 @@ export function TalentDashboardPage() {
       setEditingSkillId(null)
     } catch (err) {
       setSkillError(
-        err instanceof Error ? err.message : t('candidate:dashboard.skillSaveError'),
+        err instanceof Error ? err.message : 'No se pudo guardar la skill.',
       )
     } finally {
       setIsSavingSkill(false)
@@ -400,11 +400,11 @@ export function TalentDashboardPage() {
 
   async function handleDeleteSkill(skillId: number) {
     if (!accessToken) {
-      setSkillError(t('candidate:dashboard.noSession'))
+      setSkillError('No hay una sesión autenticada disponible.')
       return
     }
 
-    if (!window.confirm(t('candidate:dashboard.confirmDeleteSkill'))) {
+    if (!window.confirm('¿Quieres eliminar esta skill?')) {
       return
     }
 
@@ -423,10 +423,10 @@ export function TalentDashboardPage() {
         handleCancelSkillEdit()
       }
 
-      setSkillSuccess(t('candidate:dashboard.skillDeleted'))
+      setSkillSuccess('Skill eliminada correctamente.')
     } catch (err) {
       setSkillError(
-        err instanceof Error ? err.message : t('candidate:dashboard.skillDeleteError'),
+        err instanceof Error ? err.message : 'No se pudo eliminar la skill.',
       )
     } finally {
       setDeletingSkillId(null)
@@ -458,7 +458,7 @@ export function TalentDashboardPage() {
       })
       .catch(() => {
         if (active) {
-          setLoadingError(t('candidate:dashboard.loadMatchesError'))
+          setLoadingError('No se pudieron cargar tus matches. Inténtalo de nuevo.')
         }
       })
       .finally(() => {
@@ -468,10 +468,11 @@ export function TalentDashboardPage() {
     return () => {
       active = false
     }
-  }, [session?.accessToken, t])
+  }, [session?.accessToken])
 
   const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
-  const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil'>('oportunidades')
+  const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil' | 'acceso'>('oportunidades')
+  const { t } = useTranslation('candidate')
 
   async function handleReleaseContact(matchId: number) {
     if (!session?.accessToken) return
@@ -486,7 +487,7 @@ export function TalentDashboardPage() {
       )
     } catch {
       setActionError(
-        t('candidate:dashboard.releaseContactError'),
+        'No se pudo liberar el contacto. Actualiza la lista e inténtalo de nuevo.',
       )
     } finally {
       setSavingMatchId(null)
@@ -496,27 +497,28 @@ export function TalentDashboardPage() {
   if (isLoading) {
     return (
       <section className="dashboard-card" aria-busy="true">
-        <p role="status">{t('candidate:dashboard.loadingProfile')}</p>
+        <p role="status">{t('dashboard.loadingProfile')}</p>
       </section>
     )
   }
 
   const tabs = [
-    { id: 'oportunidades', label: t('candidate:dashboard.tabs.opportunities') },
-    { id: 'role-cards', label: t('candidate:dashboard.tabs.roleCards') },
-    { id: 'matches', label: t('candidate:dashboard.tabs.matches') },
-    { id: 'perfil', label: t('candidate:dashboard.tabs.profile') },
+    { id: 'perfil', label: t('dashboard.tabs.profile') },
+    { id: 'oportunidades', label: t('dashboard.tabs.opportunities') },
+    { id: 'role-cards', label: t('dashboard.tabs.roleCards') },
+    { id: 'matches', label: t('dashboard.tabs.matches') },
+    { id: 'acceso', label: t('dashboard.tabs.access') },
   ] as const
 
   return (
     <section className="dashboard-card">
-      <p className="eyebrow">{t('candidate:dashboard.eyebrow')}</p>
-      <h1>{t('candidate:dashboard.title')}</h1>
+      <p className="eyebrow">Espacio protegido · Rol Talento</p>
+      <h1>{t('dashboard.title')}</h1>
       <p className="lead">
-        {t('candidate:dashboard.lead', { email: session?.email ?? '' })}
+        Sesión activa como <strong>{session?.email}</strong>. Gestiona tu perfil, compara tus competencias y explora oportunidades.
       </p>
 
-      <nav className="tab-nav" aria-label={t('candidate:dashboard.sectionsLabel')}>
+      <nav className="tab-nav" aria-label={t('dashboard.sectionsLabel')}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -533,18 +535,18 @@ export function TalentDashboardPage() {
 
       {activeTab === 'perfil' && (
         <div role="tabpanel">
-          <h2>{profile ? t('candidate:dashboard.myProfile') : profileLoadError ? t('candidate:dashboard.myProfile') : t('candidate:dashboard.createProfile')}</h2>
+          <h2>{profile ? 'Mi perfil' : profileLoadError ? 'Mi perfil' : 'Crear perfil'}</h2>
           {(() => {
             const checks = [Boolean(profile?.display_name), Boolean(profile?.summary), Boolean(profile?.city), (profile?.languages?.length ?? 0) > 0, skills.length > 0, profile?.visibility?.discoverable !== undefined]
             const done = checks.filter(Boolean).length
             const pct = Math.round((done / checks.length) * 100)
             return (
-              <div className="info-card" aria-label={t('candidate:dashboard.profileProgressAria')}>
-                <p><strong>{t('candidate:dashboard.profileCompleteness')}</strong> {pct}%</p>
+              <div className="info-card" aria-label="Progreso del perfil">
+                <p><strong>Completitud del perfil:</strong> {pct}%</p>
                 <div style={{ background: '#e2e8f0', borderRadius: 999, height: 8, overflow: 'hidden' }}>
                   <div style={{ width: `${pct}%`, background: 'var(--c-primary)', height: '100%' }} />
                 </div>
-                <p className="muted">{t('candidate:dashboard.profileCompletenessHint')}</p>
+                <p className="muted">Completa nombre, descripción, ciudad, idiomas, skills y visibilidad.</p>
               </div>
             )
           })()}
@@ -631,21 +633,21 @@ export function TalentDashboardPage() {
       {activeTab === 'matches' && (
         <div role="tabpanel">
           <section className="interaction-panel" aria-labelledby="candidate-matches-heading">
-            <h2 id="candidate-matches-heading">{t('candidate:dashboard.matchesTitle')}</h2>
-            <p>{t('candidate:dashboard.matchesPrivacy')}</p>
-            {isLoadingMatches && <p role="status">{t('candidate:dashboard.loadingMatches')}</p>}
+            <h2 id="candidate-matches-heading">Matches y solicitudes</h2>
+            <p>El contacto de la empresa solo se comparte cuando tú lo autorizas para ese match.</p>
+            {isLoadingMatches && <p role="status">Cargando matches...</p>}
             {loadingError && <p role="alert" className="form-error">{loadingError}</p>}
             {actionError && <p role="alert" className="form-error">{actionError}</p>}
             {!isLoadingMatches && !loadingError && matches.length === 0 && (
-              <p className="muted">{t('candidate:dashboard.noMatches')}</p>
+              <p className="muted">Aún no tienes matches mutuos. Cuando una empresa también muestre interés, aparecerán aquí.</p>
             )}
             {matches.length > 0 && (
               <ul className="interaction-list">
                 {matches.map((match) => (
                   <li key={match.id} className="interaction-list__item">
-                    <strong>{t('candidate:dashboard.opportunity', { id: match.vacancy_id })}</strong>
+                    <strong>Oportunidad #{match.vacancy_id}</strong>
                     {match.state === 'closed' ? (
-                      <p>{t('candidate:dashboard.matchClosed')}</p>
+                      <p>Match cerrado. El contacto ya no está disponible.</p>
                     ) : match.contact_released && match.contact ? (
                       <p>
                         Contacto autorizado: {match.contact.name} ·{' '}
@@ -653,14 +655,14 @@ export function TalentDashboardPage() {
                       </p>
                     ) : (
                       <div>
-                        <p>{t('candidate:dashboard.mutualPending')}</p>
+                        <p>Hay interés mutuo. La empresa aún no puede ver tus datos de contacto.</p>
                         <button
                           className="btn btn--primary"
                           type="button"
                           disabled={savingMatchId === match.id}
                           onClick={() => void handleReleaseContact(match.id)}
                         >
-                          {savingMatchId === match.id ? t('candidate:dashboard.saving') : t('candidate:dashboard.authorizeContact')}
+                          {savingMatchId === match.id ? 'Guardando...' : 'Autorizar compartir mi contacto'}
                         </button>
                       </div>
                     )}
@@ -669,6 +671,12 @@ export function TalentDashboardPage() {
               </ul>
             )}
           </section>
+        </div>
+      )}
+
+      {activeTab === 'acceso' && (
+        <div role="tabpanel" style={{ marginTop: 16 }}>
+          <AccountAccessMethodsCard />
         </div>
       )}
 

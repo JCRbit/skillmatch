@@ -231,6 +231,36 @@
         }
       }
     },
+    "GET /api/v1/auth/me/linked-providers": {
+      "method": "GET",
+      "path": "/api/v1/auth/me/linked-providers",
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "google_linked": true,
+          "password_configured": true
+        }
+      }
+    },
+    "POST /api/v1/auth/me/password": {
+      "method": "POST",
+      "path": "/api/v1/auth/me/password",
+      "request": {
+        "media_type": "application/json",
+        "body": {
+          "current_password": "sample",
+          "new_password": "sample"
+        }
+      },
+      "response": {
+        "status": 200,
+        "media_type": "application/json",
+        "body": {
+          "message": "sample"
+        }
+      }
+    },
     "POST /api/v1/auth/password-reset/confirm": {
       "method": "POST",
       "path": "/api/v1/auth/password-reset/confirm",

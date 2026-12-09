@@ -700,6 +700,130 @@
         ]
       }
     },
+    "/api/v1/auth/me/linked-providers": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Linked auth providers for current user",
+        "description": "Return which external auth providers are linked to the authenticated account.",
+        "operationId": "read_linked_providers_api_v1_auth_me_linked_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedProvidersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/me/password": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set or change password for current user",
+        "description": "Set password for Google-only account or change existing password. Never removes the last auth method.",
+        "operationId": "set_or_change_password_api_v1_auth_me_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericMessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/auth/verify-email/request": {
       "post": {
         "tags": [
@@ -8659,6 +8783,22 @@
         "title": "LifecycleSummary",
         "description": "Health of the queue at a glance.\n\n``stuck`` counts jobs whose lease expired while ``processing``: they are recovered by the\nnext pass of the processor, but a number that stays above zero means no processor is running.\n``dead`` jobs need an administrator."
       },
+      "LinkedProvidersResponse": {
+        "properties": {
+          "google_linked": {
+            "type": "boolean",
+            "title": "Google Linked",
+            "default": false
+          },
+          "password_configured": {
+            "type": "boolean",
+            "title": "Password Configured",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "LinkedProvidersResponse"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -9473,6 +9613,35 @@
         ],
         "title": "Seniority",
         "description": "Vacancy seniority."
+      },
+      "SetPasswordRequest": {
+        "properties": {
+          "current_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "new_password"
+        ],
+        "title": "SetPasswordRequest"
       },
       "SkillCreate": {
         "properties": {

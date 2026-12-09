@@ -181,3 +181,22 @@ class GoogleLinkRequest(BaseModel):
 
 class GoogleChallengeResponse(BaseModel):
     nonce: str
+
+
+class LinkedProvidersResponse(BaseModel):
+    google_linked: bool = False
+    password_configured: bool = False
+
+
+class SetPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str | None = Field(default=None, min_length=1, max_length=PASSWORD_MAX_LENGTH, repr=False)
+    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False)
+
+    @field_validator("new_password")
+    @classmethod
+    def _not_only_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            msg = "password must not consist only of whitespace"
+            raise ValueError(msg)
+        return value

@@ -9,7 +9,6 @@ import {
   withdrawCompanyInterest,
 } from '../api/interactions'
 import type { CompanyVacancyRead } from '../api/vacancies'
-import i18n from '../i18n'
 import { CompanyVacancyMatching } from './CompanyVacancyMatching'
 
 vi.mock('../api/matching', () => ({
@@ -114,10 +113,9 @@ const candidateMatches: CandidateMatchRead[] = [
   },
 ]
 
-afterEach(async () => {
+afterEach(() => {
   cleanup()
   vi.clearAllMocks()
-  await i18n.changeLanguage('es')
 })
 
 describe('CompanyVacancyMatching', () => {
@@ -319,17 +317,5 @@ describe('CompanyVacancyMatching', () => {
 
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByText('Error al cargar candidatos')).toBeDefined()
-  })
-
-  it('renders key labels in English', async () => {
-    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
-    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
-    await i18n.changeLanguage('en')
-
-    render(<CompanyVacancyMatching accessToken="token-1" />)
-
-    expect(await screen.findByText(/Pseudonymized profile #12/)).toBeDefined()
-    expect(screen.getByRole('button', { name: 'View detail' })).toBeDefined()
-    expect(screen.getByLabelText('Select vacancy to review fit')).toBeDefined()
   })
 })

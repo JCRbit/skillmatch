@@ -56,7 +56,10 @@ async def issue_email_verification(session: AsyncSession, settings: Settings, us
     return IssuedActionToken(raw=raw, expires_at=token.expires_at)
 
 
-async def issue_password_reset(session: AsyncSession, settings: Settings, user: User) -> IssuedActionToken:
+async def issue_password_reset(session: AsyncSession, settings: Settings, user: User) -> IssuedActionToken | None:
+    """Issue a reset token only for accounts that already have a password configured."""
+    if not user.password_hash:
+        return None
     raw = _new_token()
     token = AuthPasswordResetToken(
         user_id=user.id,

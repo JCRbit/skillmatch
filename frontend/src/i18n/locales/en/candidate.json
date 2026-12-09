@@ -3,19 +3,6 @@
   "greeting": "Hi, {{name}}",
   "profile": "Professional profile",
   "opportunities": {
-    "0": "O",
-    "1": "p",
-    "2": "p",
-    "3": "o",
-    "4": "r",
-    "5": "t",
-    "6": "u",
-    "7": "n",
-    "8": "i",
-    "9": "t",
-    "10": "i",
-    "11": "e",
-    "12": "s",
     "loginRequired": "You need to sign in to view your vacancies.",
     "loadError": "Opportunities could not be loaded",
     "loading": "Loading opportunities...",
@@ -39,7 +26,13 @@
     "interested": "Express interest",
     "removeInterest": "Withdraw interest",
     "interestWithdrawn": "You withdrew your interest in {{title}}.",
-    "interestExpressed": "You expressed interest in {{title}}. Your contact details remain private until a server-verified mutual match."
+    "interestExpressed": "You expressed interest in {{title}}. Your contact details remain private until a server-verified mutual match.",
+    "retry": "Retry",
+    "viewDetail": "View detail",
+    "evidenceCoverage": "Evidence: {{num}}/{{den}} requirements with evidence",
+    "fitAvailable": "Fit available",
+    "updateInterestError": "Could not update your interest. Please try again.",
+    "contentLanguageNotice": "Vacancy content is shown as published by the company."
   },
   "skills": {
     "title": "My skills",
@@ -116,7 +109,8 @@
       "opportunities": "Opportunities",
       "roleCards": "Role Cards",
       "matches": "Matches and requests",
-      "profile": "My profile"
+      "profile": "My profile",
+      "access": "Access & security"
     },
     "noSession": "No authenticated session is available.",
     "loadProfileError": "The profile could not be loaded.",

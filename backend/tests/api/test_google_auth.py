@@ -173,6 +173,64 @@ def test_google_link_requires_auth_and_prevents_takeover(account_client: TestCli
     assert conflict.status_code == 409
 
 
+def test_linked_providers_reflects_google_link_state(account_client: TestClient) -> None:
+    reg = account_client.post("/api/v1/auth/register", json={"email": "prov@example.test", "password": PASSWORD, "role": "talento"})
+    assert reg.status_code == 201
+    token = account_client.post("/api/v1/auth/login", json={"email": "prov@example.test", "password": PASSWORD}).json()["access_token"]
+    headers = {**ORIGIN, "Authorization": f"Bearer {token}"}
+
+    before = account_client.get("/api/v1/auth/me/linked-providers", headers={"Authorization": f"Bearer {token}"})
+    assert before.status_code == 200
+    assert before.json()["google_linked"] is False
+
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-prov", email="prov@example.test")):
+        link = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789", "nonce": nonce}, headers=headers)
+    assert link.status_code == 200
+
+    after = account_client.get("/api/v1/auth/me/linked-providers", headers={"Authorization": f"Bearer {token}"})
+    assert after.status_code == 200
+    assert after.json()["google_linked"] is True
+
+
+def test_google_link_missing_nonce_rejected(account_client: TestClient) -> None:
+    reg = account_client.post("/api/v1/auth/register", json={"email": "lnonce@example.test", "password": PASSWORD, "role": "talento"})
+    assert reg.status_code == 201
+    token = account_client.post("/api/v1/auth/login", json={"email": "lnonce@example.test", "password": PASSWORD}).json()["access_token"]
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-lnonce", email="lnonce@example.test")):
+        r = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789"}, headers={**ORIGIN, "Authorization": f"Bearer {token}"})
+    assert r.status_code == 422
+
+
+def test_google_link_bad_origin_rejected(account_client: TestClient) -> None:
+    reg = account_client.post("/api/v1/auth/register", json={"email": "lorigin@example.test", "password": PASSWORD, "role": "talento"})
+    assert reg.status_code == 201
+    token = account_client.post("/api/v1/auth/login", json={"email": "lorigin@example.test", "password": PASSWORD}).json()["access_token"]
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=_google_identity(sub="google-sub-lorigin", email="lorigin@example.test")):
+        r = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789", "nonce": nonce}, headers={**BAD_ORIGIN, "Authorization": f"Bearer {token}"})
+    assert r.status_code == 403
+
+
+def test_google_linked_user_can_login_with_google(account_client: TestClient) -> None:
+    # B + C + D: existing password user links google, then logs in with google
+    reg = account_client.post("/api/v1/auth/register", json={"email": "flow@example.test", "password": PASSWORD, "role": "empresa"})
+    assert reg.status_code == 201
+    token = account_client.post("/api/v1/auth/login", json={"email": "flow@example.test", "password": PASSWORD}).json()["access_token"]
+    ident = _google_identity(sub="google-sub-flow", email="flow@example.test")
+    nonce = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
+        link = account_client.post("/api/v1/auth/google/link", json={"credential": "fake-token-0123456789", "nonce": nonce}, headers={**ORIGIN, "Authorization": f"Bearer {token}"})
+    assert link.status_code == 200
+    # D: login with google
+    nonce2 = _challenge(account_client)
+    with patch("skillmatch.api.auth.verify_google_id_token", return_value=ident):
+        login = _post_google(account_client, nonce=nonce2)
+    assert login.status_code == 200
+    assert login.json()["user"]["email"] == "flow@example.test"
+    assert login.json()["user"]["role"] == "empresa"
+
+
 def test_google_deactivated_user_rejected(account_client: TestClient) -> None:
     ident = _google_identity(sub="google-sub-deact", email="deact@example.test")
     nonce = _challenge(account_client)

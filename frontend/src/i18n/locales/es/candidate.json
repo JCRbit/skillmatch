@@ -3,19 +3,6 @@
   "greeting": "Hola, {{name}}",
   "profile": "Perfil profesional",
   "opportunities": {
-    "0": "O",
-    "1": "p",
-    "2": "o",
-    "3": "r",
-    "4": "t",
-    "5": "u",
-    "6": "n",
-    "7": "i",
-    "8": "d",
-    "9": "a",
-    "10": "d",
-    "11": "e",
-    "12": "s",
     "loginRequired": "Necesitas iniciar sesión para consultar tus vacantes.",
     "loadError": "No se pudieron cargar las oportunidades",
     "loading": "Cargando oportunidades...",
@@ -39,7 +26,13 @@
     "interested": "Expresar interés",
     "removeInterest": "Retirar interés",
     "interestWithdrawn": "Has retirado tu interés en {{title}}.",
-    "interestExpressed": "Has expresado interés en {{title}}. Tu contacto permanece privado hasta un match mutuo verificado en servidor."
+    "interestExpressed": "Has expresado interés en {{title}}. Tu contacto permanece privado hasta un match mutuo verificado en servidor.",
+    "retry": "Reintentar",
+    "viewDetail": "Ver detalle",
+    "evidenceCoverage": "Evidencia: {{num}}/{{den}} requisitos con evidencia",
+    "fitAvailable": "Encaje disponible",
+    "updateInterestError": "No se pudo actualizar tu inter?s. Int?ntalo de nuevo.",
+    "contentLanguageNotice": "El contenido de la vacante se muestra tal como lo public? la empresa."
   },
   "skills": {
     "title": "Mis skills",
@@ -116,7 +109,8 @@
       "opportunities": "Oportunidades",
       "roleCards": "Role Cards",
       "matches": "Matches y solicitudes",
-      "profile": "Mi perfil"
+      "profile": "Mi perfil",
+      "access": "Acceso y seguridad"
     },
     "noSession": "No hay una sesión autenticada disponible.",
     "loadProfileError": "No se pudo cargar el perfil.",

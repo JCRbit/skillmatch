@@ -38,6 +38,7 @@ from skillmatch.modules.identity.google import (
     find_oauth_account,
     get_linked_user,
     google_nonce_store,
+    has_oauth_provider,
     link_google_account,
     verify_google_id_token,
 )
@@ -48,10 +49,12 @@ from skillmatch.modules.identity.schemas import (
     GoogleAuthRequest,
     GoogleChallengeResponse,
     GoogleLinkRequest,
+    LinkedProvidersResponse,
     LoginRequest,
     RegisterRequest,
     ResendVerificationRequest,
     ResetPasswordRequest,
+    SetPasswordRequest,
     TokenResponse,
     UserRead,
     VerifyEmailRequest,
@@ -136,6 +139,36 @@ async def read_me(current_user: CurrentUserDep) -> UserRead:
     return UserRead.model_validate(current_user)
 
 
+@router.get("/me/linked-providers", summary="Linked auth providers for current user", responses=problem_responses(401))
+async def read_linked_providers(current_user: CurrentUserDep, session: SessionDep) -> LinkedProvidersResponse:
+    """Return which external auth providers are linked to the authenticated account."""
+    return LinkedProvidersResponse(
+        google_linked=await has_oauth_provider(session, user_id=current_user.id, provider=GOOGLE_PROVIDER),
+        password_configured=bool(current_user.password_hash),
+    )
+
+
+@router.post("/me/password", summary="Set or change password for current user", responses=problem_responses(400, 401, 403, 409, 422))
+async def set_or_change_password(body: SetPasswordRequest, current_user: CurrentUserDep, session: SessionDep, hasher: PasswordHasherDep) -> GenericMessageResponse:
+    """Set password for Google-only account or change existing password. Never removes the last auth method."""
+    has_password = bool(current_user.password_hash)
+    if has_password:
+        if not body.current_password:
+            raise HTTPException(status_code=422, detail="Current password is required.")
+        verified = await hasher.verify_async(current_user.password_hash or "", body.current_password)
+        if not verified:
+            raise HTTPException(status_code=401, detail="Current password is invalid.")
+    else:
+        # Google-only account: setting password for the first time (authenticated session required).
+        if body.current_password:
+            raise HTTPException(status_code=422, detail="Current password must not be provided when no password is configured.")
+
+    current_user.password_hash = await hasher.hash_async(body.new_password)
+    current_user.token_version = (current_user.token_version or 0) + 1
+    await session.commit()
+    return GenericMessageResponse(message="Password updated successfully.")
+
+
 @router.post(
     "/verify-email/request",
     summary="Request email verification",
@@ -189,8 +222,9 @@ async def request_password_reset(
     if user is not None and user.password_hash is not None:
         try:
             issued = await issue_password_reset(session, settings, user)
-            send_password_reset_email(settings=settings, to_email=user.email, raw_token=issued.raw)
-            await session.commit()
+            if issued is not None:
+                send_password_reset_email(settings=settings, to_email=user.email, raw_token=issued.raw)
+                await session.commit()
         except Exception:
             await session.rollback()
     return GenericMessageResponse(message="If the account exists, a password reset email has been sent.")
@@ -269,8 +303,8 @@ async def google_auth(body: GoogleAuthRequest, request: Request, service: AuthSe
 
     existing = await service.find_by_email(identity.email.lower())
     if existing is not None:
-        # No auto-link by email.
-        raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in with your password and link Google explicitly.")
+        # No auto-link by email. Stable code for frontend localization.
+        raise HTTPException(status_code=409, detail="GOOGLE_ACCOUNT_LINK_REQUIRED")
 
     if body.role is None:
         raise HTTPException(status_code=422, detail="Role is required for new Google registration.")
@@ -326,4 +360,5 @@ async def google_link(body: GoogleLinkRequest, request: Request, current_user: C
 
 def datetime_now_utc():
     from datetime import UTC, datetime
+
     return datetime.now(UTC)

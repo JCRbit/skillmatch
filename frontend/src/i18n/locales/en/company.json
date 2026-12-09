@@ -17,7 +17,8 @@
       "profile": "Profile",
       "vacancies": "Vacancies",
       "matching": "Fit",
-      "requests": "Requests"
+      "requests": "Requests",
+      "access": "Access & security"
     },
     "createCompanyFirst": "Create the company profile first before publishing a vacancy.",
     "vacancyPublished": "Vacancy published: {{title}}. You can now review it in Fit.",

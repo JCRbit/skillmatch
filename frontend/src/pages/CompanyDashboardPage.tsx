@@ -1,5 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   createMyCompany,
   getMyCompany,
@@ -17,10 +18,11 @@ import { createCompanyVacancy, listCompanyVacancies } from '../api/vacancies'
 import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { CompanyVacancyMatching } from '../components/CompanyVacancyMatching'
 import { VacancyForm } from '../components/VacancyForm'
+import { AccountAccessMethodsCard } from '../components/AccountAccessMethodsCard'
 import { useAuth } from '../context/useAuth'
 import type { VacancyCreatePayload, VacancyRecord } from '../types/vacancy'
 
-type CompanyTab = 'perfil' | 'vacantes' | 'encaje' | 'solicitudes'
+type CompanyTab = 'perfil' | 'vacantes' | 'encaje' | 'solicitudes' | 'acceso'
 
 export function CompanyDashboardPage() {
   const { session } = useAuth()
@@ -271,23 +273,25 @@ export function CompanyDashboardPage() {
     }
   }
 
+  const { t } = useTranslation('company')
   const tabs: { id: CompanyTab; label: string; count?: number }[] = [
-    { id: 'perfil', label: 'Perfil' },
-    { id: 'vacantes', label: 'Vacantes', count: companyVacancies.length },
-    { id: 'encaje', label: 'Encaje' },
-    { id: 'solicitudes', label: 'Solicitudes', count: candidateInterests.length },
+    { id: 'perfil', label: t('dashboard.tabs.profile') },
+    { id: 'vacantes', label: t('dashboard.tabs.vacancies'), count: companyVacancies.length },
+    { id: 'encaje', label: t('dashboard.tabs.matching') },
+    { id: 'solicitudes', label: t('dashboard.tabs.requests'), count: candidateInterests.length },
+    { id: 'acceso', label: t('dashboard.tabs.access') },
   ]
 
   return (
     <section className="dashboard-card">
       <p className="eyebrow">Espacio protegido · Rol Empresa</p>
-      <h1>Panel de Empresa</h1>
+      <h1>{t('dashboard.title')}</h1>
       <p className="lead">
         Sesión activa como <strong>{session?.email}</strong>. Gestiona perfil,
         vacantes y solicitudes desde pestañas conectadas.
       </p>
 
-      <div className="match-tabs" role="tablist" aria-label="Secciones del panel de empresa">
+      <div className="match-tabs" role="tablist" aria-label={t('dashboard.sectionsLabel')}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -421,6 +425,12 @@ export function CompanyDashboardPage() {
             </form>
           )}
         </section>
+      )}
+
+      {activeTab === 'acceso' && (
+        <div role="tabpanel" style={{ marginTop: 16 }}>
+          <AccountAccessMethodsCard />
+        </div>
       )}
 
       {activeTab === 'vacantes' && (

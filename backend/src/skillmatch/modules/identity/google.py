@@ -110,6 +110,15 @@ async def get_linked_user(session: AsyncSession, account: AuthOAuthAccount) -> U
     return await session.get(User, account.user_id)
 
 
+async def has_oauth_provider(session: AsyncSession, *, user_id: int, provider: str) -> bool:
+    stmt = select(AuthOAuthAccount.id).where(
+        AuthOAuthAccount.user_id == user_id,
+        AuthOAuthAccount.provider == provider,
+    )
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none() is not None
+
+
 async def link_google_account(session: AsyncSession, *, user: User, identity: GoogleIdentity) -> AuthOAuthAccount:
     existing = await find_oauth_account(session, provider=GOOGLE_PROVIDER, subject=identity.subject)
     if existing is not None:

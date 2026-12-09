@@ -17,7 +17,8 @@
       "profile": "Perfil",
       "vacancies": "Vacantes",
       "matching": "Encaje",
-      "requests": "Solicitudes"
+      "requests": "Solicitudes",
+      "access": "Acceso y seguridad"
     },
     "createCompanyFirst": "Crea primero el perfil de empresa antes de publicar una vacante.",
     "vacancyPublished": "Vacante publicada: {{title}}. Ya puedes revisarla en Encaje.",

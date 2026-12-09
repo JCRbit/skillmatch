@@ -457,13 +457,33 @@ export async function loginWithGoogle(credential: string, role?: 'talento' | 'em
   return response.json() as Promise<TokenResponse>
 }
 
-export async function linkGoogleAccount(credential: string, accessToken: string): Promise<MessageResponse> {
+export async function linkGoogleAccount(credential: string, nonce: string, accessToken: string): Promise<MessageResponse> {
   const response = await fetch(`${API_V1_URL}/auth/google/link`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-    body: JSON.stringify({ credential }),
+    body: JSON.stringify({ credential, nonce }),
   })
   if (!response.ok) throw new Error(await extractApiError(response, `No se pudo vincular Google (${response.status})`))
   return response.json() as Promise<MessageResponse>
 }
 
+export async function getLinkedProviders(accessToken: string): Promise<{ google_linked: boolean; password_configured: boolean }> {
+  const response = await fetch(`${API_V1_URL}/auth/me/linked-providers`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) throw new Error(await extractApiError(response, `No se pudo cargar métodos de acceso (${response.status})`))
+  return response.json() as Promise<{ google_linked: boolean; password_configured: boolean }>
+}
+
+export async function setOrChangePassword(
+  accessToken: string,
+  payload: { current_password?: string; new_password: string },
+): Promise<MessageResponse> {
+  const response = await fetch(`${API_V1_URL}/auth/me/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) throw new Error(await extractApiError(response, `No se pudo actualizar la contraseña (${response.status})`))
+  return response.json() as Promise<MessageResponse>
+}

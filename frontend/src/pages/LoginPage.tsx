@@ -53,7 +53,8 @@ export function LoginPage() {
     }
   }
 
-  const activeError = validationError ?? error
+  const rawError = validationError ?? error
+  const isGoogleConflict = rawError === 'GOOGLE_ACCOUNT_LINK_REQUIRED'
 
   return (
     <section className="auth-card">
@@ -88,9 +89,18 @@ export function LoginPage() {
           />
         </label>
 
-        {activeError ? (
+        {isGoogleConflict ? (
+          <div className="form-error" role="alert" style={{ marginTop: 12 }}>
+            <p style={{ margin: 0, fontWeight: 600 }}>{t('googleConflictTitle')}</p>
+            <p style={{ margin: '8px 0 0' }}>{t('googleConflictBody')}</p>
+            <p style={{ margin: '10px 0 0' }}>
+              <Link to="/forgot-password">{t('googleConflictForgot')}</Link>
+            </p>
+          </div>
+        ) : null}
+        {rawError && !isGoogleConflict ? (
           <p className="form-error" role="alert">
-            {activeError}
+            {rawError}
           </p>
         ) : null}
 
@@ -116,4 +126,3 @@ export function LoginPage() {
     </section>
   )
 }
-
