@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { listCandidatesForVacancy } from '../api/matching'
 import type { CandidateMatchRead } from '../api/matching'
 import { listCompanyVacancies } from '../api/vacancies'
+import {
+  createCompanyInterest,
+  withdrawCompanyInterest,
+} from '../api/interactions'
 import type { CompanyVacancyRead } from '../api/vacancies'
 import i18n from '../i18n'
 import { CompanyVacancyMatching } from './CompanyVacancyMatching'
@@ -14,6 +18,11 @@ vi.mock('../api/matching', () => ({
 
 vi.mock('../api/vacancies', () => ({
   listCompanyVacancies: vi.fn(),
+}))
+
+vi.mock('../api/interactions', () => ({
+  createCompanyInterest: vi.fn(),
+  withdrawCompanyInterest: vi.fn(),
 }))
 
 const vacancies: CompanyVacancyRead[] = [
@@ -126,6 +135,81 @@ describe('CompanyVacancyMatching', () => {
       { accessToken: 'token-1' },
       { offset: 0, limit: 20 },
     )
+  })
+
+  it('allows the company to express interest in a candidate', async () => {
+    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
+    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
+    vi.mocked(createCompanyInterest).mockResolvedValue({} as never)
+
+    render(<CompanyVacancyMatching accessToken="token-1" />)
+
+    await screen.findByText(/Perfil seudonimizado #12/)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expresar interés' }))
+
+    await waitFor(() => {
+      expect(createCompanyInterest).toHaveBeenCalledWith(
+        'token-1',
+        101,
+        12,
+      )
+    })
+
+    expect(
+      await screen.findByRole('button', { name: 'Retirar interés' }),
+    ).toBeDefined()
+  })
+
+  it('allows the company to withdraw its interest in a candidate', async () => {
+    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
+    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
+    vi.mocked(createCompanyInterest).mockResolvedValue({} as never)
+    vi.mocked(withdrawCompanyInterest).mockResolvedValue({} as never)
+
+    render(<CompanyVacancyMatching accessToken="token-1" />)
+
+    await screen.findByText(/Perfil seudonimizado #12/)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expresar interés' }))
+
+    await screen.findByRole('button', { name: 'Retirar interés' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar interés' }))
+
+    await waitFor(() => {
+      expect(withdrawCompanyInterest).toHaveBeenCalledWith(
+        'token-1',
+        101,
+        12,
+      )
+    })
+
+    expect(
+      await screen.findByRole('button', { name: 'Expresar interés' }),
+    ).toBeDefined()
+  })
+
+  it('shows an error when expressing interest fails', async () => {
+    vi.mocked(listCompanyVacancies).mockResolvedValue(vacancies)
+    vi.mocked(listCandidatesForVacancy).mockResolvedValue(candidateMatches)
+    vi.mocked(createCompanyInterest).mockRejectedValue(
+      new Error('No se pudo actualizar el interés.'),
+    )
+
+    render(<CompanyVacancyMatching accessToken="token-1" />)
+
+    await screen.findByText(/Perfil seudonimizado #12/)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expresar interés' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo actualizar el interés.',
+    )
+
+    expect(
+      screen.getByRole('button', { name: 'Expresar interés' }),
+    ).toBeDefined()
   })
 
   it('reloads company vacancies when refreshKey changes', async () => {

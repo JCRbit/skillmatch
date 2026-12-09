@@ -439,6 +439,59 @@ Más detalle: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`docs/CI.md`](docs/
 | Isabela (Isabela-Tellez) | Frontend / UX | Flujos candidato/empresa, UI, integración frontend |
 | Luis (luiselallali18-hub) | Backend / integración | API, esquema/migraciones, permisos, integración |
 
+### Contribuciones al desarrollo / Development Contributions
+
+El desarrollo del proyecto abarca la experiencia de candidato y empresa, la presentación explicable del matching y los mecanismos de revisión asociados.
+
+**Taxonomía de skills**
+
+- Implementación y validación de un catálogo local de 80 skills, con identificadores canónicos, alias, categorías y referencia ESCO cuando existe.
+- Normalización y resolución exacta de alias, evitando colisiones entre competencias distintas (por ejemplo, Java y JavaScript).
+- Evidencias:
+  - `backend/src/skillmatch/modules/skills/`
+  - `backend/tests/unit/test_skills_taxonomy.py`
+  - `backend/tests/unit/test_skills_normalizer.py`
+
+**Matching y ficha de encaje**
+
+- Integración de `RequirementFitCard` en las vistas de candidato y empresa, con resultados explicables por requisito.
+- Presentación de estados (`covered`, `partial`, `pending` y `not_covered`), fuentes, evidencias disponibles, fechas de observación y avisos de resultados desactualizados.
+- Trazabilidad de la ejecución mediante versión de reglas, fecha e identificador `run_id`.
+- La cobertura de evidencia expresa la disponibilidad de información para evaluar los requisitos de habilidades:
+  - **Numerador:** número de requisitos de habilidades esenciales y deseables que tienen alguna fuente de evidencia (`source` distinto de `none`).
+  - **Denominador:** número total de requisitos de habilidades esenciales y deseables.
+  - **Proporción:** numerador dividido entre denominador. Si no existen requisitos de habilidades, la proporción es `null`.
+- Esta cobertura no mide idoneidad, cumplimiento global, probabilidad de contratación ni constituye una puntuación de selección. La ficha no realiza descartes automáticos y requiere revisión humana.
+- Evidencias:
+  - `frontend/src/components/RequirementFitCard.tsx`
+  - `frontend/src/components/CandidateOpportunitiesBoard.tsx`
+  - `frontend/src/components/CompanyVacancyMatching.tsx`
+
+**Auditoría contrafactual de sesgo**
+
+- Verificación técnica de invariancia del flujo M-01 ante cinco cambios aislados: nombre, género expresado en texto, universidad, ciudad e idiomas.
+- Los escenarios sintéticos comprobaron que esos cambios no alteraban el plan de siguientes pasos ni las versiones de reglas evaluadas.
+- La auditoría aporta evidencia técnica para esos escenarios concretos; no demuestra equidad estadística ni ausencia general de sesgo en producción.
+- Evidencia: `docs/MATCHING_EVALUATION.md`, apartado E-04.
+
+**Interfaz de candidato y declaraciones**
+
+- Desarrollo de componentes de perfil y skills en el panel de candidato.
+- Incorporación de una sección de experiencia transversal con dos preguntas guiadas y contenido identificado explícitamente como declaración del candidato.
+- Las declaraciones no se consideran evidencia observada ni se incorporan al cálculo de `evidence_coverage`.
+- Evidencias:
+  - `frontend/src/components/SkillsSection.tsx`
+  - `frontend/src/components/CrossFunctionalDeclarationSection.tsx`
+
+**Experiencia de entrevista**
+
+- Incorporación de una interfaz de entrevista para el rol de talento: selección de perfil, preguntas, respuestas, feedback y revisión humana mediante aprobación o rechazo.
+- El flujo se orquesta con LangGraph y mantiene un comportamiento determinista, sin generación mediante LLM ni persistencia durable del resultado de revisión en la implementación actual.
+- La revisión humana se mantiene separada de cualquier puntuación o ranking del candidato.
+- Evidencias:
+  - `frontend/src/pages/InterviewPage.tsx`
+  - `docs/INTERVIEW_AGENT_FLOW.md`
+
 **Forma de trabajo:** ramas cortas por issue, PR a `main`, CI verde, review humano, DoD (`docs/DEFINITION_OF_DONE.md`), trazabilidad `Refs/Closes #n`, sin PII/secretos.
 
 ## 9. Quickstart local

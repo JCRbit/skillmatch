@@ -1,5 +1,4 @@
-﻿import type { FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useState, type FormEvent } from 'react'
 import type { CandidateSkill } from '../api/candidates'
 
 interface SkillsSectionProps {
@@ -20,6 +19,15 @@ interface SkillsSectionProps {
   onCancelSkillEdit: () => void
 }
 
+const skillGroups: {
+  level: CandidateSkill['level']
+  label: string
+}[] = [
+  { level: 'advanced', label: 'Avanzado' },
+  { level: 'intermediate', label: 'Intermedio' },
+  { level: 'beginner', label: 'Principiante' },
+]
+
 export function SkillsSection({
   skills,
   isLoadingSkills,
@@ -37,137 +45,191 @@ export function SkillsSection({
   onSubmit,
   onCancelSkillEdit,
 }: SkillsSectionProps) {
-  const { t } = useTranslation('candidate')
-
-  function levelLabel(level: CandidateSkill['level']) {
-    if (level === 'beginner') return t('skills.level.beginner')
-    if (level === 'intermediate') return t('skills.level.intermediate')
-    return t('skills.level.advanced')
-  }
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null)
 
   return (
-    <section aria-labelledby="skills-heading">
-      <h2 id="skills-heading">{t('skills.title')}</h2>
+    <section className="skills-section" aria-labelledby="skills-heading">
+      <div className="skills-section__header">
+        <div>
+          <h2 id="skills-heading">Mis skills</h2>
+          <p className="muted">
+            Tecnologías y competencias que declaras conocer.
+            El nivel es una autodeclaración, no una evaluación automática.
+          </p>
+        </div>
+      </div>
 
-      <p className="muted">{t('skills.description')}</p>
+      {isLoadingSkills && <p role="status">Cargando skills...</p>}
 
-      {isLoadingSkills && <p role="status">{t('skills.loading')}</p>}
-
-      {!isLoadingSkills && skills.length === 0 && <p>{t('skills.empty')}</p>}
-
-      {skills.length > 0 && (
-        <ul>
-          {skills.map((skill) => (
-            <li key={skill.id}>
-              <strong>{skill.name}</strong>
-              {' — '}
-              {levelLabel(skill.level)}
-
-              <button
-                type="button"
-                className="btn"
-                onClick={() => onEditSkill(skill)}
-                disabled={isSavingSkill || deletingSkillId !== null}
-              >
-                {t('skills.edit')}
-              </button>
-
-              <button
-                type="button"
-                className="btn"
-                onClick={() => onDeleteSkill(skill.id)}
-                disabled={isSavingSkill || deletingSkillId !== null}
-              >
-                {deletingSkillId === skill.id ? t('skills.deleting') : t('skills.delete')}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {!isLoadingSkills && skills.length === 0 && (
+        <p>Aún no has añadido ninguna skill.</p>
       )}
 
-      <h3>{editingSkillId !== null ? t('skills.editTitle') : t('skills.addTitle')}</h3>
+      {skills.length > 0 && (
+        <div className="skills-section__groups">
+          {skillGroups.map((group) => {
+            const groupSkills = skills
+              .filter((skill) => skill.level === group.level)
+              .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 
-      {editingSkillId === null && (
-        <div className="field">
-          <span className="muted">{t('skills.quickSuggestions')}</span>
-          <div className="hero-actions" aria-label={t('skills.suggestionsAria')}>
-            {['Python', 'SQL', 'Git', 'JavaScript', 'HTML/CSS', 'FastAPI', 'Docker', 'Testing'].map(
-              (suggestion) => {
-                const alreadyAdded = skills.some(
-                  (s) => s.name.toLowerCase() === suggestion.toLowerCase(),
-                )
-                return (
-                  <button
-                    key={suggestion}
-                    type="button"
-                    className={alreadyAdded ? 'btn btn--ghost' : 'btn btn--secondary'}
-                    onClick={() => onSkillNameChange(suggestion)}
-                    disabled={alreadyAdded || isSavingSkill}
-                    aria-pressed={skillName.toLowerCase() === suggestion.toLowerCase()}
-                  >
-                    {suggestion}
-                  </button>
-                )
-              },
-            )}
-          </div>
+            if (groupSkills.length === 0) return null
+
+            return (
+              <div className="skills-group" key={group.level}>
+                <div className="skills-group__header">
+                  <h3>{group.label}</h3>
+                  <span className="skills-group__count">
+                    {groupSkills.length}
+                  </span>
+                </div>
+
+                <ul className="skills-grid">
+                  {groupSkills.map((skill) => (
+                    <li className="skill-card" key={skill.id}>
+                      <div className="skill-card__content">
+                        <strong>{skill.name}</strong>
+                        <span className={`skill-card__level skill-card__level--${skill.level}`}>
+                          {group.label}
+                        </span>
+                      </div>
+
+                      <details
+                        className="skill-card__actions"
+                        open={openMenuId === skill.id}
+                        onToggle={(event) => {
+                          if (event.currentTarget.open) {
+                            setOpenMenuId(skill.id)
+                          } else if (openMenuId === skill.id) {
+                            setOpenMenuId(null)
+                          }
+                        }}
+                      >
+                        <summary aria-label={`Acciones para ${skill.name}`}>
+                          <span aria-hidden="true">⋯</span>
+                        </summary>
+
+                        <div className="skill-card__menu">
+                          <button
+                            type="button"
+                            className="btn btn--ghost"
+                            onClick={() => {
+                              onEditSkill(skill)
+                              setOpenMenuId(null)
+                            }}
+                            disabled={isSavingSkill || deletingSkillId !== null}
+                          >
+                            Editar
+                          </button>
+
+                          <button
+                            type="button"
+                            className="btn btn--ghost"
+                            onClick={() => {
+                              onDeleteSkill(skill.id)
+                              setOpenMenuId(null)
+                            }}
+                            disabled={isSavingSkill || deletingSkillId !== null}
+                          >
+                            {deletingSkillId === skill.id
+                              ? 'Eliminando...'
+                              : 'Eliminar'}
+                          </button>
+                        </div>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </div>
       )}
 
-      <form className="auth-form" onSubmit={onSubmit}>
-        <label className="field">
-          {t('skills.nameLabel')}
-          <input
-            type="text"
-            value={skillName}
-            onChange={(event) => onSkillNameChange(event.target.value)}
-            maxLength={100}
-            required
-            placeholder={t('skills.namePlaceholder')}
-          />
-        </label>
+      <div className="skills-section__form">
+        <h3>{editingSkillId !== null ? 'Editar skill' : 'Añadir skill'}</h3>
 
-        <label className="field">
-          {t('skills.levelLabel')}
-          <select
-            value={skillLevel}
-            onChange={(event) =>
-              onSkillLevelChange(event.target.value as CandidateSkill['level'])
-            }
-          >
-            <option value="beginner">{t('skills.level.beginner')}</option>
-            <option value="intermediate">{t('skills.level.intermediate')}</option>
-            <option value="advanced">{t('skills.level.advanced')}</option>
-          </select>
-        </label>
+        {editingSkillId === null && (
+          <div className="field">
+            <span className="muted">Sugerencias rápidas</span>
+            <div className="hero-actions" aria-label="Sugerencias de skills">
+              {['Python', 'SQL', 'Git', 'JavaScript', 'HTML/CSS', 'FastAPI', 'Docker', 'Testing'].map(
+                (suggestion) => {
+                  const alreadyAdded = skills.some(
+                    (s) => s.name.toLowerCase() === suggestion.toLowerCase(),
+                  )
 
-        {skillError && <p className="form-error" role="alert">{skillError}</p>}
-
-        {skillSuccess && <p role="status">{skillSuccess}</p>}
-
-        <button
-          className="btn btn--primary"
-          type="submit"
-          disabled={isSavingSkill || deletingSkillId !== null}
-        >
-          {isSavingSkill
-            ? t('skills.saving')
-            : editingSkillId !== null
-              ? t('skills.save')
-              : t('skills.add')}
-        </button>
-
-        {editingSkillId !== null && (
-          <button
-            className="btn"
-            type="button"
-            onClick={onCancelSkillEdit}
-            disabled={isSavingSkill}
-          >
-            {t('skills.cancelEdit')}
-          </button>
+                  return (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      className={alreadyAdded ? 'btn btn--ghost' : 'btn btn--secondary'}
+                      onClick={() => onSkillNameChange(suggestion)}
+                      disabled={alreadyAdded || isSavingSkill}
+                      aria-pressed={skillName.toLowerCase() === suggestion.toLowerCase()}
+                    >
+                      {suggestion}
+                    </button>
+                  )
+                },
+              )}
+            </div>
+          </div>
         )}
-      </form>
+
+        <form className="auth-form" onSubmit={onSubmit}>
+          <label className="field">
+            Nombre de la skill
+            <input
+              type="text"
+              value={skillName}
+              onChange={(event) => onSkillNameChange(event.target.value)}
+              maxLength={100}
+              required
+              placeholder="Ej. Python"
+            />
+          </label>
+
+          <label className="field">
+            Nivel declarado
+            <select
+              value={skillLevel}
+              onChange={(event) =>
+                onSkillLevelChange(event.target.value as CandidateSkill['level'])
+              }
+            >
+              <option value="beginner">Principiante</option>
+              <option value="intermediate">Intermedio</option>
+              <option value="advanced">Avanzado</option>
+            </select>
+          </label>
+
+          {skillError && <p className="form-error" role="alert">{skillError}</p>}
+          {skillSuccess && <p role="status">{skillSuccess}</p>}
+
+          <button
+            className="btn btn--primary"
+            type="submit"
+            disabled={isSavingSkill || deletingSkillId !== null}
+          >
+            {isSavingSkill
+              ? 'Guardando...'
+              : editingSkillId !== null
+                ? 'Guardar skill'
+                : 'Añadir skill'}
+          </button>
+
+          {editingSkillId !== null && (
+            <button
+              className="btn"
+              type="button"
+              onClick={onCancelSkillEdit}
+              disabled={isSavingSkill}
+            >
+              Cancelar edición
+            </button>
+          )}
+        </form>
+      </div>
     </section>
   )
 }
