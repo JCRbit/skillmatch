@@ -97,6 +97,27 @@ class InteractionRepository:
         result = await self._session.execute(statement)
         return list(result.scalars().all())
 
+    async def list_candidate_interests_for_company(
+        self,
+        company_id: int,
+        *,
+        vacancy_id: int | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ) -> Sequence[Interest]:
+        """List active candidate-initiated interests for this company's vacancies."""
+        statement = select(Interest).where(
+            Interest.company_id == company_id,
+            Interest.actor == InterestActor.CANDIDATE.value,
+            Interest.state == InterestState.ACTIVE.value,
+        )
+        if vacancy_id is not None:
+            statement = statement.where(Interest.vacancy_id == vacancy_id)
+        statement = statement.order_by(Interest.created_at.desc(), Interest.id.desc())
+        statement = statement.offset(offset).limit(limit)
+        result = await self._session.execute(statement)
+        return list(result.scalars().all())
+
     async def list_active_interests(
         self, candidate_id: int, vacancy_id: int, actor: InterestActor
     ) -> Sequence[Interest]:

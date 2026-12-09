@@ -189,13 +189,13 @@ test('candidate authorizes contact after mutual interest and company sees it', a
       await solicitudesTab.click()
     }
     const companyMatch = company.page
-      .locator('.interaction-list__item')
-      .filter({ hasText: `Solicitud para vacante #${vacancyId}` })
+      .locator('.company-mutual-matches .interaction-list__item')
+      .filter({ hasText: vacancy.title })
     if (!match.contact_released) {
       expect(match.contact).toBeNull()
       await expect(
         companyMatch.getByText(
-          /Interés mutuo.*esperando autorización del candidato para compartir sus datos\./,
+          /Interés mutuo\. El contacto aparecerá cuando el candidato lo autorice\./,
         ),
       ).toBeVisible()
       await expect(companyMatch.getByRole('link', { name: candidateEmail })).toHaveCount(0)

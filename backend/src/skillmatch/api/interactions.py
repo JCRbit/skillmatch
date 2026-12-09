@@ -32,6 +32,7 @@ from skillmatch.api.problems import problem_responses
 from skillmatch.modules.identity.models import User, UserRole
 from skillmatch.modules.interactions.schemas import (
     CandidateInterestCreate,
+    CompanyCandidateInterestRead,
     CompanyInterestCreate,
     InterestRead,
     InterestResponse,
@@ -112,6 +113,28 @@ async def list_company_interests(
     """Return the interests the caller's company expressed, optionally for one vacancy."""
     interests = await service.list_company_interests(current_user.id, vacancy_id=vacancy_id)
     return [InterestRead.from_interest(interest) for interest in interests]
+
+
+@router.get(
+    "/companies/me/candidate-interests",
+    summary="List active candidate interests in my vacancies",
+    responses=problem_responses(401, 403, 404, 422, 429),
+)
+async def list_candidate_interests_for_company(
+    current_user: CompanyUserDep,
+    service: InteractionServiceDep,
+    vacancy_id: Annotated[int | None, Query(ge=1, le=_MAX_DB_INTEGER)] = None,
+    offset: Annotated[int, Query(ge=0, le=_MAX_DB_INTEGER)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+) -> list[CompanyCandidateInterestRead]:
+    """Return consented pseudonymised candidate interests in the caller's vacancies."""
+    views = await service.list_candidate_interests_for_company(
+        current_user.id, vacancy_id=vacancy_id, offset=offset, limit=limit
+    )
+    return [
+        CompanyCandidateInterestRead.from_interest(view.interest, profile=view.profile)
+        for view in views
+    ]
 
 
 @router.get(
