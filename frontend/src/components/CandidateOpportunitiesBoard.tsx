@@ -188,7 +188,7 @@ export function CandidateOpportunitiesBoard({
               <article
                 key={vacancyId}
                 className="info-card"
-                style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}
+                style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -246,7 +246,7 @@ export function CandidateOpportunitiesBoard({
         const vacancyId = vacancy.vacancy_id
         const isInterested = interestedIds.includes(vacancyId)
         return (
-          <div className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+          <div className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
             <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
               <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>
                 ← Volver a ofertas
