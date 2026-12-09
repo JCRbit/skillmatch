@@ -84,14 +84,19 @@ def test_seed_dataset_is_idempotent_v1() -> None:
 
         async def _counts() -> dict[str, int]:
             async with session_factory() as session:
+                async def _count(model: object) -> int:
+                    return (
+                        await session.execute(select(func.count()).select_from(model))
+                    ).scalar_one()
+
                 return {
-                    "users": (await session.execute(select(func.count()).select_from(User))).scalar_one(),
-                    "profiles": (await session.execute(select(func.count()).select_from(CandidateProfile))).scalar_one(),
-                    "skills": (await session.execute(select(func.count()).select_from(CandidateSkill))).scalar_one(),
-                    "companies": (await session.execute(select(func.count()).select_from(Company))).scalar_one(),
-                    "vacancies": (await session.execute(select(func.count()).select_from(Vacancy))).scalar_one(),
-                    "projects": (await session.execute(select(func.count()).select_from(CandidateProject))).scalar_one(),
-                    "evidences": (await session.execute(select(func.count()).select_from(CandidateProjectEvidence))).scalar_one(),
+                    "users": await _count(User),
+                    "profiles": await _count(CandidateProfile),
+                    "skills": await _count(CandidateSkill),
+                    "companies": await _count(Company),
+                    "vacancies": await _count(Vacancy),
+                    "projects": await _count(CandidateProject),
+                    "evidences": await _count(CandidateProjectEvidence),
                 }
 
         counts = asyncio.run(_counts())
