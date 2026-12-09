@@ -1,8 +1,10 @@
+
 import type { components } from './schema'
 import { apiRequest } from './http'
 
 export type MatchRecord = components['schemas']['MatchRead']
 export type InterestRecord = components['schemas']['InterestRead']
+export type InterestResponse = components['schemas']['InterestResponse']
 
 export interface CompanyCandidateInterestRecord {
   candidate_id: number
@@ -45,13 +47,27 @@ export function createCompanyInterest(
   accessToken: string,
   vacancyId: number,
   candidateId: number,
-): Promise<{ interest: InterestRecord; match: MatchRecord | null }> {
-  return apiRequest<{ interest: InterestRecord; match: MatchRecord | null }>(
-    '/companies/me/interests',
+): Promise<InterestResponse> {
+  return apiRequest<InterestResponse>('/companies/me/interests', {
+    method: 'POST',
+    accessToken,
+    body: {
+      vacancy_id: vacancyId,
+      candidate_id: candidateId,
+    },
+  })
+}
+
+export function withdrawCompanyInterest(
+  accessToken: string,
+  vacancyId: number,
+  candidateId: number,
+): Promise<InterestResponse> {
+  return apiRequest<InterestResponse>(
+    `/companies/me/interests?vacancy_id=${vacancyId}&candidate_id=${candidateId}`,
     {
-      method: 'POST',
+      method: 'DELETE',
       accessToken,
-      body: { vacancy_id: vacancyId, candidate_id: candidateId },
     },
   )
 }

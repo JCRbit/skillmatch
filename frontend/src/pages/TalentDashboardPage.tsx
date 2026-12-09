@@ -9,6 +9,7 @@ import {
   getCandidateProfile,
   listCandidateSkills,
   saveCandidateCrossFunctionalDeclaration,
+  setCandidateConsent,
   updateCandidateProfile,
   updateCandidateSkill,
   updateCandidateVisibility,
@@ -299,6 +300,12 @@ export function TalentDashboardPage() {
         },
         accessToken,
       )
+
+        await setCandidateConsent(
+          'discovery',
+          { granted: discoverable },
+          accessToken,
+        )
 
       setProfile((current) =>
         current ? { ...current, visibility: result } : current,
