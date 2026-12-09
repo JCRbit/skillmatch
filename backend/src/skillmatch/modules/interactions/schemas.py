@@ -16,6 +16,7 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
+from skillmatch.modules.candidates import CandidateProjection
 from skillmatch.modules.interactions.models import Interest, InterestState, MatchState, MutualMatch
 
 
@@ -59,6 +60,29 @@ class InterestRead(BaseModel):
     def from_interest(cls, interest: Interest) -> Self:
         """Build from the stored row, which already belongs to the caller."""
         return cls.model_validate(interest)
+
+
+class CompanyCandidateInterestRead(BaseModel):
+    """An active candidate interest with only the consented discovery projection."""
+
+    candidate_id: int
+    vacancy_id: int
+    state: InterestState
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    profile: CandidateProjection
+
+    @classmethod
+    def from_interest(cls, interest: Interest, *, profile: CandidateProjection) -> Self:
+        """Build the company-facing view without account identity or contact fields."""
+        return cls(
+            candidate_id=interest.candidate_id,
+            vacancy_id=interest.vacancy_id,
+            state=InterestState(interest.state),
+            created_at=_to_utc(interest.created_at),
+            updated_at=_to_utc(interest.updated_at),
+            profile=profile,
+        )
 
 
 class ContactRead(BaseModel):
