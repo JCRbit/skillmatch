@@ -14,10 +14,12 @@ from sqlalchemy.ext.asyncio import (
 from skillmatch.cli.seed import SeedValidationError, load_dataset, seed_dataset
 from skillmatch.core.database import Base
 from skillmatch.modules.candidates.models import (
+    CandidateConsent,
     CandidateProfile,
     CandidateProject,
     CandidateProjectEvidence,
     CandidateSkill,
+    EvidenceStatus,
 )
 from skillmatch.modules.companies.models import Company
 from skillmatch.modules.identity.models import ACTIVE_ACCOUNT_STATUS, User, UserRole
@@ -118,6 +120,98 @@ def test_seed_dataset_is_idempotent_v1() -> None:
         assert counts["projects"] == 16
         assert counts["skills"] == report1.entities["candidate_skills"].created
         assert counts["evidences"] == report1.entities["project_evidences"].created
+    finally:
+        asyncio.run(engine.dispose())
+
+
+def test_seed_dataset_is_idempotent_v2_and_preserves_privacy() -> None:
+    session_factory, engine = _make_session_factory()
+    try:
+        dataset = _dataset_dir("v2")
+        report1 = asyncio.run(seed_dataset(dataset, session_factory=session_factory, dry_run=False))
+        report2 = asyncio.run(seed_dataset(dataset, session_factory=session_factory, dry_run=False))
+
+        expected_created = {
+            "users": 33,  # 30 candidates + 3 deterministic company owners
+            "candidate_profiles": 30,
+            "candidate_skills": 111,
+            "companies": 3,
+            "vacancies": 14,
+            "projects": 32,
+            "project_evidences": 66,
+        }
+        for entity, expected in expected_created.items():
+            assert report1.entities[entity].created == expected
+            assert report2.entities[entity].created == 0
+
+        assert report2.entities["users"].skipped == 33
+        assert report2.entities["candidate_profiles"].skipped == 30
+        assert report2.entities["companies"].skipped == 3
+        assert report2.entities["vacancies"].skipped == 14
+        assert report2.entities["projects"].skipped == 32
+        assert report2.entities["project_evidences"].skipped == 66
+
+        async def _database_snapshot() -> dict[str, int]:
+            async with session_factory() as session:
+                return {
+                    "users": (
+                        await session.execute(select(func.count()).select_from(User))
+                    ).scalar_one(),
+                    "company_owners": (
+                        await session.execute(
+                            select(func.count())
+                            .select_from(User)
+                            .join(Company, Company.user_id == User.id)
+                            .where(User.role == UserRole.EMPRESA)
+                        )
+                    ).scalar_one(),
+                    "profiles": (
+                        await session.execute(select(func.count()).select_from(CandidateProfile))
+                    ).scalar_one(),
+                    "skills": (
+                        await session.execute(select(func.count()).select_from(CandidateSkill))
+                    ).scalar_one(),
+                    "companies": (
+                        await session.execute(select(func.count()).select_from(Company))
+                    ).scalar_one(),
+                    "vacancies": (
+                        await session.execute(select(func.count()).select_from(Vacancy))
+                    ).scalar_one(),
+                    "projects": (
+                        await session.execute(select(func.count()).select_from(CandidateProject))
+                    ).scalar_one(),
+                    "proposed_evidences": (
+                        await session.execute(
+                            select(func.count())
+                            .select_from(CandidateProjectEvidence)
+                            .where(CandidateProjectEvidence.status == EvidenceStatus.PROPOSED.value)
+                        )
+                    ).scalar_one(),
+                    "non_proposed_evidences": (
+                        await session.execute(
+                            select(func.count())
+                            .select_from(CandidateProjectEvidence)
+                            .where(CandidateProjectEvidence.status != EvidenceStatus.PROPOSED.value)
+                        )
+                    ).scalar_one(),
+                    "consents": (
+                        await session.execute(select(func.count()).select_from(CandidateConsent))
+                    ).scalar_one(),
+                }
+
+        snapshot = asyncio.run(_database_snapshot())
+        assert snapshot == {
+            "users": 33,
+            "company_owners": 3,
+            "profiles": 30,
+            "skills": 111,
+            "companies": 3,
+            "vacancies": 14,
+            "projects": 32,
+            "proposed_evidences": 66,
+            "non_proposed_evidences": 0,
+            "consents": 0,
+        }
     finally:
         asyncio.run(engine.dispose())
 
