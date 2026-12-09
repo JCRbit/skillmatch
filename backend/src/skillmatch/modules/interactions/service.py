@@ -40,7 +40,13 @@ from skillmatch.modules.audit import (
     MatchClosed,
     MatchCreated,
 )
-from skillmatch.modules.candidates import CandidateProfile, CandidateRepository, ConsentPurpose
+from skillmatch.modules.candidates import (
+    CandidateProfile,
+    CandidateProjection,
+    CandidateRepository,
+    ConsentPurpose,
+    list_discoverable_candidate_match_data,
+)
 from skillmatch.modules.companies import Company, CompanyRepository
 from skillmatch.modules.identity import AccountContact, find_contact
 from skillmatch.modules.interactions.errors import (
@@ -80,6 +86,14 @@ class MatchView:
 
     match: MutualMatch
     contact: ContactRead | None
+
+
+@dataclass(frozen=True, slots=True)
+class CompanyCandidateInterestView:
+    """A candidate-initiated interest paired with its current safe profile projection."""
+
+    interest: Interest
+    profile: CandidateProjection
 
 
 def _empresa(user_id: int) -> AuditActor:
@@ -216,6 +230,36 @@ class InteractionService:
         """Return the interests the caller's company expressed, optionally for one vacancy."""
         company = await self._require_company(user_id)
         return await self._repository.list_company_interests(company.id, vacancy_id=vacancy_id)
+
+    async def list_candidate_interests_for_company(
+        self,
+        user_id: int,
+        *,
+        vacancy_id: int | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ) -> list[CompanyCandidateInterestView]:
+        """List candidate interests only while their owners still allow discovery."""
+        company = await self._require_company(user_id)
+        interests = await self._repository.list_candidate_interests_for_company(
+            company.id, vacancy_id=vacancy_id, offset=offset, limit=limit
+        )
+        candidates = await list_discoverable_candidate_match_data(
+            self._session,
+            candidate_ids=tuple({interest.candidate_id for interest in interests}),
+            offset=0,
+            limit=limit,
+        )
+        by_id = {candidate.candidate_id: candidate for candidate in candidates}
+        return [
+            CompanyCandidateInterestView(
+                interest=interest,
+                profile=CandidateProjection.from_projection(candidate.projection),
+            )
+            for interest in interests
+            if (candidate := by_id.get(interest.candidate_id)) is not None
+            and candidate.projection is not None
+        ]
 
     async def list_candidate_matches(self, user_id: int) -> list[MatchView]:
         """Return the caller's matches with the contact of the company when it is released."""
