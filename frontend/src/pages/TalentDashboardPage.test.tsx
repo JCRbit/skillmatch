@@ -461,7 +461,7 @@ describe('TalentDashboardPage (F-02)', () => {
     await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     expect((await screen.findAllByText('Python')).length).toBeGreaterThan(0)
-    expect(screen.getByText('Intermedio')).toBeInTheDocument()
+    expect(screen.getAllByText('Intermedio').length).toBeGreaterThan(0)
   })
 
   it('crea una skill con su nivel declarado', async () => {

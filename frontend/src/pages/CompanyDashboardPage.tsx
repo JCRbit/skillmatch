@@ -52,11 +52,10 @@ export function CompanyDashboardPage() {
   const [pendingInterestKey, setPendingInterestKey] = useState<string | null>(null)
   const [requestsRefreshKey, setRequestsRefreshKey] = useState(0)
 
+  const isCompanyLoading = Boolean(accessToken) && isLoadingCompany
+
   useEffect(() => {
-    if (!accessToken) {
-      setIsLoadingCompany(false)
-      return
-    }
+    if (!accessToken) return
 
     let active = true
     const token = accessToken
@@ -310,11 +309,11 @@ export function CompanyDashboardPage() {
         <section className="info-card" aria-labelledby="company-profile-heading">
           <h2 id="company-profile-heading">Perfil de empresa</h2>
 
-          {isLoadingCompany && (
+          {isCompanyLoading && (
             <p className="muted">Cargando perfil de empresa...</p>
           )}
 
-          {!isLoadingCompany && companyError && (
+          {!isCompanyLoading && companyError && (
             <div role="alert" className="form-error">
               <p>{companyError}</p>
             </div>
@@ -324,7 +323,7 @@ export function CompanyDashboardPage() {
             <p role="status" className="form-success">{companySuccess}</p>
           )}
 
-          {!isLoadingCompany && company && !isEditingCompany && (
+          {!isCompanyLoading && company && !isEditingCompany && (
             <div>
               <p><strong>{company.name}</strong></p>
               {company.description && (
@@ -355,7 +354,7 @@ export function CompanyDashboardPage() {
             </div>
           )}
 
-          {!isLoadingCompany && (!company || isEditingCompany) && (
+          {!isCompanyLoading && (!company || isEditingCompany) && (
             <form onSubmit={handleSaveCompany} className="auth-form" noValidate>
               {!company && (
                 <p className="muted">
@@ -432,7 +431,7 @@ export function CompanyDashboardPage() {
             <p role="status" className="form-success">{vacancyNotice}</p>
           )}
 
-          {!company && !isLoadingCompany ? (
+          {!company && !isCompanyLoading ? (
             <div className="info-card">
               <p className="muted">
                 Crea primero el perfil de empresa para poder publicar vacantes.
@@ -504,7 +503,7 @@ export function CompanyDashboardPage() {
         <section aria-labelledby="fit-heading">
           <h2 id="fit-heading">Encaje y descubrimiento</h2>
 
-          {!company && !isLoadingCompany ? (
+          {!company && !isCompanyLoading ? (
             <div className="info-card">
               <p className="muted">
                 Crea primero el perfil de empresa para ver matching por vacante.
@@ -527,7 +526,7 @@ export function CompanyDashboardPage() {
             autorice compartir su contacto.
           </p>
 
-          {!company && !isLoadingCompany && (
+          {!company && !isCompanyLoading && (
             <p className="muted">
               Crea el perfil de empresa para ver solicitudes y matches.
             </p>
