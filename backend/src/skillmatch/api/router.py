@@ -14,6 +14,7 @@ from fastapi import APIRouter
 
 from skillmatch.api import (
     admin,
+    agent_assist,
     auth,
     candidates,
     companies,
@@ -34,3 +35,4 @@ api_v1_router.include_router(interactions.router)
 api_v1_router.include_router(jobs.router)
 api_v1_router.include_router(matching.router)
 api_v1_router.include_router(interviews.router)
+api_v1_router.include_router(agent_assist.router)

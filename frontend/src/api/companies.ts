@@ -32,3 +32,18 @@ export async function createMyCompany(payload: CompanyCreatePayload, accessToken
   if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudo crear el perfil de empresa'))
   return (await response.json()) as CompanyRecord
 }
+
+export async function updateMyCompany(
+  payload: CompanyUpdatePayload,
+  accessToken?: string | null,
+): Promise<CompanyRecord> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
+  const response = await fetch(`${API_V1_URL}/companies/me`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) throw new Error(await readProblemDetail(response, 'No se pudo actualizar el perfil de empresa'))
+  return (await response.json()) as CompanyRecord
+}

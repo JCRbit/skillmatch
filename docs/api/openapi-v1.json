@@ -3985,6 +3985,131 @@
         }
       }
     },
+    "/api/v1/companies/me/candidate-interests": {
+      "get": {
+        "tags": [
+          "interactions"
+        ],
+        "summary": "List active candidate interests in my vacancies",
+        "description": "Return consented pseudonymised candidate interests in the caller's vacancies.",
+        "operationId": "list_candidate_interests_for_company_api_v1_companies_me_candidate_interests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vacancy_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2147483647,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Vacancy Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyCandidateInterestRead"
+                  },
+                  "title": "Response List Candidate Interests For Company Api V1 Companies Me Candidate Interests Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body or parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/companies/me/matches": {
       "get": {
         "tags": [
@@ -6045,6 +6170,63 @@
           }
         ]
       }
+    },
+    "/api/v1/agent-assist/profile-assistance": {
+      "post": {
+        "tags": [
+          "agent-assist"
+        ],
+        "summary": "Generate editable profile suggestions and a cover letter draft",
+        "description": "Generate an editable draft using only the authenticated candidate's data.",
+        "operationId": "generate_profile_assistance_api_v1_agent_assist_profile_assistance_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileAssistanceRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -6880,6 +7062,45 @@
         ],
         "title": "CitationRead",
         "description": "A source shown alongside a grounded answer."
+      },
+      "CompanyCandidateInterestRead": {
+        "properties": {
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InterestState"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CandidateProjection"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "vacancy_id",
+          "state",
+          "created_at",
+          "updated_at",
+          "profile"
+        ],
+        "title": "CompanyCandidateInterestRead",
+        "description": "An active candidate interest with only the consented discovery projection."
       },
       "CompanyCreate": {
         "properties": {
@@ -8978,6 +9199,68 @@
         ],
         "title": "ProblemResponse",
         "description": "RFC 9457 problem details, as returned for every error."
+      },
+      "ProfileAssistanceRead": {
+        "properties": {
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileImprovementRead"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "cover_letter_draft": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Cover Letter Draft"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Contenido generado exclusivamente a partir de los datos declarados por el candidato. Revísalo y edítalo antes de utilizarlo."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "suggestions",
+          "cover_letter_draft",
+          "sources"
+        ],
+        "title": "ProfileAssistanceRead",
+        "description": "Editable profile suggestions and a cover letter draft."
+      },
+      "ProfileImprovementRead": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section",
+          "suggestion",
+          "reason"
+        ],
+        "title": "ProfileImprovementRead",
+        "description": "A profile improvement suggestion grounded in candidate-provided data."
       },
       "ProjectSourceType": {
         "type": "string",

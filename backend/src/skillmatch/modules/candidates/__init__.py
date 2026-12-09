@@ -12,6 +12,7 @@ from skillmatch.modules.candidates.matching import (
 from skillmatch.modules.candidates.models import CandidateProfile, ConsentPurpose
 from skillmatch.modules.candidates.repository import CandidateRepository
 from skillmatch.modules.candidates.schemas import CandidateProjection
+from skillmatch.modules.candidates.service import CandidateService
 
 __all__ = [
     "CandidateEvidenceMatchData",
@@ -20,6 +21,7 @@ __all__ = [
     "CandidateProfileNotFoundError",
     "CandidateProjection",
     "CandidateRepository",
+    "CandidateService",
     "CandidateSkillMatchData",
     "ConsentPurpose",
     "get_discoverable_candidate_match_data",

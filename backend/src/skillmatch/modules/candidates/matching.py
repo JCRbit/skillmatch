@@ -190,20 +190,32 @@ async def get_discoverable_candidate_match_data(
 
 
 async def list_discoverable_candidate_match_data(
-    session: AsyncSession, *, offset: int, limit: int
+    session: AsyncSession,
+    *,
+    offset: int,
+    limit: int,
+    candidate_ids: Sequence[int] | None = None,
 ) -> Sequence[CandidateMatchData]:
-    """List a bounded, stable page of candidates who explicitly allow discovery."""
+    """List a bounded page of candidates who explicitly allow discovery.
+
+    When ``candidate_ids`` is supplied, the result is restricted to that set. This lets a caller
+    reuse the same consent-safe projection for a known, bounded group without loading profiles
+    that did not take the relevant action.
+    """
     discovery_granted = select(CandidateConsent.id).where(
         CandidateConsent.candidate_id == CandidateProfile.id,
         CandidateConsent.purpose == "discovery",
         CandidateConsent.granted.is_(True),
     )
+    statement = select(CandidateProfile).where(
+        CandidateProfile.discoverable.is_(True), discovery_granted.exists()
+    )
+    if candidate_ids is not None:
+        if not candidate_ids:
+            return ()
+        statement = statement.where(CandidateProfile.id.in_(candidate_ids))
     profile_result = await session.execute(
-        select(CandidateProfile)
-        .where(CandidateProfile.discoverable.is_(True), discovery_granted.exists())
-        .order_by(CandidateProfile.id)
-        .offset(offset)
-        .limit(limit)
+        statement.order_by(CandidateProfile.id).offset(offset).limit(limit)
     )
     profiles = tuple(profile_result.scalars().all())
     if not profiles:

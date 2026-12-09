@@ -670,6 +670,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companies/me/candidate-interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List active candidate interests in my vacancies
+         * @description Return consented pseudonymised candidate interests in the caller's vacancies.
+         */
+        get: operations["list_candidate_interests_for_company_api_v1_companies_me_candidate_interests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies/me/matches": {
         parameters: {
             query?: never;
@@ -1068,6 +1088,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent-assist/profile-assistance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate editable profile suggestions and a cover letter draft
+         * @description Generate an editable draft using only the authenticated candidate's data.
+         */
+        post: operations["generate_profile_assistance_api_v1_agent_assist_profile_assistance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1376,6 +1416,28 @@ export interface components {
             source_title: string;
             /** Chunk Id */
             chunk_id: string;
+        };
+        /**
+         * CompanyCandidateInterestRead
+         * @description An active candidate interest with only the consented discovery projection.
+         */
+        CompanyCandidateInterestRead: {
+            /** Candidate Id */
+            candidate_id: number;
+            /** Vacancy Id */
+            vacancy_id: number;
+            state: components["schemas"]["InterestState"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            profile: components["schemas"]["CandidateProjection"];
         };
         /**
          * CompanyCreate
@@ -2202,6 +2264,35 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             }[] | null;
+        };
+        /**
+         * ProfileAssistanceRead
+         * @description Editable profile suggestions and a cover letter draft.
+         */
+        ProfileAssistanceRead: {
+            /** Suggestions */
+            suggestions: components["schemas"]["ProfileImprovementRead"][];
+            /** Cover Letter Draft */
+            cover_letter_draft: string;
+            /** Sources */
+            sources: string[];
+            /**
+             * Disclaimer
+             * @default Contenido generado exclusivamente a partir de los datos declarados por el candidato. Revísalo y edítalo antes de utilizarlo.
+             */
+            disclaimer: string;
+        };
+        /**
+         * ProfileImprovementRead
+         * @description A profile improvement suggestion grounded in candidate-provided data.
+         */
+        ProfileImprovementRead: {
+            /** Section */
+            section: string;
+            /** Suggestion */
+            suggestion: string;
+            /** Reason */
+            reason: string;
         };
         /**
          * ProjectSourceType
@@ -5208,6 +5299,75 @@ export interface operations {
             };
         };
     };
+    list_candidate_interests_for_company_api_v1_companies_me_candidate_interests_get: {
+        parameters: {
+            query?: {
+                vacancy_id?: number | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyCandidateInterestRead"][];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The request body or parameters are invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Too many requests in the current window. The response carries `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     list_company_matches_api_v1_companies_me_matches_get: {
         parameters: {
             query?: never;
@@ -6720,6 +6880,53 @@ export interface operations {
             };
             /** @description The service cannot fulfil the request right now. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    generate_profile_assistance_api_v1_agent_assist_profile_assistance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileAssistanceRead"];
+                };
+            };
+            /** @description Missing, invalid or expired credentials. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description The caller is authenticated but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description No such resource, or not visible to the caller. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -42,6 +42,7 @@ VISIBILITY = f"{PROFILE}/visibility"
 COMPANIES = "/api/v1/companies/me"
 JOBS = "/api/v1/jobs"
 COMPANY_INTERESTS = "/api/v1/companies/me/interests"
+COMPANY_CANDIDATE_INTERESTS = "/api/v1/companies/me/candidate-interests"
 COMPANY_MATCHES = "/api/v1/companies/me/matches"
 CANDIDATE_INTERESTS = f"{PROFILE}/interests"
 CANDIDATE_MATCHES = f"{PROFILE}/matches"
@@ -234,6 +235,49 @@ def test_the_candidate_never_sees_the_company_interest(
     assert interests.status_code == 200
     assert interests.json() == []
     assert matches.json() == []
+
+
+def test_company_can_see_active_candidate_interests_as_shared_profiles(
+    account_client: TestClient,
+    company_account: Account,
+    other_company: Account,
+    candidate: Account,
+) -> None:
+    expressed = _candidate_interest(account_client, candidate, company_account)
+
+    assert expressed.status_code == 201
+    visible = account_client.get(COMPANY_CANDIDATE_INTERESTS, headers=company_account.headers)
+    foreign_company = account_client.get(COMPANY_CANDIDATE_INTERESTS, headers=other_company.headers)
+
+    assert visible.status_code == 200, visible.text
+    [interest] = visible.json()
+    assert interest["candidate_id"] == candidate.profile_id  # type: ignore[attr-defined]
+    assert interest["vacancy_id"] == company_account.vacancy_id  # type: ignore[attr-defined]
+    assert interest["state"] == "active"
+    assert interest["profile"]["display_name"] == "Ana P."
+    assert interest["profile"]["summary"] == "Backend junior"
+    assert "int.ana@skillmatch.test" not in visible.text
+    assert "contact" not in interest["profile"]
+    assert "email" not in interest["profile"]
+    assert foreign_company.status_code == 200
+    assert foreign_company.json() == []
+
+
+def test_company_stops_seeing_a_candidate_interest_when_discovery_is_revoked(
+    account_client: TestClient,
+    company_account: Account,
+    candidate: Account,
+) -> None:
+    _candidate_interest(account_client, candidate, company_account)
+    revoked = account_client.put(
+        f"{CONSENTS}/discovery", json={"granted": False}, headers=candidate.headers
+    )
+
+    visible = account_client.get(COMPANY_CANDIDATE_INTERESTS, headers=company_account.headers)
+
+    assert revoked.status_code == 200
+    assert visible.status_code == 200
+    assert visible.json() == []
 
 
 def test_expressing_interest_twice_keeps_one_row_and_one_date(
