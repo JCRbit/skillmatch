@@ -479,48 +479,131 @@
     <section class="slide">
       <div>
         <div class="kicker">06 · Arquitectura y stack verificado</div>
-        <h2>Estructura modular y servicios del proyecto</h2>
+        <h2>Del usuario a los datos: flujo y jerarquía modular</h2>
       </div>
-      <div class="diagram-wrap">
-        <svg width="100%" height="225" viewBox="0 0 1000 225" role="img" aria-label="Diagrama de arquitectura modular de SkillMatch">
-          <rect x="20" y="24" width="235" height="175" rx="12" fill="#131f3b" stroke="#5b8cff" stroke-width="2" />
-          <text x="137" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Frontend Web</text>
-          <text x="137" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">React · TypeScript · Vite</text>
-          <text x="137" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Panel Talento y Empresa</text>
-          <text x="137" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">Evidencias, Declaración y Ficha</text>
-          <text x="137" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">Asistente editable y Entrevista</text>
-          <text x="137" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Tests unitarios, UI y E2E</text>
+      <div class="diagram-wrap" style="padding: 10px 12px;">
+        <svg width="100%" height="305" viewBox="0 0 1060 305" role="img" aria-label="Diagrama completo de arquitectura modular de SkillMatch">
+          <!-- Cabecera Docker -->
+          <rect x="8" y="6" width="1044" height="36" rx="9" fill="#131f3b" stroke="rgba(45, 212, 191, 0.35)" stroke-width="1.4" />
+          <circle cx="24" cy="24" r="4.5" fill="#2dd4bf" />
+          <text x="36" y="28" fill="#f3f6ff" font-size="11.5" font-weight="700">Despliegue en Contenedores Docker</text>
+          <text x="235" y="28" fill="#b2bfd9" font-size="10.5">· Cada capa (Frontend, Backend y Base de Datos) corre aislada y reproducible</text>
+          <rect x="854" y="12" width="186" height="24" rx="6" fill="#0d1426" stroke="rgba(91, 140, 255, 0.45)" stroke-width="1" />
+          <text x="947" y="28" text-anchor="middle" fill="#2dd4bf" font-size="10" font-weight="700">ARQUITECTURA VERIFICADA</text>
 
-          <line x1="255" y1="112" x2="320" y2="112" stroke="#2dd4bf" stroke-width="2.5" />
-          <polygon points="320,112 310,106 310,118" fill="#2dd4bf" />
-          <text x="287" y="98" text-anchor="middle" fill="#b2bfd9" font-size="10">API / Contrato</text>
+          <!-- 01 · FRONTEND -->
+          <rect x="8" y="50" width="242" height="206" rx="12" fill="#0d1426" stroke="#5b8cff" stroke-width="1.8" />
+          <rect x="20" y="60" width="24" height="20" rx="5" fill="#5b8cff" />
+          <text x="32" y="74" text-anchor="middle" fill="#0b1020" font-size="11" font-weight="800">01</text>
+          <text x="52" y="74" fill="#f3f6ff" font-size="11.5" font-weight="800">FRONTEND · INTERFAZ</text>
+          <rect x="178" y="61" width="62" height="18" rx="5" fill="rgba(91, 140, 255, 0.18)" />
+          <text x="209" y="73" text-anchor="middle" fill="#b2bfd9" font-size="8.5" font-weight="700">Web</text>
 
-          <rect x="323" y="24" width="305" height="175" rx="12" fill="#131f3b" stroke="#2dd4bf" stroke-width="2" />
-          <text x="475" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Backend Modular</text>
-          <text x="475" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">Python · FastAPI · Pydantic · LangGraph</text>
-          <text x="475" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Módulos: matching, candidates, jobs</text>
-          <text x="475" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">skills, interactions, interview, rag</text>
-          <text x="475" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">agent_assist, evaluation, audit, adversarial</text>
-          <text x="475" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Contenedores Docker y CI</text>
+          <rect x="20" y="88" width="104" height="44" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="72" y="107" text-anchor="middle" fill="#f3f6ff" font-size="11" font-weight="700">Vite</text>
+          <text x="72" y="122" text-anchor="middle" fill="#b2bfd9" font-size="9">Build y dev server</text>
 
-          <line x1="628" y1="112" x2="693" y2="112" stroke="#5b8cff" stroke-width="2.5" />
-          <polygon points="693,112 683,106 683,118" fill="#5b8cff" />
-          <text x="660" y="98" text-anchor="middle" fill="#b2bfd9" font-size="10">Persistencia</text>
+          <rect x="134" y="88" width="104" height="44" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="186" y="107" text-anchor="middle" fill="#f3f6ff" font-size="11" font-weight="700">TypeScript</text>
+          <text x="186" y="122" text-anchor="middle" fill="#b2bfd9" font-size="9">Tipado estático</text>
 
-          <rect x="696" y="24" width="284" height="175" rx="12" fill="#0d1426" stroke="#5b8cff" stroke-width="2" />
-          <text x="838" y="50" text-anchor="middle" fill="#f3f6ff" font-size="14" font-weight="700">Datos y Migraciones</text>
-          <text x="838" y="72" text-anchor="middle" fill="#2dd4bf" font-size="11">SQLAlchemy · Alembic</text>
-          <text x="838" y="102" text-anchor="middle" fill="#b2bfd9" font-size="11">Perfiles, vacantes y evidencias</text>
-          <text x="838" y="122" text-anchor="middle" fill="#b2bfd9" font-size="11">Intereses y consentimientos</text>
-          <text x="838" y="142" text-anchor="middle" fill="#b2bfd9" font-size="11">Auditoría y trazabilidad</text>
-          <text x="838" y="178" text-anchor="middle" fill="#b2bfd9" font-size="10">Esquema versionado con migraciones</text>
+          <rect x="20" y="140" width="218" height="58" rx="7" fill="#151f38" stroke="rgba(45, 212, 191, 0.35)" />
+          <text x="30" y="157" fill="#2dd4bf" font-size="10.5" font-weight="700">React · Interfaz Talento y Empresa</text>
+          <text x="30" y="172" fill="#b2bfd9" font-size="9">Evidencias, Declaración y Ficha</text>
+          <text x="30" y="186" fill="#b2bfd9" font-size="9">Asistente editable y Entrevista</text>
+
+          <rect x="20" y="205" width="218" height="41" rx="7" fill="#131f3b" stroke="rgba(255,255,255,0.1)" />
+          <text x="30" y="221" fill="#f3f6ff" font-size="9" font-weight="700">ACCIONES DEL USUARIO</text>
+          <text x="30" y="235" fill="#b2bfd9" font-size="8.5">Evidencias · Consentimiento · Entrevista</text>
+
+          <!-- Flechas 01 <-> 02 -->
+          <text x="276" y="132" text-anchor="middle" fill="#b2bfd9" font-size="8.5" font-weight="600">HTTP / JSON</text>
+          <line x1="252" y1="139" x2="298" y2="139" stroke="#2dd4bf" stroke-width="2" />
+          <polygon points="298,139 291,135 291,143" fill="#2dd4bf" />
+
+          <line x1="300" y1="163" x2="254" y2="163" stroke="#5b8cff" stroke-width="1.8" stroke-dasharray="4,3" />
+          <polygon points="254,163 261,159 261,167" fill="#5b8cff" />
+          <text x="276" y="177" text-anchor="middle" fill="#b2bfd9" font-size="8.5">Respuestas</text>
+
+          <!-- 02 · BACKEND MODULAR -->
+          <rect x="302" y="50" width="444" height="206" rx="12" fill="#0d1426" stroke="#2dd4bf" stroke-width="1.8" />
+          <rect x="314" y="60" width="24" height="20" rx="5" fill="#2dd4bf" />
+          <text x="326" y="74" text-anchor="middle" fill="#0b1020" font-size="11" font-weight="800">02</text>
+          <text x="346" y="74" fill="#f3f6ff" font-size="11.5" font-weight="800">BACKEND MODULAR · LÓGICA</text>
+          <rect x="668" y="61" width="66" height="18" rx="5" fill="rgba(45, 212, 191, 0.16)" />
+          <text x="701" y="73" text-anchor="middle" fill="#2dd4bf" font-size="8.5" font-weight="700">API REST</text>
+
+          <rect x="314" y="88" width="134" height="40" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="381" y="105" text-anchor="middle" fill="#f3f6ff" font-size="10.5" font-weight="700">Python</text>
+          <text x="381" y="119" text-anchor="middle" fill="#b2bfd9" font-size="8.5">Lenguaje base y dominio</text>
+
+          <rect x="456" y="88" width="136" height="40" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="524" y="105" text-anchor="middle" fill="#f3f6ff" font-size="10.5" font-weight="700">FastAPI</text>
+          <text x="524" y="119" text-anchor="middle" fill="#b2bfd9" font-size="8.5">Rutas y contratos API</text>
+
+          <rect x="600" y="88" width="134" height="40" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="667" y="105" text-anchor="middle" fill="#f3f6ff" font-size="10.5" font-weight="700">Pydantic</text>
+          <text x="667" y="119" text-anchor="middle" fill="#b2bfd9" font-size="8.5">Validación de esquemas</text>
+
+          <!-- Módulos funcionales -->
+          <rect x="314" y="135" width="420" height="58" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="324" y="149" fill="#2dd4bf" font-size="9" font-weight="700">MÓDULOS FUNCIONALES POR DOMINIO</text>
+          <text x="324" y="165" fill="#f3f6ff" font-size="9">candidates · jobs · skills · interactions · interview · evaluation</text>
+          <text x="324" y="181" fill="#b2bfd9" font-size="9">matching · rag · agent_assist · audit · adversarial · rbac / auth</text>
+
+          <!-- LangGraph Flujo de Entrevista -->
+          <rect x="314" y="199" width="420" height="47" rx="7" fill="#131f3b" stroke="rgba(91, 140, 255, 0.45)" />
+          <text x="324" y="214" fill="#f3f6ff" font-size="9.5" font-weight="700">LangGraph · Flujo guiado de entrevista (sin decisiones automáticas)</text>
+          <text x="324" y="232" fill="#b2bfd9" font-size="8.5">1. Contexto → 2. Preguntas → 3. Respuestas → 4. Feedback → </text>
+          <text x="582" y="232" fill="#2dd4bf" font-size="8.5" font-weight="700">5. Revisión Humana</text>
+          <text x="673" y="232" fill="#b2bfd9" font-size="8.5"> → 6. Resultado</text>
+
+          <!-- Flechas 02 <-> 03 -->
+          <text x="772" y="132" text-anchor="middle" fill="#b2bfd9" font-size="8.5" font-weight="600">ORM / SQL</text>
+          <line x1="748" y1="139" x2="794" y2="139" stroke="#5b8cff" stroke-width="2" />
+          <polygon points="794,139 787,135 787,143" fill="#5b8cff" />
+
+          <line x1="796" y1="163" x2="750" y2="163" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4,3" />
+          <polygon points="750,163 757,159 757,167" fill="#2dd4bf" />
+          <text x="772" y="177" text-anchor="middle" fill="#b2bfd9" font-size="8.5">Registros</text>
+
+          <!-- 03 · PERSISTENCIA Y DATOS -->
+          <rect x="798" y="50" width="254" height="206" rx="12" fill="#0d1426" stroke="#5b8cff" stroke-width="1.8" />
+          <rect x="810" y="60" width="24" height="20" rx="5" fill="#5b8cff" />
+          <text x="822" y="74" text-anchor="middle" fill="#0b1020" font-size="11" font-weight="800">03</text>
+          <text x="842" y="74" fill="#f3f6ff" font-size="11.5" font-weight="800">PERSISTENCIA · DATOS</text>
+          <rect x="996" y="61" width="44" height="18" rx="5" fill="rgba(91, 140, 255, 0.18)" />
+          <text x="1018" y="73" text-anchor="middle" fill="#b2bfd9" font-size="8.5" font-weight="700">DB</text>
+
+          <rect x="810" y="88" width="230" height="44" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="822" y="106" fill="#f3f6ff" font-size="10.5" font-weight="700">SQLAlchemy</text>
+          <text x="822" y="121" fill="#b2bfd9" font-size="9">Conecta modelos Python con tablas SQL</text>
+
+          <rect x="810" y="139" width="230" height="44" rx="7" fill="#151f38" stroke="rgba(255,255,255,0.12)" />
+          <text x="822" y="157" fill="#f3f6ff" font-size="10.5" font-weight="700">Alembic</text>
+          <text x="822" y="172" fill="#b2bfd9" font-size="9">Migraciones versionadas del esquema</text>
+
+          <rect x="810" y="190" width="230" height="56" rx="7" fill="#131f3b" stroke="rgba(45, 212, 191, 0.4)" />
+          <text x="822" y="207" fill="#2dd4bf" font-size="10.5" font-weight="700">PostgreSQL · Base de datos relacional</text>
+          <text x="822" y="222" fill="#b2bfd9" font-size="9">Perfiles, evidencias, consentimientos</text>
+          <text x="822" y="236" fill="#b2bfd9" font-size="9">Auditoría y aislamiento por empresa</text>
+
+          <!-- Franja inferior de garantías -->
+          <rect x="8" y="266" width="338" height="31" rx="8" fill="#131f3b" stroke="rgba(255,255,255,0.14)" />
+          <text x="177" y="285" text-anchor="middle" fill="#f3f6ff" font-size="10">Privacidad, consentimiento y permisos por rol</text>
+
+          <rect x="358" y="266" width="344" height="31" rx="8" fill="#131f3b" stroke="rgba(255,255,255,0.14)" />
+          <text x="530" y="285" text-anchor="middle" fill="#f3f6ff" font-size="10">Trazabilidad completa: evidencias vs. declaraciones</text>
+
+          <rect x="714" y="266" width="338" height="31" rx="8" fill="#131f3b" stroke="rgba(45, 212, 191, 0.45)" />
+          <text x="883" y="285" text-anchor="middle" fill="#2dd4bf" font-size="10" font-weight="700">Supervisión humana: la IA asiste, nunca decide</text>
         </svg>
       </div>
       <div class="box">
-        <p class="muted"><strong>Criterio técnico:</strong> separación por módulos, validación de permisos y roles, y uso acotado de componentes de IA para priorizar explicabilidad y control.</p>
+        <p class="muted"><strong>Criterio técnico:</strong> separación modular por dominio, validación de permisos y roles, y uso acotado de componentes de IA para priorizar explicabilidad, trazabilidad y control humano.</p>
       </div>
     </section>
-
+    
     <!-- 7. Estimación orientativa de tokens y costes -->
     <section class="slide">
       <div>
