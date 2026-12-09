@@ -210,13 +210,15 @@ def test_the_error_carries_at_least_one_second_of_wait() -> None:
 
 def test_password_reset_request_is_rate_limited(limiter: FixedWindowRateLimiter) -> None:
     import asyncio
+
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
     from sqlalchemy.pool import StaticPool
-    from skillmatch.core.database import Base
+
     from skillmatch.api.deps import get_db_session
+    from skillmatch.core.database import Base
 
     engine = create_async_engine("sqlite+aiosqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    async def _create():
+    async def _create() -> None:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
     asyncio.run(_create())
@@ -232,15 +234,21 @@ def test_password_reset_request_is_rate_limited(limiter: FixedWindowRateLimiter)
         rate_limit_window_seconds=60,
     )
     app = create_app(settings, rate_limiter=limiter)
-    async def override_db():
+    async def override_db() -> AsyncGenerator[AsyncSession, None]:
         async with session_factory() as session:
             yield session
     app.dependency_overrides[get_db_session] = override_db
     with TestClient(app) as client:
         for _ in range(2):
-            ok = client.post("/api/v1/auth/password-reset/request", json={"email": "nobody@example.test"})
+            ok = client.post(
+                "/api/v1/auth/password-reset/request",
+                json={"email": "nobody@example.test"},
+            )
             assert ok.status_code == 200
-        blocked = client.post("/api/v1/auth/password-reset/request", json={"email": "nobody@example.test"})
+        blocked = client.post(
+            "/api/v1/auth/password-reset/request",
+            json={"email": "nobody@example.test"},
+        )
         assert blocked.status_code == 429
         assert blocked.headers.get("retry-after") is not None
     asyncio.run(engine.dispose())
