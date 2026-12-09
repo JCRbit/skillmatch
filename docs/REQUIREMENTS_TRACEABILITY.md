@@ -286,6 +286,31 @@ Nota: `VERIFIED` solo cuando hay evidencia de test/reproducible; `NOT_IMPLEMENTE
 
 > **Límite de la verificación:** A-06 demuestra que los controles actuales contienen los ataques documentados. Cuando A-01 incorpore generación real, los mismos casos deben seguir pasando con el generador conectado; hoy no se puede afirmar más que eso.
 
+## Trazabilidad de implementación — A-07: sugerencias de perfil y borrador de carta
+
+**Issue:** [A-07 — Sugerencias de mejora de perfil + borrador de carta (editable, nunca se envía)](https://github.com/JCRbit/skillmatch/issues/84)
+**Requisito relacionado:** FR-016 · sugerencias de perfil y carta (P1).
+**Dependencia:** A-04 (#51), banco de preguntas, rúbrica y prompts versionados; implementada previamente.
+**Alcance:** sugerencias básicas de mejora y borrador editable de carta, construidos exclusivamente a partir del perfil, las habilidades declaradas y los proyectos del candidato autenticado. No implementa generación mediante LLM ni envío de comunicaciones.
+
+| Elemento | Definición / evidencia |
+|---|---|
+| Servicio | `backend/src/skillmatch/modules/agent_assist/service.py`: genera sugerencias cuando faltan resumen, habilidades o proyectos y compone un borrador con los datos disponibles. |
+| Datos utilizados | `CandidateService.get_profile`, `list_skills` y `list_projects`, siempre con el identificador del usuario autenticado. No consulta proyecciones de empresa ni utiliza datos de otros candidatos. |
+| Contrato | `backend/src/skillmatch/modules/agent_assist/schemas.py`: respuesta tipada con sugerencias, borrador, fuentes utilizadas y aviso de revisión humana. |
+| API | `POST /api/v1/agent-assist/profile-assistance`, implementado en `backend/src/skillmatch/api/agent_assist.py`. Restringido al rol `talento`; no acepta un identificador de candidato proporcionado por el cliente. |
+| Interfaz | `frontend/src/components/ProfileAssistanceSection.tsx`: muestra sugerencias y permite editar el borrador en un campo de texto. Integrada en `TalentDashboardPage.tsx`. |
+| Privacidad y supervisión | El contenido procede únicamente de datos del propio candidato. El borrador se mantiene en estado local de la interfaz: no se persiste ni se envía. Se informa de que debe revisarse y editarse. |
+| Contrato OpenAPI | Actualizados `backend/openapi.json`, `docs/api/openapi-v1.json`, `docs/api/examples/operations.json` y `frontend/src/api/schema.d.ts`. |
+| Pruebas backend | `backend/tests/modules/agent_assist/test_service.py` (2 pruebas) y `backend/tests/api/test_agent_assist_api.py` (4 pruebas): generación con datos disponibles, perfil vacío, autenticación, autorización y perfil inexistente. |
+| Pruebas frontend | `frontend/src/api/agentAssist.test.ts` (1 prueba) y `frontend/src/components/ProfileAssistanceSection.test.tsx` (2 pruebas): autenticación API, visualización, edición local y tratamiento de errores. |
+| Criterio de aceptación de la issue | Borradores editables: implementado. Sustento en datos del usuario: limitado al perfil, habilidades declaradas y proyectos propios. Nunca envío automático: implementado; no existe operación de envío. |
+| Evidencia de ejecución | Backend A-07: 6 pruebas aprobadas. Ruff: correcto. Mypy: 4 archivos sin errores. OpenAPI: 25 pruebas aprobadas. Contrato congelado: 42 pruebas aprobadas. Frontend: 198 pruebas aprobadas y build de producción correcto. |
+| Estado de implementación | `VERIFIED` para los artefactos y validaciones incluidos en el alcance de A-07, mediante pruebas reproducibles locales. |
+| Pendiente de DoD | Revisión humana cruzada y revisión/integración del PR. |
+
+> **Límite de la verificación:** La implementación es determinista y basada en reglas; no utiliza un LLM ni los prompts de A-04 para generar contenido. Las sugerencias actuales detectan únicamente secciones ausentes, no evalúan exhaustivamente la calidad del perfil. El borrador utiliza los datos disponibles y no acredita experiencia ni competencias adicionales. No se modifica el motor de matching, `evidence_coverage` ni la persistencia de resultados de matching.
+
 ## Detalle de requisitos críticos del brief oficial (no omitidos)
 
 ### Brecha A — Entrevista inicial con IA y feedback personalizado (LangGraph)

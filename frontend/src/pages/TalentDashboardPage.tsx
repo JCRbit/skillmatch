@@ -18,6 +18,7 @@ import {
   type CandidateSkill,
 } from '../api/candidates'
 import { listCandidateMatches, releaseMatchContact, type MatchRecord } from '../api/interactions'
+import { ProfileAssistanceSection } from '../components/ProfileAssistanceSection'
 import { CrossFunctionalDeclarationSection } from '../components/CrossFunctionalDeclarationSection'
 import { ProfileForm } from '../components/ProfileForm'
 import { SkillsSection } from '../components/SkillsSection'
@@ -603,6 +604,9 @@ export function TalentDashboardPage() {
               onCollaborationResponseChange={setCollaborationResponse}
               onSubmit={handleDeclarationSubmit}
             />
+          )}
+          {profile && accessToken && (
+            <ProfileAssistanceSection accessToken={accessToken} />
           )}
           <p>
             <Link to="/talento/proyectos" className="btn btn--primary">
