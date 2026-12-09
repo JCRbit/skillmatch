@@ -181,7 +181,7 @@ export function CompanyVacancyMatching({
           {candidates.map(({ candidate_id, profile, match }) => {
             const coverage = match.fit_card?.evidence_coverage
             return (
-              <article key={candidate_id} className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+              <article key={candidate_id} className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
@@ -210,7 +210,7 @@ export function CompanyVacancyMatching({
         if (!selected) return null
         const { candidate_id, profile, match } = selected
         return (
-          <div className="info-card" style={{ borderLeft: '4px solid #2563eb', padding: '1rem 1.25rem' }}>
+          <div className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
             <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
               <button type="button" className="btn btn--ghost" onClick={() => setSelectedCandidateId(null)}>
                 ← Volver a candidatos
