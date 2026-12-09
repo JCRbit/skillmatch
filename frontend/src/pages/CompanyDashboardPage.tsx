@@ -2,15 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react'
 import {
   createMyCompany,
   getMyCompany,
+  updateMyCompany,
   type CompanyRecord,
 } from '../api/companies'
 import {
-  listCompanyInterests,
+  createCompanyInterest,
+  listCompanyCandidateInterests,
   listCompanyMatches,
-  type InterestRecord,
+  type CompanyCandidateInterestRecord,
   type MatchRecord,
 } from '../api/interactions'
-import { createCompanyVacancy } from '../api/vacancies'
+import { createCompanyVacancy, listCompanyVacancies } from '../api/vacancies'
 import { CompanyMatchStatusPanel } from '../components/CompanyMatchStatusPanel'
 import { CompanyVacancyMatching } from '../components/CompanyVacancyMatching'
 import { VacancyForm } from '../components/VacancyForm'
@@ -31,15 +33,19 @@ export function CompanyDashboardPage() {
   const [companyDescription, setCompanyDescription] = useState('')
   const [companyWebsite, setCompanyWebsite] = useState('')
   const [companyLocation, setCompanyLocation] = useState('')
+  const [isEditingCompany, setIsEditingCompany] = useState(false)
 
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [createdVacancies, setCreatedVacancies] = useState<VacancyRecord[]>([])
+  const [companyVacancies, setCompanyVacancies] = useState<VacancyRecord[]>([])
+  const [isLoadingVacancies, setIsLoadingVacancies] = useState(false)
+  const [vacanciesError, setVacanciesError] = useState<string | null>(null)
+  const [vacanciesRefreshKey, setVacanciesRefreshKey] = useState(0)
   const [vacancyNotice, setVacancyNotice] = useState<string | null>(null)
-  const [interestedCandidateIds, setInterestedCandidateIds] = useState<number[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
-  const [interests, setInterests] = useState<InterestRecord[]>([])
+  const [candidateInterests, setCandidateInterests] = useState<CompanyCandidateInterestRecord[]>([])
   const [isLoadingRequests, setIsLoadingRequests] = useState(false)
   const [matchesError, setMatchesError] = useState<string | null>(null)
+  const [pendingInterestKey, setPendingInterestKey] = useState<string | null>(null)
 
   const accessToken = session?.accessToken
   const [requestsRefreshKey, setRequestsRefreshKey] = useState(0)
@@ -69,6 +75,33 @@ export function CompanyDashboardPage() {
   }, [accessToken])
 
   useEffect(() => {
+    if (!company || !accessToken) return
+    let active = true
+    async function loadVacancies() {
+      await Promise.resolve()
+      if (!active) return
+      setIsLoadingVacancies(true)
+      try {
+        const items = await listCompanyVacancies(accessToken)
+        if (active) {
+          setCompanyVacancies(items)
+          setVacanciesError(null)
+        }
+      } catch (err: unknown) {
+        if (active) {
+          setVacanciesError(err instanceof Error ? err.message : 'No se pudieron cargar tus vacantes.')
+        }
+      } finally {
+        if (active) setIsLoadingVacancies(false)
+      }
+    }
+    void loadVacancies()
+    return () => {
+      active = false
+    }
+  }, [company, accessToken, vacanciesRefreshKey])
+
+  useEffect(() => {
     if (!company || !accessToken) {
       return
     }
@@ -76,13 +109,13 @@ export function CompanyDashboardPage() {
     async function loadRequests() {
       setIsLoadingRequests(true)
       try {
-        const [companyMatches, companyInterests] = await Promise.all([
+        const [companyMatches, incomingInterests] = await Promise.all([
           listCompanyMatches(accessToken),
-          listCompanyInterests(accessToken),
+          listCompanyCandidateInterests(accessToken),
         ])
         if (active) {
           setMatches(companyMatches)
-          setInterests(companyInterests)
+          setCandidateInterests(incomingInterests)
           setMatchesError(null)
         }
       } catch {
@@ -97,7 +130,7 @@ export function CompanyDashboardPage() {
     }
   }, [company, accessToken, requestsRefreshKey])
 
-  async function handleCreateCompany(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveCompany(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setCompanyError(null)
     setCompanySuccess(null)
@@ -107,15 +140,19 @@ export function CompanyDashboardPage() {
     }
     setIsSavingCompany(true)
     try {
-      const created = await createMyCompany({
+      const payload = {
         name: companyName.trim(),
         description: companyDescription.trim() || null,
         website: companyWebsite.trim() || null,
         location: companyLocation.trim() || null,
-      }, session?.accessToken)
-      setCompany(created)
-      setCompanySuccess('Perfil de empresa creado correctamente.')
-      setActiveTab('vacantes')
+      }
+      const saved = company
+        ? await updateMyCompany(payload, accessToken)
+        : await createMyCompany(payload, accessToken)
+      setCompany(saved)
+      setCompanySuccess(company ? 'Perfil de empresa actualizado.' : 'Perfil de empresa creado correctamente.')
+      setIsEditingCompany(false)
+      if (!company) setActiveTab('vacantes')
     } catch (err) {
       setCompanyError(err instanceof Error ? err.message : 'No se pudo crear el perfil de empresa.')
     } finally {
@@ -131,16 +168,28 @@ export function CompanyDashboardPage() {
     setVacancyNotice(null)
     try {
       const created = await createCompanyVacancy(payload, session?.accessToken)
-      setCreatedVacancies((prev) => [created, ...prev])
-      setVacancyNotice(`Vacante publicada: ${created.title}. Ya puedes revisarla en Encaje.`)
+      setCompanyVacancies((prev) => [created, ...prev.filter((item) => item.id !== created.id)])
+      setVacancyNotice(`Vacante guardada: ${created.title}. Ya puedes revisarla en Encaje.`)
+      setVacanciesRefreshKey((key) => key + 1)
       setRequestsRefreshKey((k) => k + 1)
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  function handleWithdrawInterest(candidateId: number) {
-    setInterestedCandidateIds((prev) => prev.filter((id) => id !== candidateId))
+  async function handleExpressInterest(item: CompanyCandidateInterestRecord) {
+    if (!accessToken) return
+    const key = `${item.vacancy_id}:${item.candidate_id}`
+    setPendingInterestKey(key)
+    setMatchesError(null)
+    try {
+      await createCompanyInterest(accessToken, item.vacancy_id, item.candidate_id)
+      setRequestsRefreshKey((current) => current + 1)
+    } catch (err) {
+      setMatchesError(err instanceof Error ? err.message : 'No se pudo registrar el interés.')
+    } finally {
+      setPendingInterestKey(null)
+    }
   }
 
   function openTab(tab: CompanyTab) {
@@ -150,14 +199,11 @@ export function CompanyDashboardPage() {
     }
   }
 
-  const activeInterests = interests.filter((interest) => interest.state === 'active').length
-  const pendingMatches = matches.filter((match) => match.state === 'active' && !match.contact_released).length
-
   const tabs: { id: CompanyTab; label: string; count?: number }[] = [
     { id: 'perfil', label: 'Perfil' },
-    { id: 'vacantes', label: 'Vacantes', count: createdVacancies.length },
+    { id: 'vacantes', label: 'Vacantes', count: companyVacancies.length },
     { id: 'encaje', label: 'Encaje' },
-    { id: 'solicitudes', label: 'Solicitudes', count: activeInterests + pendingMatches },
+    { id: 'solicitudes', label: 'Solicitudes', count: candidateInterests.length },
   ]
 
   return (
@@ -192,20 +238,32 @@ export function CompanyDashboardPage() {
             <div role="alert" className="form-error"><p>{companyError}</p></div>
           )}
           {companySuccess && <p role="status" className="form-success">{companySuccess}</p>}
-          {!isLoadingCompany && company && (
+          {!isLoadingCompany && company && !isEditingCompany && (
             <div>
               <p><strong>{company.name}</strong></p>
               {company.description && <p className="muted">{company.description}</p>}
               {company.location && <p className="muted">Ubicación: {company.location}</p>}
               {company.website && <p className="muted">Web: {company.website}</p>}
-              <p className="muted" style={{ marginTop: '0.75rem' }}>
-                Perfil listo. Puedes publicar vacantes y revisar encaje.
-              </p>
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => {
+                    setCompanyName(company.name)
+                    setCompanyDescription(company.description ?? '')
+                    setCompanyWebsite(company.website ?? '')
+                    setCompanyLocation(company.location ?? '')
+                    setIsEditingCompany(true)
+                  }}
+                >
+                  Editar perfil
+                </button>
+              </div>
             </div>
           )}
-          {!isLoadingCompany && !company && (
-            <form onSubmit={handleCreateCompany} className="auth-form" noValidate>
-              <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>
+          {!isLoadingCompany && (!company || isEditingCompany) && (
+            <form onSubmit={handleSaveCompany} className="auth-form" noValidate>
+              {!company && <p className="muted">Antes de publicar vacantes, crea el perfil de tu empresa.</p>}
               <label className="field">
                 <span>Nombre de la empresa</span>
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
@@ -223,8 +281,13 @@ export function CompanyDashboardPage() {
                 <input value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} />
               </label>
               <button type="submit" className="btn btn--primary" disabled={isSavingCompany}>
-                {isSavingCompany ? 'Guardando...' : 'Crear perfil de empresa'}
+                {isSavingCompany ? 'Guardando...' : company ? 'Guardar cambios' : 'Crear perfil de empresa'}
               </button>
+              {company && (
+                <button type="button" className="btn btn--ghost" onClick={() => setIsEditingCompany(false)}>
+                  Cancelar
+                </button>
+              )}
             </form>
           )}
         </section>
@@ -240,23 +303,35 @@ export function CompanyDashboardPage() {
             <VacancyForm onSubmitVacancy={handleCreateVacancy} isSubmitting={isSubmitting} />
           )}
 
-          {createdVacancies.length > 0 && (
-            <div className="info-card" aria-label="Vacantes publicadas en esta sesión" style={{ marginTop: '1rem' }}>
-              <h3>Vacantes creadas ({createdVacancies.length})</h3>
+          {isLoadingVacancies && <p role="status" className="muted">Cargando tus vacantes guardadas…</p>}
+          {vacanciesError && (
+            <div role="alert" className="form-error">
+              <p>{vacanciesError}</p>
+              <button type="button" className="btn btn--secondary" onClick={() => setVacanciesRefreshKey((key) => key + 1)}>
+                Reintentar
+              </button>
+            </div>
+          )}
+          {!isLoadingVacancies && !vacanciesError && companyVacancies.length > 0 && (
+            <div className="info-card company-vacancies-card" aria-label="Vacantes de la empresa">
+              <h3>Tus vacantes ({companyVacancies.length})</h3>
               <ul>
-                {createdVacancies.map((vacancy) => (
-                  <li key={vacancy.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.5rem 0', borderBottom: '1px solid #eee' }}>
+                {companyVacancies.map((vacancy) => (
+                  <li key={vacancy.id} className="company-vacancy-row">
                     <span>
                       <strong>{vacancy.title}</strong>{' '}
                       <span className="muted">({vacancy.seniority} · {vacancy.work_mode} · {vacancy.status})</span>
                     </span>
-                    <button type="button" className="btn btn--ghost" onClick={() => setActiveTab('encaje')}>
+                    <button type="button" className="btn btn--ghost" onClick={() => openTab('encaje')}>
                       Ver encaje
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
+          )}
+          {!isLoadingVacancies && !vacanciesError && company && companyVacancies.length === 0 && (
+            <div className="info-card company-vacancies-card"><p className="muted">Todavía no tienes vacantes guardadas.</p></div>
           )}
         </section>
       )}
@@ -272,7 +347,7 @@ export function CompanyDashboardPage() {
             <>
               <CompanyVacancyMatching
                 accessToken={accessToken}
-                refreshKey={createdVacancies.length}
+                refreshKey={vacanciesRefreshKey}
               />
 
             </>
@@ -296,36 +371,18 @@ export function CompanyDashboardPage() {
           )}
           {company && !isLoadingRequests && !matchesError && (
             <p className="muted">
-              Intereses expresados: <strong>{activeInterests}</strong> · Matches: <strong>{matches.length}</strong>
+              Candidatos interesados: <strong>{candidateInterests.length}</strong> · Matches: <strong>{matches.length}</strong>
             </p>
           )}
-          {company && !isLoadingRequests && !matchesError && matches.length === 0 && (
-            <p className="muted">Aún no hay matches mutuos.</p>
+          {company && !isLoadingRequests && !matchesError && (
+            <CompanyMatchStatusPanel
+              items={candidateInterests}
+              matches={matches}
+              vacancyTitles={new Map(companyVacancies.map((vacancy) => [vacancy.id, vacancy.title]))}
+              pendingInterestKey={pendingInterestKey}
+              onExpressInterest={(item) => void handleExpressInterest(item)}
+            />
           )}
-          {company && matches.length > 0 && (
-            <ul className="interaction-list">
-              {matches.map((match) => (
-                <li key={match.id} className="interaction-list__item">
-                  <strong>Solicitud para vacante #{match.vacancy_id}</strong>
-                  {match.state === 'closed' ? (
-                    <p>Match cerrado.</p>
-                  ) : match.contact_released && match.contact ? (
-                    <p className="form-success" style={{ padding: '0.5rem' }}>
-                      Contacto autorizado: {match.contact.name} ·{' '}
-                      <a href={`mailto:${match.contact.email}`}>{match.contact.email}</a>
-                    </p>
-                  ) : (
-                    <p style={{ color: '#92400e' }}>Interés mutuo — esperando autorización del candidato para compartir sus datos.</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <CompanyMatchStatusPanel
-            interestedCandidateIds={interestedCandidateIds}
-            onWithdraw={handleWithdrawInterest}
-          />
         </section>
       )}
     </section>
