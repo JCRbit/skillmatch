@@ -40,11 +40,16 @@ def _new_token() -> str:
 
 @dataclass(frozen=True, slots=True)
 class IssuedActionToken:
+    """Raw one-time token and its expiry."""
+
     raw: str
     expires_at: datetime
 
 
-async def issue_email_verification(session: AsyncSession, settings: Settings, user: User) -> IssuedActionToken:
+async def issue_email_verification(
+    session: AsyncSession, settings: Settings, user: User
+) -> IssuedActionToken:
+    """Create and persist an email verification token."""
     raw = _new_token()
     token = AuthEmailVerificationToken(
         user_id=user.id,
@@ -56,7 +61,9 @@ async def issue_email_verification(session: AsyncSession, settings: Settings, us
     return IssuedActionToken(raw=raw, expires_at=token.expires_at)
 
 
-async def issue_password_reset(session: AsyncSession, settings: Settings, user: User) -> IssuedActionToken | None:
+async def issue_password_reset(
+    session: AsyncSession, settings: Settings, user: User
+) -> IssuedActionToken | None:
     """Issue a reset token only for accounts that already have a password configured."""
     if not user.password_hash:
         return None
@@ -72,6 +79,7 @@ async def issue_password_reset(session: AsyncSession, settings: Settings, user: 
 
 
 async def confirm_email_verification(session: AsyncSession, raw_token: str) -> User | None:
+    """Mark email as verified when token is valid."""
     now = _utc_now()
     stmt = select(AuthEmailVerificationToken).where(
         AuthEmailVerificationToken.token_hash == _hash_token(raw_token)
@@ -96,6 +104,7 @@ async def confirm_password_reset(
     new_password: str,
     hasher: PasswordHasher,
 ) -> User | None:
+    """Reset password and rotate token version when token is valid."""
     now = _utc_now()
     stmt = select(AuthPasswordResetToken).where(
         AuthPasswordResetToken.token_hash == _hash_token(raw_token)
@@ -114,22 +123,41 @@ async def confirm_password_reset(
 
 
 def send_verification_email(*, settings: Settings, to_email: str, raw_token: str) -> None:
-    link = f"{settings.frontend_base_url.rstrip('/')}/verify-email?token={raw_token}"
+    """Send email verification link."""
+    base = settings.frontend_base_url.rstrip("/")
+    path = "/verify-email?token="
+    link = f"{base}{path}{raw_token}"
     body = (
         "Verifica tu correo en SkillMatch / Verify your SkillMatch email\n\n"
-        f"ES: Abre este enlace para verificar tu cuenta: {link}\n"
-        f"EN: Open this link to verify your account: {link}\n\n"
-        "Si no solicitaste esta acción, ignora este mensaje. / If you didn't request this, ignore this message."
+        f"ES: Abre este enlace para verificar tu cuenta:\n{link}\n"
+        f"EN: Open this link to verify your account:\n{link}\n\n"
+        "Si no solicitaste esta acci?n, ignora este mensaje. / "
+        "If you did not request this, ignore this message."
     )
-    send_auth_email(settings=settings, to_email=to_email, subject="Verifica tu correo / Verify your email", text_body=body)
+    send_auth_email(
+        settings=settings,
+        to_email=to_email,
+        subject="Verifica tu correo / Verify your email",
+        text_body=body,
+    )
 
 
 def send_password_reset_email(*, settings: Settings, to_email: str, raw_token: str) -> None:
-    link = f"{settings.frontend_base_url.rstrip('/')}/reset-password?token={raw_token}"
+    """Send password reset link."""
+    base = settings.frontend_base_url.rstrip("/")
+    path = "/reset-password?token="
+    link = f"{base}{path}{raw_token}"
     body = (
-        "Restablece tu contraseña en SkillMatch / Reset your SkillMatch password\n\n"
-        f"ES: Abre este enlace para restablecer tu contraseña: {link}\n"
-        f"EN: Open this link to reset your password: {link}\n\n"
-        "Si no solicitaste esta acción, ignora este mensaje. / If you didn't request this, ignore this message."
+        "Restablece tu contrase?a en SkillMatch / "
+        "Reset your SkillMatch password\n\n"
+        f"ES: Abre este enlace para restablecer tu contrase?a:\n{link}\n"
+        f"EN: Open this link to reset your password:\n{link}\n\n"
+        "Si no solicitaste esta acci?n, ignora este mensaje. / "
+        "If you did not request this, ignore this message."
     )
-    send_auth_email(settings=settings, to_email=to_email, subject="Restablece tu contraseña / Reset your password", text_body=body)
+    send_auth_email(
+        settings=settings,
+        to_email=to_email,
+        subject="Restablece tu contrase?a / Reset your password",
+        text_body=body,
+    )

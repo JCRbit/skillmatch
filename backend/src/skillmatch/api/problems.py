@@ -12,7 +12,7 @@ from typing import Any, Final
 from pydantic import BaseModel, ConfigDict, Field
 
 _DESCRIPTIONS: Final = {
-    400: "The request is invalid." ,
+    400: "The request is invalid.",
     401: "Missing, invalid or expired credentials.",
     403: "The caller is authenticated but not allowed to do this.",
     404: "No such resource, or not visible to the caller.",

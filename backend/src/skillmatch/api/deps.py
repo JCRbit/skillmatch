@@ -123,7 +123,9 @@ async def get_current_user(
     except InvalidTokenError as exc:
         raise InvalidCredentialsError("Credenciales inválidas o expiradas.") from exc
 
-    return _validate_user(await _load_user(session, claims.subject), token_version=claims.token_version)
+    return _validate_user(
+        await _load_user(session, claims.subject), token_version=claims.token_version
+    )
 
 
 def _validate_user(user: User | None, *, token_version: int = 0) -> User:
@@ -136,6 +138,7 @@ def _validate_user(user: User | None, *, token_version: int = 0) -> User:
     if getattr(user, "token_version", 0) != token_version:
         raise InvalidCredentialsError("Credenciales invǭlidas o expiradas.")
     return user
+
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 """Dependencia inyectable para obtener el usuario autenticado."""

@@ -1,4 +1,4 @@
-﻿"""Idempotent seed loader for synthetic SkillMatch datasets.
+"""Idempotent seed loader for synthetic SkillMatch datasets.
 
 Loads `data/synthetic/v1` or `data/synthetic/v2` into current DB tables.
 Safe to run multiple times: creates missing rows and skips existing ones.
@@ -20,7 +20,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +53,7 @@ REQUIRED_FILES = [
     "projects.json",
 ]
 
-DEMO_SEED_PASSWORD = "SkillMatch-Seed-2026!"  # local-isolated default only; prefer SKILLMATCH_SEED_DEMO_PASSWORD in shared envs
+DEFAULT_DEMO_SEED_PASSWORD = "SkillMatch-Seed-2026!"  # noqa: S105
 
 
 def _default_dataset_dir() -> Path:
@@ -62,12 +62,15 @@ def _default_dataset_dir() -> Path:
 
 @dataclass
 class EntityReport:
+    """Per-entity seed counters."""
+
     created: int = 0
     updated: int = 0
     skipped: int = 0
     pending: int = 0
 
     def as_dict(self) -> dict[str, int]:
+        """Serialize counters as a dict."""
         return {
             "created": self.created,
             "updated": self.updated,
@@ -78,17 +81,21 @@ class EntityReport:
 
 @dataclass
 class SeedReport:
+    """Seed execution report."""
+
     dry_run: bool
     dataset: str
     entities: dict[str, EntityReport] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     def entity(self, name: str) -> EntityReport:
+        """Return/create counters for an entity."""
         if name not in self.entities:
             self.entities[name] = EntityReport()
         return self.entities[name]
 
     def as_dict(self) -> dict[str, Any]:
+        """Serialize full report."""
         return {
             "dry_run": self.dry_run,
             "dataset": self.dataset,
@@ -111,6 +118,7 @@ def _load_json(path: Path) -> Any:  # noqa: ANN401
 
 
 def load_dataset(dataset_dir: Path) -> dict[str, Any]:
+    """Load and validate a synthetic dataset directory."""
     if not dataset_dir.exists() or not dataset_dir.is_dir():
         raise SeedValidationError(f"Dataset directory not found: {dataset_dir}")
 
@@ -127,7 +135,12 @@ def load_dataset(dataset_dir: Path) -> dict[str, Any]:
         candidates = data["candidates"]
         projects = data["projects"]
 
-        for entity, items in (("companies", companies), ("vacancies", vacancies), ("candidates", candidates), ("projects", projects)):
+        for entity, items in (
+            ("companies", companies),
+            ("vacancies", vacancies),
+            ("candidates", candidates),
+            ("projects", projects),
+        ):
             expected = counts.get(entity)
             if expected is not None and len(items) != expected:
                 raise SeedValidationError(
@@ -177,13 +190,17 @@ def load_dataset(dataset_dir: Path) -> dict[str, Any]:
                 canonical_id = skill.get("canonical_id")
                 if canonical_id not in canonical_ids:
                     raise SeedValidationError(
-                        f"Candidate {candidate.get('candidate_id')} has unknown canonical skill: {canonical_id}"
+                        f"Candidate {candidate.get('candidate_id')} "
+                        f"has unknown canonical skill: {canonical_id}"
                     )
         for vacancy in vacancies:
-            for skill_id in vacancy.get("essential_skills", []) + vacancy.get("desirable_skills", []):
+            for skill_id in vacancy.get("essential_skills", []) + vacancy.get(
+                "desirable_skills", []
+            ):
                 if skill_id not in canonical_ids:
                     raise SeedValidationError(
-                        f"Vacancy {vacancy.get('vacancy_id')} has unknown canonical skill: {skill_id}"
+                        f"Vacancy {vacancy.get('vacancy_id')} "
+                        f"has unknown canonical skill: {skill_id}"
                     )
         for company in companies:
             if not company.get("company_id") or not company.get("name"):
@@ -242,7 +259,9 @@ def _parse_project_date(project: dict[str, Any]) -> date:
     try:
         return date.fromisoformat(str(raw))
     except ValueError as exc:
-        raise SeedValidationError(f"Invalid project date for {project.get('project_id')}: {raw}") from exc
+        raise SeedValidationError(
+            f"Invalid project date for {project.get('project_id')}: {raw}"
+        ) from exc
 
 
 async def _ensure_user(
@@ -258,7 +277,8 @@ async def _ensure_user(
     if user is not None:
         if user.role != role:
             raise SeedValidationError(
-                f"Existing user {email!r} has incompatible role {user.role.value!r}; expected {role.value!r}"
+                f"Existing user {email!r} has incompatible role "
+                f"{user.role.value!r}; expected {role.value!r}"
             )
         report.entity("users").skipped += 1
         return user
@@ -278,20 +298,26 @@ async def _ensure_user(
 async def _ensure_profile(
     session: AsyncSession, user: User, candidate: dict[str, Any], report: SeedReport
 ) -> CandidateProfile:
-    result = await session.execute(select(CandidateProfile).where(CandidateProfile.user_id == user.id))
+    result = await session.execute(
+        select(CandidateProfile).where(CandidateProfile.user_id == user.id)
+    )
     profile = result.scalar_one_or_none()
     if profile is not None:
         report.entity("candidate_profiles").skipped += 1
         return profile
 
-    languages = [lang.get("language") for lang in candidate.get("languages", []) if lang.get("language")]
+    languages = [
+        lang.get("language") for lang in candidate.get("languages", []) if lang.get("language")
+    ]
     profile = CandidateProfile(
         user_id=user.id,
         display_name=candidate["display_name"],
         summary=candidate.get("summary"),
         city=candidate.get("location"),
         languages=languages,
-        work_modes=[candidate["modality_preference"]] if candidate.get("modality_preference") else [],
+        work_modes=[candidate["modality_preference"]]
+        if candidate.get("modality_preference")
+        else [],
         contract_types=[],
         preferred_locations=[candidate["location"]] if candidate.get("location") else [],
         interests=[],
@@ -307,14 +333,18 @@ async def _ensure_profile(
 async def _ensure_skills(
     session: AsyncSession, profile: CandidateProfile, candidate: dict[str, Any], report: SeedReport
 ) -> None:
-    existing_result = await session.execute(select(CandidateSkill).where(CandidateSkill.candidate_id == profile.id))
+    existing_result = await session.execute(
+        select(CandidateSkill).where(CandidateSkill.candidate_id == profile.id)
+    )
     existing = {skill.name_key: skill for skill in existing_result.scalars().all()}
 
     for skill_data in candidate.get("skills", []):
         raw_name = str(skill_data.get("observed_raw_term") or skill_data.get("canonical_id"))
         name_key = _normalize_skill_name(raw_name)
         if not name_key:
-            raise SeedValidationError(f"Candidate {candidate.get('candidate_id')} has empty skill name")
+            raise SeedValidationError(
+                f"Candidate {candidate.get('candidate_id')} has empty skill name"
+            )
         if name_key in existing:
             report.entity("candidate_skills").skipped += 1
             continue
@@ -354,6 +384,7 @@ async def _ensure_company(
     report.entity("companies").created += 1
     return company
 
+
 async def _ensure_vacancy(
     session: AsyncSession,
     *,
@@ -362,7 +393,9 @@ async def _ensure_vacancy(
     report: SeedReport,
 ) -> Vacancy:
     result = await session.execute(
-        select(Vacancy).where(Vacancy.company_id == company.id, Vacancy.title == vacancy_data["title"])
+        select(Vacancy).where(
+            Vacancy.company_id == company.id, Vacancy.title == vacancy_data["title"]
+        )
     )
     vacancy = result.scalar_one_or_none()
     if vacancy is not None:
@@ -396,6 +429,7 @@ async def _ensure_project(
     project_data: dict[str, Any],
     report: SeedReport,
 ) -> CandidateProject:
+    """Create or fetch a candidate project from seed data."""
     # v1 uses name; v2 uses title. deterministic idempotency key.
     name = str(project_data.get("name") or project_data.get("title") or "").strip()
     if not name:
@@ -413,8 +447,16 @@ async def _ensure_project(
         report.entity("projects").skipped += 1
         return project
 
-    source_type = _map_project_source_type(project_data.get("evidence_type") or project_data.get("source_type") or project_data.get("source"))
-    source_url = project_data.get("repo_url") or project_data.get("demo_url") or project_data.get("source_url")
+    source_type = _map_project_source_type(
+        project_data.get("evidence_type")
+        or project_data.get("source_type")
+        or project_data.get("source")
+    )
+    source_url = (
+        project_data.get("repo_url")
+        or project_data.get("demo_url")
+        or project_data.get("source_url")
+    )
     stack = list(project_data.get("stack") or [])
     project = CandidateProject(
         candidate_id=profile.id,
@@ -432,7 +474,9 @@ async def _ensure_project(
     return project
 
 
-def _propose_evidence_for_project(project: CandidateProject, *, skills_by_id: dict[str, Any], alias_index: dict[str, str]) -> list[dict[str, str]]:
+def _propose_evidence_for_project(
+    project: CandidateProject, *, skills_by_id: dict[str, Any], alias_index: dict[str, str]
+) -> list[dict[str, str]]:
     proposals: dict[str, dict[str, str]] = {}
     for item in project.stack:
         canonical_id = alias_index.get(normalize_alias(item))
@@ -445,7 +489,11 @@ def _propose_evidence_for_project(project: CandidateProject, *, skills_by_id: di
                 "source": "stack",
             }
 
-    text_sources = [("name", project.name), ("role", project.role), ("description", project.description)]
+    text_sources = [
+        ("name", project.name),
+        ("role", project.role),
+        ("description", project.description),
+    ]
     safe_aliases: list[tuple[str, str, str]] = []
     seen: set[tuple[str, str]] = set()
     for skill in skills_by_id.values():
@@ -461,6 +509,7 @@ def _propose_evidence_for_project(project: CandidateProject, *, skills_by_id: di
     safe_aliases.sort(key=lambda x: len(x[0]), reverse=True)
 
     import re
+
     for source_name, text in text_sources:
         norm_text = f" {normalize_alias(text)} "
         for norm_alias, canonical_id, original_alias in safe_aliases:
@@ -490,7 +539,9 @@ async def _ensure_project_evidences(
         select(CandidateProjectEvidence).where(CandidateProjectEvidence.project_id == project.id)
     )
     existing = {e.canonical_id: e for e in existing_result.scalars().all()}
-    for proposal in _propose_evidence_for_project(project, skills_by_id=skills_by_id, alias_index=alias_index):
+    for proposal in _propose_evidence_for_project(
+        project, skills_by_id=skills_by_id, alias_index=alias_index
+    ):
         cid = proposal["canonical_id"]
         if cid in existing:
             report.entity("project_evidences").skipped += 1
@@ -517,6 +568,7 @@ async def seed_dataset(
     dry_run: bool = False,
     create_demo_passwords: bool = False,
 ) -> SeedReport:
+    """Seed database from a synthetic dataset directory."""
     data = load_dataset(dataset_dir)
     report = SeedReport(dry_run=dry_run, dataset=str(dataset_dir))
 
@@ -526,7 +578,9 @@ async def seed_dataset(
 
     demo_hash: str | None = None
     if create_demo_passwords:
-        demo_password = os.environ.get("SKILLMATCH_SEED_DEMO_PASSWORD") or DEMO_SEED_PASSWORD
+        demo_password = (
+            os.environ.get("SKILLMATCH_SEED_DEMO_PASSWORD") or DEFAULT_DEMO_SEED_PASSWORD
+        )
         demo_hash = PasswordHasher().hash(demo_password)
 
     async with session_factory() as session:
@@ -534,35 +588,62 @@ async def seed_dataset(
         company_by_id: dict[str, Company] = {}
         for company_data in data["companies"]:
             owner_email = _company_seed_email(company_data["company_id"])
-            owner = await _ensure_user(session, email=owner_email, role=UserRole.EMPRESA, report=report, password_hash=demo_hash)
-            company = await _ensure_company(session, company_data=company_data, owner=owner, report=report)
+            owner = await _ensure_user(
+                session,
+                email=owner_email,
+                role=UserRole.EMPRESA,
+                report=report,
+                password_hash=demo_hash,
+            )
+            company = await _ensure_company(
+                session, company_data=company_data, owner=owner, report=report
+            )
             company_by_id[company_data["company_id"]] = company
 
         # Vacancies
         for vacancy_data in data["vacancies"]:
             company = company_by_id[vacancy_data["company_id"]]
-            await _ensure_vacancy(session, company=company, vacancy_data=vacancy_data, report=report)
+            await _ensure_vacancy(
+                session, company=company, vacancy_data=vacancy_data, report=report
+            )
 
         # Candidates, profiles, skills, projects, evidences
         candidate_profile_by_id: dict[str, CandidateProfile] = {}
         for candidate in data["candidates"]:
             email = candidate["email"].strip().lower()
-            user = await _ensure_user(session, email=email, role=UserRole.TALENTO, report=report, password_hash=demo_hash)
+            user = await _ensure_user(
+                session, email=email, role=UserRole.TALENTO, report=report, password_hash=demo_hash
+            )
             profile = await _ensure_profile(session, user, candidate, report)
             await _ensure_skills(session, profile, candidate, report)
             candidate_profile_by_id[candidate["candidate_id"]] = profile
 
         for project_data in data["projects"]:
             profile = candidate_profile_by_id[project_data["candidate_id"]]
-            project = await _ensure_project(session, profile=profile, project_data=project_data, report=report)
-            await _ensure_project_evidences(session, project=project, report=report, skills_by_id=skills_by_id, alias_index=alias_index)
+            project = await _ensure_project(
+                session, profile=profile, project_data=project_data, report=report
+            )
+            await _ensure_project_evidences(
+                session,
+                project=project,
+                report=report,
+                skills_by_id=skills_by_id,
+                alias_index=alias_index,
+            )
 
         report.warnings.append(
-            "Company/vacancy ownership uses deterministic synthetic EMPRESA accounts (cmp-*@seed.skillmatch.test) because dataset has no owner mapping."
+            "Company/vacancy ownership uses deterministic synthetic EMPRESA accounts "
+            "(cmp-*@seed.skillmatch.test) because dataset has no owner mapping."
         )
-        report.warnings.append("Project evidences are inserted as PROPOSED only; no confirmations and no contact consents created.")
+        report.warnings.append(
+            "Project evidences are inserted as PROPOSED only; "
+            "no confirmations and no contact consents created."
+        )
         if create_demo_passwords:
-            report.warnings.append("Demo passwords set for seeded synthetic accounts (use only in isolated/staging; source from SKILLMATCH_SEED_DEMO_PASSWORD).")
+            report.warnings.append(
+                "Demo passwords set for seeded synthetic accounts (isolated/staging only; "
+                "source from SKILLMATCH_SEED_DEMO_PASSWORD)."
+            )
 
         if dry_run:
             await session.rollback()
@@ -573,6 +654,7 @@ async def seed_dataset(
 
 
 async def _run(args: argparse.Namespace) -> int:
+    """Execute seed command."""
     dataset_dir = Path(args.dataset)
     settings = get_settings()
     database_url = args.database_url or settings.database_url
@@ -594,16 +676,36 @@ async def _run(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Load SkillMatch synthetic seed dataset idempotently.")
+    """Build CLI argument parser."""
+    parser = argparse.ArgumentParser(
+        description="Load SkillMatch synthetic seed dataset idempotently."
+    )
     default_dataset = _default_dataset_dir()
-    parser.add_argument("--dataset", default=str(default_dataset), help=f"Path to synthetic dataset directory (default: {default_dataset})")
-    parser.add_argument("--database-url", default=None, help="Database URL override. Defaults to SKILLMATCH_DATABASE_URL/settings.")
-    parser.add_argument("--dry-run", action="store_true", help="Validate and compute changes, but rollback instead of committing.")
-    parser.add_argument("--demo-passwords", action="store_true", help="Set demo password for seeded synthetic users (isolated validation only).")
+    parser.add_argument(
+        "--dataset",
+        default=str(default_dataset),
+        help=f"Path to synthetic dataset directory (default: {default_dataset})",
+    )
+    parser.add_argument(
+        "--database-url",
+        default=None,
+        help="Database URL override. Defaults to SKILLMATCH_DATABASE_URL/settings.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate and compute changes, but rollback instead of committing.",
+    )
+    parser.add_argument(
+        "--demo-passwords",
+        action="store_true",
+        help="Set demo password for seeded synthetic users (isolated validation only).",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for seeding synthetic data."""
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
@@ -616,5 +718,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-

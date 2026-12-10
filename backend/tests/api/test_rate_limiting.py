@@ -9,11 +9,12 @@ The limiter is tested where it can fail:
   whether the request would have succeeded.
 """
 
-from collections.abc import Iterator
+from collections.abc import AsyncGenerator, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from skillmatch.app import create_app
 from skillmatch.core.config import Environment, Settings
@@ -217,10 +218,14 @@ def test_password_reset_request_is_rate_limited(limiter: FixedWindowRateLimiter)
     from skillmatch.api.deps import get_db_session
     from skillmatch.core.database import Base
 
-    engine = create_async_engine("sqlite+aiosqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_async_engine(
+        "sqlite+aiosqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+
     async def _create() -> None:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+
     asyncio.run(_create())
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
@@ -234,9 +239,11 @@ def test_password_reset_request_is_rate_limited(limiter: FixedWindowRateLimiter)
         rate_limit_window_seconds=60,
     )
     app = create_app(settings, rate_limiter=limiter)
+
     async def override_db() -> AsyncGenerator[AsyncSession, None]:
         async with session_factory() as session:
             yield session
+
     app.dependency_overrides[get_db_session] = override_db
     with TestClient(app) as client:
         for _ in range(2):

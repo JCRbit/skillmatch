@@ -743,7 +743,7 @@
           "auth"
         ],
         "summary": "Set or change password for current user",
-        "description": "Set password for Google-only account or change existing password. Never removes the last auth method.",
+        "description": "Set or change password without removing the last auth method.",
         "operationId": "set_or_change_password_api_v1_auth_me_password_post",
         "requestBody": {
           "content": {
@@ -882,6 +882,7 @@
           "auth"
         ],
         "summary": "Confirm email verification",
+        "description": "Confirm an email verification token.",
         "operationId": "confirm_verify_email_api_v1_auth_verify_email_confirm_post",
         "requestBody": {
           "content": {
@@ -995,6 +996,7 @@
           "auth"
         ],
         "summary": "Confirm password reset",
+        "description": "Confirm password reset and revoke existing sessions.",
         "operationId": "confirm_reset_password_api_v1_auth_password_reset_confirm_post",
         "requestBody": {
           "content": {
@@ -1093,6 +1095,7 @@
           "auth"
         ],
         "summary": "Issue a one-time Google nonce challenge",
+        "description": "Issue a one-time nonce for Google sign-in.",
         "operationId": "google_challenge_api_v1_auth_google_challenge_post",
         "responses": {
           "200": {
@@ -8080,7 +8083,8 @@
         "required": [
           "email"
         ],
-        "title": "ForgotPasswordRequest"
+        "title": "ForgotPasswordRequest",
+        "description": "Request to start password reset flow."
       },
       "GenericMessageResponse": {
         "properties": {
@@ -8093,7 +8097,8 @@
         "required": [
           "message"
         ],
-        "title": "GenericMessageResponse"
+        "title": "GenericMessageResponse",
+        "description": "Generic message response for auth actions."
       },
       "GitHubRepositoryPreviewRead": {
         "properties": {
@@ -8295,7 +8300,8 @@
         "required": [
           "credential"
         ],
-        "title": "GoogleAuthRequest"
+        "title": "GoogleAuthRequest",
+        "description": "Request payload for Google Identity Services sign-in."
       },
       "GoogleChallengeResponse": {
         "properties": {
@@ -8308,7 +8314,8 @@
         "required": [
           "nonce"
         ],
-        "title": "GoogleChallengeResponse"
+        "title": "GoogleChallengeResponse",
+        "description": "One-time nonce issued before Google sign-in."
       },
       "GoogleLinkRequest": {
         "properties": {
@@ -8337,7 +8344,8 @@
         "required": [
           "credential"
         ],
-        "title": "GoogleLinkRequest"
+        "title": "GoogleLinkRequest",
+        "description": "Request to link Google account to current user."
       },
       "HTTPValidationError": {
         "properties": {
@@ -8797,7 +8805,8 @@
           }
         },
         "type": "object",
-        "title": "LinkedProvidersResponse"
+        "title": "LinkedProvidersResponse",
+        "description": "Linked auth provider flags for current user."
       },
       "LoginRequest": {
         "properties": {
@@ -9579,7 +9588,8 @@
         "required": [
           "email"
         ],
-        "title": "ResendVerificationRequest"
+        "title": "ResendVerificationRequest",
+        "description": "Request to resend verification email."
       },
       "ResetPasswordRequest": {
         "properties": {
@@ -9602,7 +9612,8 @@
           "token",
           "new_password"
         ],
-        "title": "ResetPasswordRequest"
+        "title": "ResetPasswordRequest",
+        "description": "Request to confirm password reset with a token."
       },
       "Seniority": {
         "type": "string",
@@ -9641,7 +9652,8 @@
         "required": [
           "new_password"
         ],
-        "title": "SetPasswordRequest"
+        "title": "SetPasswordRequest",
+        "description": "Request to set/change current user password."
       },
       "SkillCreate": {
         "properties": {
@@ -10399,7 +10411,8 @@
         "required": [
           "token"
         ],
-        "title": "VerifyEmailRequest"
+        "title": "VerifyEmailRequest",
+        "description": "Request to confirm email verification token."
       },
       "VersionResponse": {
         "properties": {

@@ -134,15 +134,22 @@ class TokenResponse(BaseModel):
     expires_in: int = Field(description="Lifetime of the token in seconds.")
     user: AuthenticatedUser
 
+
 class ForgotPasswordRequest(BaseModel):
+    """Request to start password reset flow."""
+
     model_config = ConfigDict(extra="forbid")
     email: Email
 
 
 class ResetPasswordRequest(BaseModel):
+    """Request to confirm password reset with a token."""
+
     model_config = ConfigDict(extra="forbid")
     token: str = Field(min_length=16, max_length=512)
-    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False)
+    new_password: str = Field(
+        min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False
+    )
 
     @field_validator("new_password")
     @classmethod
@@ -154,44 +161,67 @@ class ResetPasswordRequest(BaseModel):
 
 
 class VerifyEmailRequest(BaseModel):
+    """Request to confirm email verification token."""
+
     model_config = ConfigDict(extra="forbid")
     token: str = Field(min_length=16, max_length=512)
 
 
 class ResendVerificationRequest(BaseModel):
+    """Request to resend verification email."""
+
     model_config = ConfigDict(extra="forbid")
     email: Email
 
 
 class GenericMessageResponse(BaseModel):
+    """Generic message response for auth actions."""
+
     message: str
 
+
 class GoogleAuthRequest(BaseModel):
+    """Request payload for Google Identity Services sign-in."""
+
     model_config = ConfigDict(extra="forbid")
     credential: str = Field(min_length=10, max_length=8192)
-    role: PublicRole | None = Field(default=None, description="Required when creating a new account.")
+    role: PublicRole | None = Field(
+        default=None, description="Required when creating a new account."
+    )
     nonce: str | None = Field(default=None, min_length=16, max_length=256)
 
 
 class GoogleLinkRequest(BaseModel):
+    """Request to link Google account to current user."""
+
     model_config = ConfigDict(extra="forbid")
     credential: str = Field(min_length=10, max_length=8192)
     nonce: str | None = Field(default=None, min_length=16, max_length=256)
 
 
 class GoogleChallengeResponse(BaseModel):
+    """One-time nonce issued before Google sign-in."""
+
     nonce: str
 
 
 class LinkedProvidersResponse(BaseModel):
+    """Linked auth provider flags for current user."""
+
     google_linked: bool = False
     password_configured: bool = False
 
 
 class SetPasswordRequest(BaseModel):
+    """Request to set/change current user password."""
+
     model_config = ConfigDict(extra="forbid")
-    current_password: str | None = Field(default=None, min_length=1, max_length=PASSWORD_MAX_LENGTH, repr=False)
-    new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False)
+    current_password: str | None = Field(
+        default=None, min_length=1, max_length=PASSWORD_MAX_LENGTH, repr=False
+    )
+    new_password: str = Field(
+        min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH, repr=False
+    )
 
     @field_validator("new_password")
     @classmethod

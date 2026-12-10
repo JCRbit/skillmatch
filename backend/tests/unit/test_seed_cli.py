@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import json
 from pathlib import Path
 
@@ -84,6 +84,7 @@ def test_seed_dataset_is_idempotent_v1() -> None:
 
         async def _counts() -> dict[str, int]:
             async with session_factory() as session:
+
                 async def _count(model: object) -> int:
                     return (
                         await session.execute(select(func.count()).select_from(model))

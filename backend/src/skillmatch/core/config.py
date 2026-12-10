@@ -123,7 +123,9 @@ class Settings(BaseSettings):
         default="console",
         description="Email delivery mode: console (dev/test) or smtp.",
     )
-    email_from: str = Field(default="no-reply@skillmatch.local", description="Sender email address.")
+    email_from: str = Field(
+        default="no-reply@skillmatch.local", description="Sender email address."
+    )
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""

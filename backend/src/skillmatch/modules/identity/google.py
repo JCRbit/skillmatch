@@ -13,12 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from skillmatch.modules.identity.models import ACTIVE_ACCOUNT_STATUS, AuthOAuthAccount, User, UserRole
+from skillmatch.modules.identity.models import (
+    AuthOAuthAccount,
+    User,
+)
 
 GOOGLE_PROVIDER = "google"
 ALLOWED_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
 _NONCE_TTL_SECONDS = 300
-
 
 
 class GoogleAuthError(ValueError):
@@ -39,6 +41,7 @@ class GoogleNonceStore:
         self._items: dict[str, _NonceEntry] = {}
 
     def issue(self) -> str:
+        """Issue a one-time nonce."""
         nonce = secrets.token_urlsafe(32)
         now = time.monotonic()
         with self._lock:
@@ -47,6 +50,7 @@ class GoogleNonceStore:
         return nonce
 
     def consume(self, nonce: str) -> None:
+        """Consume a previously issued nonce."""
         now = time.monotonic()
         with self._lock:
             self._sweep(now)
@@ -69,17 +73,24 @@ google_nonce_store = GoogleNonceStore()
 
 @dataclass(frozen=True, slots=True)
 class GoogleIdentity:
+    """Verified identity payload extracted from a Google ID token."""
+
     subject: str
     email: str | None
     email_verified: bool
     name: str | None
 
 
-def verify_google_id_token(*, credential: str, client_id: str, nonce: str | None = None) -> GoogleIdentity:
+def verify_google_id_token(
+    *, credential: str, client_id: str, nonce: str | None = None
+) -> GoogleIdentity:
+    """Verify a Google ID token and return normalized identity."""
     if not client_id:
         raise GoogleAuthError("Google OAuth is not configured.")
     try:
-        payload = id_token.verify_oauth2_token(credential, google_requests.Request(), audience=client_id)
+        payload = id_token.verify_oauth2_token(
+            credential, google_requests.Request(), audience=client_id
+        )
     except Exception as exc:
         raise GoogleAuthError("Invalid Google credential.") from exc
 
@@ -99,18 +110,25 @@ def verify_google_id_token(*, credential: str, client_id: str, nonce: str | None
     return GoogleIdentity(subject=subject, email=email, email_verified=email_verified, name=name)
 
 
-async def find_oauth_account(session: AsyncSession, *, provider: str, subject: str) -> AuthOAuthAccount | None:
+async def find_oauth_account(
+    session: AsyncSession, *, provider: str, subject: str
+) -> AuthOAuthAccount | None:
+    """Find OAuth account by provider subject."""
     res = await session.execute(
-        select(AuthOAuthAccount).where(AuthOAuthAccount.provider == provider, AuthOAuthAccount.provider_subject == subject)
+        select(AuthOAuthAccount).where(
+            AuthOAuthAccount.provider == provider, AuthOAuthAccount.provider_subject == subject
+        )
     )
     return res.scalar_one_or_none()
 
 
 async def get_linked_user(session: AsyncSession, account: AuthOAuthAccount) -> User | None:
+    """Load the local user linked to an OAuth account."""
     return await session.get(User, account.user_id)
 
 
 async def has_oauth_provider(session: AsyncSession, *, user_id: int, provider: str) -> bool:
+    """Return whether a user has a linked provider account."""
     stmt = select(AuthOAuthAccount.id).where(
         AuthOAuthAccount.user_id == user_id,
         AuthOAuthAccount.provider == provider,
@@ -119,7 +137,10 @@ async def has_oauth_provider(session: AsyncSession, *, user_id: int, provider: s
     return result.scalar_one_or_none() is not None
 
 
-async def link_google_account(session: AsyncSession, *, user: User, identity: GoogleIdentity) -> AuthOAuthAccount:
+async def link_google_account(
+    session: AsyncSession, *, user: User, identity: GoogleIdentity
+) -> AuthOAuthAccount:
+    """Link a Google identity to a local user, enforcing uniqueness."""
     existing = await find_oauth_account(session, provider=GOOGLE_PROVIDER, subject=identity.subject)
     if existing is not None:
         if existing.user_id != user.id:
