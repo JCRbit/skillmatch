@@ -258,19 +258,19 @@ export function CompanyVacancyMatching({
           {candidates.map(({ candidate_id, profile, match }) => {
             const coverage = match.fit_card?.evidence_coverage
             return (
-              <article key={candidate_id} className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+              <article key={candidate_id} className="info-card match-card">
+                <div className="match-card__row">
+                  <div className="match-card__body">
                     <p className="eyebrow">Perfil seudonimizado #{candidate_id}</p>
-                    <h3 style={{ marginBottom: '0.25rem' }}>{profile.display_name}</h3>
-                    <p className="muted" style={{ margin: 0 }}>
+                    <h3>{profile.display_name}</h3>
+                    <p className="muted match-card__meta">
                       {profile.city ? `${profile.city} · ` : ''}
                       {coverage
                         ? `Evidencia: ${coverage.numerator}/${coverage.denominator} requisitos con evidencia`
                         : 'Encaje disponible'}
                     </p>
                   </div>
-                  <div className="hero-actions" style={{ margin: 0 }}>
+                  <div className="match-card__actions">
                     <button
                       type="button"
                       className="btn btn--secondary"
@@ -307,8 +307,8 @@ export function CompanyVacancyMatching({
         if (!selected) return null
         const { candidate_id, profile, match } = selected
         return (
-          <div className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
-            <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
+          <div className="info-card match-card">
+            <div className="match-card__back">
               <button type="button" className="btn btn--ghost" onClick={() => setSelectedCandidateId(null)}>
                 ← Volver a candidatos
               </button>
