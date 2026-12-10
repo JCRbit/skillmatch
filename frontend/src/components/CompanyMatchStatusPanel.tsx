@@ -42,7 +42,7 @@ export function CompanyMatchStatusPanel({
           </p>
         </div>
       ) : (
-        <div className="role-grid">
+        <div className="role-grid company-interest-grid">
           {items.map((item) => {
             const key = interestKey(item)
             const match = matches.find(
