@@ -22,6 +22,7 @@ Este archivo es la única puerta de entrada a la documentación del repositorio.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Propuesta (`PROPOSED`): FastAPI + React + PostgreSQL + Qdrant + Docker Compose; módulos; flujo de matching (6 pasos); RAG; rendimiento (<300 ms); límites (monolito modular, datos sintéticos, blind hiring, sin datos reales sin base).
 - [DEPLOYMENT.md](DEPLOYMENT.md) — 3 niveles: local reproducible (`docker-compose`); CI/GitHub Actions (build + tests + scan); despliegue funcional (tag inmutable, rollback, health checks, registro de versión, sin datos reales ni secretos).
+- [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) — Prueba de instalación limpia, seed idempotente y pasos/límites del preview en Render.
 - [TECH_STACK.md](TECH_STACK.md) — Stack técnica propuesta y dependencias.
 - [DATA_MODEL.md](DATA_MODEL.md) — Esquema de datos previsto.
 - [AUDIT_AND_LIFECYCLE.md](AUDIT_AND_LIFECYCLE.md) — Auditoría de acciones y borrado/retirada que alcanza datos derivados (B-08, FR-018/FR-019): eventos, matriz de cobertura, outbox, destinos reales, garantías y límites.
@@ -44,6 +45,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - [decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md](decisions/ADR-0009-interes-mutuo-y-liberacion-de-contacto.md) — Interés mutuo: dos filas por par, match explícito y contacto liberado como hecho registrado.
 - [decisions/ADR-0006-agent-harness.md](decisions/ADR-0006-agent-harness.md) — Harness de agentes y límites de autonomy.
 - [decisions/ADR-0009-demo-deployment.md](decisions/ADR-0009-demo-deployment.md) — Despliegue de la demo: un host Docker, Compose y Caddy, con imágenes por SHA y rollback (propuesto).
+- [decisions/ADR-0010-render-demo-preview.md](decisions/ADR-0010-render-demo-preview.md) — Blueprint Render opcional para el preview de demo, migraciones y límites del plan gratuito.
 
 ## 4. Evaluación y gobernanza de IA
 
