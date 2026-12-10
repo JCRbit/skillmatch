@@ -102,7 +102,7 @@ Registro de decisiones de arquitectura (ADRs). Las decisiones de producto y proc
 - **Alcance P-07**: despliegue de demostración con Docker Compose y Caddy, scripts de despliegue, comprobaciones de salud, smoke tests y rollback.
 - **Validación backend anterior a S-03/S-08**: 837 tests superados, cobertura total de ramas del 88,11 %, Ruff y mypy sin errores. Estos resultados corresponden al árbol que ya integraba B-08, pero preceden a la incorporación de S-03/S-08; no deben interpretarse como validación final del merge actual.
 - **Validación P-07 anterior a la integración más reciente**: `scripts/test_deploy.sh` superó 102/102 comprobaciones; también pasaron las comprobaciones de sintaxis Bash, ShellCheck, YAML y smoke tests de imágenes.
-- **Integración Docker Compose**: la prueba local con servicios se superó antes de incorporar B-08. La instalación limpia automatizada repite migraciones, seed idempotente y comprobaciones de API/web en CI; la API ejecuta el outbox sin servicio `lifecycle` separado.
+- **Integración Docker Compose**: la prueba local con servicios se superó antes de incorporar B-08. Debe repetirse sobre el árbol combinado actual, incluido el servicio `lifecycle`.
 - **Pendiente de validar tras esta integración**: pruebas específicas de S-03/S-08, validación completa de configuración y servicios Compose, y comprobaciones finales de documentación y estado Git.
 - **CI y publicación de imágenes**: no se consideran verificadas por la mera existencia de workflows; la ejecución de GitHub Actions y la publicación en el registry siguen pendientes.
 - **Límites del despliegue**: no se ha validado un host real, TLS público ni un despliegue de producción. La integración local no equivale a producción validada.
