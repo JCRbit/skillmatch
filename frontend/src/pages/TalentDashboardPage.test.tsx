@@ -34,6 +34,7 @@ import {
   type CandidateSkill,
 } from '../api/candidates'
 import {
+  listCandidateCompanyInterests,
   listCandidateMatches,
   releaseMatchContact,
 } from '../api/interactions'
@@ -67,6 +68,7 @@ vi.mock('../api/candidates', async (importOriginal) => {
 })
 
 vi.mock('../api/interactions', () => ({
+  listCandidateCompanyInterests: vi.fn().mockResolvedValue([]),
   listCandidateMatches: vi.fn(),
   releaseMatchContact: vi.fn(),
   listCandidateInterests: vi.fn().mockResolvedValue([]),
@@ -178,10 +180,12 @@ describe('TalentDashboardPage (F-02)', () => {
 
     vi.mocked(getCandidateCrossFunctionalDeclaration).mockResolvedValue(null)
     vi.mocked(listCandidateMatches).mockReset()
+    vi.mocked(listCandidateCompanyInterests).mockReset()
     vi.mocked(releaseMatchContact).mockReset()
 
     vi.mocked(listCandidateSkills).mockResolvedValue([])
     vi.mocked(listCandidateMatches).mockResolvedValue([])
+    vi.mocked(listCandidateCompanyInterests).mockResolvedValue([])
   })
 
   it('muestra el formulario de creación cuando el perfil todavía no existe', async () => {
@@ -735,6 +739,25 @@ describe('TalentDashboardPage (F-02)', () => {
       accessToken,
       pendingMatch.id,
     )
+  })
+
+  it('muestra el interés unilateral de una empresa sin identidad ni contacto', async () => {
+    vi.mocked(getCandidateProfile).mockRejectedValue(
+      new CandidateApiError('No existe el perfil', 404),
+    )
+    vi.mocked(listCandidateCompanyInterests).mockResolvedValue([{
+      vacancy_id: 7,
+      vacancy_title: 'Backend developer',
+      state: 'active',
+      created_at: '2026-12-10T10:00:00Z',
+    }])
+
+    renderTalentDashboard()
+    await userEvent.click(await screen.findByRole('tab', { name: /matches/i }))
+
+    expect(await screen.findByText('Backend developer')).toBeInTheDocument()
+    expect(screen.getByText(/La empresa está interesada en tu perfil/)).toBeInTheDocument()
+    expect(screen.queryByText('team@example.test')).not.toBeInTheDocument()
   })
 
   it('no muestra el contacto antes de que el candidato dé permiso', async () => {

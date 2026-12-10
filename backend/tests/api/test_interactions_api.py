@@ -4,8 +4,8 @@ What these tests are for
 ------------------------
 Not "the endpoint answers 200", but the four guarantees the issue asks for:
 
-1. **One interest reveals nothing.** A single expression of interest never creates a match, never
-   releases a contact and never appears to the other party.
+1. **One interest is a signal only.** A single expression is visible in a pseudonymised view,
+   never creates a match and never releases contact.
 2. **Two interests create the match exactly once.** Repeating either decision creates no second
    row and moves no date, and two simultaneous requests still produce one match.
 3. **Only the two parties of a released match see each other's contact.** Everyone else gets a
@@ -45,6 +45,7 @@ COMPANY_INTERESTS = "/api/v1/companies/me/interests"
 COMPANY_CANDIDATE_INTERESTS = "/api/v1/companies/me/candidate-interests"
 COMPANY_MATCHES = "/api/v1/companies/me/matches"
 CANDIDATE_INTERESTS = f"{PROFILE}/interests"
+CANDIDATE_COMPANY_INTERESTS = f"{PROFILE}/company-interests"
 CANDIDATE_MATCHES = f"{PROFILE}/matches"
 
 PASSWORD = "correct horse battery staple"  # noqa: S105 - synthetic value
@@ -224,16 +225,26 @@ def test_one_interest_creates_no_match_and_releases_nothing(
     assert _rows(account_db, MutualMatch) == []
 
 
-def test_the_candidate_never_sees_the_company_interest(
+def test_candidate_sees_company_interest_without_company_identity_or_contact(
     account_client: TestClient, company_account: Account, candidate: Account
 ) -> None:
     _company_interest(account_client, company_account, candidate)
 
     interests = account_client.get(CANDIDATE_INTERESTS, headers=candidate.headers)
+    incoming = account_client.get(CANDIDATE_COMPANY_INTERESTS, headers=candidate.headers)
     matches = account_client.get(CANDIDATE_MATCHES, headers=candidate.headers)
 
     assert interests.status_code == 200
     assert interests.json() == []
+    assert incoming.status_code == 200
+    [signal] = incoming.json()
+    assert signal["state"] == "active"
+    assert signal["vacancy_id"] == company_account.vacancy_id  # type: ignore[attr-defined]
+    assert signal["vacancy_title"]
+    assert "company_id" not in signal
+    assert "candidate_id" not in signal
+    assert "contact" not in signal
+    assert "email" not in signal
     assert matches.json() == []
 
 

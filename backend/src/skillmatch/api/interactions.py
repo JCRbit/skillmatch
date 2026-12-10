@@ -31,6 +31,7 @@ from skillmatch.api.deps import SessionDep, require_roles
 from skillmatch.api.problems import problem_responses
 from skillmatch.modules.identity.models import User, UserRole
 from skillmatch.modules.interactions.schemas import (
+    CandidateIncomingInterestRead,
     CandidateInterestCreate,
     CompanyCandidateInterestRead,
     CompanyInterestCreate,
@@ -204,6 +205,18 @@ async def list_candidate_interests(
     """Return the interests the caller expressed, oldest first."""
     interests = await service.list_candidate_interests(current_user.id)
     return [InterestRead.from_interest(interest) for interest in interests]
+
+
+@router.get(
+    "/candidates/me/company-interests",
+    summary="List active company interest signals for me",
+    responses=problem_responses(401, 403, 404, 429),
+)
+async def list_candidate_company_interests(
+    current_user: TalentDep, service: InteractionServiceDep
+) -> list[CandidateIncomingInterestRead]:
+    """Return employer signals without exposing company identity or contact details."""
+    return await service.list_candidate_company_interests(current_user.id)
 
 
 @router.get(

@@ -1,7 +1,7 @@
 """Interactions: expressed interest, mutual match and consented contact release (B-07).
 
-The rule of the module is one sentence: **one interest reveals nothing, two interests create a
-match exactly once, and only the two parties of a released match see each other's contact**
+The rule of the module is one sentence: **one interest is visible as a pseudonymised signal, two
+interests create a match exactly once, and only the two parties of a released match see contact**
 (US-09, US-16, US-17, FR-011, FR-013).
 
 Public API

@@ -51,6 +51,12 @@ async def find_open_vacancy(session: AsyncSession, vacancy_id: int) -> VacancyVi
     )
 
 
+async def find_vacancy_title(session: AsyncSession, vacancy_id: int) -> str | None:
+    """Return a vacancy's public title without exposing its owning company."""
+    vacancy = await VacancyRepository(session).get_by_id(vacancy_id)
+    return vacancy.title if vacancy is not None else None
+
+
 async def find_own_open_vacancy(
     session: AsyncSession, vacancy_id: int, company_id: int
 ) -> VacancyView | None:
@@ -79,6 +85,7 @@ __all__ = [
     "VacancyView",
     "find_open_vacancy",
     "find_own_open_vacancy",
+    "find_vacancy_title",
     "get_owned_open_vacancy_match_data",
     "get_owned_vacancy_match_data",
     "get_vacancy_match_data",

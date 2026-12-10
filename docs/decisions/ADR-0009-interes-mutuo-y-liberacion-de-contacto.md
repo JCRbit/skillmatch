@@ -4,14 +4,14 @@
 
 ## Contexto
 
-Un candidato y una empresa declaran interés cada uno por su lado. El flujo tiene que cumplir tres cosas que se contradicen si se resuelven de forma ingenua: expresar interés dos veces no puede duplicar nada (FR-011), el interés de una parte no puede ser visible para la otra hasta que sea mutuo (US-09), y en el momento en que lo sea hay que liberar el contacto y dejar de servirlo en cuanto alguien se eche atrás (FR-013).
+Un candidato y una empresa declaran interés cada uno por su lado. El flujo debe ser idempotente (FR-011), hacer visible a cada parte la señal seudonimizada de interés de la otra y reservar la identidad y el contacto hasta que haya match y permiso explícito (FR-013). La visibilidad unilateral permite responder a la oferta, pero no crea un match ni revela identidad o contacto.
 
 La tentación es guardar un único registro de interés por par candidato/vacante y marcar ahí los dos lados, o calcular el match con un `JOIN` cada vez que se lee.
 
 ## Decisión
 
 1. **Una fila de interés por actor y par** (`interests`): `company_id`, `candidate_id`, `vacancy_id`, `actor` (`company`/`candidate`), único por los cuatro. Repetir la misma decisión reutiliza la fila y no mueve `created_at`; retirar y volver a expresar reactiva la misma fila, limpiando `withdrawn_at`.
-2. **El `actor` es una columna, no una deducción.** Sin ella, "el interés del candidato" y "el interés de la empresa" serían la misma fila: la segunda expresión del mismo lado haría match consigo misma, y el candidato vería el interés de la empresa antes de que fuese mutuo.
+2. **El `actor` es una columna, no una deducción.** Sin ella, "el interés del candidato" y "el interés de la empresa" serían la misma fila: la segunda expresión del mismo lado haría match consigo misma. Cada parte puede consultar la señal activa opuesta en una proyección seudonimizada; esta señal no crea un match ni libera contacto.
 3. **El match es una tabla** (`mutual_matches`), única por `(candidate_id, vacancy_id)`, con `state` (`active`/`closed`), `contact_released` y `closed_at`. Guarda el hecho de la liberación y la fecha de cierre; un `JOIN` calculado no podría responder "¿desde cuándo está liberado?" ni servir de punto de auditoría.
 4. **Solo el servidor crea el match**, al ver un interés activo de cada lado. Crear un match no libera el contacto. La persona candidata autoriza explícitamente compartirlo para ese match mediante una operación autenticada; el servidor comprueba que es una de las dos partes, activa el match y dueña del perfil. El cliente no puede fijar estados ni campos de liberación al expresar interés.
 5. **La retirada y el cierre revocan el acceso.** Retirar un interés cierra el match y deja de servirse el contacto en la misma transacción; repetir la retirada no cambia nada. La autorización se conserva por match y no se reutiliza para otras vacantes.

@@ -15,6 +15,22 @@ export interface CompanyCandidateInterestRecord {
   profile: components['schemas']['CandidateProjection']
 }
 
+export interface CandidateIncomingInterestRecord {
+  vacancy_id: number
+  vacancy_title: string
+  state: 'active' | 'withdrawn'
+  created_at: string
+}
+
+export function listCandidateCompanyInterests(
+  accessToken: string,
+): Promise<CandidateIncomingInterestRecord[]> {
+  return apiRequest<CandidateIncomingInterestRecord[]>(
+    '/candidates/me/company-interests',
+    { method: 'GET', accessToken },
+  )
+}
+
 export function listCandidateMatches(accessToken: string): Promise<MatchRecord[]> {
   return apiRequest<MatchRecord[]>('/candidates/me/matches', { method: 'GET', accessToken })
 }

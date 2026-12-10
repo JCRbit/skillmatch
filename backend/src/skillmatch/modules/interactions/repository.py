@@ -97,6 +97,19 @@ class InteractionRepository:
         result = await self._session.execute(statement)
         return list(result.scalars().all())
 
+    async def list_company_interests_for_candidate(self, candidate_id: int) -> Sequence[Interest]:
+        """Return active company signals addressed to this candidate, without company identity."""
+        result = await self._session.execute(
+            select(Interest)
+            .where(
+                Interest.candidate_id == candidate_id,
+                Interest.actor == InterestActor.COMPANY.value,
+                Interest.state == InterestState.ACTIVE.value,
+            )
+            .order_by(Interest.created_at.desc(), Interest.id.desc())
+        )
+        return list(result.scalars().all())
+
     async def list_candidate_interests_for_company(
         self,
         company_id: int,
