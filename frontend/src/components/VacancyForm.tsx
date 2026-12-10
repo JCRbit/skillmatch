@@ -255,7 +255,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           {t('vacancyForm.section2Hint')}
         </p>
 
-        <div className="hero-actions" aria-label={t('vacancyForm.essentialSuggestions')}>
+        <div className="chip-group" role="group" aria-label={t('vacancyForm.essentialSuggestions')}>
           {SUGGESTED_SKILLS.map((s) => (
             <button key={s} type="button" className="btn btn--ghost" onClick={() => addEssentialSkill(s)} disabled={essentialSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
           ))}
@@ -305,7 +305,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           {t('vacancyForm.section3Hint')}
         </p>
 
-        <div className="hero-actions" aria-label={t('vacancyForm.desirableSuggestions')}>
+        <div className="chip-group" role="group" aria-label={t('vacancyForm.desirableSuggestions')}>
           {SUGGESTED_SKILLS.map((s) => (
             <button key={s} type="button" className="btn btn--ghost" onClick={() => addDesirableSkill(s)} disabled={desirableSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
           ))}
@@ -458,7 +458,7 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         </p>
       )}
 
-      <div className="hero-actions">
+      <div className="form-actions">
         <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
           {isSubmitting ? t('vacancyForm.saving') : t('vacancyForm.save')}
         </button>

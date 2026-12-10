@@ -509,7 +509,7 @@ describe('TalentDashboardPage (F-02)', () => {
     await userEvent.click(await screen.findByRole('tab', { name: /mi perfil/i }))
 
     await screen.findAllByText('Python')
-    await user.click(screen.getByRole('button', { name: 'Editar' }))
+    await user.click(screen.getByRole('button', { name: 'Editar Python' }))
 
     const nameInput = screen.getByLabelText(/nombre de la skill/i)
 
@@ -554,7 +554,7 @@ describe('TalentDashboardPage (F-02)', () => {
     })
 
     expect(await screen.findByText('Skill eliminada correctamente.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar Python' })).not.toBeInTheDocument()
   })
 
   it('muestra un error si falla la creación de una skill', async () => {
