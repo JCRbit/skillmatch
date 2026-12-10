@@ -4038,6 +4038,77 @@
         }
       }
     },
+    "/api/v1/candidates/me/company-interests": {
+      "get": {
+        "tags": [
+          "interactions"
+        ],
+        "summary": "List active company interest signals for me",
+        "description": "Return employer signals without exposing company identity or contact details.",
+        "operationId": "list_candidate_company_interests_api_v1_candidates_me_company_interests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateIncomingInterestRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Candidate Company Interests Api V1 Candidates Me Company Interests Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is authenticated but not allowed to do this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such resource, or not visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in the current window. The response carries `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/candidates/me/matches": {
       "get": {
         "tags": [
@@ -5934,6 +6005,35 @@
         ],
         "title": "AuthenticatedUser",
         "description": "Identity returned together with a token, as read from the database."
+      },
+      "CandidateIncomingInterestRead": {
+        "properties": {
+          "vacancy_id": {
+            "type": "integer",
+            "title": "Vacancy Id"
+          },
+          "vacancy_title": {
+            "type": "string",
+            "title": "Vacancy Title"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InterestState"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vacancy_id",
+          "vacancy_title",
+          "state",
+          "created_at"
+        ],
+        "title": "CandidateIncomingInterestRead",
+        "description": "A company's active signal shown to the candidate without revealing its identity."
       },
       "CandidateInterestCreate": {
         "properties": {

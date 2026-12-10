@@ -18,7 +18,7 @@ import {
   type CandidateProfile,
   type CandidateSkill,
 } from '../api/candidates'
-import { listCandidateMatches, releaseMatchContact, type MatchRecord } from '../api/interactions'
+import { listCandidateCompanyInterests, listCandidateMatches, releaseMatchContact, type CandidateIncomingInterestRecord, type MatchRecord } from '../api/interactions'
 import { ProfileAssistanceSection } from '../components/ProfileAssistanceSection'
 import { CrossFunctionalDeclarationSection } from '../components/CrossFunctionalDeclarationSection'
 import { ProfileForm } from '../components/ProfileForm'
@@ -432,6 +432,8 @@ export function TalentDashboardPage() {
   }
 
   const [matches, setMatches] = useState<MatchRecord[]>([])
+  const [companyInterests, setCompanyInterests] = useState<CandidateIncomingInterestRecord[]>([])
+  const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil'>('oportunidades')
   const [isFetchingMatches, setIsFetchingMatches] = useState(false)
   const [loadingError, setLoadingError] = useState<string | null>(null)
   const [savingMatchId, setSavingMatchId] = useState<number | null>(null)
@@ -447,11 +449,12 @@ export function TalentDashboardPage() {
       if (active) setIsFetchingMatches(true)
     })
 
-    listCandidateMatches(token)
-      .then((result) => {
+    Promise.all([listCandidateMatches(token), listCandidateCompanyInterests(token)])
+      .then(([result, incoming]) => {
         if (active) {
           setLoadingError(null)
           setMatches(result)
+          setCompanyInterests(incoming)
         }
       })
       .catch(() => {
@@ -466,10 +469,9 @@ export function TalentDashboardPage() {
     return () => {
       active = false
     }
-  }, [session?.accessToken])
+  }, [session?.accessToken, activeTab])
 
   const isLoadingMatches = Boolean(session?.accessToken) && isFetchingMatches
-  const [activeTab, setActiveTab] = useState<'oportunidades' | 'role-cards' | 'matches' | 'perfil'>('oportunidades')
 
   async function handleReleaseContact(matchId: number) {
     if (!session?.accessToken) return
@@ -665,6 +667,20 @@ export function TalentDashboardPage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {companyInterests.length > 0 && (
+              <section aria-labelledby="company-interest-heading">
+                <h3 id="company-interest-heading">Interés de empresas</h3>
+                <p className="muted">Una empresa ha mostrado interés en estas ofertas. Su identidad y contacto se mantienen ocultos hasta que haya interés mutuo y autorices compartir tus datos.</p>
+                <ul className="interaction-list">
+                  {companyInterests.map((interest) => (
+                    <li key={interest.vacancy_id} className="interaction-list__item">
+                      <strong>{interest.vacancy_title}</strong>
+                      <p>La empresa está interesada en tu perfil. Si tú también muestras interés en la oferta, se creará un match.</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
           </section>
         </div>

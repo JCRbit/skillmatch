@@ -18,7 +18,7 @@ Estados permitidos: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `DEFERR
 | FR-008 | Matching semántico candidato↔oferta | Top-k reproducible con filtros estructurados y semánticos | P0 | Dataset de evaluación |
 | FR-009 | Explicación del matching | Cada resultado muestra factores, evidencia, incertidumbre y carencias; explicación coincide con datos usados | P0 | Tests de contrato y evaluación humana |
 | FR-010 | Modelo/ranking evaluable | Línea base explícita; dataset, métricas, split, versión y limitaciones documentadas; solo llamar “entrenado” si hubo entrenamiento verificable | P1 | Informe de evaluación |
-| FR-011 | Interés mutuo | Un solo interés no revela contacto; dos intereses válidos crean match de manera idempotente | P0 | Tests de estado/seguridad |
+| FR-011 | Interés bilateral | Cada parte puede ver la señal activa de interés de la otra en una vista seudonimizada; solo dos intereses válidos crean match de manera idempotente y nunca revelan contacto por sí solos | P0 | Tests de estado/seguridad |
 | FR-012 | Vista ciega temprana | API/UI/exports/logs no filtran campos bloqueados antes de etapa autorizada | P0 | Tests negativos de filtración |
 | FR-013 | Canal de contacto tras match | Solo las dos partes del match pueden ver los datos definidos | P0 | Tests de autorización |
 | FR-014 | RAG de empresa/oferta | Respuestas restringidas a contexto autorizado; referencias a fuentes; fallback de desconocimiento | P1 | Corpus sintético + tests adversariales |

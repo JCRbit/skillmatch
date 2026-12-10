@@ -85,6 +85,25 @@ class CompanyCandidateInterestRead(BaseModel):
         )
 
 
+class CandidateIncomingInterestRead(BaseModel):
+    """A company's active signal shown to the candidate without revealing its identity."""
+
+    vacancy_id: int
+    vacancy_title: str
+    state: InterestState
+    created_at: UtcDatetime
+
+    @classmethod
+    def from_interest(cls, interest: Interest, *, vacancy_title: str) -> Self:
+        """Build the candidate-safe signal view."""
+        return cls(
+            vacancy_id=interest.vacancy_id,
+            vacancy_title=vacancy_title,
+            state=InterestState(interest.state),
+            created_at=_to_utc(interest.created_at),
+        )
+
+
 class ContactRead(BaseModel):
     """Contact details of the other party of a released match.
 

@@ -63,13 +63,19 @@ from skillmatch.modules.interactions.models import (
 )
 from skillmatch.modules.interactions.repository import InteractionRepository
 from skillmatch.modules.interactions.schemas import (
+    CandidateIncomingInterestRead,
     CandidateInterestCreate,
     CompanyInterestCreate,
     ContactRead,
     InterestOutcome,
     InterestResponse,
 )
-from skillmatch.modules.jobs import VacancyView, find_open_vacancy, find_own_open_vacancy
+from skillmatch.modules.jobs import (
+    VacancyView,
+    find_open_vacancy,
+    find_own_open_vacancy,
+    find_vacancy_title,
+)
 
 _MATCH_UNIQUE_COLUMNS: Final = ("mutual_matches.candidate_id", "mutual_matches.vacancy_id")
 _INTEREST_UNIQUE_COLUMNS: Final = (
@@ -223,6 +229,23 @@ class InteractionService:
         """Return the caller's own expressed interests, oldest first."""
         profile = await self._require_profile(user_id)
         return await self._repository.list_candidate_interests(profile.id)
+
+    async def list_candidate_company_interests(
+        self, user_id: int
+    ) -> list[CandidateIncomingInterestRead]:
+        """Show active employer signals with vacancy titles and no employer identity."""
+        profile = await self._require_profile(user_id)
+        interests = await self._repository.list_company_interests_for_candidate(profile.id)
+        result: list[CandidateIncomingInterestRead] = []
+        for interest in interests:
+            vacancy_title = await find_vacancy_title(self._session, interest.vacancy_id)
+            if vacancy_title is not None:
+                result.append(
+                    CandidateIncomingInterestRead.from_interest(
+                        interest, vacancy_title=vacancy_title
+                    )
+                )
+        return result
 
     async def list_company_interests(
         self, user_id: int, *, vacancy_id: int | None = None
