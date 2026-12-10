@@ -615,14 +615,14 @@ export function TalentDashboardPage() {
           {profile && accessToken && (
             <ProfileAssistanceSection accessToken={accessToken} />
           )}
-          <p>
+          <nav className="talent-profile-actions" aria-label="Acciones adicionales del perfil">
             <Link to="/talento/proyectos" className="btn btn--primary">
               Mis proyectos y evidencias
             </Link>{' '}
             <Link to="/talento/entrevista" className="btn btn--secondary">
               Practicar entrevista
             </Link>
-          </p>
+          </nav>
         </div>
       )}
 
