@@ -109,16 +109,15 @@ export function ProfileForm({
       <fieldset className="field">
         <legend>{t('profileForm.languages')}</legend>
         <p className="muted">{t('profileForm.languagesHint')}</p>
-        <div className="hero-actions" role="group" aria-label={t('profileForm.languagesAria')}>
+        <div className="chip-group" role="group" aria-label={t('profileForm.languagesAria')}>
           {COMMON_LANGUAGE_CODES.map((code) => {
             const checked = selected.includes(code)
             return (
-              <label key={code} className="btn btn--ghost" style={{ cursor: 'pointer' }}>
+              <label key={code} className="chip-toggle">
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleLanguage(code)}
-                  style={{ marginRight: '0.4rem' }}
                 />
                 {t('profileForm.lang.' + code)}
               </label>

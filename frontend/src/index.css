@@ -240,7 +240,8 @@ a { color: var(--c-primary); }
   box-shadow: var(--shadow-sm);
 }
 .info-card + .info-card { margin-top: 0.75rem; }
-.landing .role-grid > .info-card + .info-card { margin-top: 0; }
+.landing .role-grid > .info-card + .info-card,
+.company-interest-grid > .info-card + .info-card { margin-top: 0; }
 .info-card h3 { margin-bottom: 0.5rem; }
 
 .role-grid {
@@ -299,6 +300,34 @@ a { color: var(--c-primary); }
   color: var(--c-primary);
 }
 
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 0.5rem;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--c-primary-soft);
+  border-color: var(--c-primary-soft-2);
+  color: var(--c-primary);
+}
+.icon-btn--danger { color: var(--c-danger); }
+.icon-btn--danger:hover:not(:disabled) {
+  background: var(--c-danger-soft);
+  border-color: var(--c-danger-border);
+  color: var(--c-danger);
+}
+.icon-btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.icon-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
 /* Danger / tama?os (sistema unificado) */
 .btn--danger {
   color: #fff;
@@ -328,6 +357,21 @@ a { color: var(--c-primary); }
 
 /* Botones de envío dentro de formularios: alineados a la izquierda, no a todo el ancho */
 .auth-form > .btn { align-self: flex-end; margin: 0.5rem 0 1rem; }
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1rem;
+}
+.talent-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
 .auth-form > .btn.btn--full { align-self: stretch; }
 
 /* Casillas como "chips" de botón (idiomas) */
@@ -420,10 +464,12 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
 .form-section > .muted { margin-bottom: 0.9rem; }
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 1rem;
 }
-.salary-grid { margin-top: 0.5rem; }
+.form-section > .form-grid + .field,
+.form-section > .form-grid + .form-grid { margin-top: 1rem; }
+.salary-grid { margin-top: 1rem; }
 
 .switch-row {
   display: flex;
@@ -482,6 +528,7 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
   transition: background 0.15s ease;
 }
 .tag-chip button:hover { background: rgba(15, 23, 42, 0.1); }
+.tag-chip button svg { display: block; }
 .tag-essential { border-color: #9ec1e1; background: var(--c-primary-soft); color: var(--c-primary-hover); }
 .tag-desirable { border-color: var(--c-border-strong); background: var(--c-surface-2); color: var(--c-text-2); }
 
@@ -780,6 +827,17 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
   .match-tabs { width: 100%; }
   .tab-btn,
   .match-tab { flex: 1 0 auto; padding: 0 0.8rem; }
+  .match-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    border-radius: 1rem;
+  }
+  .match-tabs .match-tab {
+    min-width: 0;
+    padding: 0 0.5rem;
+    white-space: normal;
+  }
   .landing-section--alt { margin: 0 -0.75rem; padding: 2rem 0.75rem; }
 }
 
@@ -865,6 +923,59 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
   .match-tab { flex: 1 1 8rem; padding: 0.55rem 0.75rem; }
 }
 
+/* Tarjetas de encaje (candidatos / ofertas) */
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.match-card {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--c-primary);
+}
+
+.match-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.match-card__body {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.match-card__body h3 { margin: 0.15rem 0 0.25rem; }
+.match-card__meta { margin: 0; }
+
+.match-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.match-card__back { margin-bottom: 1rem; }
+
+/* Barra de progreso */
+.progress {
+  height: 0.5rem;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-border);
+}
+
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-primary);
+  transition: width 0.3s ease;
+}
+
 /* ---- Mis skills: agrupación, tarjetas y acciones ---------------------- */
 .skills-section__header {
   margin-bottom: 1.5rem;
@@ -915,7 +1026,7 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
 
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -944,9 +1055,7 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
 
 .skill-card__content {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.3rem;
+  align-items: center;
   min-width: 0;
 }
 
@@ -955,87 +1064,82 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
   color: var(--c-text);
 }
 
-.skill-card__level {
+.skill-card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Chips (idiomas, sugerencias de skills) */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.chip-toggle,
+.chip-suggestion {
   display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0.55rem;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--c-border-strong);
   border-radius: var(--r-pill);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.skill-card__level--beginner {
-  background: var(--c-surface-2);
+  background: var(--c-surface);
   color: var(--c-text-2);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.skill-card__level--intermediate {
+.chip-toggle:hover,
+.chip-suggestion:hover:not(:disabled) {
   background: var(--c-primary-soft);
+  border-color: var(--c-primary-soft-2);
   color: var(--c-primary);
 }
 
-.skill-card__level--advanced {
-  background: var(--c-accent-soft);
+.chip-toggle:has(input:checked) {
+  background: var(--c-primary-soft);
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.chip-toggle:has(input:focus-visible),
+.chip-suggestion:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.chip-toggle input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--c-primary);
+}
+
+.chip-suggestion[aria-pressed='true']:not(:disabled) {
+  background: var(--c-primary-soft);
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.chip-suggestion--added {
+  border-style: dashed;
+  background: var(--c-surface-2);
+  color: var(--c-text-3, var(--c-text-2));
+  cursor: default;
+}
+
+.chip-suggestion--added span {
   color: var(--c-accent);
 }
 
-.skill-card__actions {
-  position: relative;
-  flex: 0 0 auto;
-}
-
-.skill-card__actions summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  color: var(--c-text-2);
-  cursor: pointer;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  list-style: none;
-}
-
-.skill-card__actions summary::-webkit-details-marker {
-  display: none;
-}
-
-.skill-card__actions summary:hover {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.skill-card__actions summary:focus-visible {
-  outline: 3px solid var(--c-primary-soft-2);
-  outline-offset: 2px;
-}
-
-.skill-card__menu {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 0.35rem);
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 140px;
-  padding: 0.4rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  background: var(--c-surface);
-  box-shadow: var(--shadow-md);
-}
-
-.skill-card__menu .btn {
-  justify-content: flex-start;
-  width: 100%;
-  min-height: 2.3rem;
-  text-align: left;
-}
+.chip-suggestion:disabled { opacity: 1; }
 
 .skills-section__form {
   padding-top: 1.5rem;
@@ -1055,7 +1159,41 @@ details.form-section:not([open]) > summary { margin-bottom: 0; }
     padding: 0.75rem;
   }
 
+  .skill-card__actions {
+    gap: 0.3rem;
+  }
+
+
   .skills-section__form .btn {
     max-width: 100%;
   }
+}
+
+/* ---- Panel de empresa: perfil y solicitudes --------------------------- */
+.company-profile-view p { margin: 0 0 0.4rem; }
+.company-profile-view__name { font-size: 1.1rem; margin-bottom: 0.6rem !important; }
+.company-profile-view .hero-actions { margin: 1.1rem 0 0; }
+
+@media (min-width: 861px) {
+  .company-interest-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+}
+
+.company-interest-card .btn {
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+.company-interest-card__next-step {
+  align-self: stretch;
+  margin-top: auto !important;
+  padding: 0.6rem 0.8rem !important;
+  border-radius: 0.5rem;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-hover);
+  font-size: 0.9rem;
 }
