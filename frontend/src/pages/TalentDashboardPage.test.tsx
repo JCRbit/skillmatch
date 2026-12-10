@@ -214,6 +214,15 @@ describe('TalentDashboardPage (F-02)', () => {
     ).toBeInTheDocument()
 
     expect(screen.getByDisplayValue('Madrid')).toBeInTheDocument()
+    const profileActions = screen.getByRole('navigation', {
+      name: 'Acciones adicionales del perfil',
+    })
+    expect(profileActions).toContainElement(
+      screen.getByRole('link', { name: 'Mis proyectos y evidencias' }),
+    )
+    expect(profileActions).toContainElement(
+      screen.getByRole('link', { name: 'Practicar entrevista' }),
+    )
     expect(listCandidateSkills).toHaveBeenCalledWith(accessToken)
   })
 
