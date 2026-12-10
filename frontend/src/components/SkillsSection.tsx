@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import type { CandidateSkill } from '../api/candidates'
 
 interface SkillsSectionProps {
@@ -45,8 +45,6 @@ export function SkillsSection({
   onSubmit,
   onCancelSkillEdit,
 }: SkillsSectionProps) {
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null)
-
   return (
     <section className="skills-section" aria-labelledby="skills-heading">
       <div className="skills-section__header">
@@ -88,54 +86,44 @@ export function SkillsSection({
                     <li className="skill-card" key={skill.id}>
                       <div className="skill-card__content">
                         <strong>{skill.name}</strong>
-                        <span className={`skill-card__level skill-card__level--${skill.level}`}>
-                          {group.label}
-                        </span>
                       </div>
 
-                      <details
+                      <div
                         className="skill-card__actions"
-                        open={openMenuId === skill.id}
-                        onToggle={(event) => {
-                          if (event.currentTarget.open) {
-                            setOpenMenuId(skill.id)
-                          } else if (openMenuId === skill.id) {
-                            setOpenMenuId(null)
-                          }
-                        }}
+                        role="group"
+                        aria-label={`Acciones para ${skill.name}`}
                       >
-                        <summary aria-label={`Acciones para ${skill.name}`}>
-                          <span aria-hidden="true">⋯</span>
-                        </summary>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Editar ${skill.name}`}
+                          title={`Editar ${skill.name}`}
+                          onClick={() => onEditSkill(skill)}
+                          disabled={isSavingSkill || deletingSkillId !== null}
+                        >
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                        </button>
 
-                        <div className="skill-card__menu">
-                          <button
-                            type="button"
-                            className="btn btn--ghost"
-                            onClick={() => {
-                              onEditSkill(skill)
-                              setOpenMenuId(null)
-                            }}
-                            disabled={isSavingSkill || deletingSkillId !== null}
-                          >
-                            Editar
-                          </button>
-
-                          <button
-                            type="button"
-                            className="btn btn--ghost"
-                            onClick={() => {
-                              onDeleteSkill(skill.id)
-                              setOpenMenuId(null)
-                            }}
-                            disabled={isSavingSkill || deletingSkillId !== null}
-                          >
-                            {deletingSkillId === skill.id
-                              ? 'Eliminando...'
-                              : 'Eliminar'}
-                          </button>
-                        </div>
-                      </details>
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn--danger"
+                          aria-label={deletingSkillId === skill.id ? `Eliminando ${skill.name}...` : `Eliminar ${skill.name}`}
+                          title={`Eliminar ${skill.name}`}
+                          onClick={() => onDeleteSkill(skill.id)}
+                          disabled={isSavingSkill || deletingSkillId !== null}
+                        >
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6" />
+                            <path d="M14 11v6" />
+                          </svg>
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -151,7 +139,7 @@ export function SkillsSection({
         {editingSkillId === null && (
           <div className="field">
             <span className="muted">Sugerencias rápidas</span>
-            <div className="hero-actions" aria-label="Sugerencias de skills">
+            <div className="chip-group" role="group" aria-label="Sugerencias de skills">
               {['Python', 'SQL', 'Git', 'JavaScript', 'HTML/CSS', 'FastAPI', 'Docker', 'Testing'].map(
                 (suggestion) => {
                   const alreadyAdded = skills.some(
@@ -162,11 +150,12 @@ export function SkillsSection({
                     <button
                       key={suggestion}
                       type="button"
-                      className={alreadyAdded ? 'btn btn--ghost' : 'btn btn--secondary'}
+                      className={`chip-suggestion${alreadyAdded ? ' chip-suggestion--added' : ''}`}
                       onClick={() => onSkillNameChange(suggestion)}
                       disabled={alreadyAdded || isSavingSkill}
                       aria-pressed={skillName.toLowerCase() === suggestion.toLowerCase()}
                     >
+                      <span aria-hidden="true">{alreadyAdded ? '✓' : '+'}</span>
                       {suggestion}
                     </button>
                   )
@@ -206,28 +195,30 @@ export function SkillsSection({
           {skillError && <p className="form-error" role="alert">{skillError}</p>}
           {skillSuccess && <p role="status">{skillSuccess}</p>}
 
-          <button
-            className="btn btn--primary"
-            type="submit"
-            disabled={isSavingSkill || deletingSkillId !== null}
-          >
-            {isSavingSkill
-              ? 'Guardando...'
-              : editingSkillId !== null
-                ? 'Guardar skill'
-                : 'Añadir skill'}
-          </button>
+          <div className="form-actions">
+            {editingSkillId !== null && (
+              <button
+                className="btn btn--ghost"
+                type="button"
+                onClick={onCancelSkillEdit}
+                disabled={isSavingSkill}
+              >
+                Cancelar edición
+              </button>
+            )}
 
-          {editingSkillId !== null && (
             <button
-              className="btn"
-              type="button"
-              onClick={onCancelSkillEdit}
-              disabled={isSavingSkill}
+              className="btn btn--primary"
+              type="submit"
+              disabled={isSavingSkill || deletingSkillId !== null}
             >
-              Cancelar edición
+              {isSavingSkill
+                ? 'Guardando...'
+                : editingSkillId !== null
+                  ? 'Guardar skill'
+                  : 'Añadir skill'}
             </button>
-          )}
+          </div>
         </form>
       </div>
     </section>
