@@ -181,7 +181,7 @@ export function CandidateOpportunitiesBoard({
       )}
 
       {!loading && !error && filteredMatches.length > 0 && !expandedId && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div className="match-list">
           {filteredMatches.map(({ vacancy, match }) => {
             const vacancyId = vacancy.vacancy_id
             const isInterested = interestedIds.includes(vacancyId)
@@ -190,23 +190,22 @@ export function CandidateOpportunitiesBoard({
             return (
               <article
                 key={vacancyId}
-                className="info-card"
-                style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}
+                className="info-card match-card"
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="match-card__row">
+                  <div className="match-card__body">
                     <p className="eyebrow">
                       {vacancy.seniority} · {vacancy.work_mode} · {vacancy.contract_type}
                     </p>
-                    <h3 style={{ marginBottom: '0.25rem' }}>{vacancy.title}</h3>
-                    <p className="muted" style={{ margin: 0 }}>
+                    <h3>{vacancy.title}</h3>
+                    <p className="muted match-card__meta">
                       {vacancy.location ? `${vacancy.location} · ` : ''}
                       {coverage
                         ? `Evidencia: ${coverage.numerator}/${coverage.denominator} requisitos con evidencia`
                         : 'Encaje disponible'}
                     </p>
                   </div>
-                  <div className="hero-actions" style={{ margin: 0 }}>
+                  <div className="match-card__actions">
                     <button
                       type="button"
                       className="btn btn--secondary"
@@ -249,8 +248,8 @@ export function CandidateOpportunitiesBoard({
         const vacancyId = vacancy.vacancy_id
         const isInterested = interestedIds.includes(vacancyId)
         return (
-          <div className="info-card" style={{ borderLeft: '4px solid var(--c-primary)', padding: '1rem 1.25rem' }}>
-            <div className="hero-actions" style={{ marginTop: 0, marginBottom: '1rem' }}>
+          <div className="info-card match-card">
+            <div className="match-card__back">
               <button type="button" className="btn btn--ghost" onClick={() => setExpandedId(null)}>
                 ← Volver a ofertas
               </button>
