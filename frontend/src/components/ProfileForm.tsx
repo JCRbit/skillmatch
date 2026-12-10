@@ -118,16 +118,15 @@ export function ProfileForm({
       <fieldset className="field">
         <legend>Idiomas</legend>
         <p className="muted">Selecciona los idiomas que hablas.</p>
-        <div className="hero-actions" role="group" aria-label="Opciones de idioma">
+        <div className="chip-group" role="group" aria-label="Opciones de idioma">
           {COMMON_LANGUAGES.map((lang) => {
             const checked = selected.includes(lang.code)
             return (
-              <label key={lang.code} className="btn btn--ghost" style={{ cursor: 'pointer' }}>
+              <label key={lang.code} className="chip-toggle">
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleLanguage(lang.code)}
-                  style={{ marginRight: '0.4rem' }}
                 />
                 {lang.label}
               </label>

@@ -324,8 +324,8 @@ export function CompanyDashboardPage() {
           )}
 
           {!isCompanyLoading && company && !isEditingCompany && (
-            <div>
-              <p><strong>{company.name}</strong></p>
+            <div className="company-profile-view">
+              <p className="company-profile-view__name"><strong>{company.name}</strong></p>
               {company.description && (
                 <p className="muted">{company.description}</p>
               )}
@@ -397,27 +397,29 @@ export function CompanyDashboardPage() {
                 />
               </label>
 
-              <button
-                type="submit"
-                className="btn btn--primary"
-                disabled={isSavingCompany}
-              >
-                {isSavingCompany
-                  ? 'Guardando...'
-                  : company
-                    ? 'Guardar cambios'
-                    : 'Crear perfil de empresa'}
-              </button>
+              <div className="form-actions">
+                {company && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => setIsEditingCompany(false)}
+                  >
+                    Cancelar
+                  </button>
+                )}
 
-              {company && (
                 <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => setIsEditingCompany(false)}
+                  type="submit"
+                  className="btn btn--primary"
+                  disabled={isSavingCompany}
                 >
-                  Cancelar
+                  {isSavingCompany
+                    ? 'Guardando...'
+                    : company
+                      ? 'Guardar cambios'
+                      : 'Crear perfil de empresa'}
                 </button>
-              )}
+              </div>
             </form>
           )}
         </section>

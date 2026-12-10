@@ -194,9 +194,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <div className="field">
         <span>Plantilla rápida (opcional)</span>
-        <div className="hero-actions">
+        <div className="chip-group" role="group" aria-label="Plantillas rápidas">
           {TEMPLATES.map((t) => (
-            <button key={t.id} type="button" className="btn btn--ghost" onClick={() => applyTemplate(t.id)}>
+            <button key={t.id} type="button" className="chip-suggestion" onClick={() => applyTemplate(t.id)}>
               {t.label}
             </button>
           ))}
@@ -253,10 +253,22 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           Competencias indispensables para desempeñar el puesto. Se usan como criterios base explicables.
         </p>
 
-        <div className="hero-actions" aria-label="Sugerencias de requisitos esenciales">
-          {SUGGESTED_SKILLS.map((s) => (
-            <button key={s} type="button" className="btn btn--ghost" onClick={() => addEssentialSkill(s)} disabled={essentialSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
-          ))}
+        <div className="chip-group" role="group" aria-label="Sugerencias de requisitos esenciales">
+          {SUGGESTED_SKILLS.map((s) => {
+            const added = essentialSkills.some((x) => x.toLowerCase() === s.toLowerCase())
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`chip-suggestion${added ? ' chip-suggestion--added' : ''}`}
+                onClick={() => addEssentialSkill(s)}
+                disabled={added}
+              >
+                <span aria-hidden="true">{added ? '✓' : '+'}</span>
+                {s}
+              </button>
+            )
+          })}
         </div>
         <div className="tag-input-row">
           <input
@@ -287,7 +299,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
                   aria-label={`Eliminar requisito esencial ${req}`}
                   onClick={() => removeEssentialSkill(req)}
                 >
-                  x
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" focusable="false">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
                 </button>
               </li>
             ))}
@@ -303,10 +317,22 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
           Conocimientos complementarios que suman afinidad pero no bloquean candidaturas junior.
         </p>
 
-        <div className="hero-actions" aria-label="Sugerencias de requisitos deseables">
-          {SUGGESTED_SKILLS.map((s) => (
-            <button key={s} type="button" className="btn btn--ghost" onClick={() => addDesirableSkill(s)} disabled={desirableSkills.some(x=>x.toLowerCase()===s.toLowerCase())}>{s}</button>
-          ))}
+        <div className="chip-group" role="group" aria-label="Sugerencias de requisitos deseables">
+          {SUGGESTED_SKILLS.map((s) => {
+            const added = desirableSkills.some((x) => x.toLowerCase() === s.toLowerCase())
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`chip-suggestion${added ? ' chip-suggestion--added' : ''}`}
+                onClick={() => addDesirableSkill(s)}
+                disabled={added}
+              >
+                <span aria-hidden="true">{added ? '✓' : '+'}</span>
+                {s}
+              </button>
+            )
+          })}
         </div>
         <div className="tag-input-row">
           <input
@@ -337,7 +363,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
                   aria-label={`Eliminar requisito deseable ${req}`}
                   onClick={() => removeDesirableSkill(req)}
                 >
-                  x
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" focusable="false">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
                 </button>
               </li>
             ))}
@@ -456,11 +484,9 @@ export function VacancyForm({ onSubmitVacancy, isSubmitting = false }: VacancyFo
         </p>
       )}
 
-      <div className="hero-actions">
-        <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Guardando vacante...' : 'Guardar vacante'}
-        </button>
-      </div>
+      <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+        {isSubmitting ? 'Guardando vacante...' : 'Guardar vacante'}
+      </button>
     </form>
   )
 }
