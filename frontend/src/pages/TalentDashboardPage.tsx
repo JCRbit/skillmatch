@@ -539,8 +539,8 @@ export function TalentDashboardPage() {
             return (
               <div className="info-card" aria-label="Progreso del perfil">
                 <p><strong>Completitud del perfil:</strong> {pct}%</p>
-                <div style={{ background: '#e2e8f0', borderRadius: 999, height: 8, overflow: 'hidden' }}>
-                  <div style={{ width: `${pct}%`, background: 'var(--c-primary)', height: '100%' }} />
+                <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Completitud del perfil">
+                  <div className="progress__bar" style={{ width: `${pct}%` }} />
                 </div>
                 <p className="muted">Completa nombre, descripción, ciudad, idiomas, skills y visibilidad.</p>
               </div>
